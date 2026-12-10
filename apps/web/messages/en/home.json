@@ -1,0 +1,9 @@
+{
+  "greeting": {
+    "morning": "Good morning, {name}",
+    "afternoon": "Good afternoon, {name}",
+    "evening": "Good evening, {name}"
+  },
+  "upload": "Upload files",
+  "noAccess": "Your role in {workspace} doesn't allow this."
+}

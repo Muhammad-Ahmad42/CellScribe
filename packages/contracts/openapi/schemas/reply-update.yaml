@@ -1,0 +1,19 @@
+ReplyUpdate:
+  type: object
+  description: >-
+    An edit of a reply's text (F5 §6, inferred): the API writes a new draft version, runs the number check
+    on it again and answers with the reply, its new version and content hash (07 §11 step 5).
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required:
+    - body
+  properties:
+    body:
+      type: string
+      minLength: 1
+      maxLength: 16000
+      description: >-
+        The reply's new text as the person wrote it. The bound of 16,000 characters is inferred: no spec
+        gives one (F5 §6); it leaves room for a draft of the agent's 4,000 output tokens (07b §1).
+      examples: ["Dear Service Quality Desk, For week 46 (9 to 15 Nov), service availability in the North region was 99.31%."]
+# The ReplyUpdate schema: a reply's edited text.

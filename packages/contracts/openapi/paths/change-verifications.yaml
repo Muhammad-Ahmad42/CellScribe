@@ -1,0 +1,33 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-v1.yaml#/Change
+post:
+  operationId: rerunVerification
+  summary: Run a change's comparison again (V1)
+  description: >-
+    Inferred (D10 §6, §7; D10-Q2 (a)): the same windows with the data that has arrived since; earlier
+    verdicts are kept and the new one becomes the latest when its job ends, on `job.progress` for
+    `resource_type` `change`. Needs `verifications.run` and `rerun` in the latest verdict's
+    `allowed_actions`. The key is made once per press. Writes the audit event `verification.rerun` (07 §9;
+    the name inferred).
+  x-cellscribe-label: inferred
+  tags: [changes]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "202":
+      description: The comparison is queued; the change shows it as `running`.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/verification.yaml#/VerificationRerunAccepted
+          example:
+            change_id: 019a8e10-1a2b-7c3d-8e4f-5a6b7c8d9e01
+            job: { id: "2214" }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-v1.yaml#/VerificationRunning }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The change verifications path: D10's "Run again", a 202 with the comparison's job (V1, inferred).

@@ -1,0 +1,42 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getJobsSummary
+  summary: Count the queue's jobs, with the oldest wait and the files in progress
+  description: >-
+    Inferred (F4 §6): the counts of F4's SegmentedControl, the oldest waiting job for its banner, and the
+    files jobs work on for its side card. An alert goes out when jobs wait over 10 minutes (DID · Job queue).
+    Needs `jobs.read`. F4 reads it again on `job.progress` and `reset`.
+  x-cellscribe-label: inferred
+  tags: [jobs]
+  responses:
+    "200":
+      description: The queue's summary.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/jobs-summary.yaml#/JobsSummary
+          examples:
+            summary:
+              summary: 3 running, 4 waiting, 1 failed, 2 files (jobsFixtures.summary)
+              value:
+                running: 3
+                waiting: 4
+                failed: 1
+                oldest_waiting_at: "2026-11-18T05:36:00Z"
+                files_in_progress:
+                  - name: KPI_NR_18Nov.xlsx
+                    load_id: 019a8d2f-6d7e-7f8a-9b9c-0d1e2f3a4b01
+                    step: Check data health
+                    since: "2026-11-18T05:34:00Z"
+                  - name: KPI_LTE_18Nov.xlsx
+                    load_id: 019a8d25-6f7a-7b8c-9d9e-0f1a2b3c4d01
+                    step: Read the files
+                    since: "2026-11-18T05:36:00Z"
+                checked_at: "2026-11-18T05:40:00Z"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The jobs summary path: the processing queue's counts, oldest wait and files in progress (inferred).

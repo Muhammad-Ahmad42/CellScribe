@@ -1,0 +1,35 @@
+CauseLabelRequest:
+  type: object
+  description: >-
+    The body of a cause label (DID · Endpoints `POST /issues/{id}/labels`; the body inferred, D4 §6, O8 §6).
+    D4 and O8's check form send `accepted`; O8's reject form sends `rejected` with the right cause, or
+    `not_sure` for "Not sure yet", its own value left out of retraining (0010 · O8-Q4; P122). The API answers
+    422 on `/right_cause_code` when `rejected` comes without one, or the others with one.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required:
+    - cause_code
+    - verdict
+  properties:
+    cause_code:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The cause the verdict is on, one of the issue's `causes[].code`.
+      examples: [x2_link_fault]
+    verdict:
+      $ref: ./cause-verdict.yaml#/CauseVerdict
+    right_cause_code:
+      type: [string, "null"]
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: >-
+        With `rejected`, the cause the person names instead: another of the issue's causes or one of
+        GET /causes (O8 §4.2). Left out or null with `accepted` and `not_sure`.
+      examples: [missing_neighbour]
+    note:
+      type: [string, "null"]
+      maxLength: 500
+      description: >-
+        "Anything to add?", at most 500 characters, never used in training (0010 · O8-Q4); left out or null
+        for none.
+      examples: [The transport team confirmed the link was healthy overnight.]
+# The CauseLabelRequest schema: the cause, the verdict, the right cause when rejected, and an optional note.

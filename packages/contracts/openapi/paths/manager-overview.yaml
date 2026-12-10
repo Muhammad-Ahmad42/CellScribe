@@ -1,0 +1,57 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getManagerOverview
+  summary: Get the manager overview's workspace health (V1)
+  description: >-
+    Inferred (H1 §6; 0010 · R3, H1-Q3): one composed read over the day's loads, KPI rollups and issues, 14
+    days to the latest analysed day, each part with its own status. Top issues read GET /issues?limit=5 and
+    the side card GET /approvals?limit=5 and /approvals/summary. Behind `manager_pages`; with it off, 404.
+    Needs `manager_views.read`. The store follows `issue.created` and `reset`.
+  x-cellscribe-label: inferred
+  tags: [manager]
+  responses:
+    "200":
+      description: The workspace health.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/manager-overview.yaml#/ManagerOverview
+          example:
+            day: "2026-11-17"
+            workspace_name: North region
+            days: ["2026-11-16", "2026-11-17"]
+            window_days: 14
+            availability:
+              status: ok
+              checked_at: "2026-11-18T05:40:00Z"
+              trace_id: null
+              value:
+                kpi: { code: availability, name: Availability, unit: "%", better: higher }
+                value: 99.2
+                missing_reason: null
+                target: 99.0
+                below_target: false
+                trend: [99.1, 99.2]
+            issues:
+              status: ok
+              checked_at: "2026-11-18T05:40:00Z"
+              trace_id: null
+              value: { critical: 4, major: 11, total: 31, trend_critical: [3, 4], trend_major: [9, 11] }
+            impact:
+              status: ok
+              checked_at: "2026-11-18T05:40:00Z"
+              trace_id: null
+              value:
+                users: { count: 1760, missing_reason: null, line: 5G users kept on LTE only, trend: [1590, 1760] }
+                attempts: { count: 4812, missing_reason: null, line: failed attempts, trend: [4400, 4812] }
+                basis: null
+            partial: null
+            stale: null
+            checked_at: "2026-11-18T05:40:00Z"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The manager overview path: H1's composed workspace health over 14 days, a status per part (V1, inferred).

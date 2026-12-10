@@ -1,0 +1,19 @@
+EnrolledDevice:
+  type: object
+  description: >-
+    A phone enrolled in the field app that a removal or a deactivation revokes in the same transaction,
+    listed in O13's body (FA-10; 0010 · R20). Always an empty list until the field app ships (V1). Inferred.
+  x-cellscribe-label: inferred
+  required: [model, last_synced_at]
+  properties:
+    model:
+      type: string
+      minLength: 1
+      description: The phone's model, as the field app reported it.
+      examples: [Samsung Galaxy XCover7]
+    last_synced_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it last synced, RFC 3339 in UTC; null when it never synced.
+      examples: ["2026-11-17T12:40:00Z"]
+# The EnrolledDevice schema: a field app phone with its model and last sync.

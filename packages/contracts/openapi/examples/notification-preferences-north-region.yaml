@@ -1,0 +1,10 @@
+NotificationPreferencesNorthRegion:
+  summary: All four rows on in North region (notificationPreferencesFixtures.northRegion)
+  value:
+    workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+    preferences:
+      - { event_kind: approval_requested, channels: { email: true }, locked: false }
+      - { event_kind: alert, channels: { email: true }, locked: false }
+      - { event_kind: report_sent, channels: { email: true }, locked: false }
+      - { event_kind: quarantine_held, channels: { email: true }, locked: false }
+# The notification preferences example: a manager's four email choices in North region.

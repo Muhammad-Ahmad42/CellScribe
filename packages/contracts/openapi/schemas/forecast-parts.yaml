@@ -1,0 +1,29 @@
+ForecastPoint:
+  type: object
+  description: One point of a forecast's trend or projection.
+  required: [period_start, value]
+  properties:
+    period_start:
+      type: string
+      format: date
+      description: The day, or the week's first day, YYYY-MM-DD.
+      examples: ["2026-09-22"]
+    value:
+      type: [number, "null"]
+      description: The value, in the KPI's unit; null when missing.
+      examples: [52.4]
+CongestionState:
+  type: string
+  description: >-
+    The hidden Markov model's state, now and for the next hour (PLAN · Where CellScribe stands today):
+    Congested critical, Busy warning, Normal a plain word (D8-Q4).
+  enum: [normal, busy, congested]
+  examples: [busy]
+ForecastReason:
+  type: string
+  description: >-
+    Why a cell has no projection, its dash's reason (D8 §8): "Not heading for its limit", "Too little history
+    to project a trend", "No data since {day}".
+  enum: [not_near_limit, not_enough_history, no_recent_data]
+  examples: [not_enough_history]
+# The ForecastPoint, CongestionState and ForecastReason schemas: a forecast's point, next-hour state and missing reason.

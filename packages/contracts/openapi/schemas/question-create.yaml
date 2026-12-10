@@ -1,0 +1,30 @@
+QuestionCreate:
+  type: object
+  description: >-
+    A question to ask on D11 (DID · Endpoints, Questions; D11-Q5, proposed): its text and the issue in
+    context. Each question stands alone (D11-Q2 (a)). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [text, issue_id]
+  properties:
+    text:
+      type: string
+      minLength: 1
+      maxLength: 500
+      description: The question, "Type a question first." and "Keep the question to 500 characters."
+      examples: [Why did NR_0412_2 drop on 17 Nov?]
+    issue_id:
+      type: [string, "null"]
+      format: uuid
+      description: The issue in context, from `?issue=`; null without one.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+QuestionAccepted:
+  type: object
+  description: >-
+    The answer to asking (D11-Q8 (b), proposed): the answer as it starts, `running`, with its job. The web
+    shows the card at once and reads GET /questions/{questionId} again on each `job.progress` for it.
+  required: [answer, job]
+  properties:
+    answer: { $ref: ./answer.yaml#/Answer }
+    job: { $ref: ./job-ref.yaml#/JobRef }
+# The QuestionCreate and QuestionAccepted schemas: a question to ask, and the running answer with its job.

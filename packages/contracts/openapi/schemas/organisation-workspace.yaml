@@ -1,0 +1,88 @@
+OrganisationWorkspace:
+  type: object
+  description: >-
+    One of the organisation's workspaces as I1 lists it, member or not (0009 · C4). The counts come from
+    one aggregate call of the organisation memberships function, never a fan-out (0010 · I1-Q5, R7); the
+    load only for the caller's own workspaces (0009 · C6). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - id
+    - name
+    - operator_name
+    - region
+    - time_zone
+    - people_count
+    - admin_count
+    - is_member
+    - load
+    - load_unavailable
+    - allowed_actions
+    - withheld_actions
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The workspace's ID.
+      examples: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
+    name:
+      type: string
+      minLength: 1
+      description: The workspace's name (B3).
+      examples: [North region]
+    operator_name:
+      type: string
+      minLength: 1
+      description: The operator's name, the Mist line under the name (P74).
+      examples: [Sample Telecom]
+    region:
+      type: string
+      minLength: 1
+      description: The region as typed in B3 (P48).
+      examples: [North]
+    time_zone:
+      type: string
+      minLength: 1
+      description: The workspace's IANA time zone, named in the load Pill's tooltip.
+      examples: [Asia/Riyadh]
+    people_count:
+      type: integer
+      minimum: 0
+      description: Current memberships, in people (0009 · C5).
+      examples: [3]
+    admin_count:
+      type: integer
+      minimum: 0
+      description: Current workspace admins, in people; 0 shows "No workspace admin".
+      examples: [1]
+    is_member:
+      type: boolean
+      description: Whether the caller holds a current role in it; false shows "Not a member".
+      examples: [true]
+    load:
+      description: The latest load; null when `load_unavailable` says why.
+      oneOf:
+        - $ref: ./workspace-load-brief.yaml#/WorkspaceLoadBrief
+        - type: "null"
+    load_unavailable:
+      type: [string, "null"]
+      enum: [not_member, error, null]
+      description: >-
+        Why `load` is null: the caller is not a member, so its data stays hidden (0009 · C4), or it could
+        not be read (the partial banner); null when `load` is set.
+      examples: [not_member]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: >-
+        `assign_me_admin` when the caller may make themselves its admin, over `members.manage` (org);
+        absent when they already are (0010 · I1-Q4).
+      items:
+        type: string
+        enum: [assign_me_admin]
+      examples:
+        - [assign_me_admin]
+    withheld_actions:
+      type: array
+      description: '`assign_me_admin` without `members.manage` (org), with its reason and roles.'
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The OrganisationWorkspace schema: a workspace of the organisation with its counts, load and actions, for I1.

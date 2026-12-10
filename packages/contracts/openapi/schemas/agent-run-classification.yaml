@@ -1,0 +1,72 @@
+AgentRunClassification:
+  type: object
+  description: >-
+    The type the run gave the email, its confidence and the floor below which it asks the sender one
+    question (PLAN · Step by step; the floor from agent.setting.confidence_floor, 07b §1). Inferred.
+  x-cellscribe-label: inferred
+  required: [email_type, confidence, floor_pct]
+  properties:
+    email_type: { $ref: ./email-type.yaml#/EmailType }
+    confidence:
+      description: The classifier's confidence; null until classified.
+      oneOf:
+        - $ref: ./type-confidence.yaml#/TypeConfidence
+        - type: "null"
+    floor_pct:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: The workspace's confidence floor, in per cent; J10's spec sets the default.
+      examples: [70]
+AgentRunFields:
+  type: object
+  description: >-
+    The typed fields the run extracted and matched to the network (PLAN · Step by step, 4). A field the
+    email does not name is null, or an empty list, shown as "None named". Inferred.
+  x-cellscribe-label: inferred
+  required: [cells, dates, kpis, places]
+  properties:
+    cells:
+      description: The cells named, as a label and a count.
+      oneOf:
+        - type: object
+          required: [label, count]
+          properties:
+            label:
+              type: string
+              minLength: 1
+              description: The cells as named, display text.
+              examples: [All 956 cells]
+            count:
+              type: integer
+              minimum: 0
+              description: How many cells matched, in cells.
+              examples: [956]
+        - type: "null"
+    dates:
+      description: The days or period named.
+      oneOf:
+        - type: object
+          required: [label]
+          properties:
+            label:
+              type: string
+              minLength: 1
+              description: The period, display text.
+              examples: [17 Nov 2026]
+        - type: "null"
+    kpis:
+      type: array
+      description: The KPIs named, display text each.
+      items:
+        type: string
+        minLength: 1
+        examples: [Every KPI in the files]
+    places:
+      type: array
+      description: The places named, display text each.
+      items:
+        type: string
+        minLength: 1
+        examples: [North region]
+# The AgentRunClassification and AgentRunFields schemas: an email run's type, confidence and extracted fields.

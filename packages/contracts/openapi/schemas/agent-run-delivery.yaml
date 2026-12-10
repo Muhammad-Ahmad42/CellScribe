@@ -1,0 +1,24 @@
+AgentRunDelivery:
+  description: >-
+    What the run sends and how it stands: F5's delivery with what is sent, a reply, one clarifying question
+    or nothing, and its To and Cc (delivery.outbound has no endpoint, 04 §9.3; F3 §6). Inferred.
+  x-cellscribe-label: inferred
+  allOf:
+    - $ref: ./reply-delivery.yaml#/ReplyDelivery
+    - type: object
+      required: [kind, to, cc]
+      properties:
+        kind:
+          type: string
+          enum: [reply, question, none]
+          description: A reply (M6), one clarifying question (M7), or nothing, as when handed to a person.
+          examples: [reply]
+        to:
+          type: array
+          description: The To line; empty when nothing is sent.
+          items: { $ref: ./reply-recipients.yaml#/ReplyRecipient }
+        cc:
+          type: array
+          description: The Cc line; empty when none.
+          items: { $ref: ./reply-recipients.yaml#/ReplyRecipient }
+# The AgentRunDelivery schema: what an email run sends, to whom, and how its sending stands.

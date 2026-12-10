@@ -1,0 +1,46 @@
+InvoicePage:
+  type: object
+  description: One page of the organisation's invoices, newest first, 50 a page (J18 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor]
+  properties:
+    data:
+      type: array
+      description: The invoices on this page.
+      items: { $ref: '#/Invoice' }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJpc3N1ZWQiOiIyMDI2LTA5LTAxIn0]
+Invoice:
+  type: object
+  description: One invoice; its file is the provider's PDF (J18-Q5).
+  required: [id, number, issued_at, amount, currency]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The invoice's ID.
+      examples: [019a9aa0-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    number:
+      type: string
+      minLength: 1
+      description: The invoice number, as issued.
+      examples: [INV-2026-011]
+    issued_at:
+      type: string
+      format: date-time
+      description: When it was issued, RFC 3339 in UTC.
+      examples: ["2026-11-01T00:00:00Z"]
+    amount:
+      type: number
+      minimum: 0
+      description: The total, in `currency`, two decimals.
+      examples: [478.0]
+    currency:
+      type: string
+      pattern: '^[A-Z]{3}$'
+      description: ISO 4217.
+      examples: [USD]
+# The InvoicePage schema: J18's page of invoices with their number, date and amount.

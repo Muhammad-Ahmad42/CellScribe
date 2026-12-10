@@ -1,0 +1,141 @@
+{
+  "checklist": {
+    "title": "Setup checklist",
+    "progress": {
+      "one": "{workspace} · {done} of {total} step done",
+      "other": "{workspace} · {done} of {total} steps done"
+    },
+    "loading": "Loading the checklist",
+    "finish": "Finish setup",
+    "finishHeld": "Finish the required steps first",
+    "readyLead": "{workspace} is ready.",
+    "ready": "Start with the required steps.",
+    "errorTitle": "Couldn't load the checklist",
+    "partialLead": "Some steps couldn't be checked.",
+    "partial": "They show a dash; the rest is current.",
+    "conflict": "This checklist changed since you opened it. It now shows the latest state.",
+    "list": "Setup steps",
+    "required": "Step {n} · Required",
+    "optional": "Step {n} · Optional",
+    "state": "State",
+    "dash": "—",
+    "states": {
+      "done": "Done",
+      "to_do": "To do",
+      "waiting": "Waiting",
+      "skipped": "Skipped"
+    },
+    "doneAt": "{date} · {time}",
+    "waitingFor": "Needs a first file",
+    "skippedBy": "Skipped by {name} on {date}",
+    "unknown": "Couldn't check this step",
+    "start": "Start",
+    "resume": "Resume",
+    "open": "Open",
+    "skip": "Skip",
+    "undoSkip": "Undo skip",
+    "waitingHeld": "Upload a first file first",
+    "rolePlural": "{role}s",
+    "stepHeld": "{roles} can do this step",
+    "steps": {
+      "connect_data": {
+        "title": "Connect data",
+        "line": "Send the daily OSS reports to the workspace mailbox, then test it."
+      },
+      "first_file": {
+        "title": "Upload a first file",
+        "line": "Upload a recent KPI export and map its columns to the KPI model."
+      },
+      "data_health": {
+        "title": "Check data health",
+        "line": "See what the file holds: missing values, outages and missing cell-days."
+      },
+      "schedule": {
+        "title": "Set the schedule",
+        "line": "Choose when the daily report goes out and who receives it."
+      },
+      "action_library": {
+        "title": "Review the action library",
+        "line": "Check the actions suggested for each cause, with your senior engineer."
+      },
+      "invite_team": {
+        "title": "Invite the team",
+        "line": "Invite the people who will review notes, approve replies and read reports."
+      },
+      "sites_and_cells": {
+        "title": "Import sites and cells",
+        "line": "Import each cell with its site, cluster, region, coordinates and band."
+      }
+    }
+  },
+  "toasts": {
+    "skipped": "Step skipped · {step}",
+    "undo": "Undo",
+    "restored": "Step back on the checklist · {step}",
+    "skipFailed": "Couldn't skip the step",
+    "undoFailed": "Couldn't undo the skip",
+    "retry": "Retry",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+    "copied": "Address copied",
+    "copyFailed": "Couldn't copy. Select the address and copy it."
+  },
+  "mailbox": {
+    "title": "Workspace mailbox",
+    "line": "CellScribe reads the reports sent here.",
+    "copy": "Copy the address",
+    "timeZone": "Time zone",
+    "zone": "{zone} · {offset}",
+    "zoneLine": "Local days and report times follow this zone.",
+    "allowlistLead": "Allowlist.",
+    "allowlist": "Mail from senders not on the allowlist is held in quarantine.",
+    "openSettings": "Open email agent settings",
+    "errorTitle": "Couldn't load the mailbox",
+    "needsRoles": "Needs the {roles} role."
+  },
+  "complete": {
+    "title": "Setup complete",
+    "crumbs": "Breadcrumb",
+    "meta": "Here is what now runs in {workspace}. Times are in {zone}.",
+    "loading": "Loading what's running",
+    "home": "Go to Home",
+    "back": "Back to the checklist",
+    "optionalLead": {
+      "one": "{count} optional step is open.",
+      "other": "{count} optional steps are open."
+    },
+    "optional": {
+      "one": "You can finish it from the checklist at any time.",
+      "other": "You can finish them from the checklist at any time."
+    },
+    "errorTitle": "Couldn't load what's running",
+    "missing": "Couldn't read this part. Try again in a moment.",
+    "dash": "—",
+    "mailbox": "Mailbox",
+    "connected": "Connected",
+    "disconnected": "Disconnected",
+    "lastEmail": "Last email {date} · {time}",
+    "noEmail": "No email yet",
+    "disconnectedAt": "Disconnected at {time}. A workspace admin must reconnect it.",
+    "disconnectedTime": "{date} · {time}",
+    "openSources": "Open data sources",
+    "schedule": "Schedule",
+    "scheduleLine": "{cadence} · to {list}",
+    "daily": "Every day at {time}",
+    "weekly": "Every {weekday} at {time}",
+    "monthly": "On day {day} of each month at {time}",
+    "xlsx": "Excel",
+    "pdf": "PDF",
+    "formatPair": "{first} and {second}",
+    "more": "and {count} more",
+    "noSchedule": "No schedule yet",
+    "openSchedules": "Open schedules",
+    "firstReport": "First report",
+    "firstReportAt": "{weekday} {date} · {time}",
+    "firstReportLine": "Goes out once that day's KPI file arrives.",
+    "zoneHidden": " {zone} time",
+    "needsRoles": "Needs the {roles} role.",
+    "notFinishedTitle": "Setup isn't finished",
+    "notFinished": "Some required steps are still open.",
+    "openChecklist": "Open the checklist"
+  }
+}

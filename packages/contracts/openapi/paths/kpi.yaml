@@ -1,0 +1,66 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: slot
+    in: path
+    required: true
+    description: The KPI's slot in the workspace's catalogue.
+    schema:
+      type: integer
+      minimum: 1
+    example: 1
+patch:
+  operationId: updateKpiSetting
+  summary: Change one KPI's limits or formula
+  description: >-
+    Inferred (DID · Endpoints `PATCH /kpis/{slot}`; J6 §7; J8 §7): one request per changed KPI, each with its
+    own If-Match. Needs `kpis.manage`. A formula change makes a new definition from the next load, and one
+    job recomputes that KPI's rollups and baselines from stored inputs; finished runs, issues, notes and sent
+    reports never change (0010 · J8-Q7). Writes the audit event `kpi.updated` with the old and new values
+    (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [catalogue]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/kpi-setting-update.yaml#/KpiSettingUpdate
+        example:
+          target: 98
+          alarm_at: 96
+  responses:
+    "200":
+      description: The KPI after the change.
+      headers:
+        ETag:
+          description: The KPI's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"3"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/kpi-setting-page.yaml#/KpiSetting
+          example:
+            slot: 1
+            code: pscell_change_sr
+            name: PSCell change success
+            unit: "%"
+            better: higher
+            agg: ratio
+            weight_slot: null
+            has_counters: true
+            target: 98
+            alarm_at: 96
+            version: 3
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The KPI path: change one KPI's target, alarm level or formula parts with If-Match.

@@ -1,0 +1,39 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listMembers
+  summary: List the workspace's people who hold a role (V1)
+  description: >-
+    The source's `GET /members` (DID · Endpoints) with a `role` filter, inferred (J16 §6; K13 §6): the field
+    engineers, by name, for J16's Owner select and K13's engineer choices. Needs `members.read` (0010 · G11).
+    Flag `field`.
+  tags: [field]
+  parameters:
+    - name: role
+      in: query
+      required: true
+      description: The role whose holders are listed; only `field_engineer` in V1.
+      schema:
+        type: string
+        enum: [field_engineer]
+      example: field_engineer
+  responses:
+    "200":
+      description: The people, by name.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/device.yaml#/MemberList
+          example:
+            data:
+              - { id: 019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01, name: Hamza Qureshi }
+              - { id: 019a6e92-4d5e-7f6a-9b7c-8d9e0f1a2b02, name: Omar Example }
+              - { id: 019a6e93-5e6f-7a7b-8c8d-9e0f1a2b3c03, name: Sara Example }
+            truncated: false
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The members path: the workspace's field engineers, for J16's owner and K13's engineer choices (V1).

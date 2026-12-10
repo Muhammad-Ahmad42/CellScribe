@@ -1,0 +1,55 @@
+AuditKind:
+  type: string
+  description: >-
+    Which of J14's seven kinds an event is; the API maps each `action` to one (P83): input files, steps and
+    tool calls, rules and models, prompts and outputs, approvals, admin actions, support access.
+  enum: [input_file, step, rules_and_models, prompt_and_output, approval, admin, support]
+  examples: [approval]
+AuditActor:
+  type: object
+  description: >-
+    Who or what caused an event, resolved from the raw actor (DID · Audit chain): a member's name, the email
+    agent's run, CellScribe for `system`, or a support person tagged as CellScribe support (0010 · J14-Q5).
+    Inferred.
+  x-cellscribe-label: inferred
+  required: [kind, id, label, team_label]
+  properties:
+    kind:
+      type: string
+      enum: [person, agent, system, support]
+      description: The actor's kind, J14's sub-line under the name.
+      examples: [person]
+    id:
+      type: [string, "null"]
+      format: uuid
+      description: The user's ID, or the agent run's ID; null for `system`. "Show only" sends it as `actor`.
+      examples: [019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60]
+    label:
+      type: string
+      minLength: 1
+      description: The name shown, display text, such as "Muhammad Aziz", "Email agent" or "CellScribe".
+      examples: [Muhammad Aziz]
+    team_label:
+      type: [string, "null"]
+      minLength: 1
+      description: For support, the team, "Support · CellScribe support"; null otherwise.
+      examples: [null]
+AuditTarget:
+  type: object
+  description: >-
+    What an event is about, resolved by the API from the raw target, as F4's `target`: its label, and the
+    page that shows it, or null when it has none. Inferred.
+  x-cellscribe-label: inferred
+  required: [label, nav]
+  properties:
+    label:
+      type: string
+      minLength: 1
+      description: The target's label, display text.
+      examples: [NR_0412_2]
+    nav:
+      description: The page to open; null when the target has no page, shown as plain text.
+      oneOf:
+        - $ref: ./notification-target.yaml#/NotificationTarget
+        - type: "null"
+# The AuditKind, AuditActor and AuditTarget schemas: an audit event's kind, who caused it and what it is about.

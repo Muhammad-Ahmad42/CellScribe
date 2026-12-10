@@ -1,0 +1,214 @@
+{
+  "eyebrow": "CellScribe · Design foundation · Phase 2",
+  "title": "Tables",
+  "lead": "Right-aligned figures, one sorted column, and a dash with its reason when a value is missing.",
+  "worklist": {
+    "title": "Worklist table",
+    "toolbar": {
+      "find": "Find a cell",
+      "severity": "Severity: Critical, Major",
+      "removeSeverity": "Remove the severity filter",
+      "addFilter": "Add filter",
+      "rowHeight": "Row height",
+      "comfortable": "Comfortable",
+      "compact": "Compact",
+      "download": "Download as Excel"
+    },
+    "caption": "Issues ranked by users or attempts affected",
+    "head": {
+      "selectAll": "Select all issues",
+      "cell": "Cell",
+      "kpi": "KPI",
+      "now": "Now vs normal",
+      "trend": "14 days",
+      "cause": "Likely cause",
+      "impact": "Impact",
+      "severity": "Severity",
+      "status": "Status"
+    },
+    "severity": {
+      "critical": "Critical",
+      "major": "Major",
+      "minor": "Minor"
+    },
+    "notEnoughData": "Not enough data",
+    "missing": "—",
+    "missingReason": "/0 in the source",
+    "missingTitle": "/0 in the source file",
+    "rows": {
+      "episode": {
+        "cell": "Episode",
+        "detail": "214 cells · 3 days",
+        "expand": "Show the 214 cells",
+        "select": "Select the episode",
+        "kpi": "PSCell change success",
+        "now": "51.5% <muted>vs 74.5%</muted>",
+        "cause": "Transport",
+        "level": "High · 82%",
+        "impact": "18,400 <muted>attempts</muted>",
+        "status": "New"
+      },
+      "nr0412": {
+        "cell": "NR_0412_2",
+        "select": "Select NR_0412_2",
+        "kpi": "PSCell change success",
+        "now": "51.5% <muted>vs 74.5%</muted>",
+        "cause": "Transport",
+        "level": "High · 82%",
+        "impact": "2,140 <muted>attempts</muted>",
+        "status": "Assigned · you"
+      },
+      "nr0388": {
+        "cell": "NR_0388_1",
+        "select": "Select NR_0388_1",
+        "kpi": "RRC setup success",
+        "now": "96.1% <muted>vs 99.2%</muted>",
+        "cause": "Interference",
+        "level": "Medium · 58%",
+        "impact": "1,320 <muted>attempts</muted>",
+        "status": "New"
+      },
+      "nr0291": {
+        "cell": "NR_0291_3",
+        "select": "Select NR_0291_3",
+        "kpi": "Downlink throughput",
+        "now": "38 Mbps <muted>vs 61</muted>",
+        "cause": "Capacity",
+        "level": "Medium · 64%",
+        "impact": "410 <muted>users</muted>",
+        "status": "Watching"
+      },
+      "nr0107": {
+        "cell": "NR_0107_2",
+        "select": "Select NR_0107_2",
+        "kpi": "Call drop rate",
+        "now": "1.9% <muted>vs 0.6%</muted>",
+        "impact": "220 <muted>calls</muted>",
+        "status": "New"
+      },
+      "nr0614": {
+        "cell": "NR_0614_3",
+        "select": "Select NR_0614_3",
+        "kpi": "Handover success",
+        "now": "97.8% <muted>vs 98.9%</muted>",
+        "cause": "Mobility",
+        "level": "Low · 34%",
+        "impact": "95 <muted>attempts</muted>",
+        "status": "New"
+      },
+      "nr0533": {
+        "cell": "NR_0533_1",
+        "select": "Select NR_0533_1",
+        "kpi": "Availability",
+        "status": "New"
+      }
+    },
+    "footer": {
+      "range": "1–25 of 312 issues · ranked by users or attempts affected",
+      "previous": "Previous page",
+      "page": "Page 1 of 13",
+      "next": "Next page"
+    },
+    "bulk": {
+      "label": "Bulk actions",
+      "count": "2 selected",
+      "assign": "Assign",
+      "watch": "Watch",
+      "report": "Add to report",
+      "clear": "Clear the selection"
+    }
+  },
+  "rules": {
+    "title": "Cell rules",
+    "figures": {
+      "rule": "Figures right-aligned, against their normal",
+      "example": "51.5% <quiet>vs 74.5%</quiet>"
+    },
+    "missing": {
+      "rule": "Missing is a dash; the reason shows on hover",
+      "example": "—"
+    },
+    "confidence": {
+      "rule": "Confidence: a word, its percentage and a meter",
+      "example": "Medium · 58%"
+    },
+    "trend": {
+      "rule": "Trend: 14 days in Mint on the normal band",
+      "label": "14 days, falling at the end"
+    },
+    "episode": {
+      "rule": "A network-wide drop folds into one episode row",
+      "example": "Episode <quiet>· 214 cells</quiet>"
+    }
+  },
+  "compact": {
+    "title": "Compact rows",
+    "caption": "Sent replies",
+    "head": {
+      "sent": "Sent",
+      "to": "To",
+      "type": "Type",
+      "by": "Released by"
+    },
+    "rows": {
+      "first": {
+        "sent": "06:41",
+        "to": "Optimisation team",
+        "type": "Daily report",
+        "by": "Rule · internal"
+      },
+      "second": {
+        "sent": "07:02",
+        "to": "NOC shift lead",
+        "type": "Analysis reply",
+        "by": "Rule · internal"
+      },
+      "third": {
+        "sent": "08:15",
+        "to": "Regulator desk",
+        "type": "Compliance pack",
+        "by": "Manager"
+      },
+      "fourth": {
+        "sent": "09:30",
+        "to": "Customer",
+        "type": "Complaint reply",
+        "by": "Care lead"
+      },
+      "fifth": {
+        "sent": "10:04",
+        "to": "Field team",
+        "type": "Change reply",
+        "by": "Reviewer"
+      },
+      "sixth": {
+        "sent": "10:47",
+        "to": "Optimisation team",
+        "type": "Analysis reply",
+        "by": "Rule · internal"
+      }
+    },
+    "note": "32 px rows for long logs: sent replies, the audit log, emails."
+  },
+  "phone": {
+    "title": "On a phone",
+    "cards": {
+      "nr0412": {
+        "cell": "NR_0412_2",
+        "severity": "Critical",
+        "kpi": "PSCell change success",
+        "now": "51.5% <quiet>vs 74.5%</quiet>",
+        "cause": "Transport",
+        "level": "High · 82%"
+      },
+      "nr0388": {
+        "cell": "NR_0388_1",
+        "severity": "Major",
+        "kpi": "RRC setup success",
+        "now": "96.1% <quiet>vs 99.2%</quiet>",
+        "cause": "Interference",
+        "level": "Medium · 58%"
+      }
+    }
+  }
+}

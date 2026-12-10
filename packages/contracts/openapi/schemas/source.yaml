@@ -1,0 +1,130 @@
+Source:
+  type: object
+  description: >-
+    One place KPI files come from, a J7 card and a J8 tab: the hosted mailbox or uploads in the MVP
+    (intake.source with `mailbox_id`; 0010 · J7-Q5). The state is computed by the API. Never a credential.
+    Inferred.
+  x-cellscribe-label: inferred
+  required: [id, kind, name, state, paused_at, paused_by, usual_arrival, last_file, last_test, mailbox, version,
+    allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The source's ID, J8's `?source=`.
+      examples: [019a6f31-3c4d-7e5f-8a6b-7c8d9e0f1a23]
+    kind:
+      type: string
+      enum: [mailbox, upload]
+      description: The watched mailbox or uploads in CellScribe; SFTP and pulls come later (J7-Q8).
+      examples: [mailbox]
+    name:
+      type: string
+      minLength: 1
+      description: The source's name, display text, J8's tab label.
+      examples: [Watched mailbox]
+    state:
+      type: string
+      enum: [receiving, ready, waiting, late, paused, failing, disconnected]
+      description: >-
+        The pill: the mailbox receives, is waiting for a first file, is late (30 minutes past its usual
+        arrival, 0010 · E4-Q3), is paused, its last file failed, or it is disconnected; uploads are ready,
+        waiting or failing (J7 §6).
+      examples: [receiving]
+    paused_at:
+      type: [string, "null"]
+      format: date-time
+      description: When an admin paused it, RFC 3339 in UTC; null when not paused. Uploads have no pause (P78).
+      examples: [null]
+    paused_by:
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+      description: Who paused it; null when not paused.
+    usual_arrival:
+      type: [string, "null"]
+      pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$'
+      description: When the daily file usually arrives, HH:MM in the workspace's zone; null means no late alert (P78).
+      examples: ["06:00"]
+    last_file:
+      oneOf:
+        - $ref: '#/SourceLastFile'
+        - type: "null"
+      description: The newest file from this source; null for "No file yet".
+    last_test:
+      oneOf:
+        - $ref: ./source-test.yaml#/SourceTest
+        - type: "null"
+      description: The saved map's last test on this source (0010 · J7-Q6); null for "Not tested yet".
+    mailbox:
+      oneOf:
+        - $ref: ./mailbox.yaml#/Mailbox
+        - type: "null"
+      description: For a mailbox source, its address and state; null for uploads.
+    version:
+      type: integer
+      minimum: 1
+      description: The source's version, sent as the strong ETag and checked by If-Match on PATCH.
+      examples: [3]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`test`, `pause`, `resume` and `set_usual_arrival` over `sources.manage`, as the state allows.'
+      items:
+        type: string
+        enum: [test, pause, resume, set_usual_arrival]
+      examples:
+        - [test, pause, set_usual_arrival]
+    withheld_actions:
+      type: array
+      description: >-
+        The same actions withheld with their reason, such as `test` with "Send a first report to the address,
+        then test it" or `missing_capability` with its roles.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+SourceLastFile:
+  type: object
+  description: The newest file from a source, "KPI_NR_17Nov.xlsx · loaded · data health 92 of 100" (J7 §6). Inferred.
+  required: [file_id, name, received_at, uploaded_by, load_id, state, health_score, reason]
+  properties:
+    file_id:
+      type: string
+      format: uuid
+      description: The file's ID.
+      examples: [019a8c38-4e65-7f76-8087-c1d2e3f4a5b6]
+    name:
+      type: string
+      minLength: 1
+      description: The file's name.
+      examples: [KPI_NR_17Nov.xlsx]
+    received_at:
+      type: string
+      format: date-time
+      description: When it arrived, RFC 3339 in UTC.
+      examples: ["2026-11-18T03:12:00Z"]
+    uploaded_by:
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+      description: Who uploaded it, for uploads; null for mail.
+    load_id:
+      type: [string, "null"]
+      format: uuid
+      description: Its load, which E4 opens; null when none was made.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    state:
+      type: string
+      enum: [checking, loaded, partial, failed]
+      description: Whether it is being checked, loaded, loaded with gaps, or could not be read.
+      examples: [loaded]
+    health_score:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 100
+      description: Its data health, in points of 100; null before scoring or when it failed.
+      examples: [92]
+    reason:
+      type: [string, "null"]
+      minLength: 1
+      description: Why it failed, display text; null otherwise.
+      examples: [null]
+# The Source and SourceLastFile schemas: a KPI file source with its state, last file, last test and actions.

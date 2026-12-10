@@ -1,0 +1,84 @@
+{
+  "title": "Single sign-on",
+  "line": "Let people sign in with their company account, and map directory groups to roles.",
+  "test": "Test sign-in",
+  "save": "Save changes",
+  "saving": "Saving single sign-on",
+  "loading": "Loading single sign-on",
+  "errorTitle": "Couldn't load single sign-on",
+  "unsaved": "You have unsaved changes.",
+  "connection": {
+    "title": "Company sign-in",
+    "enabled": "Turn on company sign-in",
+    "protocol": "Protocol",
+    "issuer": "Issuer address",
+    "metadata": "Metadata address",
+    "clientId": "Client ID",
+    "secret": "Client secret",
+    "secretSaved": "Secret saved",
+    "secretKept": "The secret is kept safe. It is never shown again.",
+    "replace": "Replace",
+    "redirect": "Redirect address",
+    "redirectHelp": "Allow this address in your directory.",
+    "copy": "Copy the redirect address",
+    "domains": "Email domains",
+    "domainsHelp": "People with these domains see the company sign-in on the sign-in page.",
+    "domainsList": "Domains to sign in",
+    "domainsPlaceholder": "company.com, other.com"
+  },
+  "mapping": {
+    "title": "Group mapping",
+    "line": "People in a directory group get the role you choose.",
+    "caption": "Directory groups and their roles",
+    "group": "Directory group",
+    "role": "Role",
+    "workspace": "Workspace",
+    "actions": "Actions",
+    "rolePlaceholder": "Choose a role",
+    "workspacePlaceholder": "Choose a workspace",
+    "add": "Add a mapping",
+    "remove": "Remove the mapping for {group}",
+    "removeEmpty": "Remove the empty mapping",
+    "removed": "Mapping removed",
+    "groupFor": "Directory group, row {row}",
+    "roleFor": "Role for {group}",
+    "workspaceFor": "Workspace for {group}",
+    "emptyTitle": "No mappings yet",
+    "emptyLine": "Add the groups from your directory and the role each one gets."
+  },
+  "lastTest": {
+    "none": "Not tested yet",
+    "passed": "Last test passed · {date} · {time} ({zone})",
+    "failed": "Last test failed · {date} · {time} ({zone})"
+  },
+  "banners": {
+    "testing": "Testing the connection…",
+    "passed": "Test passed. The directory answered and returned {count} groups.",
+    "passedNoGroups": "Test passed. The directory answered.",
+    "failed": "Test failed. {reason}",
+    "notTested": "Test these settings before you turn company sign-in on.",
+    "changed": "Someone else changed these settings. Reload to see them."
+  },
+  "fresh": {
+    "mfaLead": "Confirm it's you first.",
+    "mfa": "Changing company sign-in needs a two-step check from the last 10 minutes.",
+    "verify": "Verify again"
+  },
+  "toasts": {
+    "saved": "Single sign-on saved",
+    "saveFailed": "Couldn't save single sign-on",
+    "retry": "Retry",
+    "copied": "Redirect address copied",
+    "copyFailed": "Couldn't copy. Select the address and copy it."
+  },
+  "problems": {
+    "providerUrl": "Enter a full address, like https://login.company.com.",
+    "clientId": "Enter the client ID.",
+    "clientSecret": "Enter the client secret.",
+    "domain": "Enter a domain, like company.com.",
+    "group": "Enter the group's name.",
+    "role": "Choose a role.",
+    "workspace": "Choose a workspace.",
+    "duplicate": "This group is already mapped."
+  }
+}

@@ -1,0 +1,18 @@
+Band:
+  type: object
+  description: >-
+    A cell's normal range for one KPI: the 10th to the 90th percentile of its baseline window, in the KPI's
+    unit (02 · N6 (a); 04 §7.10).
+  required:
+    - low
+    - high
+  properties:
+    low:
+      type: number
+      description: The bottom of the normal range, in the KPI's unit.
+      examples: [71.8]
+    high:
+      type: number
+      description: The top of the normal range, in the KPI's unit.
+      examples: [77.2]
+# The Band schema: the low and high ends of a cell's normal range.

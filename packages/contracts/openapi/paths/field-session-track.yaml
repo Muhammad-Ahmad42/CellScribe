@@ -1,0 +1,32 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-admin-field.yaml#/FieldSession
+get:
+  operationId: getFieldSessionTrack
+  summary: Get a route session's line for the map (V1)
+  description: >-
+    Inferred (K14 §6; 0010 · K13-Q9): simplified on the server to 10 m and at most 2,000 points. A session
+    at points has no route and answers 404. Needs `field_sessions.read`, with K14's read's rules.
+  x-cellscribe-label: inferred
+  tags: [field]
+  responses:
+    "200":
+      description: The route's line.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/session-sample-page.yaml#/SessionTrack
+          example:
+            session_id: 019a9a70-1a2b-7c3d-8e4f-5a6b7c8d9e01
+            distance_m: 3400
+            sample_count: 612
+            line:
+              type: LineString
+              coordinates: [[46.6751, 24.7104], [46.6789, 24.7121], [46.6830, 24.7140]]
+            times: ["2026-11-17T07:05:00Z", "2026-11-17T07:12:00Z", "2026-11-17T07:41:00Z"]
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The field session track path: a route's simplified line with its times, for K14's map (V1).

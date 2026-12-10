@@ -1,0 +1,52 @@
+ColumnMapUpdate:
+  type: object
+  description: >-
+    A new version of a source's column map (J8 §7): every column with its target. The API applies J8's rules
+    and answers 422 with a pointer per row, such as `/columns/4/target` (P78). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [columns]
+  properties:
+    columns:
+      type: array
+      minItems: 1
+      maxItems: 500
+      description: Each column and its target.
+      items:
+        $ref: '#/ColumnAssignment'
+ColumnAssignment:
+  type: object
+  description: One column and what it maps to, as J8 sends it.
+  additionalProperties: false
+  required: [header, target]
+  properties:
+    header:
+      type: string
+      minLength: 1
+      maxLength: 200
+      description: The header as the file spells it.
+      examples: [PSCell Change Successes]
+    target:
+      oneOf:
+        - $ref: '#/ColumnTarget'
+        - type: "null"
+      description: What it maps to; null leaves it not mapped.
+ColumnTarget:
+  type: object
+  description: >-
+    A column's target in the KPI model (04b · kpi.column_map): the cell name, the date, a KPI's value,
+    numerator or denominator, or ignored. `slot` names the KPI and is null for the other three.
+  additionalProperties: false
+  required: [kind, slot]
+  properties:
+    kind:
+      type: string
+      enum: [cell, date, kpi_value, kpi_numerator, kpi_denominator, ignored]
+      description: What the column holds.
+      examples: [kpi_numerator]
+    slot:
+      type: [integer, "null"]
+      minimum: 1
+      description: The KPI's slot for the three KPI kinds; null otherwise.
+      examples: [1]
+# The ColumnMapUpdate, ColumnAssignment and ColumnTarget schemas: a new column map version, column by column.

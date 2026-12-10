@@ -1,0 +1,11 @@
+OrganisationKind:
+  type: string
+  description: >-
+    The organisation's type, which B2 records (`kind` in core.organisation, 07b §2): an operator that runs
+    its own network, or a managed service provider that runs networks for operators.
+  enum:
+    - operator
+    - msp
+  examples:
+    - operator
+# The OrganisationKind enum: an operator or a managed service provider.

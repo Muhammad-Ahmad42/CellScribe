@@ -1,0 +1,48 @@
+DuplicateFileProblem:
+  description: >-
+    The 409 of POST /files for a file CellScribe already has: a file is known by its SHA-256, not its name
+    (ARCH · When things go wrong). `existing` names the earlier file and its load, for "Already loaded on
+    {date} at {time}, so it was refused" and "Check data health" (E3 §6, §8). Inferred.
+  x-cellscribe-label: inferred
+  allOf:
+    - $ref: ./problem.yaml#/Problem
+    - type: object
+      required:
+        - existing
+      properties:
+        type:
+          type: string
+          const: /problems/duplicate-file
+          description: The problem type of a refused duplicate.
+          examples: [/problems/duplicate-file]
+        title:
+          type: string
+          minLength: 1
+          description: A short summary of the problem type.
+          examples: [Already loaded]
+        existing:
+          type: object
+          description: The file already received with the same content.
+          required: [file_id, name, loaded_at, load_id]
+          properties:
+            file_id:
+              type: string
+              format: uuid
+              description: The earlier file's ID.
+              examples: [019a8778-2a3b-7c4d-8e5f-6a7b8c9d0e1f]
+            name:
+              type: string
+              minLength: 1
+              description: The earlier file's name as it arrived.
+              examples: [KPI_NR_16Nov.xlsx]
+            loaded_at:
+              type: string
+              format: date-time
+              description: When the earlier file was loaded, RFC 3339 in UTC.
+              examples: ["2026-11-17T03:12:00Z"]
+            load_id:
+              type: [string, "null"]
+              format: uuid
+              description: The earlier file's load, which E4 opens; null when it never loaded.
+              examples: [019a8779-3b4c-7d5e-9f60-7b8c9d0e1f2a]
+# The DuplicateFileProblem schema: problem details for a refused duplicate, naming the earlier file and load.

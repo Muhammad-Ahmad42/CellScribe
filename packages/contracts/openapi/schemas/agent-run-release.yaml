@@ -1,0 +1,42 @@
+AgentRunRelease:
+  type: object
+  description: >-
+    How the run's reply is released: the type's rule and, when it needs one, the approval with what the
+    caller may do on it (07 §11; 07b · workflow.approval; F3 §6). Labels are display text (0010 · E7-Q2).
+    Inferred.
+  x-cellscribe-label: inferred
+  required: [rule_label, approval]
+  properties:
+    rule_label:
+      type: string
+      minLength: 1
+      description: The release rule that applies, the banner's lead-in.
+      examples: ["Routine internal reply: sent on its own"]
+    approval:
+      description: The approval the reply waits on or was decided by; null when none is needed.
+      oneOf:
+        - $ref: '#/AgentRunApproval'
+        - type: "null"
+AgentRunApproval:
+  description: >-
+    F5's approval with the caller's actions on it. The API withholds `approve` while a figure is held
+    (P61), and while an external reply waits, approving goes through O6 (V1).
+  allOf:
+    - $ref: ./reply-approval.yaml#/ReplyApproval
+    - type: object
+      required: [allowed_actions, withheld_actions]
+      properties:
+        allowed_actions:
+          type: array
+          uniqueItems: true
+          description: What the caller may do on the approval now.
+          items:
+            type: string
+            enum: [approve, reject]
+          examples:
+            - [approve, reject]
+        withheld_actions:
+          type: array
+          description: Each action offered but not allowed, with its reason, such as "This reply waits for Care lead."
+          items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The AgentRunRelease and AgentRunApproval schemas: a run's release rule and its approval with the caller's actions.

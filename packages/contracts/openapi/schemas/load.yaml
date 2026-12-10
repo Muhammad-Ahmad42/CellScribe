@@ -1,0 +1,113 @@
+Load:
+  type: object
+  description: >-
+    One load as E4 reads it, the source's "load status with rejected rows" (DID · Endpoints `GET /loads/{id}`):
+    the load's days with every current file for them, their data health, figures, files, the first page of
+    rejected rows and the days' run (E4 §6; 0010 · E4-Q2). E4 names the score `score`. The shape is inferred.
+  x-cellscribe-label: inferred
+  required: [id, state, superseded_by, period, health_score, health_missing, health_threshold, cells, figures,
+    partial, files, rejects, run, allowed_actions, withheld_actions, checked_at]
+  properties:
+    checked_at:
+      type: string
+      format: date-time
+      description: When the server read this answer, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:40:00Z"]
+    id:
+      type: string
+      format: uuid
+      description: The load's ID, the `loadId` of E4's address.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    state:
+      type: string
+      enum: [checking, loaded, failed, superseded]
+      description: The load's state (DID · Time, loads and corrections); the banners and the title's pill.
+      examples: [loaded]
+    superseded_by:
+      type: [string, "null"]
+      format: uuid
+      description: The load that replaced it, whose file is in `files`; null unless `superseded`.
+      examples: [019a8c62-1d2e-7f30-8a41-b5c6d7e8f902]
+    period:
+      type: object
+      description: The days the load covers, "17 Nov" or "16 to 17 Nov".
+      required: [first_day, last_day]
+      properties:
+        first_day:
+          type: string
+          format: date
+          description: The first day, YYYY-MM-DD in the workspace's zone.
+          examples: ["2026-11-17"]
+        last_day:
+          type: string
+          format: date
+          description: The last day, YYYY-MM-DD in the workspace's zone.
+          examples: ["2026-11-17"]
+    health_score:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 100
+      description: The days' data health over their current files, in points of 100; null with `health_missing`.
+      examples: [92]
+    health_missing:
+      description: Why there is no score, `still_checking` or `file_unreadable`; null with a score.
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    health_threshold:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 100
+      description: The workspace's threshold, in points of 100, for "Below threshold"; null when none is set.
+      examples: [80]
+    cells:
+      type: object
+      description: Cells expected and reported over the days, "944 of 956 cells reported".
+      required: [expected, reported]
+      properties:
+        expected:
+          type: integer
+          minimum: 0
+          description: Cells expected, in cells.
+          examples: [956]
+        reported:
+          type: integer
+          minimum: 0
+          description: Cells that reported, in cells.
+          examples: [944]
+    figures: { $ref: ./load-figures.yaml#/LoadFigures }
+    partial:
+      description: Set when fewer files arrived than expected; E4 names its first count `files_received`.
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+    files:
+      type: array
+      description: The days' current loads, the refused duplicates and the expected files not received (E4-Q3).
+      items: { $ref: ./load-file.yaml#/LoadFile }
+    rejects:
+      description: The first page of rejected rows of the first file that has some; null when none has.
+      oneOf:
+        - $ref: ./reject-page.yaml#/RejectPage
+        - type: "null"
+    run:
+      description: The days' current run, which picks E4's primary; null when none ran.
+      oneOf:
+        - $ref: ./load-run.yaml#/LoadRun
+        - type: "null"
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: >-
+        What the caller may do now: `start` a run on the days, leaving cells out (`analyses.run`), and
+        `replace` a file (`files.upload`).
+      items:
+        type: string
+        enum: [start, replace]
+      examples:
+        - [start, replace]
+    withheld_actions:
+      type: array
+      description: Each of those the caller may not take, with its reason and `required_roles`.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The Load schema: a load's days, data health, figures, files, rejected rows, run and allowed actions, for E4.

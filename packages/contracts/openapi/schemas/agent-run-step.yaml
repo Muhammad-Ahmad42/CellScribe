@@ -1,0 +1,53 @@
+AgentRunStep:
+  type: object
+  description: >-
+    One step of F3's timeline, composed by the API from the message and the run, received and gating
+    included (0009 · C10; F3 §8). `line_params` fill the step's second line in the web's copy. Inferred.
+  x-cellscribe-label: inferred
+  required: [key, state, started_at, finished_at, line_params]
+  properties:
+    key:
+      type: string
+      enum:
+        - received
+        - gating
+        - released
+        - classifying
+        - extracting
+        - planning
+        - running_tools
+        - drafting
+        - checking
+        - releasing
+        - approval
+        - asking
+        - handing_over
+        - sending
+        - closed
+      description: Which step, in the order F3 §8 lists them; a run shows only those it reaches.
+      examples: [classifying]
+    state:
+      type: string
+      enum: [waiting, running, done, failed, not_run, stopped]
+      description: Where it stands; `stopped` follows a rejection or expiry (P65).
+      examples: [done]
+    started_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it started, RFC 3339 in UTC; null while waiting.
+      examples: ["2026-11-18T03:12:20Z"]
+    finished_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it ended, RFC 3339 in UTC; null until it ends.
+      examples: ["2026-11-18T03:12:24Z"]
+    line_params:
+      type: object
+      description: >-
+        The values of the step's line, by name, such as `type`, `word`, `pct`, `count`, `limit`, `matched`,
+        `total`, `name`, `reason`, `attempts` and `trace_id`; names are display text.
+      additionalProperties:
+        type: [string, number]
+      examples:
+        - { type: kpi_report, word: High, pct: 99 }
+# The AgentRunStep schema: one step of an email run's timeline with its line's values.

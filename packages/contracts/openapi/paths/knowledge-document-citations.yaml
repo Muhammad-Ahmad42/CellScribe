@@ -1,0 +1,37 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-v1.yaml#/KnowledgeDocument
+get:
+  operationId: listKnowledgeCitations
+  summary: List the notes that cite a document (V1)
+  description: >-
+    Inferred (D12 §6; D12-Q5): where a document was cited, newest first, each opening D4 with `?note=`.
+    Behind `knowledge_base`; with it off, 404. Needs `knowledge.read`; only notes on issues the caller may
+    read are listed.
+  x-cellscribe-label: inferred
+  tags: [knowledge]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of citations.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/knowledge-citation-page.yaml#/KnowledgeCitationPage
+          example:
+            data:
+              - issue_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+                note_id: 019a8c41-7b22-7c33-8d44-9e55af66b701
+                cell_name: NR_0412_2
+                day: "2026-11-17"
+                excerpt: PSCell change success on NR_0412_2 fell on 17 Nov
+            next_cursor: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The knowledge citations path: the notes that cite one document, for D12's row (V1, inferred).

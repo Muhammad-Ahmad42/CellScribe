@@ -1,0 +1,67 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listWorklist
+  summary: List the day's ranked issues with episodes folded (V1)
+  description: >-
+    Inferred (D2 §6; DID · Endpoints `GET /issues`; D2-Q10): D2's list, where a network-wide drop is one
+    episode row ranked among the issues, with the triage of each row. Its own path, since folding changes the
+    rows' shape that D1 and E6 read from GET /issues (proposed). Behind `web_workspace`; with it off, 404.
+    Needs `issues.read`.
+  x-cellscribe-label: inferred
+  tags: [worklist]
+  parameters:
+    - name: day
+      in: query
+      required: false
+      description: The day, YYYY-MM-DD in the workspace's zone; left out for the latest analysed day.
+      schema: { type: string, format: date }
+      example: "2026-11-17"
+    - name: sort
+      in: query
+      required: false
+      description: >-
+        One sorted column, `-` for descending (D2 §4): `impact` by default; `deviation` is the distance from
+        normal as a robust z-score, so values in different units compare (D2-Q8; proposed).
+      schema:
+        type: string
+        enum: [-impact, impact, -deviation, deviation, cell, -cell, kpi, -kpi, cause, -cause, -severity, severity,
+          state, -state]
+        default: -impact
+      example: -impact
+    - name: q
+      in: query
+      required: false
+      description: Part of a cell's name, "Find a cell"; left out for every cell.
+      schema: { type: string, minLength: 1, maxLength: 64 }
+      example: NR_0412
+    - name: signature
+      in: query
+      required: false
+      description: One fault signature, from D7's "Open issues"; left out for any.
+      schema: { type: string, format: uuid }
+      example: 019a6f60-3b4c-7d5e-8f60-718293a4b5c6
+    - $ref: ../parameters-network.yaml#/FilterGroup
+    - $ref: ../parameters-network.yaml#/FilterBands
+    - $ref: ../parameters-network.yaml#/FilterSeverities
+    - $ref: ../parameters-network.yaml#/FilterKpi
+    - $ref: ../parameters-network.yaml#/FilterCauses
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of the worklist, by the sort.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/worklist-page.yaml#/WorklistPage
+          examples:
+            day17Nov:
+              $ref: ../examples/worklist-17nov.yaml#/Worklist17Nov
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The worklist path: D2's day of ranked issues with network-wide drops folded into episode rows (V1, inferred).

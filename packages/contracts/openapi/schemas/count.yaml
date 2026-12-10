@@ -1,0 +1,13 @@
+Count:
+  type: object
+  description: A number of items; the endpoint names what it counts and so the unit.
+  required:
+    - count
+  properties:
+    count:
+      type: integer
+      minimum: 0
+      description: How many items there are, 0 or more.
+      examples:
+        - 3
+# The Count schema: one non-negative integer count.

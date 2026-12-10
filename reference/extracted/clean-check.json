@@ -1,0 +1,364 @@
+{
+  "compared": 46,
+  "identical": 40,
+  "results": [
+    {
+      "file": "a1-sign-in--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "a1-sign-in--daylight.png",
+      "sameSize": true,
+      "different": 69,
+      "masked": 0,
+      "total": 1296000,
+      "box": {
+        "left": 543,
+        "top": 349,
+        "right": 896,
+        "bottom": 474
+      }
+    },
+    {
+      "file": "a1-sign-in--midnight--wrong-password.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "a1-sign-in--daylight--wrong-password.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "d1-home--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "d1-home--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "e6-analysis-results--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "e6-analysis-results--daylight.png",
+      "sameSize": true,
+      "different": 4,
+      "masked": 0,
+      "total": 2275200,
+      "box": {
+        "left": 786,
+        "top": 596,
+        "right": 810,
+        "bottom": 597
+      }
+    },
+    {
+      "file": "d4-issue-analysis--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "d4-issue-analysis--daylight.png",
+      "sameSize": true,
+      "different": 4,
+      "masked": 0,
+      "total": 2496960,
+      "box": {
+        "left": 1318,
+        "top": 150,
+        "right": 1356,
+        "bottom": 717
+      }
+    },
+    {
+      "file": "d4-issue-analysis--midnight--reject-the-note.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "d4-issue-analysis--daylight--reject-the-note.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "e7-approvals--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "e7-approvals--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "e7-approvals--midnight--waiting-for-others.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "e7-approvals--daylight--waiting-for-others.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "e7-approvals--midnight--decided-today.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "e7-approvals--daylight--decided-today.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "e7-approvals--midnight--reject-dialog.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "e7-approvals--daylight--reject-dialog.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "f5-reply-review--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "f5-reply-review--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "f5-reply-review--midnight--approved-and-sent.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "f5-reply-review--daylight--approved-and-sent.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "f5-reply-review--midnight--reject-dialog.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "f5-reply-review--daylight--reject-dialog.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "colour--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "colour--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "type--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "type--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "spacing-shape-and-layout--midnight.png",
+      "sameSize": true,
+      "different": 6,
+      "masked": 0,
+      "total": 1900800,
+      "box": {
+        "left": 706,
+        "top": 271,
+        "right": 733,
+        "bottom": 538
+      }
+    },
+    {
+      "file": "spacing-shape-and-layout--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "glass--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "glass--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "buttons--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "buttons--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "inputs--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "inputs--daylight.png",
+      "sameSize": true,
+      "different": 177,
+      "masked": 0,
+      "total": 1843200,
+      "box": {
+        "left": 77,
+        "top": 279,
+        "right": 1358,
+        "bottom": 636
+      }
+    },
+    {
+      "file": "cards--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "cards--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "tables--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "tables--daylight.png",
+      "sameSize": true,
+      "different": 6,
+      "masked": 0,
+      "total": 1670400,
+      "box": {
+        "left": 748,
+        "top": 697,
+        "right": 871,
+        "bottom": 701
+      }
+    },
+    {
+      "file": "dialogs-and-feedback--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "dialogs-and-feedback--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "navigation--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    },
+    {
+      "file": "navigation--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null
+    }
+  ]
+}

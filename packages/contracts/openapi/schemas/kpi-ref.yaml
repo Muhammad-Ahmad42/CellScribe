@@ -1,0 +1,34 @@
+KpiRef:
+  type: object
+  description: >-
+    The KPI an item is about, from the KPI catalogue (kpi.definition, DID · DDL); `better` decides whether
+    a drop reads "below" or "above".
+  required:
+    - code
+    - name
+    - unit
+    - better
+  properties:
+    code:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The KPI's code, the `kpi` of its series.
+      examples: [pscell_change_sr]
+    name:
+      type: string
+      minLength: 1
+      description: The KPI's name, display text.
+      examples: [PSCell change success]
+    unit:
+      type: string
+      minLength: 1
+      description: The KPI's unit, such as "%", "Mbps" or "count".
+      examples: ["%"]
+    better:
+      type: string
+      enum:
+        - higher
+        - lower
+      description: Which way is better for the KPI.
+      examples: [higher]
+# The KpiRef schema: a KPI's code, name, unit and better direction.

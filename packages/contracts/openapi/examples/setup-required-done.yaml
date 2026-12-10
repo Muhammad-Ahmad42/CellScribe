@@ -1,0 +1,79 @@
+SetupRequiredDone:
+  summary: Every required step done, two optional ones open (setupRequiredDone)
+  value:
+    steps:
+      - key: connect_data
+        required: true
+        state: done
+        done_at: "2026-11-18T06:05:00Z"
+        skipped_by: null
+        skipped_at: null
+        target: { nav_id: settings.dataSources, params: { workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10 } }
+        allowed_actions: []
+        withheld_actions: []
+      - key: first_file
+        required: true
+        state: done
+        done_at: "2026-11-18T06:40:00Z"
+        skipped_by: null
+        skipped_at: null
+        target: { nav_id: analyses.uploads, params: { workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10 } }
+        allowed_actions: []
+        withheld_actions: []
+      - key: data_health
+        required: true
+        state: done
+        done_at: "2026-11-18T06:52:00Z"
+        skipped_by: null
+        skipped_at: null
+        target: { nav_id: analyses.dataHealth, params: { workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, loadId: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7 } }
+        allowed_actions: []
+        withheld_actions: []
+      - key: schedule
+        required: true
+        state: done
+        done_at: "2026-11-18T07:10:00Z"
+        skipped_by: null
+        skipped_at: null
+        target: { nav_id: settings.schedules, params: { workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10 } }
+        allowed_actions: []
+        withheld_actions: []
+      - key: action_library
+        required: false
+        state: skipped
+        done_at: null
+        skipped_by: Layla Haddad
+        skipped_at: "2026-11-18T06:45:00Z"
+        target: { nav_id: settings.actionLibrary, params: { workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10 } }
+        allowed_actions: [unskip]
+        withheld_actions: []
+      - key: invite_team
+        required: false
+        state: to_do
+        done_at: null
+        skipped_by: null
+        skipped_at: null
+        target: { nav_id: setup.invitations, params: { workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10 } }
+        allowed_actions: [skip]
+        withheld_actions: []
+    progress: { done: 4, total: 6 }
+    required_done: true
+    running:
+      mailbox:
+        address: kpi-reports@mail.cellscribe.example
+        state: connected
+        last_received_at: "2026-11-18T05:38:00Z"
+        disconnected_at: null
+      schedules:
+        - name: Daily KPI report
+          cadence: daily
+          at_local: "07:00"
+          weekday: null
+          month_day: null
+          recipient_list_name: Optimisation team
+          formats: [xlsx, pdf]
+      first_report_at: "2026-11-19T04:00:00Z"
+    partial: []
+    withheld_actions: []
+    version: 2
+# The setup example of B7: the required steps done, with the mailbox and the daily schedule.

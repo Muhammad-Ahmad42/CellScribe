@@ -1,0 +1,77 @@
+KpiSettingPage:
+  type: object
+  description: >-
+    One page of the KPI catalogue with what J6 and J8 change: each KPI's limits and how it is worked out
+    (DID · Catalogue and slots, Aggregation rules; 07b §2). E2's plain `KpiPage` is unchanged. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, withheld_actions]
+  properties:
+    data:
+      type: array
+      description: The KPIs on this page, in slot order, retired KPIs left out.
+      items:
+        $ref: '#/KpiSetting'
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJzbG90Ijo3fQ]
+    withheld_actions:
+      type: array
+      description: '`edit` withheld without `kpis.manage`, with the roles that would allow it.'
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+KpiSetting:
+  type: object
+  description: One KPI with its limits and its formula's parts (J6 §6; J8 §6). The unit never changes (P78).
+  required: [slot, code, name, unit, better, agg, weight_slot, has_counters, target, alarm_at, version]
+  properties:
+    slot:
+      type: integer
+      minimum: 1
+      description: The KPI's slot, never reused, the path's `slot`.
+      examples: [5]
+    code:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The KPI's code, shown in Mist under its name.
+      examples: [pscell_change_sr]
+    name:
+      type: string
+      minLength: 1
+      description: The KPI's name, display text.
+      examples: [PSCell change success]
+    unit:
+      type: string
+      minLength: 1
+      description: The KPI's unit, such as "%", "Mbps" or "GB"; read only.
+      examples: ["%"]
+    better:
+      type: string
+      enum: [higher, lower]
+      description: Which way is better, "Better when".
+      examples: [higher]
+    agg:
+      $ref: ./kpi-aggregation.yaml#/KpiAggregation
+    weight_slot:
+      type: [integer, "null"]
+      minimum: 1
+      description: For a rate without counters, the volume KPI that weights it; null otherwise.
+      examples: [null]
+    has_counters:
+      type: boolean
+      description: Whether the saved column map gives this rate its numerator and denominator, for the formula text.
+      examples: [true]
+    target:
+      type: [number, "null"]
+      description: The operator's target, in the KPI's unit; null for no limit (P73).
+      examples: [98]
+    alarm_at:
+      type: [number, "null"]
+      description: The alarm level, in the KPI's unit, on the worse side of the target; null for no limit (P73).
+      examples: [95]
+    version:
+      type: integer
+      minimum: 1
+      description: The KPI's version, sent as the strong ETag and checked by If-Match on PATCH /kpis/{slot}.
+      examples: [2]
+# The KpiSettingPage and KpiSetting schemas: the KPI catalogue with limits and formula parts, for J6 and J8.

@@ -1,0 +1,10 @@
+AlertDirection:
+  type: string
+  description: >-
+    Whether a KPI alert fired because the value fell below its limit or rose above it (O3 §6.1).
+  enum:
+    - below
+    - above
+  examples:
+    - below
+# The AlertDirection enum: below or above the alert limit.

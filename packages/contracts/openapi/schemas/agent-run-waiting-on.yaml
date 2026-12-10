@@ -1,0 +1,13 @@
+AgentRunWaitingOn:
+  type: string
+  description: >-
+    What a waiting run waits on, beside its state (0009 · C10; 0010 · F8-Q6): an approval, the queue's jobs, or the
+    reply the care agent writes. Inferred.
+  x-cellscribe-label: inferred
+  enum:
+    - approval
+    - jobs
+    - care_agent
+  examples:
+    - approval
+# The AgentRunWaitingOn enum: what a waiting email agent run waits on.

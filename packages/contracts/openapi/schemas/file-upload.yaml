@@ -1,0 +1,35 @@
+FileUpload:
+  type: object
+  description: >-
+    The multipart body of POST /files: one file, and the load it replaces when E4 replaces a file (E3 §6;
+    E4 §7). The body is inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required:
+    - file
+  properties:
+    file:
+      type: string
+      format: binary
+      contentMediaType: application/octet-stream
+      description: The file's bytes, CSV or XLSX, at most 52,428,800 bytes (50 MB, P63).
+    replaces_load_id:
+      type: string
+      format: uuid
+      description: The current load the file replaces, a row's `load_id` on E4; left out for a new file.
+      examples: [019a8c39-6a87-7198-a2a9-e3b4c5d6e7f8]
+FileAccepted:
+  type: object
+  description: >-
+    The 202 of POST /files (E3 §6; DID · Conventions: 202 with a job link): the file as received and the
+    job that scans, checks and loads it. Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - file
+    - job
+  properties:
+    file:
+      $ref: ./file-status.yaml#/FileStatus
+    job:
+      $ref: ./job-ref.yaml#/JobRef
+# The FileUpload and FileAccepted schemas: an upload's multipart body and its 202 answer with the job.

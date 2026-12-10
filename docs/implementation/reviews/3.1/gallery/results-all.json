@@ -1,0 +1,486 @@
+[
+  {
+    "file": "colour--midnight.png",
+    "sameSize": true,
+    "different": 147,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1240,
+        1428,
+        1260
+      ],
+      "share": 0.0007605820105820106
+    },
+    "share": 0.00008108018664989906,
+    "box": {
+      "left": 199,
+      "top": 257,
+      "right": 1382,
+      "bottom": 1021
+    },
+    "pass": true
+  },
+  {
+    "file": "colour--daylight.png",
+    "sameSize": true,
+    "different": 133,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1240,
+        1428,
+        1260
+      ],
+      "share": 0.0007605820105820106
+    },
+    "share": 0.00007335826411181344,
+    "box": {
+      "left": 199,
+      "top": 257,
+      "right": 1382,
+      "bottom": 1021
+    },
+    "pass": true
+  },
+  {
+    "file": "type--midnight.png",
+    "sameSize": true,
+    "different": 1840,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1420,
+        1428,
+        1440
+      ],
+      "share": 0.0006655092592592592
+    },
+    "share": 0.0008879366090473019,
+    "box": {
+      "left": 1188,
+      "top": 296,
+      "right": 1361,
+      "bottom": 333
+    },
+    "pass": true
+  },
+  {
+    "file": "type--daylight.png",
+    "sameSize": true,
+    "different": 1804,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1420,
+        1428,
+        1440
+      ],
+      "share": 0.0006655092592592592
+    },
+    "share": 0.0008705639362615938,
+    "box": {
+      "left": 1188,
+      "top": 296,
+      "right": 1361,
+      "bottom": 333
+    },
+    "pass": true
+  },
+  {
+    "file": "spacing-shape-and-layout--midnight.png",
+    "sameSize": true,
+    "different": 6,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1300,
+        1428,
+        1320
+      ],
+      "share": 0.000726010101010101
+    },
+    "share": 0.000003158859020121932,
+    "box": {
+      "left": 706,
+      "top": 271,
+      "right": 733,
+      "bottom": 538
+    },
+    "pass": true
+  },
+  {
+    "file": "spacing-shape-and-layout--daylight.png",
+    "sameSize": true,
+    "different": 0,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1300,
+        1428,
+        1320
+      ],
+      "share": 0.000726010101010101
+    },
+    "share": 0,
+    "box": null,
+    "pass": true
+  },
+  {
+    "file": "glass--midnight.png",
+    "sameSize": true,
+    "different": 343,
+    "masked": 56209,
+    "decisions": [
+      "P138",
+      "P143"
+    ],
+    "demoBadge": {
+      "box": [
+        1359,
+        1080,
+        1428,
+        1100
+      ],
+      "share": 0.0008712121212121212
+    },
+    "share": 0.00022450714790177452,
+    "box": {
+      "left": 436,
+      "top": 293,
+      "right": 468,
+      "bottom": 324
+    },
+    "pass": true
+  },
+  {
+    "file": "glass--daylight.png",
+    "sameSize": true,
+    "different": 343,
+    "masked": 20628,
+    "decisions": [
+      "P143"
+    ],
+    "demoBadge": {
+      "box": [
+        1359,
+        1080,
+        1428,
+        1100
+      ],
+      "share": 0.0008712121212121212
+    },
+    "share": 0.00021939755861049066,
+    "box": {
+      "left": 436,
+      "top": 293,
+      "right": 468,
+      "bottom": 324
+    },
+    "pass": true
+  },
+  {
+    "file": "buttons--midnight.png",
+    "sameSize": true,
+    "different": 6,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1220,
+        1428,
+        1240
+      ],
+      "share": 0.0007728494623655914
+    },
+    "share": 0.0000033628140027575075,
+    "box": {
+      "left": 268,
+      "top": 683,
+      "right": 748,
+      "bottom": 895
+    },
+    "pass": true
+  },
+  {
+    "file": "buttons--daylight.png",
+    "sameSize": true,
+    "different": 4,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1220,
+        1428,
+        1240
+      ],
+      "share": 0.0007728494623655914
+    },
+    "share": 0.0000022418760018383383,
+    "box": {
+      "left": 268,
+      "top": 684,
+      "right": 748,
+      "bottom": 894
+    },
+    "pass": true
+  },
+  {
+    "file": "inputs--midnight.png",
+    "sameSize": true,
+    "different": 145,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1260,
+        1428,
+        1280
+      ],
+      "share": 0.0007486979166666667
+    },
+    "share": 0.00007872647707159222,
+    "box": {
+      "left": 73,
+      "top": 684,
+      "right": 1261,
+      "bottom": 977
+    },
+    "pass": true
+  },
+  {
+    "file": "inputs--daylight.png",
+    "sameSize": true,
+    "different": 326,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1260,
+        1428,
+        1280
+      ],
+      "share": 0.0007486979166666667
+    },
+    "share": 0.00017699883810578666,
+    "box": {
+      "left": 73,
+      "top": 279,
+      "right": 1358,
+      "bottom": 979
+    },
+    "pass": true
+  },
+  {
+    "file": "cards--midnight.png",
+    "sameSize": true,
+    "different": 630,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1380,
+        1428,
+        1400
+      ],
+      "share": 0.0006845238095238096
+    },
+    "share": 0.0003127140602197933,
+    "box": {
+      "left": 79,
+      "top": 517,
+      "right": 1086,
+      "bottom": 1029
+    },
+    "pass": true
+  },
+  {
+    "file": "cards--daylight.png",
+    "sameSize": true,
+    "different": 650,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1380,
+        1428,
+        1400
+      ],
+      "share": 0.0006845238095238096
+    },
+    "share": 0.00032264149070296137,
+    "box": {
+      "left": 79,
+      "top": 517,
+      "right": 1086,
+      "bottom": 1029
+    },
+    "pass": true
+  },
+  {
+    "file": "tables--midnight.png",
+    "sameSize": true,
+    "different": 125,
+    "masked": 5788,
+    "decisions": [
+      "P139"
+    ],
+    "demoBadge": {
+      "box": [
+        1359,
+        1140,
+        1428,
+        1160
+      ],
+      "share": 0.0008261494252873563
+    },
+    "share": 0.00007509257412538178,
+    "box": {
+      "left": 118,
+      "top": 248,
+      "right": 1364,
+      "bottom": 363
+    },
+    "pass": true
+  },
+  {
+    "file": "tables--daylight.png",
+    "sameSize": true,
+    "different": 176,
+    "masked": 5788,
+    "decisions": [
+      "P139"
+    ],
+    "demoBadge": {
+      "box": [
+        1359,
+        1140,
+        1428,
+        1160
+      ],
+      "share": 0.0008261494252873563
+    },
+    "share": 0.00010573034436853753,
+    "box": {
+      "left": 56,
+      "top": 232,
+      "right": 1364,
+      "bottom": 701
+    },
+    "pass": true
+  },
+  {
+    "file": "dialogs-and-feedback--midnight.png",
+    "sameSize": true,
+    "different": 931,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1380,
+        1428,
+        1400
+      ],
+      "share": 0.0006845238095238096
+    },
+    "share": 0.00046212188899147236,
+    "box": {
+      "left": 651,
+      "top": 511,
+      "right": 1042,
+      "bottom": 594
+    },
+    "pass": true
+  },
+  {
+    "file": "dialogs-and-feedback--daylight.png",
+    "sameSize": true,
+    "different": 909,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1380,
+        1428,
+        1400
+      ],
+      "share": 0.0006845238095238096
+    },
+    "share": 0.0004512017154599875,
+    "box": {
+      "left": 651,
+      "top": 511,
+      "right": 1040,
+      "bottom": 594
+    },
+    "pass": true
+  },
+  {
+    "file": "navigation--midnight.png",
+    "sameSize": true,
+    "different": 1114,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1720,
+        1428,
+        1740
+      ],
+      "share": 0.0005507662835249042
+    },
+    "share": 0.000444849094728099,
+    "box": {
+      "left": 69,
+      "top": 1042,
+      "right": 1289,
+      "bottom": 1301
+    },
+    "pass": true
+  },
+  {
+    "file": "navigation--daylight.png",
+    "sameSize": true,
+    "different": 1096,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1720,
+        1428,
+        1740
+      ],
+      "share": 0.0005507662835249042
+    },
+    "share": 0.0004376612278473936,
+    "box": {
+      "left": 69,
+      "top": 1042,
+      "right": 1287,
+      "bottom": 1301
+    },
+    "pass": true
+  }
+]

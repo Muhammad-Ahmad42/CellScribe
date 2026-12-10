@@ -1,0 +1,67 @@
+TopologyRejectPage:
+  type: object
+  description: >-
+    One page of a site list's rejected rows, in row order, "Rejected rows · {file}", "Showing {shown} of
+    {total}" (J7 §8). Inferred.
+  x-cellscribe-label: inferred
+  required: [import_id, file_name, total, data, next_cursor]
+  properties:
+    import_id:
+      type: string
+      format: uuid
+      description: The import whose rows these are.
+      examples: [019a8d43-4d5e-7f6a-8b7c-8d9e0f1a2b35]
+    file_name:
+      type: string
+      minLength: 1
+      description: The file's name, for the frame's title.
+      examples: [sites-north-bad-rows.xlsx]
+    total:
+      type: integer
+      minimum: 0
+      description: Rows rejected, in rows.
+      examples: [4]
+    data:
+      type: array
+      description: The rejected rows on this page.
+      items:
+        $ref: '#/TopologyRejectedRow'
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [null]
+TopologyRejectedRow:
+  type: object
+  description: One rejected row, "Row 41 · Latitude · Latitude or longitude is missing" (J7 §8).
+  x-cellscribe-label: proposed
+  required: [row, column, reason]
+  properties:
+    row:
+      type: integer
+      minimum: 1
+      description: The row's number in the file.
+      examples: [41]
+    column:
+      type: string
+      minLength: 1
+      description: The column that failed, as the file names it.
+      examples: [Latitude]
+    reason:
+      type: object
+      description: Why, a code with the network module's text beside it (0010 · R4).
+      required: [code, text]
+      properties:
+        code:
+          type: string
+          enum: [missing_site, missing_coordinates, bad_coordinates, repeated_cell, bad_azimuth, missing_cell_name]
+          description: >-
+            Proposed codes (J7 §6; J9 §8): the site code is missing; a coordinate is missing; out of range; a
+            cell twice; the azimuth is not 0 to 359; the cell name is missing.
+          examples: [missing_coordinates]
+        text:
+          type: string
+          minLength: 1
+          description: The reason, display text in the request's locale.
+          examples: [Latitude or longitude is missing]
+# The TopologyRejectPage and TopologyRejectedRow schemas: a cursor page of a site list's rejected rows.

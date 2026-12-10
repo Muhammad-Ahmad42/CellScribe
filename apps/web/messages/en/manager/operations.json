@@ -1,0 +1,101 @@
+{
+  "title": "Operations",
+  "line": "{date} · {workspace}",
+  "loadFailed": "Couldn't load operations",
+  "dash": "—",
+  "zone": {
+    "tip": "Times in {zone} ({offset})",
+    "hidden": ", times in {zone}"
+  },
+  "period": {
+    "label": "Period",
+    "7d": "Last 7 days",
+    "14d": "Last 14 days",
+    "30d": "Last 30 days",
+    "showing": "Showing {from} to {to}",
+    "failed": "Couldn't load {period}. Showing the last period.",
+    "inline": {
+      "7d": "the last 7 days",
+      "14d": "the last 14 days",
+      "30d": "the last 30 days"
+    }
+  },
+  "range": "{from} to {to}",
+  "cards": {
+    "emails": "Emails handled",
+    "sentOwn": "Sent on their own",
+    "reports": "Reports on time",
+    "health": "Data health",
+    "replies": "replies",
+    "repliesHidden": " replies went out on their own",
+    "ofTotal": "{n} of {total}",
+    "late": "{n} late",
+    "noneLate": "None late",
+    "noEmails": "No emails in this period"
+  },
+  "emails": {
+    "title": "Emails by type",
+    "open": "Open emails",
+    "caption": "Emails by type",
+    "frame": "Emails by type table",
+    "columns": {
+      "type": "Type",
+      "emails": "Emails",
+      "own": "Sent on their own",
+      "approved": "Approved before sending"
+    },
+    "listLine": "{count} emails · {own} on their own · {approved} approved",
+    "linkName": "{type}, {count} emails",
+    "types": {
+      "kpi_report": "Scheduled KPI report",
+      "analysis_request": "Analysis request",
+      "complaint": "Customer complaint",
+      "alarm_notice": "Alarm or outage notice",
+      "change_completed": "Change completed",
+      "management_request": "Management or regulator request",
+      "unknown": "Unknown"
+    }
+  },
+  "replies": {
+    "title": "Replies",
+    "own": "Sent on their own",
+    "approved": "Approved, then sent",
+    "open": "Open sent replies"
+  },
+  "reports": {
+    "title": "Reports",
+    "onTime": "Delivered on time",
+    "late": "Delivered late",
+    "notDelivered": "Not delivered",
+    "open": "Open reports",
+    "lateTip": "{title} · {day}, due {due}, sent {sent}"
+  },
+  "health": {
+    "title": "Data health",
+    "hint": "Score from 0 to 100, one point a day",
+    "hintShort": "{n} of {days} days",
+    "viewName": "Data health view",
+    "chart": "Chart",
+    "table": "Table",
+    "notEnough": "Not enough data",
+    "legend": "Data health score",
+    "label": "Data health, 0 to 100, {from} to {to}, latest {latest}",
+    "caption": "Data health, {from} to {to}",
+    "day": "Day",
+    "score": "Score",
+    "gap": "No data arrived",
+    "error": "Couldn't load data health"
+  },
+  "banners": {
+    "partialLead": "Partial data.",
+    "partialBody": "{loaded} of {expected} files loaded for {day}; the data health may change.",
+    "partialAction": "Open data health",
+    "staleLead": "Stale data.",
+    "staleBody": "The last file arrived {time}.",
+    "staleAction": "Check data sources"
+  },
+  "empty": {
+    "title": "Nothing in this period",
+    "line": "No emails, reports or data arrived between {from} and {to}."
+  }
+}

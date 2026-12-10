@@ -1,0 +1,49 @@
+Organisation:
+  type: object
+  description: >-
+    An organisation's details, as B1, B2 and B3 read them. Its ETag is `"<version>"` (0007 · B8). Inferred:
+    04 §9.3 lists no endpoint for an organisation.
+  x-cellscribe-label: inferred
+  required: [id, name, kind, country, version, workspace_count, mailbox_domain]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The organisation's ID.
+      examples: [019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92]
+    name:
+      type: string
+      minLength: 1
+      description: The organisation's name; at first the one the CellScribe team gave it (02 · P30).
+      examples: [Sample Telecom]
+    kind:
+      description: Its type; null until B2 records it (07b §2, inferred).
+      oneOf:
+        - $ref: ./organisation-kind.yaml#/OrganisationKind
+        - type: "null"
+    country:
+      type: [string, "null"]
+      pattern: '^[A-Z]{2}$'
+      description: >-
+        Its country, ISO 3166-1 alpha-2; null until B2 records it (07b §2, inferred). The web shows the
+        country's name in the person's locale.
+      examples: [SA]
+    version:
+      type: integer
+      minimum: 1
+      description: The details' version, sent as the strong ETag and checked by If-Match (07b §2; B2-Q3).
+      examples: [1]
+    workspace_count:
+      type: integer
+      minimum: 0
+      description: >-
+        How many workspaces the organisation holds, in workspaces; B1 shows it to an admin with no
+        membership (B1-Q1). Inferred.
+      examples: [0]
+    mailbox_domain:
+      type: string
+      format: hostname
+      description: >-
+        The hosted mail domain the deployment fixes (P47), shown after the @ on B3 (B3-Q4). Inferred.
+      examples: [mail.cellscribe.example]
+# The Organisation schema: an organisation's details with its version, workspace count and mail domain.

@@ -1,0 +1,138 @@
+SubscriptionRead:
+  type: object
+  description: >-
+    J18's plan card and its panel (J18 §6): the organisation's subscription, or null for "No plan on this
+    organisation" (a self-hosted install on a licence, J18-Q1b). Reads commercial.subscription and
+    commercial.plan (04b). Inferred.
+  x-cellscribe-label: inferred
+  required: [subscription, allowed_actions, withheld_actions]
+  properties:
+    subscription:
+      oneOf:
+        - $ref: '#/Subscription'
+        - type: "null"
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do; `change_plan` is withheld with `change_waiting` while a change waits.
+      items:
+        type: string
+        enum: [change_plan, update_card, download_invoices]
+      examples:
+        - [change_plan, update_card, download_invoices]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, "Ask an organisation admin." or "A change is already waiting."
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+Subscription:
+  type: object
+  description: The plan, its status, period, limits and card (J18 §6); the statuses are J18-Q3's.
+  required: [plan, status, period, renews_at, pilot_ends_at, limits, pending_change, available_plans,
+    payment_method]
+  properties:
+    plan: { $ref: '#/Plan' }
+    status:
+      type: string
+      enum: [active, pilot, past_due, cancelled]
+      description: "\"Active\", \"Pilot\", \"Payment due\" or \"Cancelled\" (inferred set, J18-Q3)."
+      examples: [active]
+    period: { $ref: '#/BillingPeriod' }
+    renews_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it renews, RFC 3339 in UTC; null for a pilot or a cancelled plan.
+      examples: ["2026-12-01T00:00:00Z"]
+    pilot_ends_at:
+      type: [string, "null"]
+      format: date-time
+      description: When the pilot ends, "Pilot ends 17 Dec 2026"; null unless a pilot.
+      examples: [null]
+    limits:
+      type: array
+      description: The feature limits, in the plan's order.
+      items: { $ref: '#/PlanLimit' }
+    pending_change:
+      description: A requested change, for "{plan} starts on {date}."; null when none waits.
+      oneOf:
+        - $ref: ./plan-parts.yaml#/PendingPlanChange
+        - type: "null"
+    available_plans:
+      type: array
+      description: The New plan select's options (J18-Q2's tiers; fixtures use placeholders).
+      items: { $ref: ./plan-parts.yaml#/PlanOffer }
+    payment_method:
+      description: The card on file as the provider returns it; null when billed by invoice or none.
+      oneOf:
+        - $ref: ./plan-parts.yaml#/PaymentMethod
+        - type: "null"
+Plan:
+  type: object
+  description: The plan in force.
+  required: [id, name, kind, price]
+  properties:
+    id:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The plan's key.
+      examples: [cloud_monthly]
+    name:
+      type: string
+      minLength: 1
+      description: The plan's name, as given.
+      examples: [Cloud monthly]
+    kind:
+      type: string
+      enum: [pilot, subscription, invoice]
+      description: A pilot, a card subscription, or billed by invoice (PLAN · Billing).
+      examples: [subscription]
+    price:
+      oneOf:
+        - $ref: ./plan-parts.yaml#/Price
+        - type: "null"
+      description: The price; null for an invoice-billed deal with no list price.
+BillingPeriod:
+  type: object
+  description: The billing period, "1 Nov to 30 Nov 2026".
+  required: [start, end]
+  properties:
+    start:
+      type: string
+      format: date-time
+      description: The period's start, RFC 3339 in UTC.
+      examples: ["2026-11-01T00:00:00Z"]
+    end:
+      type: string
+      format: date-time
+      description: The period's end, exclusive, RFC 3339 in UTC.
+      examples: ["2026-12-01T00:00:00Z"]
+PlanLimit:
+  type: object
+  description: One feature limit, "1,596 of 5,000 cells", or "Included" with no limit.
+  required: [id, label, used, limit, unit]
+  properties:
+    id:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The limit's key.
+      examples: [cells]
+    label:
+      type: string
+      minLength: 1
+      description: The limit's name, display text.
+      examples: [Active cells]
+    used:
+      type: [integer, "null"]
+      minimum: 0
+      description: What is used, in `unit`; null for a feature that counts nothing.
+      examples: [1596]
+    limit:
+      type: [integer, "null"]
+      minimum: 0
+      description: The limit, in `unit`; null is "Included" with no limit.
+      examples: [5000]
+    unit:
+      type: string
+      enum: [cells, workspaces, feature]
+      description: What it counts.
+      examples: [cells]
+# The SubscriptionRead schema: J18's plan, status, billing period and limits, with the parts in plan-parts.yaml.

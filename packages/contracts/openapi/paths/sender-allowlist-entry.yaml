@@ -1,0 +1,28 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: entryId
+    in: path
+    required: true
+    description: An entry on the sender allowlist.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d44-5e6f-7a8b-9c0d-1e2f3a4b5c61
+delete:
+  operationId: removeAllowedSender
+  summary: Remove a sender from the allowlist
+  description: >-
+    Inferred (J10 §6.1): later mail from it is held in quarantine. No confirmation: the toast offers Undo. Needs
+    `agent_settings.manage`. An entry already removed answers 404. Writes the audit event `sender.removed`
+    (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  responses:
+    "204":
+      description: The sender is off the allowlist.
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The sender allowlist entry path: remove one sender from the allowlist.

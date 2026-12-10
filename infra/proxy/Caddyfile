@@ -1,0 +1,32 @@
+{
+	admin off
+	auto_https off
+}
+
+:8088 {
+	bind 127.0.0.1
+
+	handle /proxy-health {
+		respond "ok" 200
+	}
+
+	@local host localhost 127.0.0.1
+	handle @local {
+		request_header -Forwarded
+		request_header -X-Real-IP
+		request_header -X-Forwarded-Port
+		request_header -X-Forwarded-Prefix
+		request_header -X-Original-URL
+		request_header -X-Rewrite-URL
+		request_header -X-Middleware-Subrequest
+		request_header -Traceparent
+		request_header -Tracestate
+		request_header -Baggage
+		reverse_proxy {$CELLSCRIBE_WEB_UPSTREAM}
+	}
+
+	handle {
+		respond "Unknown host" 421
+	}
+}
+# The local edge proxy: local host names only, forged headers dropped, then on to the web tier.

@@ -1,0 +1,55 @@
+SetupStep:
+  type: object
+  description: >-
+    One step of the setup checklist (B5 §6, inferred). The web holds its title and words, by key.
+  x-cellscribe-label: inferred
+  required: [key, required, state, done_at, skipped_by, skipped_at, target, allowed_actions, withheld_actions]
+  properties:
+    key:
+      $ref: ./setup-step-key.yaml#/SetupStepKey
+    required:
+      type: boolean
+      description: Whether setup needs it (P49); an optional step can be skipped.
+      examples: [false]
+    state:
+      $ref: ./setup-step-state.yaml#/SetupStepState
+    done_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was done, RFC 3339 in UTC; null unless `done`.
+      examples: ["2026-11-18T06:40:00Z"]
+    skipped_by:
+      type: [string, "null"]
+      minLength: 1
+      description: The display name of who skipped it; null unless `skipped`.
+      examples: [Layla Haddad]
+    skipped_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was skipped, RFC 3339 in UTC; null unless `skipped`.
+      examples: ["2026-11-18T06:45:00Z"]
+    target:
+      description: >-
+        The page the step opens, without `from=setup`, which the web adds (B5-Q6). `first_file` leads to J8
+        while the columns do not map; `data_health` carries `loadId`, and is null while no load exists.
+        Proposed (B5 §6).
+      oneOf:
+        - $ref: ./notification-target.yaml#/NotificationTarget
+        - type: "null"
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do with the step now (07 · F3); the web never works it out.
+      items:
+        type: string
+        enum: [skip, unskip]
+      examples:
+        - [unskip]
+    withheld_actions:
+      type: array
+      description: >-
+        `open` when the caller lacks the target's view capability, with its reason and `required_roles`
+        (B5 §7 leaves the place to the contract). Inferred, as WithheldAction.
+      items:
+        $ref: ./withheld-action.yaml#/WithheldAction
+# The SetupStep schema: one checklist step with its state, target and allowed actions.

@@ -1,0 +1,16 @@
+InvitationToken:
+  type: object
+  description: >-
+    The token of an invitation link, sent in the body so it stays out of URLs and logs; the API keeps only
+    its hash (07b §1) and never logs the body (A2 §6). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [token]
+  properties:
+    token:
+      type: string
+      description: >-
+        The token as the link carries it. An empty, over-long or malformed one answers 404 like an unknown
+        one, so nothing tells them apart (0010 · R8).
+      examples: [inv-new]
+# The InvitationToken schema: the token of an invitation link, in a request body.

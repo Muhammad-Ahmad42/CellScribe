@@ -1,0 +1,304 @@
+{
+  "counts": {
+    "approvals": {
+      "waiting": ", {count} waiting for you",
+      "notLoaded": ", count not loaded",
+      "tooltip": "Couldn't load the count",
+      "announce": "{count, plural, =0 {No approvals waiting for you} one {1 approval waiting for you} other {# approvals waiting for you}}"
+    },
+    "notifications": {
+      "label": "Notifications",
+      "unread": "Notifications, {count} unread",
+      "notLoaded": "Notifications, unread count not loaded",
+      "announce": "{count, plural, =0 {No unread notifications} one {1 unread notification} other {# unread notifications}}"
+    }
+  },
+  "demoData": "Demo data",
+  "frame": {
+    "main": "Main",
+    "skip": "Skip to main content",
+    "home": "CellScribe home",
+    "wordmark": "CellScribe",
+    "switchWorkspace": "{workspace}, switch workspace",
+    "help": "Help",
+    "account": "Your account",
+    "openMenu": "Open the menu",
+    "closeMenu": "Close the menu",
+    "menu": "Menu",
+    "more": "More",
+    "iconTooltip": "{label} · {count}",
+    "paused": "Live updates paused",
+    "pausedAnnounce": "Live updates paused. Counts may be out of date until CellScribe reconnects.",
+    "resumedAnnounce": "Live updates are back.",
+    "signOutFailed": "Couldn't sign you out. Try again.",
+    "menuFailed": "Couldn't open the menu. Try again."
+  },
+  "nav": {
+    "auth": {
+      "signIn": "Sign in",
+      "acceptInvitation": "Accept invitation",
+      "verifyEmail": "Verify email",
+      "forgotPassword": "Forgot password",
+      "resetPassword": "Reset password",
+      "sessionExpired": "Session expired",
+      "signInFailed": "Sign-in failed"
+    },
+    "onboarding": {
+      "welcome": "Welcome",
+      "organisation": "Organisation details",
+      "createWorkspace": "Create workspace",
+      "chooseWorkspace": "Choose workspace"
+    },
+    "setup": {
+      "checklist": "Setup checklist",
+      "invitations": "Invite your team",
+      "complete": "Setup complete"
+    },
+    "home": {
+      "overview": "Home"
+    },
+    "worklist": {
+      "issues": "Worklist",
+      "episode": "Episode",
+      "issue": "Issue analysis",
+      "faultSignatures": "Fault signatures"
+    },
+    "network": {
+      "cell": "Cell page",
+      "health": "Network health",
+      "forecasts": "Capacity forecast"
+    },
+    "changes": {
+      "list": "Changes",
+      "verification": "Change verification",
+      "energySavings": "Energy-saving advisor",
+      "proposal": "Change proposal"
+    },
+    "ask": {
+      "questions": "Ask CellScribe"
+    },
+    "knowledge": {
+      "documents": "Knowledge base"
+    },
+    "analyses": {
+      "list": "Analyses",
+      "start": "Start analysis",
+      "uploads": "Upload files",
+      "dataHealth": "Data health check",
+      "progress": "Analysis progress",
+      "results": "Analysis results"
+    },
+    "approvals": {
+      "queue": "Approvals"
+    },
+    "emailAgent": {
+      "overview": "Email agent",
+      "emails": "Emails",
+      "emailRun": "Email run",
+      "jobs": "Processing queue",
+      "reply": "Reply review",
+      "replies": "Sent replies",
+      "quarantine": "Quarantine",
+      "complaints": "Complaints"
+    },
+    "reports": {
+      "list": "Reports",
+      "preview": "Report preview",
+      "compliancePacks": "Compliance packs"
+    },
+    "manager": {
+      "overview": "Manager overview",
+      "workload": "Team workload",
+      "operations": "Operations"
+    },
+    "field": {
+      "visits": "Field visits",
+      "session": "Field session"
+    },
+    "settings": {
+      "general": "Workspace settings",
+      "dataSources": "Data sources",
+      "fileFormats": "File formats and mapping",
+      "sites": "Sites and cells",
+      "emailAgent": "Email agent settings",
+      "recipientLists": "Recipient lists",
+      "schedules": "Schedules and alert rules",
+      "actionLibrary": "Action library",
+      "auditLog": "Audit log",
+      "integrations": "Integrations",
+      "devices": "Devices",
+      "branding": "Branding",
+      "serviceHealth": "Service health and support"
+    },
+    "organisation": {
+      "workspaces": "Workspaces",
+      "memberships": "Workspace access",
+      "users": "Users",
+      "roles": "Roles and permissions",
+      "singleSignOn": "Single sign-on",
+      "deployment": "Deployment and model",
+      "plans": "Plans and usage",
+      "licence": "Licence"
+    },
+    "account": {
+      "profile": "Profile",
+      "notifications": "Notification preferences"
+    }
+  },
+  "titles": {
+    "areas": {
+      "home": "Home",
+      "worklist": "Worklist",
+      "networkHealth": "Network health",
+      "analyses": "Analyses",
+      "approvals": "Approvals",
+      "emailAgent": "Email agent",
+      "reports": "Reports",
+      "changes": "Changes",
+      "energySavings": "Energy savings",
+      "ask": "Ask CellScribe",
+      "knowledgeBase": "Knowledge base",
+      "fieldVisits": "Field visits",
+      "managerPages": "Manager",
+      "settings": "Settings"
+    },
+    "settings": {
+      "workspace": "Workspace",
+      "organisation": "Organisation",
+      "account": "Your account"
+    },
+    "document": "{page} · CellScribe",
+    "breadcrumb": "Breadcrumb",
+    "accessDenied": "Access denied",
+    "pageNotFound": "Page not found"
+  },
+  "help": {
+    "setup": {
+      "checklist": "Each step opens the page where you do it. Finish the required steps to complete setup; the optional ones can wait.",
+      "invitations": "Invitations go out by email. Each person joins with the role you give them; you can resend from Users.",
+      "complete": "This page shows what now runs in the workspace. Times are in the workspace time zone."
+    },
+    "home": {
+      "overview": "Home shows today's load, the latest report, what waits for you and the top issues. Each card opens its own page."
+    },
+    "worklist": {
+      "issues": "The worklist ranks the day's issues by the users or attempts affected. Keys: j and k move, o opens, Space selects.",
+      "episode": "An episode is one network-wide drop: the cells and KPIs it touched, when, and the cause they likely share.",
+      "issue": "One issue on one cell for one day: the KPI against its normal, how serious it is, the likely causes and their evidence, and the note. Every figure in the note opens the rows it came from.",
+      "faultSignatures": "A fault signature reads several KPIs together. When all its conditions are met on a cell, CellScribe names that cause."
+    },
+    "network": {
+      "cell": "Each tab shows one side of this cell. KPIs are drawn against the cell's own normal, learned from its recent days.",
+      "health": "The heatmap shows how far groups and cells fell below their own normal each day. The map colours each sector by its worst issue on the latest day.",
+      "forecasts": "Each cell's trend is projected forward to the week it reaches its limit. The risk for the next hour needs hourly data."
+    },
+    "changes": {
+      "list": "Register a change here, or send the change email to the workspace mailbox. CellScribe compares the same hours before and after the change, then gives one verdict.",
+      "verification": "CellScribe compares the same hours before and after the change, for each KPI and cell. Accept the verdict when it is right; run it again after late files or new field results.",
+      "energySavings": "The advisor looks for hours when a cell has little traffic. Sending a candidate for approval drafts a change for a reviewer. Nothing is changed on the network.",
+      "proposal": "A drafted change and the steps to undo it. Approving records the decision only. CellScribe does not change the network."
+    },
+    "ask": {
+      "questions": "Ask in plain words. CellScribe looks up the data with its tools, writes the answer from the facts it found and checks every number. Answers are not saved."
+    },
+    "knowledge": {
+      "documents": "CellScribe searches these documents when it writes a note, and cites the ones it used."
+    },
+    "analyses": {
+      "list": "Each row is one analysis run. Open a run to see its steps or its results.",
+      "start": "Choose the day, the cells and the KPIs, then start the analysis. You can follow each step while it runs.",
+      "uploads": "Add KPI files here, up to 10 at a time and 50 MB each. Each file is checked as it arrives, and you can keep working while it uploads.",
+      "dataHealth": "Data health scores how complete a day's files are. This page names what is missing and which results it limits.",
+      "progress": "Each step of the analysis as it runs. You can leave this page; the run goes on, and a notification tells you when it finishes.",
+      "results": "The results of one analysis: issues ranked by the users or attempts affected, the network-wide episodes, the notes waiting for review, and the report."
+    },
+    "approvals": {
+      "queue": "Approve or reject what waits for you. Review opens the item, where you can edit it first. Nothing leaves CellScribe until the named person approves it."
+    },
+    "emailAgent": {
+      "overview": "What the email agent did today. Each figure and each type opens the emails behind it.",
+      "emails": "Every email the workspace mailbox received, with its type and what happened to it. Open one to follow it from start to end.",
+      "emailRun": "One email from start to end: the gate checks, what CellScribe understood, the tools it ran, the reply and how it was released.",
+      "jobs": "Each row is a job CellScribe is running or has queued. A job that fails three times stops here. Retry it once the cause is fixed.",
+      "reply": "Review a reply before it leaves CellScribe: the email it answers, who receives it, the rule that holds it and the source of every figure.",
+      "replies": "Each row is a reply the email agent sent. Routine internal replies go out on their own; the others go out after approval. Export the list for your records.",
+      "quarantine": "Emails that fail a check before processing wait here. Nothing has run on them. A workspace admin can release one, add its sender to the allowlist, or delete it.",
+      "complaints": "Each complaint shows what CellScribe found for the cells serving the place, and a draft reply. Edit it if needed, then send it for approval. Customer names and numbers are masked."
+    },
+    "reports": {
+      "list": "Every report CellScribe built, with its period, groups, data-health score and state. Open one to see it as it was sent, or create one. Schedules live in Settings.",
+      "preview": "The report as it was sent: one sheet per KPI, the episodes, the notes and data health, with the operator's name and logo. Download it as Excel, or export a PDF.",
+      "compliancePacks": "A compliance pack lists the regulator's KPIs against their thresholds and the cells pulling each average down. Edit the cover note, then send the pack for approval. Nothing leaves CellScribe until a manager approves."
+    },
+    "manager": {
+      "overview": "Manager overview shows workspace health, the top issues and what waits for your approval.",
+      "workload": "Team workload shows who holds open issues and approvals, and how long they have waited.",
+      "operations": "Operations shows emails handled, replies sent on their own, reports delivered on time and the data-health trend for a period."
+    },
+    "organisation": {
+      "workspaces": "Each workspace holds one network's data, people and reports. Only members see a workspace's data. Add yourself as its admin to open it.",
+      "memberships": "Each person holds one role in each workspace. Add someone already in your organisation here; invite someone new from Users.",
+      "users": "Everyone in your organisation, with their workspaces and roles. Invite people, resend an invitation, or deactivate an account here. Roles in each workspace are changed in Workspace access.",
+      "roles": "CellScribe sets what each role can do. Give a person a role in each workspace from Workspace access, or when you invite them from Users.",
+      "singleSignOn": "Single sign-on lets people use their company account. Test it before you save. A directory group gives its members the role you map.",
+      "deployment": "This page shows the version and model of your own CellScribe install.",
+      "plans": "Your plan sets what CellScribe may use. Usage is counted every night.",
+      "licence": "The licence file sets how many cells and which features this install may use."
+    },
+    "account": {
+      "profile": "Your name, language, theme and password. Theme and solid surfaces apply at once and are kept in this browser.",
+      "notifications": "Choose which emails reach you in each workspace. The bell always shows everything."
+    },
+    "settings": {
+      "general": "The workspace's name, operator, region and time zone, its data health limits, and each KPI's target and alarm level.",
+      "dataSources": "Where the KPI files come from: the workspace mailbox and uploads, with the last file and the state of each. The site list is uploaded here too.",
+      "fileFormats": "How the columns of each source's files map to CellScribe's KPIs, and how each KPI is worked out. Test a change on the last file before you save it.",
+      "sites": "Sites and cells tell CellScribe where each cell is. Import a file, then correct a row that came in wrong.",
+      "emailAgent": "Set what the email agent does on its own, who approves the rest, and which senders and attachments get through. Every change goes to the audit log.",
+      "recipientLists": "Lists of who CellScribe sends reports, alerts and the daily reply to. Every change waits for another workspace admin.",
+      "schedules": "Set when reports go out on their own and who gets them, and which group limits send an alert. Times follow the workspace time zone.",
+      "actionLibrary": "Each card is a likely cause, with the actions CellScribe suggests on notes for it. Your workspace admin adds and changes them with your senior engineer.",
+      "auditLog": "Each row is one event on this workspace's chain. Open a row to see its versions, hashes and, for 90 days, the prompt and output. Workspace admins can check the chain.",
+      "integrations": "Connect the tools your team already uses. A key lets your own agent platform use CellScribe within the scopes you choose. A key is shown once.",
+      "devices": "Each field engineer enrols a phone with a one-time code. Revoke a phone that is lost or no longer used; its data is wiped.",
+      "branding": "The operator's name and logo on reports. Changes apply to reports built from now on.",
+      "serviceHealth": "Check that mail, files and jobs are flowing, and what AI costs today. Grant support read-only access here when they need to look."
+    },
+    "field": {
+      "visits": "Plan a visit and assign it to a field engineer. It reaches their phone at the next sync, and its sessions show here once they upload.",
+      "session": "A field session is one recording run from a phone. The map shows where it measured, and the tables give every reading. For a change, the verdict joins these results with the KPIs before and after."
+    }
+  },
+  "helpMenu": {
+    "trigger": "Help",
+    "heading": "Help",
+    "support": "Support",
+    "lines": {
+      "member": "Ask your workspace admin first. They can give CellScribe support read-only access for a limited time.",
+      "admin": "Give CellScribe support read-only access for a limited time, and check that mail, files and jobs are flowing.",
+      "noMembership": "Support access is given in each workspace, from its Service health page."
+    },
+    "serviceHealth": "Service health and support",
+    "contactSupport": "Contact support",
+    "serviceStatus": "Service status",
+    "newTab": ", opens in a new tab"
+  },
+  "sessionEnding": {
+    "title": "Your session ends in {time}",
+    "idleLine": "Unsaved edits are kept.",
+    "limitLine": "This session has reached its 12-hour limit. Sign in again when it ends; unsaved edits are kept.",
+    "signOut": "Sign out",
+    "stay": "Stay signed in",
+    "keepWorking": "Keep working",
+    "renewing": "Keeping you signed in",
+    "renewed": "You're still signed in.",
+    "oneMinute": "1 minute left.",
+    "thirtySeconds": "30 seconds left.",
+    "failed": {
+      "timeout": "Couldn't keep you signed in. The request timed out. Try again.",
+      "network": "Couldn't keep you signed in. The connection dropped. Try again.",
+      "server": "Couldn't keep you signed in. The server ran into a problem. Try again."
+    },
+    "signOutFailed": "Couldn't sign you out. Try again."
+  }
+}

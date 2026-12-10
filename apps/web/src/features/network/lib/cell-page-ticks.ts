@@ -1,0 +1,35 @@
+const INTERVALS = 3;
+const NICE = [1, 2, 5, 10] as const;
+const PLACES = 6;
+
+type Ticks = { values: number[]; domain: readonly [number, number] };
+
+const tidy = (value: number) => Number(value.toFixed(PLACES));
+
+function niceStep(range: number): number {
+  const raw = range / INTERVALS;
+  if (!(raw > 0)) return 1;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const factor = NICE.find((each) => each * power >= raw) ?? 10;
+  return factor * power;
+}
+
+export function chartTicks(values: readonly number[]): Ticks {
+  if (!values.length) return { values: [1, 0], domain: [0, 1] };
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const step = niceStep(high - low);
+  const bottom = tidy(Math.floor(low / step) * step);
+  const reached = tidy(Math.ceil(high / step) * step);
+  const top = reached > bottom ? reached : tidy(bottom + step);
+  const count = Math.round((top - bottom) / step);
+  const ticks = Array.from({ length: count + 1 }, (_, index) =>
+    tidy(top - index * step),
+  );
+  const room = tidy(bottom - step / 2);
+  return {
+    values: ticks,
+    domain: [bottom >= 0 ? Math.max(room, 0) : room, top],
+  };
+}
+// D5's chart grid lines, as D4's: a step that suits the figures' own range, so 0.6% and 61 Mbps both read, never below zero.

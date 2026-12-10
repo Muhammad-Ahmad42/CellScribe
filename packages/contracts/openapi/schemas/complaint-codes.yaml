@@ -1,0 +1,41 @@
+ComplaintState:
+  type: string
+  description: >-
+    Where a complaint stands, from its run's state and `waiting_on` (07 §10; 0009 · C10; 0010 · F8-Q6):
+    being checked, waiting for the care agent's reply, waiting for approval, returned with a reason (P67),
+    sent, or failed. Inferred.
+  x-cellscribe-label: inferred
+  enum:
+    - checking
+    - needs_reply
+    - waiting_for_approval
+    - returned
+    - sent
+    - failed
+  examples:
+    - needs_reply
+ComplaintStep:
+  type: string
+  description: The step a complaint being checked is on, or the one it failed at (F8 §8.1). Inferred.
+  x-cellscribe-label: inferred
+  enum:
+    - matching_place
+    - checking_cells
+    - writing_draft
+    - checking_figures
+  examples:
+    - checking_cells
+ComplaintVerdict:
+  type: string
+  description: >-
+    What the network check found for the complaint's place and days: the DID's three, degraded, an outage
+    since restored and normal, plus not enough data and a place not matched (DID · Complaint handling 3).
+  enum:
+    - degraded
+    - outage_restored
+    - normal
+    - not_enough_data
+    - not_matched
+  examples:
+    - degraded
+# The ComplaintState, ComplaintStep and ComplaintVerdict enums: a complaint's state, step and network verdict.

@@ -1,0 +1,16 @@
+{
+  "--doc-cards-figure-height": "152px",
+  "--doc-cards-issue-height": "384px",
+  "--doc-cards-issue-gap": "10px",
+  "--doc-cards-health-height": "136px",
+  "--doc-cards-state-height": "180px",
+  "--doc-cards-link-pull-end": "10px",
+  "--doc-cards-cause-col": "150px",
+  "--doc-cards-cause-row": "36px",
+  "--doc-cards-glass-col": "88px",
+  "--doc-cards-glass-radius": "12px",
+  "--doc-cards-glass-block": "12px",
+  "--doc-cards-glass-inline": "14px",
+  "--doc-cards-glass-gap-block": "4px",
+  "--doc-cards-glass-gap-inline": "12px"
+}

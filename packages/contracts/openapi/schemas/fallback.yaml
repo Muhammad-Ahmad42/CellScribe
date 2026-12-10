@@ -1,0 +1,49 @@
+Fallback:
+  type: object
+  description: >-
+    What replaces the text after two failed number checks: the API's fixed sentence and a facts table, each
+    value a FigureLink (07 §10; D4 §4.3; F5 §6). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - sentence
+    - facts
+  properties:
+    sentence:
+      type: string
+      minLength: 1
+      description: The fixed sentence, display text in the request's locale.
+      examples: ["CellScribe couldn't write this note so every figure matches; here are the facts."]
+    facts:
+      type: array
+      minItems: 1
+      description: The facts table, "Fact" and "Value".
+      items:
+        type: object
+        required:
+          - label
+          - value
+          - unit
+          - fact_id
+        properties:
+          label:
+            type: string
+            minLength: 1
+            description: What the fact is, display text.
+            examples: [PSCell change success on 17 Nov]
+          value:
+            type:
+              - number
+              - "null"
+            description: The figure, in `unit`; null when it is missing, never 0.
+            examples: [51.5]
+          unit:
+            type: string
+            minLength: 1
+            description: The figure's unit.
+            examples: ["%"]
+          fact_id:
+            type: string
+            pattern: '^[a-z_]+\.[A-Za-z0-9_-]+$'
+            description: The opaque fact ID that O5 opens.
+            examples: [kpi_value.Q2hYv7Lk]
+# The Fallback schema: the fixed sentence and facts table used when the number check fails twice.

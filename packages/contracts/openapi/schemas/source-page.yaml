@@ -1,0 +1,31 @@
+SourcePage:
+  type: object
+  description: >-
+    The workspace's sources, the mailbox first (J7 §6; DID · Endpoints `GET /sources`), with the stale mark
+    and the kinds the API could not check. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, stale, partial]
+  properties:
+    data:
+      type: array
+      description: The sources on this page.
+      items:
+        $ref: ./source.yaml#/Source
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [null]
+    stale:
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+      description: The stale mark, past the workspace's stale limit (J6); null when current.
+    partial:
+      type: [array, "null"]
+      description: The source kinds that could not be checked, each card showing a dash; null when all were.
+      items:
+        type: string
+        enum: [mailbox, upload]
+      examples: [null]
+# The SourcePage schema: a cursor page of the workspace's sources with its stale and partial marks.

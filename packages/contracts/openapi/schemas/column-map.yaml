@@ -1,0 +1,122 @@
+ColumnMap:
+  type: object
+  description: >-
+    A source's column map, one per source and versioned (kpi.column_map; 0010 · J8-Q5), set against the
+    columns of the source's last file (J8 §6). Loads already made keep the version they were read with.
+    Inferred.
+  x-cellscribe-label: inferred
+  required: [source_id, version, saved_at, saved_by, vendor_pack, last_file, columns, allowed_actions,
+    withheld_actions]
+  properties:
+    source_id:
+      type: string
+      format: uuid
+      description: The source the map belongs to.
+      examples: [019a6f31-3c4d-7e5f-8a6b-7c8d9e0f1a23]
+    version:
+      type: integer
+      minimum: 1
+      description: The map's version, "mapping version 3", sent as the strong ETag and checked by If-Match.
+      examples: [3]
+    saved_at:
+      type: [string, "null"]
+      format: date-time
+      description: When this version was saved, RFC 3339 in UTC; null for a vendor pack's first map.
+      examples: ["2026-11-12T06:45:00Z"]
+    saved_by:
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+      description: Who saved it; null for a vendor pack's first map.
+    vendor_pack:
+      oneOf:
+        - type: object
+          required: [code, label]
+          properties:
+            code:
+              type: string
+              pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+              description: The vendor pack's code.
+              examples: [huawei_nr_daily]
+            label:
+              type: string
+              minLength: 1
+              description: Its name, "read as Huawei NR daily".
+              examples: [Huawei NR daily]
+        - type: "null"
+      description: The vendor pack the file is read as; null when none matched.
+    last_file:
+      oneOf:
+        - type: object
+          required: [file_id, name, received_at, state]
+          properties:
+            file_id:
+              type: string
+              format: uuid
+              description: The last file's ID, for "Load {file}".
+              examples: [019a8c38-4e65-7f76-8087-c1d2e3f4a5b6]
+            name:
+              type: string
+              minLength: 1
+              description: The last file's name, "Columns in {file}".
+              examples: [KPI_NR_17Nov.xlsx]
+            received_at:
+              type: string
+              format: date-time
+              description: When it arrived, RFC 3339 in UTC.
+              examples: ["2026-11-18T03:12:00Z"]
+            state:
+              type: string
+              enum: [checking, loaded, partial, failed]
+              description: Its load's state; `failed` when its columns match nothing.
+              examples: [loaded]
+        - type: "null"
+      description: The source's last file; null with no file yet, the Empty state.
+    columns:
+      type: array
+      description: The last file's columns in file order, then mapped columns the file lacks.
+      items:
+        $ref: '#/MappedColumn'
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`save`, `test` and `load_again` over `sources.manage`, as the file allows.'
+      items:
+        type: string
+        enum: [save, test, load_again]
+      examples:
+        - [save, test]
+    withheld_actions:
+      type: array
+      description: The same actions withheld with their reason, such as `test` with "No file has arrived from this source yet".
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+MappedColumn:
+  type: object
+  description: One column of the last file and what it maps to (J8 §6).
+  required: [header, example, target, state, mapped_in_version]
+  properties:
+    header:
+      type: string
+      minLength: 1
+      description: The header as the file spells it.
+      examples: [PSCell Change Success Rate (%)]
+    example:
+      type: [string, "null"]
+      description: The first non-empty value under it, as text; null when the column is empty or not in the file.
+      examples: ["51.5"]
+    target:
+      oneOf:
+        - $ref: ./column-map-update.yaml#/ColumnTarget
+        - type: "null"
+      description: What the column maps to; null when not mapped.
+    state:
+      type: string
+      enum: [mapped, not_mapped, ignored, not_in_file]
+      description: The pill; `not_in_file` for a mapped column the last file lacks.
+      examples: [mapped]
+    mapped_in_version:
+      type: [integer, "null"]
+      minimum: 1
+      description: For `not_in_file`, the map version that mapped it, "Mapped in version {n}"; null otherwise.
+      examples: [null]
+# The ColumnMap and MappedColumn schemas: a source's versioned column map against its last file's columns.

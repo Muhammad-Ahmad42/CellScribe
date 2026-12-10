@@ -1,0 +1,68 @@
+RecipientListDetail:
+  type: object
+  description: >-
+    One list as J11's drawer opens it: the row's fields and its waiting change in full. Its members are a
+    page of their own (GET …/members). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, name, audience, status, member_count, used_by, change, last_change, version, allowed_actions,
+    withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The list's ID.
+      examples: [019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12]
+    name:
+      type: string
+      minLength: 1
+      description: The list's name, the drawer's head.
+      examples: [RAN optimisation]
+    audience:
+      type: string
+      enum: [internal, external]
+      description: As the row's; the kind label under the head.
+      examples: [internal]
+    status:
+      type: string
+      enum: [approved, waiting_for_approval]
+      description: As the row's.
+      examples: [approved]
+    member_count:
+      type: integer
+      minimum: 0
+      description: How many approved members it has, in members, "Members · 3".
+      examples: [3]
+    used_by:
+      type: array
+      description: What sends to it, one link each; empty for "Nothing sends to this list yet."
+      items:
+        $ref: ./recipient-list-page.yaml#/RecipientListUse
+    change:
+      description: The waiting change in full; null when none.
+      oneOf:
+        - $ref: ./recipient-list-change.yaml#/RecipientListChange
+        - type: "null"
+    last_change:
+      description: As the row's.
+      oneOf:
+        - $ref: ./recipient-list-change.yaml#/RecipientListLastChange
+        - type: "null"
+    version:
+      type: integer
+      minimum: 1
+      description: The list's version, also its ETag; sent as If-Match on a proposed change.
+      examples: [4]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: As the row's.
+      items:
+        type: string
+        enum: [edit]
+      examples:
+        - [edit]
+    withheld_actions:
+      type: array
+      description: As the row's.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The RecipientListDetail schema: one list with its waiting change in full, for J11's drawer.

@@ -1,0 +1,134 @@
+IntegrationList:
+  type: object
+  description: >-
+    The workspace's ticketing and chat connections, J15 §6.1, not paged (a handful), with the kinds a
+    connection may take and the fields each asks for (J15-Q2, proposed: the fields come from the API).
+    Inferred.
+  x-cellscribe-label: inferred
+  required: [data, kind_options, allowed_actions, withheld_actions]
+  properties:
+    data:
+      type: array
+      description: Every connection, ticketing first, then chat, each by name.
+      items: { $ref: '#/Integration' }
+    kind_options:
+      type: array
+      description: The Kind select's options and their fields, in the order shown.
+      items: { $ref: '#/IntegrationKindOption' }
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do on the page.
+      items:
+        type: string
+        enum: [connect]
+      examples:
+        - [connect]
+    withheld_actions:
+      type: array
+      description: "`connect` without `integrations.manage`, with its reason."
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+Integration:
+  type: object
+  description: One connection (J15 §6.1). Its secret is never returned, only `secret_set`. Inferred.
+  required: [id, kind, category, name, status, last_tested_at, last_failure, secret_set, allowed_actions,
+    withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The connection's ID.
+      examples: [019a9a10-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    kind: { $ref: '#/IntegrationKind' }
+    category: { $ref: '#/IntegrationCategory' }
+    name:
+      type: string
+      minLength: 1
+      maxLength: 120
+      description: The connection's name, as the admin typed it.
+      examples: [ServiceNow · Operations]
+    status:
+      type: string
+      enum: [connected, needs_attention, not_tested]
+      description: "\"Connected\", \"Needs attention\" (the last test failed) or \"Not tested\"; set by the API."
+      examples: [connected]
+    last_tested_at:
+      type: [string, "null"]
+      format: date-time
+      description: The last test, RFC 3339 in UTC; null is "Not tested yet".
+      examples: ["2026-11-20T03:02:00Z"]
+    last_failure:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 300
+      description: >-
+        When the last test failed, "{name} didn't answer. {reason}", where the reason is a short text the API
+        maps from the system's answer, never the raw upstream body (batch 3.8 security review S4); else null.
+      examples: [null]
+    secret_set:
+      type: boolean
+      description: Whether a secret is saved, "Secret saved".
+      examples: [true]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do on the row.
+      items:
+        type: string
+        enum: [test]
+      examples:
+        - [test]
+    withheld_actions:
+      type: array
+      description: "`test` without `integrations.manage`, with its reason."
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+IntegrationKind:
+  type: string
+  description: >-
+    The system connected (ARCH · Integrations): ServiceNow (OAuth), Jira Service Management (API token),
+    another ticketing tool by email-to-ticket or a signed webhook, Microsoft Teams (Entra ID app) or Slack
+    (bot token). WhatsApp waits for J15-Q1.
+  enum: [servicenow, jira_service_management, other_ticketing, microsoft_teams, slack]
+  examples: [servicenow]
+IntegrationCategory:
+  type: string
+  description: Which card the connection sits in, "Ticketing" or "Chat channels".
+  enum: [ticketing, chat]
+  examples: [ticketing]
+IntegrationKindOption:
+  type: object
+  description: One kind a connection may take, with its words and the fields its form asks for.
+  required: [kind, category, label, fields]
+  properties:
+    kind: { $ref: '#/IntegrationKind' }
+    category: { $ref: '#/IntegrationCategory' }
+    label:
+      type: string
+      minLength: 1
+      description: The kind's name, display text, "ServiceNow".
+      examples: [ServiceNow]
+    fields:
+      type: array
+      minItems: 1
+      description: The fields of this kind, in the form's order.
+      items: { $ref: '#/IntegrationField' }
+IntegrationField:
+  type: object
+  description: One field of a kind's form; the label fills "Enter the {field}."
+  required: [key, label, secret]
+  properties:
+    key:
+      type: string
+      enum: [address, account, client_id, channel, secret]
+      description: The body property it fills in `IntegrationCreate`.
+      examples: [address]
+    label:
+      type: string
+      minLength: 1
+      description: The field's label, display text, such as "Instance address".
+      examples: [Instance address]
+    secret:
+      type: boolean
+      description: Whether it is a password field whose value is never shown again.
+      examples: [false]
+# The IntegrationList schema: J15's connections, their status and last test, and each kind's form fields.

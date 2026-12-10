@@ -1,0 +1,98 @@
+IssueRow:
+  type: object
+  description: >-
+    One ranked issue in a list, as D1's Top issues and E6's table show it; the API composes the cause, the
+    trend and the note's state per row (D1 §6; E6 §6; DID · Examples). The source and 07b name the ID `id`;
+    D1 and E6 call it `issue_id`.
+  required: [id, rank, cell_name, episode_name, kpi_name, unit, value, normal, missing_reason, impact_count,
+    impact_unit, likely_cause, severity, trend, note]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The issue's ID, the `issueId` that D4 opens.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    rank:
+      type: integer
+      minimum: 1
+      description: Its place in the run's ranking by impact.
+      examples: [1]
+    cell_name:
+      type: string
+      minLength: 1
+      description: The cell's name, as the OSS spells it.
+      examples: [NR_0412_2]
+    episode_name:
+      type: [string, "null"]
+      minLength: 1
+      description: The episode it belongs to, such as "R-12"; null when it stands on its own (inferred).
+      examples: [R-12]
+    kpi_name:
+      type: string
+      minLength: 1
+      description: The KPI's name, display text.
+      examples: [PSCell change success]
+    unit:
+      type: string
+      minLength: 1
+      description: The KPI's unit, for `value` and `normal`.
+      examples: ["%"]
+    value:
+      type: [number, "null"]
+      description: The day's value, in `unit`; null when missing, never 0.
+      examples: [51.5]
+    normal:
+      type: [number, "null"]
+      description: The cell's normal for the KPI, in `unit` (`baseline` in the source's example).
+      examples: [74.5]
+    missing_reason:
+      type: [string, "null"]
+      minLength: 1
+      description: Why a figure is missing, display text for its Tooltip; null when nothing is missing.
+      examples: [No counters in the source]
+    impact_count:
+      type: [integer, "null"]
+      minimum: 0
+      description: The attempts, users or drops affected on the day, in `impact_unit`; never the score (N14).
+      examples: [4812]
+    impact_unit:
+      type: [string, "null"]
+      enum: [failed, users, drops, null]
+      description: What `impact_count` counts (inferred, E6 §6).
+      examples: [failed]
+    likely_cause:
+      description: The leading cause; null when there is not enough data to name one.
+      oneOf:
+        - $ref: ./likely-cause.yaml#/LikelyCause
+        - type: "null"
+    severity:
+      $ref: ./severity.yaml#/Severity
+    trend:
+      $ref: ./spark.yaml#/Spark
+      description: The last 14 days with the cell's normal band, for D1's Sparkline (inferred).
+    note:
+      type: object
+      description: The state of the issue's note, for E6's Note column (inferred).
+      required: [state, none_reason, approver_name, waiting_for_you, figure_held]
+      properties:
+        state:
+          $ref: ./note-state.yaml#/NoteState
+        none_reason:
+          type: [string, "null"]
+          enum: [not_enough_data, minor, null]
+          description: Why no note was written, when `state` is `none` (P62).
+          examples: [minor]
+        approver_name:
+          type: [string, "null"]
+          minLength: 1
+          description: Who a waiting note waits for, display text; null otherwise.
+          examples: [Transport team]
+        waiting_for_you:
+          type: boolean
+          description: Whether a waiting note waits for the caller.
+          examples: [true]
+        figure_held:
+          type: boolean
+          description: Whether a figure in the note is held back ("Figure held back").
+          examples: [false]
+# The IssueRow schema: a ranked issue with its figures, impact, cause, trend and note state.

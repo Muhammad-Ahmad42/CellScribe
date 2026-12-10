@@ -1,0 +1,43 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: runId
+    in: path
+    required: true
+    description: The run's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c3a-4e65-7f76-b087-c19daebfc005
+post:
+  operationId: cancelRun
+  summary: Cancel a run after its current step
+  description: >-
+    Inferred (E5 §6; 0010 · E5-Q1): the run moves to `stopping`, stops after the step in progress, then
+    `cancelled`, the later steps `not_run`; the files and their data health stay. Needs `analyses.run` and
+    `cancel` in the run's `allowed_actions`; a run that already ended answers 409. No If-Match: the run's
+    version moves with every step, and the state check is the guard. The key is made once per press after
+    O13 and reused on retries. Writes the audit event `run.cancel_requested` in the change's transaction
+    (07 §9; the name inferred, in the form of DID · Audit chain).
+  x-cellscribe-label: inferred
+  tags: [analyses]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "202":
+      description: The cancel is accepted; the run is `stopping` until its step ends (runsFixtures.cancelAccepted).
+      headers:
+        ETag:
+          description: The run's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"12"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/runs-started.yaml#/RunCommandAccepted
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-analyses.yaml#/RunStateConflict }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The run cancel path: stop a run after its current step, safe to retry with its key (inferred).

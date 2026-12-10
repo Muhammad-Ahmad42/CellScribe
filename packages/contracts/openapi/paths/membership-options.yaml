@@ -1,0 +1,27 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: getMembershipOptions
+  summary: List the workspaces and roles an admin can choose
+  description: >-
+    Inferred (O12 §6; I2 §6): one read for both forms (0010 · O12-Q5). It crosses workspaces through a
+    definer function that checks the organisation role first; someone who belongs without the capability
+    gets 403, never an empty list (0010 · R7). Needs `users.manage` (O12) or `members.manage` (I2).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  responses:
+    "200":
+      description: The organisation's workspaces, each with its roles.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/membership-options.yaml#/MembershipOptions
+          examples:
+            sampleTelecom:
+              $ref: ../examples/membership-options-sample-telecom.yaml#/MembershipOptionsSampleTelecom
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The membership options path: the workspaces and roles for O12's and I2's forms (inferred).

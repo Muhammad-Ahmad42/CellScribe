@@ -1,0 +1,28 @@
+[
+  {
+    "file": "navigation--midnight.png",
+    "sameSize": true,
+    "different": 1114,
+    "share": 0.0004446040868454662,
+    "box": {
+      "left": 69,
+      "top": 1042,
+      "right": 1289,
+      "bottom": 1301
+    },
+    "pass": true
+  },
+  {
+    "file": "navigation--daylight.png",
+    "sameSize": true,
+    "different": 1096,
+    "share": 0.00043742017879948915,
+    "box": {
+      "left": 69,
+      "top": 1042,
+      "right": 1287,
+      "bottom": 1301
+    },
+    "pass": true
+  }
+]

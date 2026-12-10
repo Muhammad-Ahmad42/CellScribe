@@ -1,0 +1,57 @@
+ReportScope:
+  description: >-
+    Which cells a report covers, as G1 and G2 show it: all cells, named groups, or a count of chosen cells
+    (G1 §6, as `delivery.schedule.scope`, 07b §1). Inferred.
+  x-cellscribe-label: inferred
+  oneOf:
+    - type: object
+      additionalProperties: false
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          const: all
+          description: All cells, "All cells".
+          examples: [all]
+    - type: object
+      additionalProperties: false
+      required: [kind, groups]
+      properties:
+        kind:
+          type: string
+          const: groups
+          description: The cells of the groups named.
+          examples: [groups]
+        groups:
+          type: array
+          minItems: 1
+          description: The groups, in the order chosen.
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: The group's ID, one of GET /groups.
+                examples: [019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60]
+              name:
+                type: string
+                minLength: 1
+                description: The group's name, display text.
+                examples: [North cluster]
+    - type: object
+      additionalProperties: false
+      required: [kind, cell_count]
+      properties:
+        kind:
+          type: string
+          const: list
+          description: Cells chosen by name.
+          examples: [list]
+        cell_count:
+          type: integer
+          minimum: 1
+          description: How many cells were chosen, in cells, for "12 cells".
+          examples: [12]
+# The ReportScope schema: all cells, named groups or a count of chosen cells.

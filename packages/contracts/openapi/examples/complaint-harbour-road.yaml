@@ -1,0 +1,73 @@
+ComplaintHarbourRoad:
+  summary: Harbour Road, Old Town, draft ready for the care agent at 08:05 (complaintsFixtures.detail)
+  value:
+    id: 019a8d28-9c0d-7e1f-8a2b-3c4d5e6f7a01
+    email_id: 019a8d28-8b9c-7d0e-9f1a-2b3c4d5e6f02
+    label: Harbour Road, Old Town
+    state: needs_reply
+    step: null
+    received_at: "2026-11-18T04:58:00Z"
+    forwarded_by: { name: Care desk, address: care.desk@example.com }
+    assignee: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+    verdict: degraded
+    allowed_actions: [reply, send_for_approval]
+    withheld_actions: []
+    message:
+      subject: "Fwd: Complaint, slow mobile data"
+      text: >-
+        Customer [name] on [phone number] says mobile data has been slow every evening near Harbour Road,
+        Old Town since Sunday. Can you check the network there?
+      attachment_count: 0
+      gate_checks:
+        - { label: Sender on the allowlist, state: passed, passed_by: gate, released_by_name: null }
+        - { label: Sender authenticated, state: passed, passed_by: gate, released_by_name: null }
+    type_confidence_pct: 91
+    place: { text: "Harbour Road, Old Town", method: near_place }
+    window: { from_day: "2026-11-15", to_day: "2026-11-18", time_of_day: evenings }
+    coverage: { days_checked: ["2026-11-15", "2026-11-16", "2026-11-17"], days_missing: ["2026-11-18"] }
+    cells:
+      - id: 4182
+        name: NR_0412_2
+        site_label: site 0412 · sector 2
+        result: below_normal
+        result_label: Below its normal since 15 Nov
+        figures:
+          - { kpi_name: PSCell change success, day: "2026-11-17", value: 51.5, normal: 74.5, unit: "%" }
+      - id: 4183
+        name: NR_0412_3
+        site_label: site 0412 · sector 3
+        result: normal
+        result_label: Normal on every day checked
+        figures: []
+    outage_check: { source: kpi_files, result_label: No outage seen in the KPI files for 15 to 17 Nov }
+    findings:
+      summary: One of the 2 cells serving the place has been below its normal since 15 Nov.
+      not_enough_data: "CellScribe has daily figures only, so it can't confirm a pattern at a time of day."
+    draft:
+      subject: "Re: Fwd: Complaint, slow mobile data"
+      attachments: []
+      body:
+        - { kind: paragraph, segments: [{ text: "Hello," }] }
+        - kind: paragraph
+          segments:
+            - text: "We checked the network serving Harbour Road, Old Town for 15 to 17 Nov. Of the "
+            - figure: { text: "2", fact_id: count.Hbr2Cells, check: match }
+            - text: " cells serving the area, NR_0412_2 has been working below its normal level since Sunday, which can make mobile data slow."
+        - { kind: paragraph, segments: [{ text: "Kind regards, North region network operations" }] }
+      written_by: { kind: model, name: CellScribe, user_id: null }
+      written_at: "2026-11-18T05:05:00Z"
+      number_check: { matched: 1, total: 1, mismatches: [] }
+      fallback: null
+      reply_id: 019a8d29-0d1e-7f2a-9b3c-4d5e6f7a8b01
+      version: 1
+      to_label: Care desk
+      content_hash: sha256:3c59dc048e8850243be8079a5c74d079
+    approval: null
+    steps:
+      - { kind: drafted, state: done, at: "2026-11-18T05:05:00Z", by_name: null, by_you: false, line: null }
+      - { kind: checked, state: done, at: "2026-11-18T05:05:00Z", by_name: null, by_you: false, line: 1 of 1 figure matches }
+      - { kind: waiting, state: to_do, at: null, by_name: null, by_you: false, line: null }
+    sent_at: null
+    partial: null
+    stale: null
+# Example of a complaint: Harbour Road, Old Town, degraded, with its draft for the care agent.

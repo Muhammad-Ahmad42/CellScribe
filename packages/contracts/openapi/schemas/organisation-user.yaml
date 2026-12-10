@@ -1,0 +1,127 @@
+OrganisationUser:
+  type: object
+  description: >-
+    One person in the organisation as J3 lists them: current members of its workspaces, its organisation
+    admins and the people deactivated here (J3 §3; J3-Q6a open). Memberships come from the organisation
+    memberships definer function (0010 · J3-Q6). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - id
+    - display_name
+    - email
+    - is_org_admin
+    - memberships
+    - state
+    - deactivated_at
+    - deactivated_by
+    - devices
+    - approver_duties
+    - allowed_actions
+    - withheld_actions
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The person's user ID; compared with the session's for " · you".
+      examples: [019a6e8c-2f47-7b81-9d36-6a1e4c8b5f72]
+    display_name:
+      type: string
+      minLength: 1
+      description: The person's display name.
+      examples: [Layla Haddad]
+    email:
+      type: string
+      format: email
+      description: The sign-in address, shown on J3 and I2 only (0009 · C5).
+      examples: [layla.haddad@example.com]
+    is_org_admin:
+      type: boolean
+      description: The "Organisation admin" Pill, a flag from `core.org_admin`, never a role comparison.
+      examples: [true]
+    memberships:
+      type: array
+      description: Current memberships only, by workspace name; empty shows "No workspace".
+      items:
+        $ref: '#/UserMembership'
+    state:
+      $ref: ./user-state.yaml#/UserState
+    deactivated_at:
+      type: [string, "null"]
+      format: date-time
+      description: When the account was deactivated here, RFC 3339 in UTC; null while active.
+      examples: ["2026-11-19T07:15:00Z"]
+    deactivated_by:
+      description: Who deactivated it; null while active.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    devices:
+      type: array
+      description: Phones enrolled in the organisation's workspaces, revoked on deactivation (FA-10); listed in O13.
+      items:
+        $ref: ./enrolled-device.yaml#/EnrolledDevice
+    approver_duties:
+      type: array
+      description: Where the person is named as an approver, for O13's second paragraph (J3-Q5).
+      items:
+        $ref: '#/ApproverDuty'
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`deactivate` on an active person, `reactivate` on a deactivated one, over `users.manage` (org).'
+      items:
+        type: string
+        enum: [deactivate, reactivate]
+      examples:
+        - [deactivate]
+    withheld_actions:
+      type: array
+      description: >-
+        `deactivate` withheld with its reason: `own_account` on the caller's own row, `organisation_admin`
+        on an organisation admin's in the MVP (P75).
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+UserMembership:
+  type: object
+  description: One current role of the person, "{workspace} · {role}".
+  required: [workspace_id, workspace_name, role]
+  properties:
+    workspace_id:
+      type: string
+      format: uuid
+      description: The workspace's ID.
+      examples: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
+    workspace_name:
+      type: string
+      minLength: 1
+      description: The workspace's name.
+      examples: [North region]
+    role:
+      type: string
+      minLength: 1
+      description: The role, display text in the request's locale; never compared (0009 · C13).
+      examples: [Workspace admin]
+ApproverDuty:
+  type: object
+  description: The items a person approves in one workspace, as O13 names them (J3 §9).
+  required: [workspace_id, workspace_name, item_types]
+  properties:
+    workspace_id:
+      type: string
+      format: uuid
+      description: The workspace's ID.
+      examples: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
+    workspace_name:
+      type: string
+      minLength: 1
+      description: The workspace's name.
+      examples: [North region]
+    item_types:
+      type: array
+      minItems: 1
+      description: The item types, display text in the request's locale.
+      items:
+        type: string
+        minLength: 1
+      examples:
+        - [notes, reports]
+# The OrganisationUser, UserMembership and ApproverDuty schemas: a person in the organisation with roles, state and actions, for J3.

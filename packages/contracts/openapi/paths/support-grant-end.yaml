@@ -1,0 +1,45 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/SupportGrant
+post:
+  operationId: endSupportGrant
+  summary: End support access
+  description: >-
+    Inferred (J21 §6; 07b §1): sets `revoked_at` and `revoked_by`; no confirmation, since access can be
+    granted again (P85). Needs `support_grants.manage` and `end`. A grant that already ended answers 409.
+    Writes the audit event `support.ended` (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "200":
+      description: The ended grant, now in Past access.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/support-grant.yaml#/SupportGrant
+          example:
+            id: 019a8d50-1a2b-7c3d-8e4f-5a6b7c8d9e01
+            grantee: { id: 019a6e90-85b6-7eaf-8c59-3a7d6f1b8e04, display_name: Daniel Reyes, team_label: CellScribe support }
+            granted_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+            reason: Check why the 17 Nov file shows 12 missing cell-days
+            starts_at: "2026-11-18T05:10:00Z"
+            ends_at: "2026-11-19T05:10:00Z"
+            state: ended
+            revoked_at: "2026-11-18T05:45:00Z"
+            revoked_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+            last_used_at: "2026-11-18T05:32:00Z"
+            version: 2
+            allowed_actions: []
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-settings.yaml#/SupportGrantEnded }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The support grant end path: end an active grant now, with If-Match.

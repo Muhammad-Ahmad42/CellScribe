@@ -1,0 +1,24 @@
+OrganisationUpdate:
+  type: object
+  description: >-
+    A change to an organisation's details, the changed fields only (B2 §7, inferred). A type and a country,
+    once recorded, change but are never cleared.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    name:
+      type: string
+      minLength: 2
+      maxLength: 120
+      pattern: '^\S.*\S$'
+      description: The name, trimmed by the sender, 2 to 120 characters on one line (P52).
+      examples: [Sample Telecom]
+    kind:
+      $ref: ./organisation-kind.yaml#/OrganisationKind
+    country:
+      type: string
+      pattern: '^[A-Z]{2}$'
+      description: The country, ISO 3166-1 alpha-2; a code not on the list gets 422 on `/country` (P52).
+      examples: [SA]
+# The OrganisationUpdate schema: the changed organisation details.

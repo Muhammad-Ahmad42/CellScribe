@@ -1,0 +1,28 @@
+SchedulePage:
+  type: object
+  description: >-
+    One page of report schedules (J12 §6): active ones by their next send, then paused ones, with the count
+    for the tab. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total, withheld_actions]
+  properties:
+    data:
+      type: array
+      description: The schedules on this page.
+      items:
+        $ref: ./schedule.yaml#/Schedule
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [null]
+    total:
+      type: integer
+      minimum: 0
+      description: How many schedules the workspace has, in schedules, "Schedules · 4".
+      examples: [4]
+    withheld_actions:
+      type: array
+      description: '`create` withheld without `schedules.manage`, with the roles that would allow it.'
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The SchedulePage schema: a page of report schedules with their count and the create action's reason.

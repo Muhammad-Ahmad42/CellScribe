@@ -1,0 +1,74 @@
+SupportGrant:
+  type: object
+  description: >-
+    Time-limited, read-only support access to the workspace (07b §1 core.support_grant; P32, P85; 0009 · C11).
+    J21 shows who, why, who granted it, from and until, how it ended and its last use, never what support
+    read. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, grantee, granted_by, reason, starts_at, ends_at, state, revoked_at, revoked_by, last_used_at,
+    version, allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The grant's ID.
+      examples: [019a8d50-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    grantee:
+      $ref: ./support-staff.yaml#/SupportPerson
+    granted_by:
+      $ref: ./person-ref.yaml#/PersonRef
+    reason:
+      type: string
+      minLength: 10
+      maxLength: 500
+      description: Why support needs access, kept with the grant and in the audit log.
+      examples: [Check why the 17 Nov file shows 12 missing cell-days]
+    starts_at:
+      type: string
+      format: date-time
+      description: When access began, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:10:00Z"]
+    ends_at:
+      type: string
+      format: date-time
+      description: When access ends on its own, RFC 3339 in UTC, "Until 19 Nov · 08:10".
+      examples: ["2026-11-19T05:10:00Z"]
+    state:
+      type: string
+      enum: [active, expired, ended]
+      description: Active, ended on its own ("Expired"), or ended by an admin ("Ended by {name}").
+      examples: [active]
+    revoked_at:
+      type: [string, "null"]
+      format: date-time
+      description: When an admin ended it, RFC 3339 in UTC; null otherwise.
+      examples: [null]
+    revoked_by:
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+      description: Who ended it; null unless ended.
+    last_used_at:
+      type: [string, "null"]
+      format: date-time
+      description: When support last made a request under it, written at most once a minute; null for "Not used yet".
+      examples: ["2026-11-18T05:32:00Z"]
+    version:
+      type: integer
+      minimum: 1
+      description: The grant's version, sent as the strong ETag and checked by If-Match on extend and end.
+      examples: [1]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`extend` and `end` over `support_grants.manage`, on an active grant.'
+      items:
+        type: string
+        enum: [extend, end]
+      examples:
+        - [extend, end]
+    withheld_actions:
+      type: array
+      description: The same actions withheld with their reason, such as "Workspace admins grant support access".
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The SupportGrant schema: one time-limited, read-only support grant with its use and actions.

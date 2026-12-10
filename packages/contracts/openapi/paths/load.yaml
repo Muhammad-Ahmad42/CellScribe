@@ -1,0 +1,36 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: loadId
+    in: path
+    required: true
+    description: The load's ID; one parse of one file (DID · Table catalogue).
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+get:
+  operationId: getLoad
+  summary: Get a load's data health with its files and rejected rows
+  description: >-
+    The source's load read, "load status with rejected rows" (DID · Endpoints); the shape is inferred (E4 §6).
+    It shows the load's days with every current file for them, so the score is the one D1 and E6 show for
+    the day (0010 · E4-Q2). While `checking`, E4 reads it again on each `job.progress` naming the load or one
+    of its files. Needs `loads.read`.
+  x-cellscribe-label: inferred
+  tags: [loads]
+  responses:
+    "200":
+      description: The load.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/load.yaml#/Load
+          examples:
+            day17Nov:
+              $ref: ../examples/load-17nov.yaml#/Load17Nov
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The load path: a load's days with their data health, figures, files, rejected rows and run, for E4.

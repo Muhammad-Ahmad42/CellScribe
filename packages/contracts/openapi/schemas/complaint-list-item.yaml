@@ -1,0 +1,65 @@
+ComplaintListItem:
+  type: object
+  description: >-
+    One complaint as F8's list shows it: a run of the complaint type with its assignee, composed by the
+    agent module (07b §2; 0010 · F8-Q6). Masked at intake; people by display name only (0009 · C5).
+    A care agent reads only complaints assigned to them; another answers 404 (0010 · E7-Q4). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, email_id, label, state, step, received_at, forwarded_by, assignee, verdict, allowed_actions,
+    withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The complaint's ID, its run's (F8-Q6), for `?complaint=`.
+      examples: [019a8d28-9c0d-7e1f-8a2b-3c4d5e6f7a01]
+    email_id:
+      type: string
+      format: uuid
+      description: The forwarded email, the `emailId` F3 opens. Inferred (F8 §7, "Open the email run").
+      examples: [019a8d28-8b9c-7d0e-9f1a-2b3c4d5e6f02]
+    label:
+      type: string
+      minLength: 1
+      description: The place as extracted, masked, display text; the card's title.
+      examples: ["Harbour Road, Old Town"]
+    state: { $ref: ./complaint-codes.yaml#/ComplaintState }
+    step:
+      description: The step while checking, or the one a failed complaint stopped at; null otherwise.
+      oneOf:
+        - $ref: ./complaint-codes.yaml#/ComplaintStep
+        - type: "null"
+    received_at:
+      type: string
+      format: date-time
+      description: When the forwarded email arrived, RFC 3339 in UTC.
+      examples: ["2026-11-18T04:58:00Z"]
+    forwarded_by:
+      $ref: ./email-sender.yaml#/EmailSender
+      description: Who forwarded it, the address the answer goes back to (INV · M6).
+    assignee:
+      description: The care agent it is assigned to in turn (P67); null when J10 names nobody.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    verdict:
+      description: What the network check found; null while checking.
+      oneOf:
+        - $ref: ./complaint-codes.yaml#/ComplaintVerdict
+        - type: "null"
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`reply` to edit the draft and `send_for_approval`, both over `complaints.reply` (07b §4).'
+      items:
+        type: string
+        enum: [reply, send_for_approval]
+      examples:
+        - [reply, send_for_approval]
+    withheld_actions:
+      type: array
+      description: >-
+        Each action offered but not allowed, with its reason: `figure_held` while a figure is held back,
+        `already_sent` once sent for approval, `missing_capability` for Readers.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The ComplaintListItem schema: one complaint as the complaints list shows it, masked, with its actions.

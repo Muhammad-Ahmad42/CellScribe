@@ -1,0 +1,15 @@
+NotificationsReadAll:
+  type: object
+  description: >-
+    Marks every notification read up to the newest one the person saw, so one that arrives meanwhile
+    stays unread (O3 §7). Inferred.
+  required:
+    - up_to
+  properties:
+    up_to:
+      type: string
+      format: date-time
+      description: The newest `created_at` the person saw, RFC 3339 in UTC; newer items stay unread.
+      examples:
+        - "2026-11-18T03:41:00Z"
+# The NotificationsReadAll schema: the body of the mark-all-read request.

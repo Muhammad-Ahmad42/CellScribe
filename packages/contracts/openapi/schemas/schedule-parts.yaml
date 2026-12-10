@@ -1,0 +1,95 @@
+ScheduleCadence:
+  type: string
+  description: How often a schedule runs; no "Weekdays only" in the MVP (P81).
+  enum: [daily, weekly, monthly]
+  examples: [daily]
+ReportFormat:
+  type: string
+  description: A file a report sends, Excel or PDF (02 · S9).
+  enum: [xlsx, pdf]
+  examples: [xlsx]
+PdfTheme:
+  type: string
+  description: A PDF's look, light unless asked for dark (02 · I10).
+  enum: [light, dark]
+  examples: [light]
+ScheduleScope:
+  type: object
+  description: What a schedule covers (07b §1 `scope`), "All cells" or the groups, and all KPIs or those chosen.
+  required: [groups, kpis]
+  properties:
+    groups:
+      description: '`all` for all cells, or the groups chosen, in order.'
+      oneOf:
+        - type: string
+          const: all
+          examples: [all]
+        - type: array
+          minItems: 1
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id:
+                type: string
+                format: uuid
+                description: The group's ID, one of GET /groups.
+                examples: [019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60]
+              name:
+                type: string
+                minLength: 1
+                description: The group's name, display text.
+                examples: [North cluster]
+    kpis:
+      description: '`all` for all KPIs, or the KPIs chosen, by catalogue slot.'
+      oneOf:
+        - type: string
+          const: all
+          examples: [all]
+        - type: array
+          minItems: 1
+          items:
+            type: object
+            required: [slot, name]
+            properties:
+              slot:
+                type: integer
+                minimum: 1
+                description: The KPI's catalogue slot (GET /kpis).
+                examples: [5]
+              name:
+                type: string
+                minLength: 1
+                description: The KPI's name, display text.
+                examples: [PSCell change success]
+ScheduleSource:
+  type: object
+  description: A source a schedule waits for, by ID and name (J7's GET /sources).
+  required: [id, name]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The source's ID.
+      examples: [019a6f31-3c4d-7e5f-8a6b-7c8d9e0f1a23]
+    name:
+      type: string
+      minLength: 1
+      description: The source's name, display text.
+      examples: [Watched mailbox]
+ScheduleLastReport:
+  type: object
+  description: The last report a schedule sent, "Last sent 18 Nov · 07:00".
+  required: [id, sent_at]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The report's ID, for G2.
+      examples: [019a8c5a-1b32-7c43-8d54-9e65af7b8c90]
+    sent_at:
+      type: string
+      format: date-time
+      description: When it went out, RFC 3339 in UTC.
+      examples: ["2026-11-18T04:00:00Z"]
+# The schedule parts: cadence, report format, PDF look, scope, the sources waited for and the last report.

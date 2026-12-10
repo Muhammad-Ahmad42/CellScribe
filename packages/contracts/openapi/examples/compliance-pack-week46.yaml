@@ -1,0 +1,73 @@
+CompliancePackWeek46:
+  summary: Week 46's pack, waiting for a manager since 08:25 (compliancePacksFixtures.waiting)
+  value:
+    id: 019a8e50-1a2b-7c3d-8e4f-5a6b7c8d9e01
+    label: Week 46 · availability and call drops for the regulator
+    period: { from: "2026-11-10", to: "2026-11-16" }
+    built_at: "2026-11-18T03:45:00Z"
+    sent_at: null
+    table_count: 12
+    state: waiting
+    recipients: [{ kind: list, label: Regulator desk, count: 3 }]
+    approver_label: A manager
+    approval:
+      id: 019a8e51-2b3c-7d4e-9f5a-6b7c8d9e0f01
+      status: pending
+      decision: null
+      requested_at: "2026-11-18T05:25:00Z"
+      waiting_for_you: true
+      decided_by: null
+      decided_at: null
+      reason_label: null
+      allowed_actions: [approve, reject]
+    content_hash: sha256:9e107d9d372bb6826bd81d3542a419d6
+    kpis:
+      - slot: 1
+        kpi: { code: availability, name: Availability, unit: "%", better: higher }
+        threshold: 99.0
+        result: 98.4
+        gap: -0.6
+        status: below
+        reason: null
+      - slot: 3
+        kpi: { code: call_drop_rate, name: Call drop rate, unit: "%", better: lower }
+        threshold: 1.0
+        result: 0.7
+        gap: 0.3
+        status: meets
+        reason: null
+      - slot: 4
+        kpi: { code: ho_sr, name: Handover success, unit: "%", better: higher }
+        threshold: 98.0
+        result: null
+        gap: null
+        status: not_enough_data
+        reason: Too few days of data in the period
+    cover_note:
+      id: 019a8e52-3c4d-7e5f-8a6b-7c8d9e0f1a01
+      body:
+        - text: "Week 46 availability was "
+        - figure: { text: "98.4%", fact_id: aggregate.Wk46Av98, check: match }
+        - text: " against the regulator's "
+        - figure: { text: "99.0%", fact_id: aggregate.Wk46Th99, check: match }
+        - text: ", pulled down most by NR_0388_1."
+      written_by: { kind: model, name: CellScribe, user_id: null }
+      written_at: "2026-11-18T03:45:00Z"
+      number_check: { matched: 2, total: 2, mismatches: [] }
+      data_used:
+        - Weekly KPI file, week 46
+      not_checked:
+        - Handover success; too few days of data in the period
+      version: 2
+      allowed_actions: []
+      withheld_actions:
+        - action: edit
+          code: waiting_for_approval
+          reason: The pack is waiting for approval. Editing needs a new approval.
+          required_roles: []
+    partial: null
+    stale: null
+    trace_id: null
+    allowed_actions: [approve, reject]
+    withheld_actions: []
+# The compliance pack example: week 46's pack waiting for a manager, with three KPIs and its cover note.

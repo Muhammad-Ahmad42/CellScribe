@@ -1,0 +1,43 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-admin-field.yaml#/FieldSession
+get:
+  operationId: exportFieldSession
+  summary: Download a field session's results as Excel (V1)
+  description: >-
+    Proposed (K14-Q1 (a)): a workbook with three sheets, "Points and results", "Samples" and "About", with
+    what has arrived so far. Needs `field_sessions.export` and `export` in the session's `allowed_actions`,
+    with K14's read's rules; 403 for a field engineer's session not assigned to them (07b §4, rule 10; batch
+    3.8 security review S11). Writes the audit event `field_session.exported`, as other exports do (02b ·
+    P68, P83; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [field]
+  parameters:
+    - name: format
+      in: query
+      required: true
+      description: The file's format; Excel only in V1.
+      schema:
+        type: string
+        enum: [xlsx]
+      example: xlsx
+  responses:
+    "200":
+      description: The workbook, with its name in Content-Disposition.
+      headers:
+        Content-Disposition:
+          description: An attachment with the file's name.
+          schema: { type: string }
+          example: attachment; filename="cellscribe-session-site-0174-2026-11-17.xlsx"
+      content:
+        application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+          schema:
+            type: string
+            contentMediaType: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses-writes.yaml#/ExportTooLarge }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The field session export path: one session's points, samples and facts as an Excel workbook (V1).

@@ -1,0 +1,22 @@
+OrganisationInvitationPage:
+  type: object
+  description: One page of the organisation's invitations, newest first by `created_at`, 50 a page (J3 §6.2). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total]
+  properties:
+    data:
+      type: array
+      description: The invitations on this page, every workspace's.
+      items:
+        $ref: ./organisation-invitation.yaml#/OrganisationInvitation
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xMFQwOTowMDowMFoifQ]
+    total:
+      type: integer
+      minimum: 0
+      description: Invitations across all pages, in invitations, for the tab's count.
+      examples: [4]
+# The OrganisationInvitationPage schema: a cursor page of the organisation's invitations with their total.

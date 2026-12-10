@@ -1,0 +1,61 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+post:
+  operationId: uploadFile
+  summary: Upload one KPI file
+  description: >-
+    The source's upload (DID · Endpoints `POST /files`), from E3 and E4's "Replace"; the body and answer are
+    inferred (E3 §6). One file a request, CSV or XLSX, at most 50 MB (P63); the browser sends at most 10 at a
+    time, one after another. The file is scanned before parsing, failing closed (0010 · E3-Q2), then checked
+    and loaded by its job; GET /files/{fileId} follows it. A file known by its SHA-256 answers 409. Needs
+    `files.upload`. The key is made once per file and reused on its retries, so a file is never loaded
+    twice. Writes the audit event `file.uploaded`, with the replaced load when it replaces one, in the same
+    transaction (07 §9; the name inferred, in the form of DID · Audit chain).
+  x-cellscribe-label: inferred
+  tags: [loads]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          $ref: ../schemas/file-upload.yaml#/FileUpload
+        encoding:
+          file:
+            contentType: text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  responses:
+    "202":
+      description: The file is received and its job queued.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/file-upload.yaml#/FileAccepted
+          examples:
+            accepted:
+              summary: KPI_NR_17Nov.xlsx, 4.2 MB, received (filesFixtures.accepted)
+              value:
+                file:
+                  id: 019a8c38-4e65-7f76-8087-c1d2e3f4a5b6
+                  name: KPI_NR_17Nov.xlsx
+                  size_bytes: 4404019
+                  sha256: 3f7a9c2e5b8d1f4a6c0e9b2d7f5a3c8e1b6d4f9a2c7e5b0d8f3a6c1e9b4d7f2a
+                  received_at: "2026-11-18T03:12:00Z"
+                  state: received
+                  step: waiting_for_scan
+                  load_id: null
+                  health_score: null
+                  days: null
+                  reason: null
+                  replaces_load_id: null
+                job: { id: "1851" }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-files.yaml#/DuplicateFile }
+    "413": { $ref: ../responses-files.yaml#/FileTooLarge }
+    "415": { $ref: ../responses-files.yaml#/UnsupportedFileType }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The files path: upload one CSV or XLSX file, scanned, checked and loaded by its job, safe to retry with its key.

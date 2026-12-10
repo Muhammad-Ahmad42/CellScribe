@@ -1,0 +1,85 @@
+LoadDayPage:
+  type: object
+  description: >-
+    One page of the days that hold a current load, newest first, for E2's day options, with what the caller
+    may start from them (E2 §6). The day is the period's stable ID (0010 · R11). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - data
+    - next_cursor
+    - allowed_actions
+    - withheld_actions
+  properties:
+    data:
+      type: array
+      description: The loaded days on this page.
+      items:
+        $ref: '#/LoadDay'
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJkYXkiOiIyMDI2LTEwLTE5In0]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: >-
+        What the caller may do: `start` a run on loaded days (`analyses.run`) and `upload` new files for
+        E2's "Continue to upload" (`files.upload`).
+      items:
+        type: string
+        enum: [start, upload]
+      examples:
+        - [start, upload]
+    withheld_actions:
+      type: array
+      description: Each of those the caller may not take, with its reason and `required_roles`.
+      items:
+        $ref: ./withheld-action.yaml#/WithheldAction
+LoadDay:
+  type: object
+  description: >-
+    A day's view of its current loads: "17 Nov 2026 · 4 files · data health 92 of 100" (E2 §6; 0010 · E4-Q2).
+  required: [day, file_count, cells_reported, cells_expected, health_score, run]
+  properties:
+    day:
+      type: string
+      format: date
+      description: The day, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-17"]
+    file_count:
+      type: integer
+      minimum: 1
+      description: The day's current files, in files.
+      examples: [4]
+    cells_reported:
+      type: integer
+      minimum: 0
+      description: Cells that reported on the day, in cells.
+      examples: [944]
+    cells_expected:
+      type: [integer, "null"]
+      minimum: 0
+      description: Cells expected, in cells; null when the workspace has no cell list yet.
+      examples: [956]
+    health_score:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 100
+      description: The day's data health, in points of 100; null when it could not be scored.
+      examples: [92]
+    run:
+      description: The day's current run, for "already analysed"; null when none ran.
+      oneOf:
+        - type: object
+          required: [id, state]
+          properties:
+            id:
+              type: string
+              format: uuid
+              description: The run's ID.
+              examples: [019a8c3a-4e65-7f76-b087-c19daebfc005]
+            state:
+              $ref: ./run-state.yaml#/RunState
+        - type: "null"
+# The LoadDayPage and LoadDay schemas: the days with a current load, their files, cells, score and run.

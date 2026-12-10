@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>D4 · Issue analysis · reject-the-note</title>
+<link rel="stylesheet" href="../cs-foundation.css">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+body{margin:0}
+a{color:inherit}
+.home-image{background-image:url("../assets/background.jpg")}
+@media (max-width:800px){
+.home-rail{max-width:none!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;border-right:0!important;border-bottom:1px solid var(--rail-border)}
+.home-rail .rail-push,.home-rail .cs-divider{display:none}
+}
+.fig{font-weight:600;color:var(--text);text-decoration:underline;text-decoration-color:var(--primary-text);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.src{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--border-strong);border-radius:8px;background:transparent;color:var(--primary-text);font:500 12px/16px var(--font-mono);cursor:pointer;text-decoration:none;white-space:nowrap}
+.src:hover{background:var(--surface-2)}
+.ev{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--border)}
+.ev:first-of-type{border-top:0;padding-top:4px}
+</style>
+</head>
+<body>
+<div class="cs cs-on-image home-image" data-theme="dark" style="position: relative; min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch; background-color: var(--bg); color: var(--text); font-family: var(--font-sans);"
+><nav class="cs-rail home-rail" aria-label="Main" style="flex: 1 1 240px; max-width: 240px; padding: 16px 12px;"
+><a href="d1-home.html" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0px 8px; margin-bottom: 10px; text-decoration: none;"
+><span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--primary); color: var(--on-primary);"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.5;"
+><path d="M6 18v-4"
+></path
+><path d="M12 18V9"
+></path
+><path d="M18 18V5"
+></path
+></svg
+></span
+><span style="font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--rail-text-strong);">CellScribe</span
+></a
+><a class="cs-nav-item" href="d1-home.html"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M3 10.5 12 3l9 7.5"
+></path
+><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"
+></path
+></svg>Home</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M8 6h13"
+></path
+><path d="M8 12h13"
+></path
+><path d="M8 18h13"
+></path
+><path d="M3 6h.01"
+></path
+><path d="M3 12h.01"
+></path
+><path d="M3 18h.01"
+></path
+></svg>Worklist</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><rect x="3" y="3" width="7" height="7" rx="1"
+></rect
+><rect x="14" y="3" width="7" height="7" rx="1"
+></rect
+><rect x="14" y="14" width="7" height="7" rx="1"
+></rect
+><rect x="3" y="14" width="7" height="7" rx="1"
+></rect
+></svg>Network health</a
+><hr class="cs-divider" style="margin: 7px 12px;"
+><a class="cs-nav-item" href="e6-analysis-results.html" aria-current="page"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M22 12h-4l-3 9L9 3l-3 9H2"
+></path
+></svg>Analyses</a
+><a class="cs-nav-item" href="e7-approvals.html"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m9 11 3 3L22 4"
+></path
+><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+></path
+></svg>Approvals<span class="cs-nav-count">3</span
+></a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><rect x="2" y="4" width="20" height="16" rx="2"
+></rect
+><path d="m22 7-10 6L2 7"
+></path
+></svg>Email agent</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+></path
+><path d="M14 2v6h6"
+></path
+><path d="M16 13H8"
+></path
+><path d="M16 17H8"
+></path
+></svg>Reports</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M8 3 4 7l4 4"
+></path
+><path d="M4 7h16"
+></path
+><path d="m16 21 4-4-4-4"
+></path
+><path d="M20 17H4"
+></path
+></svg>Changes</a
+><hr class="cs-divider" style="margin: 7px 12px;"
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+></path
+></svg>Ask CellScribe</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"
+></path
+><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"
+></path
+></svg>Knowledge base</a
+><span class="rail-push" style="flex: 1 1 0%;"
+></span
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 4h-7"
+></path
+><path d="M10 4H3"
+></path
+><path d="M21 12h-9"
+></path
+><path d="M8 12H3"
+></path
+><path d="M21 20h-5"
+></path
+><path d="M12 20H3"
+></path
+><path d="M14 2v4"
+></path
+><path d="M8 10v4"
+></path
+><path d="M16 18v4"
+></path
+></svg>Settings</a
+></nav
+><div style="flex: 999 1 560px; min-width: 0px; display: flex; flex-direction: column;"
+><header class="cs-topbar" style="height: auto; min-height: 64px; padding: 12px 28px; flex-wrap: wrap;"
+><button class="cs-ws" type="button" aria-haspopup="menu"
+><span class="cs-ws-mark">N</span>North region<svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text-muted);"
+><path d="m7 15 5 5 5-5"
+></path
+><path d="m7 9 5-5 5 5"
+></path
+></svg
+></button
+><span style="flex: 1 1 0%;"
+></span
+><button class="cs-iconbtn" type="button" aria-label="Help"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"
+></path
+><path d="M12 17h.01"
+></path
+></svg
+></button
+><button class="cs-iconbtn" type="button" aria-label="Notifications, 2 unread"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"
+></path
+><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"
+></path
+></svg
+><span class="cs-dot"
+></span
+></button
+><button class="cs-iconbtn" type="button" aria-label="Your account" style="width: 44px;"
+><span class="cs-avatar">MA</span
+></button
+></header
+><main style="width: 100%; max-width: 1180px; margin: 0px auto; padding: 20px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;"
+><div style="display: flex; flex-direction: column; gap: 8px;"
+><nav class="cs-crumbs" aria-label="Breadcrumb"
+><a href="#">Analyses</a
+><span aria-hidden="true">/</span
+><a href="e6-analysis-results.html">Daily load · 17 Nov</a
+><span aria-hidden="true">/</span
+><span aria-current="page">NR_0412_2</span
+></nav
+><div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;"
+><div style="display: flex; flex-direction: column; gap: 6px;"
+><h1 style="font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em;">NR_0412_2 · PSCell change success</h1
+><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;"
+><span class="cs-pill cs-pill--critical"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"
+></path
+><path d="M12 8v4"
+></path
+><path d="M12 16h.01"
+></path
+></svg>Critical</span
+><span class="cs-muted cs-num" style="font-size: 13px; line-height: 20px;">17 Nov · site 0412, sector 2 · n78 · part of episode R-12</span
+></div
+></div
+><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;"
+><a class="cs-btn cs-btn--secondary" href="#"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+></path
+></svg>Ask about this issue</a
+><a class="cs-btn cs-btn--tertiary" href="#">Open cell page</a
+><span class="cs-tag">V1</span
+></div
+></div
+></div
+><div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;"
+><div style="flex: 2 1 600px; min-width: 0px; display: flex; flex-direction: column; gap: 16px;"
+><section class="cs-card" aria-labelledby="h-what" style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px;"
+><div class="cs-card-head"
+><h2 class="cs-card-title" id="h-what">What happened</h2
+><div class="cs-seg" role="group" aria-label="Chart period"
+><button type="button" aria-pressed="true">14 days</button
+><button type="button" aria-pressed="false">17 Nov by hour</button
+></div
+></div
+><div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px;"
+><span class="cs-figure-lg" style="font-size: 32px; line-height: 40px;">51.5%</span
+><span class="cs-num" style="font-size: 14px; line-height: 20px;">vs <span style="font-weight: 600;">74.5%</span> normal for this cell <span class="cs-muted">(range 71.8 to 77.2%)</span
+></span
+><span class="cs-num" style="font-size: 13px; line-height: 20px; color: var(--critical); font-weight: 500;">23.0 points below · lowest in 90 days</span
+></div
+><svg class="cs-spark" viewBox="0 0 640 196" role="img" aria-label="Daily PSCell change success for NR_0412_2 from 4 to 17 November. It stayed inside its normal range of 71.8 to 77.2 percent for 12 days, fell to 63.8 percent on 16 November and to 51.5 percent on 17 November." style="width: 100%; height: auto;"
+><line class="s-grid" x1="40" x2="630" y1="10" y2="10"
+></line
+><line class="s-grid" x1="40" x2="630" y1="55.7" y2="55.7"
+></line
+><line class="s-grid" x1="40" x2="630" y1="101.4" y2="101.4"
+></line
+><line class="s-grid" x1="40" x2="630" y1="147.1" y2="147.1"
+></line
+><text class="s-axis" x="32" y="14" text-anchor="end">80%</text
+><text class="s-axis" x="32" y="59.7" text-anchor="end">70%</text
+><text class="s-axis" x="32" y="105.4" text-anchor="end">60%</text
+><text class="s-axis" x="32" y="151.1" text-anchor="end">50%</text
+><rect class="s-episode" x="562" y="4" width="76" height="160"
+></rect
+><rect class="s-band" x="40" y="22.8" width="590" height="24.7"
+></rect
+><polyline class="s-line" points="40,37 85.4,32.9 130.8,34.7 176.2,37.9 221.5,31.5 266.9,33.8 312.3,36.5 357.7,30.1 403.1,33.3 448.5,35.6 493.8,32.4 539.2,34.2 584.6,84.1 630,140.3" style="stroke-width: 2.25;"
+></polyline
+><circle class="s-dot" cx="584.6" cy="84.1" r="3.5"
+></circle
+><circle class="s-dot" cx="630" cy="140.3" r="4.5"
+></circle
+><text class="s-axis" x="40" y="186">4 Nov</text
+><text class="s-axis" x="312" y="186" text-anchor="middle">10 Nov</text
+><text class="s-axis" x="630" y="186" text-anchor="end">17 Nov</text
+><text class="s-axis" x="570" y="160" style="fill: var(--text);">Episode R-12</text
+></svg
+><div style="display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; line-height: 16px; color: var(--text-muted);"
+><span style="display: inline-flex; align-items: center; gap: 6px;"
+><span style="width: 16px; height: 2px; border-radius: 2px; background: var(--accent);"
+></span>PSCell change success</span
+><span style="display: inline-flex; align-items: center; gap: 6px;"
+><span style="width: 14px; height: 10px; border-radius: 3px; background: var(--band);"
+></span>Normal for this cell, learned from 8 weeks</span
+><span style="display: inline-flex; align-items: center; gap: 6px;"
+><span style="width: 14px; height: 10px; border-radius: 3px; background: var(--episode);"
+></span>Network-wide episode</span
+></div
+></section
+><section class="cs-card" aria-labelledby="h-serious" style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px;"
+><h2 class="cs-card-title" id="h-serious">How serious</h2
+><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 16px;"
+><div style="display: flex; flex-direction: column; gap: 2px;"
+><span class="cs-label" style="color: var(--text-muted);">Failed changes</span
+><span class="cs-figure-lg">4,812</span
+><span class="cs-muted cs-num" style="font-size: 12px; line-height: 16px;">of 9,930 attempts</span
+></div
+><div style="display: flex; flex-direction: column; gap: 2px;"
+><span class="cs-label" style="color: var(--text-muted);">Users affected</span
+><span class="cs-figure-lg">1,760</span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">5G users kept on LTE only</span
+></div
+><div style="display: flex; flex-direction: column; gap: 2px;"
+><span class="cs-label" style="color: var(--text-muted);">Severity</span
+><span style="display: flex; align-items: center; height: 32px;"
+><span class="cs-pill cs-pill--critical"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"
+></path
+><path d="M12 8v4"
+></path
+><path d="M12 16h.01"
+></path
+></svg>Critical</span
+></span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Second day below normal on a busy cell</span
+></div
+></div
+></section
+><section class="cs-card" aria-labelledby="h-causes" style="display: flex; flex-direction: column; gap: 4px; padding: 18px 20px 10px;"
+><div class="cs-card-head" style="margin-bottom: 6px;"
+><h2 class="cs-card-title" id="h-causes">Likely causes</h2
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Rejecting a cause asks for a reason</span
+></div
+><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 0px; border-top: 1px solid var(--border);"
+><span style="display: flex; flex-direction: column; min-width: 220px;"
+><span style="font-weight: 500;">Transport · X2 link degraded</span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Shared with 22 cells on ring R-12</span
+></span
+><span class="cs-conf"
+><span class="cs-conf-bar" style="width: 96px;"
+><span style="width: 82%;"
+></span
+></span
+><span class="cs-num">High · 82%</span
+></span
+><span style="display: flex; gap: 4px;"
+><button class="cs-btn cs-btn--secondary cs-btn--sm" type="button">Accept</button
+><button class="cs-btn cs-btn--tertiary cs-btn--sm" type="button">Reject</button
+></span
+></div
+><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 0px; border-top: 1px solid var(--border);"
+><span style="display: flex; flex-direction: column; min-width: 220px;"
+><span style="font-weight: 500;">Mobility · missing neighbour relation</span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">No change registered on the site in 7 days</span
+></span
+><span class="cs-conf"
+><span class="cs-conf-bar" style="width: 96px;"
+><span style="width: 14%;"
+></span
+></span
+><span class="cs-num">Low · 14%</span
+></span
+><span style="display: flex; gap: 4px;"
+><button class="cs-btn cs-btn--secondary cs-btn--sm" type="button">Accept</button
+><button class="cs-btn cs-btn--tertiary cs-btn--sm" type="button">Reject</button
+></span
+></div
+><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 0px; border-top: 1px solid var(--border);"
+><span style="display: flex; flex-direction: column; min-width: 220px;"
+><span style="font-weight: 500;">Radio · uplink interference</span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Signal quality stayed normal</span
+></span
+><span class="cs-conf"
+><span class="cs-conf-bar" style="width: 96px;"
+><span style="width: 4%;"
+></span
+></span
+><span class="cs-num">Low · 4%</span
+></span
+><span style="display: flex; gap: 4px;"
+><button class="cs-btn cs-btn--secondary cs-btn--sm" type="button">Accept</button
+><button class="cs-btn cs-btn--tertiary cs-btn--sm" type="button">Reject</button
+></span
+></div
+></section
+><section class="cs-card" aria-labelledby="h-ev" style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px;"
+><div class="cs-card-head"
+><h2 class="cs-card-title" id="h-ev">Evidence for the leading cause</h2
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Each line opens its source rows</span
+></div
+><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 8px 28px;"
+><div style="display: flex; flex-direction: column;"
+><h3 style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--success); margin-bottom: 4px;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M12 5v14"
+></path
+><path d="M5 12h14"
+></path
+></svg>For</h3
+><div class="ev"
+><span style="font-size: 14px; line-height: 20px;">X2 setup success on the cell fell to 90.2% from a normal 99.7%, in the same hours</span
+><span
+><button class="src" type="button">kpi_daily_17nov.csv · row 14,220</button
+></span
+></div
+><div class="ev"
+><span style="font-size: 14px; line-height: 20px;">An X2 link alarm has been active on site 0412 since 01:14</span
+><span
+><button class="src" type="button">alarms_17nov.csv · row 233</button
+></span
+></div
+><div class="ev"
+><span style="font-size: 14px; line-height: 20px;">22 other cells on ring R-12 dropped in the same hour</span
+><span
+><button class="src" type="button">kpi_daily_17nov.csv · 22 rows</button
+></span
+></div
+></div
+><div style="display: flex; flex-direction: column;"
+><h3 style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-muted); margin-bottom: 4px;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M5 12h14"
+></path
+></svg>Against</h3
+><div class="ev"
+><span style="font-size: 14px; line-height: 20px;">Signal quality stayed normal: SINR 14.2 dB against 14.5 dB usually</span
+><span
+><button class="src" type="button">kpi_daily_17nov.csv · row 14,221</button
+></span
+></div
+><div class="ev"
+><span style="font-size: 14px; line-height: 20px;">The LTE anchor cell is healthy: RRC setup success 99.4%</span
+><span
+><button class="src" type="button">kpi_daily_17nov.csv · row 9,812</button
+></span
+></div
+></div
+></div
+></section
+><section class="cs-card" aria-labelledby="h-sig" style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px;"
+><div class="cs-card-head"
+><h2 class="cs-card-title" id="h-sig">Fault signature that fired</h2
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#" style="margin-right: -8px;">All fault signatures</a
+></div
+><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;"
+><span style="display: flex; flex-direction: column;"
+><span style="font-weight: 600;">Transport · X2 degradation</span
+><span class="cs-muted cs-num" style="font-size: 13px; line-height: 20px;">Fired on 23 cells today · 4 times in the last 90 days</span
+></span
+><span class="cs-pill cs-pill--neutral"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m9 12 2 2 4-4"
+></path
+><circle cx="12" cy="12" r="10"
+></circle
+></svg>3 of 3 conditions met</span
+></div
+><div style="overflow-x: auto;"
+><table class="cs-table cs-table--compact" style="min-width: 520px;"
+><thead
+><tr
+><th>KPI the rule reads</th
+><th>Condition</th
+><th class="num">On 17 Nov</th
+><th>Met</th
+></tr
+></thead
+><tbody
+><tr
+><td>PSCell change success</td
+><td class="cs-muted">More than 10 points below normal</td
+><td class="num">51.5%</td
+><td
+><span style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg>Yes</span
+></td
+></tr
+><tr
+><td>X2 setup success</td
+><td class="cs-muted">Below 95%</td
+><td class="num">90.2%</td
+><td
+><span style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg>Yes</span
+></td
+></tr
+><tr
+><td>SgNB addition success</td
+><td class="cs-muted">Falls in the same hour</td
+><td class="num">86.9%</td
+><td
+><span style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg>Yes</span
+></td
+></tr
+></tbody
+></table
+></div
+></section
+></div
+><aside style="flex: 1 1 340px; min-width: 0px; display: flex; flex-direction: column; gap: 16px;"
+><section class="cs-card" aria-labelledby="h-note" style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-color: color-mix(in srgb, var(--primary) 45%, var(--border));"
+><div class="cs-card-head"
+><h2 class="cs-card-title" id="h-note">Note</h2
+><span class="cs-pill cs-pill--primary"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="M12 6v6l4 2"
+></path
+></svg>Waiting for you</span
+></div
+><div style="display: flex; flex-direction: column; gap: 6px;"
+><span class="cs-label" style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted);"
+><svg class="cs-ic cs-ic--14" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M12 20h9"
+></path
+><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"
+></path
+></svg>Written by CellScribe</span
+><p style="font-size: 14px; line-height: 22px;">PSCell change success on NR_0412_2 fell to <span class="fig">51.5%</span> on 17 Nov, well below its normal <span class="fig">74.5%</span>. X2 setup success fell to <span class="fig">90.2%</span> in the same hours, and an X2 link alarm has been active on the site since <span class="fig">01:14</span>. <span class="fig">22</span> other cells on ring R-12 show the same drop, so the shared transport link is the likely cause, not the radio.</p
+></div
+><div class="cs-banner cs-banner--info" style="padding: 10px 12px;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="m9 12 2 2 4-4"
+></path
+></svg
+><span
+><span style="font-weight: 600;">Number check:</span> 5 of 5 figures match the source rows</span
+></div
+><dl style="display: flex; flex-direction: column; gap: 10px; margin: 0px; font-size: 13px; line-height: 20px;"
+><div
+><dt class="cs-label" style="color: var(--text-muted); margin-bottom: 2px;">Data used</dt
+><dd style="margin: 0px;">Daily KPI file, 17 Nov · alarm log, 17 Nov · this cell's 8-week normal</dd
+></div
+><div
+><dt class="cs-label" style="color: var(--text-muted); margin-bottom: 2px;">Not checked</dt
+><dd style="margin: 0px;">Transport counters from the backhaul team; they were not in today's files</dd
+></div
+></dl
+><div style="display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--border);"
+><button class="cs-btn cs-btn--primary cs-btn--block" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg>Approve note</button
+><div style="display: flex; gap: 8px;"
+><button class="cs-btn cs-btn--secondary" type="button" style="flex: 1 1 0%;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M12 20h9"
+></path
+><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"
+></path
+></svg>Edit</button
+><button class="cs-btn cs-btn--danger-quiet" type="button" style="flex: 1 1 0%;">Reject</button
+></div
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Approved notes go into tomorrow's report and the cell's history.</span
+></div
+></section
+><section class="cs-card" aria-labelledby="h-act" style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px;"
+><div class="cs-card-head"
+><h2 class="cs-card-title" id="h-act">Suggested actions</h2
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">From the action library</span
+></div
+><label class="cs-check" style="align-items: flex-start;"
+><input type="checkbox" checked="" style="margin-top: 1px;"
+><span style="display: flex; flex-direction: column;"
+><span>Check the X2 transport link on ring R-12</span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Transport team · procedure TR-07</span
+></span
+></label
+><label class="cs-check" style="align-items: flex-start;"
+><input type="checkbox" checked="" style="margin-top: 1px;"
+><span style="display: flex; flex-direction: column;"
+><span>Hold parameter changes on the ring until the link is cleared</span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">RAN optimisation</span
+></span
+></label
+><label class="cs-check" style="align-items: flex-start;"
+><input type="checkbox" disabled="" style="margin-top: 1px;"
+><span style="display: flex; flex-direction: column;"
+><span style="display: flex; align-items: center; gap: 6px;">Raise a P1 ticket<span class="cs-tag">V1</span
+></span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Needs a named approver</span
+></span
+></label
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Ticked actions are added to the note.</span
+></section
+></aside
+></div
+></main
+></div
+><div style="position: fixed; inset: 0px; z-index: 20; display: grid; place-items: center; padding: 20px;"
+><div class="cs-scrim"
+></div
+><div class="cs-glass cs-dialog" role="dialog" aria-modal="true" aria-labelledby="rj-title" style="position: relative; width: 100%; max-width: 460px; box-sizing: border-box;"
+><div style="display: flex; flex-direction: column; gap: 4px;"
+><h2 class="cs-dialog-title" id="rj-title">Reject the note</h2
+><p class="cs-muted" style="font-size: 14px; line-height: 20px;">The reason goes to the cell's history and helps CellScribe learn.</p
+></div
+><div style="display: flex; flex-direction: column; gap: 8px;"
+><span class="cs-label">Reason</span
+><div style="display: flex; flex-wrap: wrap; gap: 8px;"
+><button class="cs-chip" type="button" aria-pressed="false">A figure is wrong</button
+><button class="cs-chip is-active" type="button" aria-pressed="true">The cause is wrong</button
+><button class="cs-chip" type="button" aria-pressed="false">Not enough evidence</button
+><button class="cs-chip" type="button" aria-pressed="false">Other</button
+></div
+></div
+><div class="cs-field"
+><label class="cs-label" for="rj-text">What should it say instead?</label
+><textarea class="cs-textarea" id="rj-text" placeholder="For example: the transport team confirmed the ring was healthy overnight" style=""
+></textarea
+></div
+><div class="cs-dialog-actions"
+><button class="cs-btn cs-btn--secondary" type="button">Cancel</button
+><button class="cs-btn cs-btn--danger" type="button">Reject note</button
+></div
+></div
+></div
+></div>
+</body>
+</html>

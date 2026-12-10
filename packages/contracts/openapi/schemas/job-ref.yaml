@@ -1,0 +1,17 @@
+JobRef:
+  type: object
+  description: >-
+    The job link of a 202 (DID · Conventions: long work answers 202 with a job link). Progress arrives as
+    `job.progress` events naming the job's subject, a run or a file, so the web follows the subject, not
+    the job (07 §8; 06 §6.5). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - id
+  properties:
+    id:
+      type: string
+      pattern: '^[0-9]+$'
+      maxLength: 20
+      description: The job's ID, core.job's bigint as decimal digits, so no client loses precision (07b §3).
+      examples: ["1843"]
+# The JobRef schema: the job a 202 answer started, by its ID.

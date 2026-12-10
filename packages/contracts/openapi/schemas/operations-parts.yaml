@@ -1,0 +1,134 @@
+EmailCounts:
+  type: object
+  description: Emails handled in the period, by type, in F2's order (H3 §6; F1's `by_type`). 0 is a real count.
+  required: [total, by_type]
+  properties:
+    total:
+      type: integer
+      minimum: 0
+      description: Emails handled, in emails, "Emails handled 99".
+      examples: [99]
+    by_type:
+      type: array
+      maxItems: 7
+      description: One row per email type, all seven, in F2's order.
+      items:
+        type: object
+        required: [email_type, count, sent_on_its_own, approved_then_sent]
+        properties:
+          email_type: { $ref: ./email-type.yaml#/EmailType }
+          count:
+            type: integer
+            minimum: 0
+            description: Emails of the type, in emails.
+            examples: [46]
+          sent_on_its_own:
+            type: integer
+            minimum: 0
+            description: Replies to them sent with no approval, in replies.
+            examples: [38]
+          approved_then_sent:
+            type: integer
+            minimum: 0
+            description: Replies to them approved before sending, in replies.
+            examples: [6]
+ReplyCounts:
+  type: object
+  description: The period's replies, "60 of 73", the counts F6 lists.
+  required: [total, sent_on_its_own, approved_then_sent, waiting]
+  properties:
+    total:
+      type: integer
+      minimum: 0
+      description: Replies sent, in replies, the "of 73".
+      examples: [73]
+    sent_on_its_own:
+      type: integer
+      minimum: 0
+      description: Sent with no approval, in replies.
+      examples: [60]
+    approved_then_sent:
+      type: integer
+      minimum: 0
+      description: Approved, then sent, in replies.
+      examples: [13]
+    waiting:
+      type: integer
+      minimum: 0
+      description: Replies still waiting for approval, in replies.
+      examples: [0]
+ReportCounts:
+  type: object
+  description: >-
+    The period's scheduled reports against their due times, "13 of 14" (H3-Q2 (a), proposed: on time is at
+    or before the due time plus J12's grace).
+  required: [total, on_time, late, not_delivered, late_reports]
+  properties:
+    total:
+      type: integer
+      minimum: 0
+      description: Reports due, in reports.
+      examples: [14]
+    on_time:
+      type: integer
+      minimum: 0
+      description: Delivered on time, in reports.
+      examples: [13]
+    late:
+      type: integer
+      minimum: 0
+      description: Delivered late, in reports.
+      examples: [1]
+    not_delivered:
+      type: integer
+      minimum: 0
+      description: Not delivered, in reports.
+      examples: [0]
+    late_reports:
+      type: array
+      description: Each late report, for the tooltip "Daily KPI report · 15 Nov, due 07:00, sent 07:25".
+      items:
+        type: object
+        required: [report_id, title, due_at, sent_at]
+        properties:
+          report_id:
+            type: string
+            format: uuid
+            description: The report, G2's `reportId`.
+            examples: [019a8a10-4b5c-7d6e-8f70-819a2b3c4d01]
+          title:
+            type: string
+            minLength: 1
+            description: The report's title.
+            examples: [Daily KPI report · 15 Nov]
+          due_at:
+            type: string
+            format: date-time
+            description: When it was due, RFC 3339 in UTC.
+            examples: ["2026-11-15T04:00:00Z"]
+          sent_at:
+            type: string
+            format: date-time
+            description: When it was sent, RFC 3339 in UTC.
+            examples: ["2026-11-15T04:25:00Z"]
+DayScore:
+  type: object
+  description: One day's data-health score, D1's `health_score`; a null day is a gap, "No data arrived".
+  required: [day, score, missing_reason]
+  properties:
+    day:
+      type: string
+      format: date
+      description: The day, YYYY-MM-DD in the workspace's zone; E4 opens its load.
+      examples: ["2026-11-17"]
+    score:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 100
+      description: The score, in points of 100; null with `missing_reason`.
+      examples: [92]
+    missing_reason:
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+# The parts of H3's read: email counts by type, reply and report counts with late reports, and daily scores.

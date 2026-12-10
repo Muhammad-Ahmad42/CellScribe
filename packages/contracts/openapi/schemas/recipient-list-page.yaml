@@ -1,0 +1,127 @@
+RecipientListPage:
+  type: object
+  description: >-
+    One page of the workspace's recipient lists, cursor-paged (J11 §6; O10 §6). Without `purpose`, the lists
+    with a change waiting for the caller come first, then the rest by name; with `purpose=reports`, by name.
+    Inferred: no source endpoint lists them.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor]
+  properties:
+    data:
+      type: array
+      description: The lists on this page.
+      items:
+        $ref: '#/RecipientList'
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [null]
+    total:
+      type: integer
+      minimum: 0
+      description: >-
+        How many lists match, in lists, J11's "Lists · 3". Sent on every page; optional only while O10's
+        choice fixtures leave it out.
+      examples: [3]
+    withheld_actions:
+      type: array
+      description: >-
+        `create` withheld without `recipient_lists.manage`, with the roles that would allow it (J11 §7). Sent
+        on every page; optional as `total` is.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+RecipientList:
+  type: object
+  description: >-
+    A recipient list with who it reaches, whether it is approved, what sends to it and its waiting change
+    (J11 §6; 07b §2 delivery.recipient_list). Every field is sent on every row; the J11 fields are optional
+    only while O10's choice fixtures leave them out. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, name, audience, status]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The list's ID, sent as `recipient_list_id`.
+      examples: [019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12]
+    name:
+      type: string
+      minLength: 1
+      description: The list's name, display text.
+      examples: [RAN optimisation]
+    audience:
+      type: string
+      enum: [internal, external]
+      description: >-
+        Whether it reaches only the company's people or someone outside (02 · N2), J11's `kind`. External
+        lists wait for `external_sends` (V1; P80).
+      examples: [internal]
+    status:
+      type: string
+      enum: [approved, waiting_for_approval]
+      description: >-
+        Whether the list is approved to receive reports (J11 §6); a new list waits for its first change
+        (0010 · J11-Q4). A waiting change to an approved list leaves it approved.
+      examples: [approved]
+    member_count:
+      type: integer
+      minimum: 0
+      description: How many approved members it has, in members, "3 members".
+      examples: [3]
+    used_by:
+      type: array
+      description: What sends to it, in J11's order; empty for "not used yet".
+      items:
+        $ref: '#/RecipientListUse'
+    pending_change:
+      description: The change waiting for approval, in brief; null when none, since one waits at a time (0010 · J11-Q4).
+      oneOf:
+        - $ref: ./recipient-list-change.yaml#/RecipientListPendingChange
+        - type: "null"
+    last_change:
+      description: The last change applied, with who proposed and who approved it (P33); null before the first.
+      oneOf:
+        - $ref: ./recipient-list-change.yaml#/RecipientListLastChange
+        - type: "null"
+    version:
+      type: integer
+      minimum: 1
+      description: The list's version, sent as If-Match on a proposed change and kept as its `base_version` (0007 · B8).
+      examples: [4]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`edit`, to propose a change, over `recipient_lists.manage` while no change waits.'
+      items:
+        type: string
+        enum: [edit]
+      examples:
+        - [edit]
+    withheld_actions:
+      type: array
+      description: >-
+        `edit` withheld with `missing_capability`, or `change_waiting` ("A change to this list is waiting for
+        approval.").
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+RecipientListUse:
+  type: object
+  description: A schedule, an alert rule or the daily reply that sends to the list, J11's "Used by" (07b §1). Inferred.
+  x-cellscribe-label: inferred
+  required: [kind, id, label]
+  properties:
+    kind:
+      type: string
+      enum: [schedule, alert_rule, daily_reply]
+      description: What it is; the link opens J12's tab or J10.
+      examples: [alert_rule]
+    id:
+      type: [string, "null"]
+      format: uuid
+      description: The schedule's or rule's ID; null for the daily reply.
+      examples: [019a7a20-2c3d-7e4f-9a5b-6c7d8e9f0a01]
+    label:
+      type: string
+      minLength: 1
+      description: Its name, display text, such as "North cluster · PSCell change success below 70%".
+      examples: [North cluster · PSCell change success below 70%]
+# The RecipientListPage, RecipientList and RecipientListUse schemas: a page of lists with what uses them and their changes.

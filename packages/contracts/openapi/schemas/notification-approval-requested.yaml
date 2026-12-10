@@ -1,0 +1,33 @@
+NotificationApprovalRequested:
+  description: >-
+    An item waits for the person's approval: "A {type} waits for you" (O3 §6.1; M8). Inferred.
+  allOf:
+    - $ref: ./notification-common.yaml#/NotificationCommon
+    - type: object
+      required:
+        - kind
+        - params
+      properties:
+        kind:
+          type: string
+          const: approval_requested
+          examples:
+            - approval_requested
+        params:
+          type: object
+          description: The parts of the item's line.
+          additionalProperties: false
+          required:
+            - subject_type
+            - label
+          properties:
+            subject_type:
+              $ref: ./approval-subject-type.yaml#/ApprovalSubjectType
+              description: What waits.
+            label:
+              type: string
+              minLength: 1
+              description: "What it is about, as E7's `label`: display text in the request's locale."
+              examples:
+                - "NR_0412_2 · PSCell change success fell to 51.5%"
+# The NotificationApprovalRequested schema: a approval_requested notification with its line's parts.

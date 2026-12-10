@@ -1,0 +1,50 @@
+[
+  {
+    "file": "navigation--midnight.png",
+    "sameSize": true,
+    "different": 1114,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1720,
+        1428,
+        1740
+      ],
+      "share": 0.0005507662835249042
+    },
+    "share": 0.000444849094728099,
+    "box": {
+      "left": 69,
+      "top": 1042,
+      "right": 1289,
+      "bottom": 1301
+    },
+    "pass": true
+  },
+  {
+    "file": "navigation--daylight.png",
+    "sameSize": true,
+    "different": 1096,
+    "masked": 1380,
+    "decisions": [],
+    "demoBadge": {
+      "box": [
+        1359,
+        1720,
+        1428,
+        1740
+      ],
+      "share": 0.0005507662835249042
+    },
+    "share": 0.0004376612278473936,
+    "box": {
+      "left": 69,
+      "top": 1042,
+      "right": 1287,
+      "bottom": 1301
+    },
+    "pass": true
+  }
+]

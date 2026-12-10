@@ -1,0 +1,14 @@
+SetupStepState:
+  type: string
+  description: >-
+    A step's state, worked out by the API from the data, never marked by a person except a skip (P49):
+    to do, waiting for an earlier step, done, skipped, or unknown when it could not be checked.
+  enum:
+    - to_do
+    - waiting
+    - done
+    - skipped
+    - unknown
+  examples:
+    - skipped
+# The SetupStepState enum: to do, waiting, done, skipped or unknown.

@@ -1,0 +1,120 @@
+AuditChain:
+  type: object
+  description: >-
+    The workspace's audit chain in summary, J14's chain card: its span, how long it is kept, the archived
+    years and the last check (DID · Audit chain; 0009 · C8; 0010 · J14-Q4). Inferred.
+  x-cellscribe-label: inferred
+  required: [first_seq, last_seq, retention_years, prompt_retention_days, archived_years, last_check,
+    check_running, last_failure, allowed_actions, withheld_actions]
+  properties:
+    first_seq:
+      type: [integer, "null"]
+      minimum: 1
+      description: The oldest event still on the chain, after any archive; null with no event yet.
+      examples: [1]
+    last_seq:
+      type: [integer, "null"]
+      minimum: 1
+      description: The newest event; null with no event yet.
+      examples: [48236]
+    retention_years:
+      type: integer
+      minimum: 3
+      maximum: 10
+      description: How long events are kept, in years, 7 by default (DID · Retention).
+      examples: [7]
+    prompt_retention_days:
+      type: integer
+      minimum: 30
+      maximum: 365
+      description: How long prompt and output text is kept, in days, 90 by default (N18).
+      examples: [90]
+    archived_years:
+      type: array
+      uniqueItems: true
+      description: The years archived as signed files, oldest first; empty for "None yet".
+      items:
+        type: integer
+        minimum: 2000
+        examples: [2019]
+    last_check:
+      description: The last finished check, by a person or the nightly run; null for "Not checked yet".
+      oneOf:
+        - $ref: '#/AuditChainCheck'
+        - type: "null"
+    check_running:
+      type: boolean
+      description: True while a check runs, the card's Checking state; one at a time.
+      examples: [false]
+    last_failure:
+      description: The last check that could not finish, when newer than `last_check`; null otherwise.
+      oneOf:
+        - $ref: '#/AuditCheckFailure'
+        - type: "null"
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`verify` over `audit.verify`.'
+      items:
+        type: string
+        enum: [verify]
+      examples:
+        - [verify]
+    withheld_actions:
+      type: array
+      description: '`verify` withheld with its reason, such as "Workspace admins can check the chain".'
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+AuditChainCheck:
+  type: object
+  description: One finished check of the chain.
+  required: [at, by, result, events_checked, broken_at_seq]
+  properties:
+    at:
+      type: string
+      format: date-time
+      description: When it finished, RFC 3339 in UTC.
+      examples: ["2026-11-17T15:05:00Z"]
+    by:
+      description: Who asked for it; null for the nightly check, "CellScribe".
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    result:
+      type: string
+      enum: [unbroken, broken]
+      description: Whether every event's stored hash matched the one before; broken repairs nothing (P83).
+      examples: [unbroken]
+    events_checked:
+      type: integer
+      minimum: 0
+      description: How many events it checked, in events.
+      examples: [48190]
+    broken_at_seq:
+      type: [integer, "null"]
+      minimum: 1
+      description: The first event whose hash did not match; null when unbroken.
+      examples: [null]
+AuditCheckFailure:
+  type: object
+  description: A check that could not finish, "Couldn't finish the check".
+  required: [at, trace_id]
+  properties:
+    at:
+      type: string
+      format: date-time
+      description: When it failed, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:42:00Z"]
+    trace_id:
+      type: string
+      minLength: 1
+      description: The reference to show, "Reference {traceId}".
+      examples: [4bf92f3577b34da6a3ce929d0e0e4736]
+AuditCheckAccepted:
+  type: object
+  description: The 202 of a chain check, with its job; `job.progress` on `audit_chain` says when to read the chain again. Inferred.
+  x-cellscribe-label: inferred
+  required: [job]
+  properties:
+    job:
+      $ref: ./job-ref.yaml#/JobRef
+# The AuditChain schemas: the chain card's summary, a finished check, a failed one and the check's 202.

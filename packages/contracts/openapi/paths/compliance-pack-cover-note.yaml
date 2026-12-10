@@ -1,0 +1,45 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-v1.yaml#/CompliancePack
+patch:
+  operationId: updateCoverNote
+  summary: Edit a compliance pack's cover note (V1)
+  description: >-
+    Inferred (G3 §6, §7): G3 names PATCH /notes/{noteId}, but a cover note has no issue, which `Note`
+    requires, so it is edited on its pack (proposed). The new text runs the number check again, writes a new
+    version, "Edited by you", and changes the pack's `content_hash`. `If-Match` carries the cover note's
+    version. Needs `compliance_packs.edit` and `edit` in the cover note's `allowed_actions`, in Draft and
+    Rejected. Writes the audit event `compliance_pack.cover_note_edited` (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/compliance-pack-parts.yaml#/CoverNoteUpdate
+        example: { text: "Week 46 availability was 98.4% against the regulator's 99.0%." }
+  responses:
+    "200":
+      description: The cover note after the change, with its new version and number check.
+      headers:
+        ETag:
+          description: The cover note's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"3"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/compliance-pack-parts.yaml#/CoverNote
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The cover note path: edit a compliance pack's cover note with If-Match (V1, inferred).

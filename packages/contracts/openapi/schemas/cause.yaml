@@ -1,0 +1,65 @@
+Cause:
+  type: object
+  description: >-
+    One likely cause of an issue: "Transport · X2 link degraded", its line and "High · 82%" with the meter
+    (D4 §6; DID · Examples `causes`). The word comes from the API (02 · I9). Fields beyond `code` and the
+    probability are inferred.
+  required: [code, family, name, line, confidence_pct, confidence_word, signature_id, label, allowed_actions,
+    withheld_actions]
+  properties:
+    code:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The cause's code, sent back in a label.
+      examples: [x2_link_fault]
+    family:
+      type: string
+      minLength: 1
+      description: The cause's family, display text.
+      examples: [Transport]
+    name:
+      type: string
+      minLength: 1
+      description: The cause itself, display text.
+      examples: [X2 link degraded]
+    line:
+      type: string
+      minLength: 1
+      description: One line of why, display text.
+      examples: [Shared with 22 cells on ring R-12]
+    confidence_pct:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: How likely it is, in per cent, for the meter.
+      examples: [82]
+    confidence_word:
+      type: string
+      minLength: 1
+      description: The confidence as a word, display text from the API.
+      examples: [High]
+    signature_id:
+      type: [string, "null"]
+      format: uuid
+      description: The fault signature behind it (analysis.cause.signature_id, 07b §2); null when none.
+      examples: [019a6f60-3b4c-7d5e-8f60-718293a4b5c6]
+    label:
+      description: The caller's latest verdict on it; null when they have given none (0010 · O8-Q4).
+      oneOf:
+        - $ref: ./cause-label.yaml#/CauseLabel
+        - type: "null"
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do with it now, over `issues.label` (P60).
+      items:
+        type: string
+        enum: [accept, reject]
+      examples:
+        - [accept, reject]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason.
+      items:
+        $ref: ./withheld-action.yaml#/WithheldAction
+# The Cause schema: one likely cause with its confidence, signature, label and allowed actions.

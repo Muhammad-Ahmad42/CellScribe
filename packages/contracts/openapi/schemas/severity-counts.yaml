@@ -1,0 +1,32 @@
+SeverityCounts:
+  type: object
+  description: >-
+    Issues counted by severity, in issues; a zero is sent as 0 and the web leaves a zero part out of its line
+    (D1 §6; E6 §6). Inferred. D1 names the first count `total`; it is `all` here, as E6's filter reads.
+  required:
+    - all
+    - critical
+    - major
+    - minor
+  properties:
+    all:
+      type: integer
+      minimum: 0
+      description: Every issue, in issues.
+      examples: [31]
+    critical:
+      type: integer
+      minimum: 0
+      description: Critical issues, in issues.
+      examples: [4]
+    major:
+      type: integer
+      minimum: 0
+      description: Major issues, in issues.
+      examples: [11]
+    minor:
+      type: integer
+      minimum: 0
+      description: Minor issues, in issues.
+      examples: [16]
+# The SeverityCounts schema: issues by severity, with the total as `all`.

@@ -1,0 +1,49 @@
+{
+  "title": "Deployment and model",
+  "line": "The version this install runs, the model it uses and the updates available.",
+  "loading": "Loading the deployment",
+  "errorTitle": "Couldn't load the deployment",
+  "sectionError": "Couldn't show this part",
+  "install": {
+    "title": "This install",
+    "version": "CellScribe version",
+    "mode": "Mode",
+    "model": "Model",
+    "runtime": "Model runtime",
+    "connected": "Connected",
+    "airGapped": "Air-gapped",
+    "ollama": "Ollama",
+    "vllm": "vLLM"
+  },
+  "versions": {
+    "title": "Versions",
+    "caption": "Versions of CellScribe",
+    "version": "Version",
+    "released": "Released",
+    "status": "Status",
+    "installed": "Installed",
+    "available": "Available",
+    "releasedOn": "Released {date}",
+    "notGiven": "Not given",
+    "upToDate": "CellScribe is up to date.",
+    "bundle": "Updates arrive as a bundle. The upgrade script checks disk space, the version and a fresh backup, and rolls back if it fails.",
+    "bundleAirGapped": "Updates arrive by file transfer. This install never calls out.",
+    "checked": "Update check: {date} at {time} ({zone})",
+    "notUsed": "Update check: not used in air-gapped mode"
+  },
+  "support": {
+    "title": "Errors and support",
+    "errorReports": "Error reports",
+    "kept": "Kept on this install",
+    "vendor": "Vendor support",
+    "off": "Off unless an admin grants access",
+    "bundleOnly": "Diagnostic bundle only",
+    "link": "Open service health",
+    "noMembership": "Open it from a workspace you belong to.",
+    "askAdmin": "Ask a workspace admin."
+  },
+  "stale": {
+    "lead": "Stale data.",
+    "body": "Updates last checked {date} at {time} ({zone}). Check the install's connection."
+  }
+}

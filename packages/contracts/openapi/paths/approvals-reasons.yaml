@@ -1,0 +1,36 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listApprovalReasons
+  summary: List the reject reasons per subject type
+  description: >-
+    Inferred (O7 §6; 0010 · O7-Q5 (a)): the API serves each subject type's reasons with the chip's words
+    and the short label, so every opener of O7 reads one list; the web caches it per workspace in
+    `lib/approvals`. Types whose flag is off are left out. Needs `approvals.read`.
+  x-cellscribe-label: inferred
+  tags: [approvals]
+  responses:
+    "200":
+      description: The reasons, by subject type.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/approval-reasons.yaml#/ApprovalReasons
+          examples:
+            mvp:
+              $ref: ../examples/approval-reasons-mvp.yaml#/ApprovalReasonsMvp
+            changeDraft:
+              summary: A change draft's reasons, behind `change_proposals` (V2; D14-Q5, proposed)
+              value:
+                data:
+                  - subject_type: change_draft
+                    reasons:
+                      - { code: figure_wrong, chip: A figure is wrong, short: a figure is wrong }
+                      - { code: not_enough_evidence, chip: Not enough evidence, short: not enough evidence }
+                      - { code: other, chip: Other, short: other }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The reject reasons path: each subject type's reasons for O7 (inferred).

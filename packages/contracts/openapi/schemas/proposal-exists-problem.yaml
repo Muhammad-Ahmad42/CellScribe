@@ -1,0 +1,26 @@
+ProposalExistsProblem:
+  description: >-
+    The 409 of POST /change-proposals when the candidate already has a proposal. `proposal_id` names it for
+    "Open proposal" (D13 §7). Inferred.
+  x-cellscribe-label: inferred
+  allOf:
+    - $ref: ./problem.yaml#/Problem
+    - type: object
+      required: [proposal_id]
+      properties:
+        type:
+          type: string
+          const: /problems/proposal-exists
+          description: The problem type of a candidate already sent.
+          examples: [/problems/proposal-exists]
+        title:
+          type: string
+          minLength: 1
+          description: A short summary of the problem type.
+          examples: [Already sent]
+        proposal_id:
+          type: string
+          format: uuid
+          description: The candidate's existing proposal.
+          examples: [019a9110-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+# The ProposalExistsProblem schema: problem details for a candidate already sent, naming its proposal.

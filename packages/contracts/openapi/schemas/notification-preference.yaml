@@ -1,0 +1,31 @@
+NotificationPreference:
+  type: object
+  description: >-
+    One event's channels for the signed-in person in one workspace (07b · delivery.notification_preference,
+    keyed by workspace, user, kind and channel). The bell (O3) lists every event whatever this says. Inferred.
+  x-cellscribe-label: inferred
+  required: [event_kind, channels, locked]
+  properties:
+    event_kind:
+      $ref: ./notification-preference-kind.yaml#/NotificationPreferenceKind
+    channels:
+      $ref: '#/NotificationChannels'
+    locked:
+      type: boolean
+      description: True for `service_alert`, always on for workspace admins (P77); its Switch is shown on and disabled.
+      examples: [false]
+NotificationChannels:
+  type: object
+  description: Whether the event reaches the person by each channel; with no stored row, on (J2 §6, proposed).
+  required: [email]
+  additionalProperties: false
+  properties:
+    email:
+      type: boolean
+      description: Whether the event's email goes to the person.
+      examples: [true]
+    chat:
+      type: boolean
+      description: V1 with `integrations` (J2 §8); left out in the MVP.
+      examples: [false]
+# The NotificationPreference schema: an event's email and chat choices, and whether it is locked on.

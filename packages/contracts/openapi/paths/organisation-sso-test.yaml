@@ -1,0 +1,54 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+post:
+  operationId: testSsoSettings
+  summary: Test company sign-in with the form's values (V1)
+  description: >-
+    Inferred (J5 §7; J5-Q3, the architect's): the API asks the provider with the values sent, within its
+    time limit, and answers with the result; a failure is a 200 with `result: failed` and a short `reason`
+    the API maps from the provider's answer, never the raw upstream body. The API calls only `https`
+    addresses, and refuses private, loopback, link-local and metadata addresses (such as 169.254.169.254)
+    after DNS resolution and on every redirect: such a `provider_url` answers 422 at `/provider_url`, and a
+    redirect to one ends the test as failed (batch 3.8 security review S4). Nothing saved changes, except
+    that the result becomes the last test when the values match the saved ones. Needs `sso.manage` (org);
+    flag `single_sign_on`. Writes the audit event `sso.tested` on the organisation's chain (07 §9; the name
+    inferred).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/sso-settings-update.yaml#/SsoTestRequest
+        example:
+          protocol: oidc
+          provider_url: https://login.example.com/realms/ops
+          client_id: cellscribe-sample-telecom
+  responses:
+    "200":
+      description: The test's result.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/sso-settings.yaml#/SsoTest
+          examples:
+            passed:
+              summary: The directory answered with six groups (ssoFixtures.configured)
+              value: { result: passed, tested_at: "2026-11-20T03:02:00Z", reason: null, group_count: 6 }
+            failed:
+              summary: The provider refused the client, as a mapped reason (ssoFixtures.lastTestFailed)
+              value:
+                result: failed
+                tested_at: "2026-11-20T03:05:00Z"
+                reason: The directory refused the client ID.
+                group_count: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The single sign-on test path: check the provider with the form's current values and return the result (V1).

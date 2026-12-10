@@ -1,0 +1,12 @@
+Severity:
+  type: string
+  description: >-
+    How serious an issue is, set by code from its drop and its impact (DID · Analysis; 02 · S11). Shown as a
+    pill with its icon and word.
+  enum:
+    - critical
+    - major
+    - minor
+  examples:
+    - critical
+# The Severity enum: critical, major or minor.

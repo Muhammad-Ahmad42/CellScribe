@@ -1,0 +1,109 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: getLicence
+  summary: Get the licence in force (V1)
+  description: >-
+    The source's `GET /licence` (DID · Endpoints), under the organisation (inferred, J19 §6). Needs
+    `licence.read` (org). Flag `plans_and_licence`; with it off, 404.
+  tags: [organisations]
+  responses:
+    "200":
+      description: The licence, or null.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/licence.yaml#/LicenceRead
+          examples:
+            valid:
+              summary: Sample Telecom to 30 Jun 2027 (licenceValid)
+              value:
+                licence:
+                  licensed_to: Sample Telecom
+                  state: valid
+                  expires_at: "2027-06-30T00:00:00Z"
+                  read_only_from: null
+                  limits: { cells: 5000, workspaces: 10 }
+                  grace_days: 30
+                  key_id: key-2026-01
+                  features:
+                    - { id: ask, label: Ask CellScribe }
+                    - { id: knowledge_base, label: Knowledge base }
+                    - { id: single_sign_on, label: Single sign-on }
+                    - { id: field, label: Field app }
+                allowed_actions: [upload]
+                withheld_actions: []
+            grace:
+              summary: Expired 5 Nov, read-only from 5 Dec (licenceGrace)
+              value:
+                licence:
+                  licensed_to: Sample Telecom
+                  state: grace
+                  expires_at: "2026-11-05T00:00:00Z"
+                  read_only_from: "2026-12-05T00:00:00Z"
+                  limits: { cells: 5000, workspaces: 10 }
+                  grace_days: 30
+                  key_id: key-2026-01
+                  features: [{ id: ask, label: Ask CellScribe }]
+                allowed_actions: [upload]
+                withheld_actions: []
+            none:
+              summary: No licence file (licenceNone)
+              value: { licence: null, allowed_actions: [upload], withheld_actions: [] }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+post:
+  operationId: installLicence
+  summary: Install a new licence file (V1)
+  description: >-
+    Inferred (J19 §6, §7; J19-Q2, the architect's): the API scans the file (0010 · R17), checks it is a
+    licence, its signature against the release's public key, its organisation, and that it was issued after
+    the licence in force, then installs it; the old one stays on record. A file issued before the licence in
+    force answers 422 `/problems/licence-older`, so an older, validly signed file cannot lower the limits or
+    bring the expiry forward (proposed; batch 3.8 security review S9). Allowed in read-only mode (J19-Q5).
+    Needs `licence.manage` (org). Writes the audit event `licence.installed` on the organisation's chain (07
+    §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          $ref: ../schemas/licence.yaml#/LicenceUpload
+        encoding:
+          file:
+            contentType: application/json
+  responses:
+    "201":
+      description: The licence now in force.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/licence.yaml#/LicenceRead
+          example:
+            licence:
+              licensed_to: Sample Telecom
+              state: valid
+              expires_at: "2028-06-30T00:00:00Z"
+              read_only_from: null
+              limits: { cells: 5000, workspaces: 10 }
+              grace_days: 30
+              key_id: key-2026-01
+              features: [{ id: ask, label: Ask CellScribe }]
+            allowed_actions: [upload]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "413": { $ref: ../responses-admin-field.yaml#/LicenceTooLarge }
+    "415": { $ref: ../responses-admin-field.yaml#/LicenceFileType }
+    "422": { $ref: ../responses-admin-field.yaml#/LicenceRefused }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The licence path: J19's licence in force, and installing a new signed file (V1).

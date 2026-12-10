@@ -1,0 +1,370 @@
+[
+  {
+    "file": "a1-sign-in--midnight.png",
+    "board": "a1-sign-in",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "file": "a1-sign-in--daylight.png",
+    "board": "a1-sign-in",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "file": "a1-sign-in--midnight--wrong-password.png",
+    "board": "a1-sign-in",
+    "theme": "midnight",
+    "state": "wrong-password",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "file": "a1-sign-in--daylight--wrong-password.png",
+    "board": "a1-sign-in",
+    "theme": "daylight",
+    "state": "wrong-password",
+    "width": 1440,
+    "height": 900
+  },
+  {
+    "file": "d1-home--midnight.png",
+    "board": "d1-home",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 960
+  },
+  {
+    "file": "d1-home--daylight.png",
+    "board": "d1-home",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 960
+  },
+  {
+    "file": "e6-analysis-results--midnight.png",
+    "board": "e6-analysis-results",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1580
+  },
+  {
+    "file": "e6-analysis-results--daylight.png",
+    "board": "e6-analysis-results",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1580
+  },
+  {
+    "file": "d4-issue-analysis--midnight.png",
+    "board": "d4-issue-analysis",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1734
+  },
+  {
+    "file": "d4-issue-analysis--daylight.png",
+    "board": "d4-issue-analysis",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1734
+  },
+  {
+    "file": "d4-issue-analysis--midnight--reject-the-note.png",
+    "board": "d4-issue-analysis",
+    "theme": "midnight",
+    "state": "reject-the-note",
+    "width": 1440,
+    "height": 1734
+  },
+  {
+    "file": "d4-issue-analysis--daylight--reject-the-note.png",
+    "board": "d4-issue-analysis",
+    "theme": "daylight",
+    "state": "reject-the-note",
+    "width": 1440,
+    "height": 1734
+  },
+  {
+    "file": "e7-approvals--midnight.png",
+    "board": "e7-approvals",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1040
+  },
+  {
+    "file": "e7-approvals--daylight.png",
+    "board": "e7-approvals",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1040
+  },
+  {
+    "file": "e7-approvals--midnight--waiting-for-others.png",
+    "board": "e7-approvals",
+    "theme": "midnight",
+    "state": "waiting-for-others",
+    "width": 1440,
+    "height": 1040
+  },
+  {
+    "file": "e7-approvals--daylight--waiting-for-others.png",
+    "board": "e7-approvals",
+    "theme": "daylight",
+    "state": "waiting-for-others",
+    "width": 1440,
+    "height": 1040
+  },
+  {
+    "file": "e7-approvals--midnight--decided-today.png",
+    "board": "e7-approvals",
+    "theme": "midnight",
+    "state": "decided-today",
+    "width": 1440,
+    "height": 1040
+  },
+  {
+    "file": "e7-approvals--daylight--decided-today.png",
+    "board": "e7-approvals",
+    "theme": "daylight",
+    "state": "decided-today",
+    "width": 1440,
+    "height": 1040
+  },
+  {
+    "file": "e7-approvals--midnight--reject-dialog.png",
+    "board": "e7-approvals",
+    "theme": "midnight",
+    "state": "reject-dialog",
+    "width": 1440,
+    "height": 1040
+  },
+  {
+    "file": "e7-approvals--daylight--reject-dialog.png",
+    "board": "e7-approvals",
+    "theme": "daylight",
+    "state": "reject-dialog",
+    "width": 1440,
+    "height": 1040
+  },
+  {
+    "file": "f5-reply-review--midnight.png",
+    "board": "f5-reply-review",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1220
+  },
+  {
+    "file": "f5-reply-review--daylight.png",
+    "board": "f5-reply-review",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1220
+  },
+  {
+    "file": "f5-reply-review--midnight--approved-and-sent.png",
+    "board": "f5-reply-review",
+    "theme": "midnight",
+    "state": "approved-and-sent",
+    "width": 1440,
+    "height": 1220
+  },
+  {
+    "file": "f5-reply-review--daylight--approved-and-sent.png",
+    "board": "f5-reply-review",
+    "theme": "daylight",
+    "state": "approved-and-sent",
+    "width": 1440,
+    "height": 1220
+  },
+  {
+    "file": "f5-reply-review--midnight--reject-dialog.png",
+    "board": "f5-reply-review",
+    "theme": "midnight",
+    "state": "reject-dialog",
+    "width": 1440,
+    "height": 1220
+  },
+  {
+    "file": "f5-reply-review--daylight--reject-dialog.png",
+    "board": "f5-reply-review",
+    "theme": "daylight",
+    "state": "reject-dialog",
+    "width": 1440,
+    "height": 1220
+  },
+  {
+    "file": "colour--midnight.png",
+    "board": "colour",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1260
+  },
+  {
+    "file": "colour--daylight.png",
+    "board": "colour",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1260
+  },
+  {
+    "file": "type--midnight.png",
+    "board": "type",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1440
+  },
+  {
+    "file": "type--daylight.png",
+    "board": "type",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1440
+  },
+  {
+    "file": "spacing-shape-and-layout--midnight.png",
+    "board": "spacing-shape-and-layout",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1320
+  },
+  {
+    "file": "spacing-shape-and-layout--daylight.png",
+    "board": "spacing-shape-and-layout",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1320
+  },
+  {
+    "file": "glass--midnight.png",
+    "board": "glass",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1100
+  },
+  {
+    "file": "glass--daylight.png",
+    "board": "glass",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1100
+  },
+  {
+    "file": "buttons--midnight.png",
+    "board": "buttons",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1240
+  },
+  {
+    "file": "buttons--daylight.png",
+    "board": "buttons",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1240
+  },
+  {
+    "file": "inputs--midnight.png",
+    "board": "inputs",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1280
+  },
+  {
+    "file": "inputs--daylight.png",
+    "board": "inputs",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1280
+  },
+  {
+    "file": "cards--midnight.png",
+    "board": "cards",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1400
+  },
+  {
+    "file": "cards--daylight.png",
+    "board": "cards",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1400
+  },
+  {
+    "file": "tables--midnight.png",
+    "board": "tables",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1160
+  },
+  {
+    "file": "tables--daylight.png",
+    "board": "tables",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1160
+  },
+  {
+    "file": "dialogs-and-feedback--midnight.png",
+    "board": "dialogs-and-feedback",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1400
+  },
+  {
+    "file": "dialogs-and-feedback--daylight.png",
+    "board": "dialogs-and-feedback",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1400
+  },
+  {
+    "file": "navigation--midnight.png",
+    "board": "navigation",
+    "theme": "midnight",
+    "state": null,
+    "width": 1440,
+    "height": 1740
+  },
+  {
+    "file": "navigation--daylight.png",
+    "board": "navigation",
+    "theme": "daylight",
+    "state": null,
+    "width": 1440,
+    "height": 1740
+  }
+]

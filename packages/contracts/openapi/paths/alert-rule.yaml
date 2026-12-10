@@ -1,0 +1,58 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/AlertRule
+patch:
+  operationId: updateAlertRule
+  summary: Change an alert rule
+  description: >-
+    Inferred (J12 §6.1): the changed fields only. A change that matches another rule's group, KPI and
+    condition answers 409; a rule that is gone, 404. Needs `schedules.manage`. Writes the audit event
+    `alert_rule.updated` with the old and new values (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/alert-rule-page.yaml#/AlertRuleUpdate
+        example:
+          threshold: 72.5
+  responses:
+    "200":
+      description: The rule after the change.
+      headers:
+        ETag:
+          description: The rule's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"2"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/alert-rule.yaml#/AlertRule
+          example:
+            id: 019a7a20-2c3d-7e4f-9a5b-6c7d8e9f0a01
+            group: { id: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60, name: North cluster }
+            kpi: { slot: 5, name: PSCell change success, unit: "%" }
+            operator: below
+            threshold: 72.5
+            recipient_list: { id: 019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12, name: RAN optimisation }
+            last_fired_at: "2026-11-18T03:45:00Z"
+            paused_at: null
+            paused_by: null
+            version: 2
+            allowed_actions: [edit, pause]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-delivery.yaml#/AlertRuleExists }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The alert rule path: change an alert rule's group, KPI, condition, limit or list, with If-Match.

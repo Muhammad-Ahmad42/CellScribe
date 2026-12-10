@@ -1,0 +1,46 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: exportAuditEvents
+  summary: Export the audit events that match the filters as CSV
+  description: >-
+    Inferred route (J14 §7; P68, P83; 0010 · J14-Q6): every event the filters match, not only the pages
+    loaded, streamed up to 10,000 rows, else 422. Columns Event, Time (UTC), Time (in the zone), Who, Who
+    kind, What, Kind, Target, Previous hash and Hash; no detail rows, prompt or output text (P83). A cell
+    starting with `=`, `+`, `-`, `@`, a tab or a carriage return is prefixed with an apostrophe, and a cell
+    holding a quote, a comma or a line break is quoted. Needs `audit.read` only (P68). Each export writes the
+    audit event `audit.exported` with its filters and row count, never the rows (the name inferred).
+  x-cellscribe-label: inferred
+  tags: [audit]
+  parameters:
+    - $ref: ../parameters.yaml#/AuditActor
+    - $ref: ../parameters.yaml#/AuditKind
+    - $ref: ../parameters.yaml#/AuditSince
+    - $ref: ../parameters.yaml#/AuditUntil
+  responses:
+    "200":
+      description: The CSV file, UTF-8, with its name in Content-Disposition.
+      headers:
+        Content-Disposition:
+          description: An attachment named for the day in the workspace's zone.
+          schema:
+            type: string
+          example: attachment; filename="audit-log-2026-11-18.csv"
+      content:
+        text/csv:
+          schema:
+            type: string
+          examples:
+            exportCsv:
+              summary: Two rows of 18 Nov (auditFixtures.exportCsv)
+              value: |
+                Event,Time (UTC),Time (Asia/Riyadh),Who,Who kind,What,Kind,Target,Previous hash,Hash
+                48236,2026-11-18T05:36:40.102Z,2026-11-18T08:36:40+03:00,Daniel Reyes,Support · CellScribe support,Read issues as support,Support access,,60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752,b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c
+                48235,2026-11-18T05:36:12.418Z,2026-11-18T08:36:12+03:00,Muhammad Aziz,,Approved the note on NR_0412_2,Approvals,NR_0412_2,9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08,60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses-settings.yaml#/AuditExportTooLarge }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The audit export path: a CSV of every audit event the filters match, without prompt or output text, audited.

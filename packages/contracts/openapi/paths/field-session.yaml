@@ -1,0 +1,101 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-admin-field.yaml#/FieldSession
+get:
+  operationId: getFieldSession
+  summary: Get one field session with its places, results and verdict (V1)
+  description: >-
+    Inferred (K14 §6; 0010 · K13-Q9, K14-Q4: one read), under the source's `/sessions` that the phone posts
+    to (DID · Endpoints; K14-Q7). Needs `field_sessions.read`; a field engineer reads only the sessions of
+    visits assigned to them, else 403 (07b §4, rule 10). Another workspace's session, or the flag `field`
+    off, answers 404.
+  x-cellscribe-label: inferred
+  tags: [field]
+  responses:
+    "200":
+      description: The session.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/field-session.yaml#/FieldSession
+          example:
+            id: 019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e01
+            started_at: "2026-11-17T12:10:00Z"
+            ended_at: "2026-11-17T12:52:00Z"
+            test_plan: { id: 019a9a50-1a2b-7c3d-8e4f-5a6b7c8d9e01, name: Standard test }
+            where: points
+            phase: before
+            visit:
+              id: 019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e07
+              day: "2026-11-17"
+              kind: change
+              reason: Change validation
+              site:
+                code: "0174"
+                lat: 24.6997
+                lon: 46.6623
+                cells:
+                  - { id: 4741, name: NR_0174_1, band: n78, azimuth_deg: 30 }
+                  - { id: 4742, name: NR_0174_2, band: n78, azimuth_deg: 150 }
+                  - { id: 4743, name: NR_0174_3, band: n78, azimuth_deg: 270 }
+            recorded_by: { id: 019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01, name: Hamza Qureshi }
+            device: { model: Pixel 8, os: Android 14, app_version: 1.2.0 }
+            upload:
+              state: complete
+              samples_received: 180
+              results_received: 16
+              last_received_at: "2026-11-17T13:04:00Z"
+            points:
+              - id: 019a9a80-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                number: 1
+                lat: 24.7012
+                lon: 46.662
+                accuracy_m: 6
+                at: "2026-11-17T12:14:00Z"
+                serving:
+                  cell: { id: 4742, name: NR_0174_2 }
+                  rat: NR
+                  pci: 311
+                  band: n78
+                  rsrp_dbm: -94
+                  rsrq_db: -11.5
+                  sinr_db: 9.0
+            results:
+              - id: 019a9a90-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                point_id: 019a9a80-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                test: download
+                value: 96.4
+                unit: Mbps
+                jitter_ms: null
+                at: "2026-11-17T12:15:00Z"
+                lat: 24.7012
+                lon: 46.662
+                failure: null
+              - id: 019a9a90-1a2b-7c3d-8e4f-5a6b7c8d9e02
+                point_id: 019a9a80-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                test: latency
+                value: 34
+                unit: ms
+                jitter_ms: 4
+                at: "2026-11-17T12:16:00Z"
+                lat: 24.7012
+                lon: 46.662
+                failure: null
+            nr_reporting: full
+            route: null
+            validation:
+              change: { id: 019a8e10-1a2b-7c3d-8e4f-5a6b7c8d9e01, summary: X2 link repaired on ring R-12, ticket_ref: CR-2291 }
+              phase: before
+              verdict_state: waiting_for_window
+              window_end: "2026-11-21T04:00:00Z"
+              verification: null
+              other_session: null
+              points: []
+            allowed_actions: [export]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The field session path: K14's one recording run with its visit, places, results and verdict (V1).

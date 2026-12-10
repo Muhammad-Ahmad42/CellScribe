@@ -1,0 +1,34 @@
+TestRejectPage:
+  type: object
+  description: >-
+    One page of the rows a test would reject, in row order, with E4's reasons (J8 §8, "Rows the test
+    rejected"). Inferred.
+  x-cellscribe-label: inferred
+  required: [test_id, file_name, total, data, next_cursor]
+  properties:
+    test_id:
+      type: string
+      format: uuid
+      description: The test whose rows these are.
+      examples: [019a8d40-1a2b-7c3d-8e4f-5a6b7c8d9e02]
+    file_name:
+      type: string
+      minLength: 1
+      description: The file tested, for the frame's title.
+      examples: [KPI_NR_18Nov_new.xlsx]
+    total:
+      type: integer
+      minimum: 0
+      description: Rows the test would reject, in rows.
+      examples: [214]
+    data:
+      type: array
+      description: The rejected rows on this page.
+      items:
+        $ref: ./reject-page.yaml#/RejectedRow
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJyb3ciOjQxOH0]
+# The TestRejectPage schema: a cursor page of the rows a mapping test would reject.

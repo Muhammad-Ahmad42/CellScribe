@@ -1,0 +1,21 @@
+EmailPage:
+  type: object
+  description: >-
+    One page of incoming emails, newest first by `received_at`, cursor-paged at 50 (DID · Conventions;
+    F2 §6). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - data
+    - next_cursor
+  properties:
+    data:
+      type: array
+      description: The emails on this page.
+      items:
+        $ref: ./email-list-item.yaml#/EmailListItem
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJyZWNlaXZlZF9hdCI6IjIwMjYtMTEtMThUMDM6MTI6MDBaIn0]
+# The EmailPage schema: a cursor page of incoming emails.

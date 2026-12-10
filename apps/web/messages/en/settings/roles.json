@@ -1,0 +1,21 @@
+{
+  "title": "Roles and permissions",
+  "line": "What each role can do. CellScribe sets these; each person holds one role in each workspace.",
+  "summaryTitle": "The eight roles",
+  "summaryLine": "Set by CellScribe, the same in every workspace",
+  "can": "Can: {can}",
+  "cannot": "Can't: {cannot}",
+  "caption": "What each role can do",
+  "permission": "Permission",
+  "yes": "Yes",
+  "limited": "Limited",
+  "allowedName": "Allowed",
+  "limitedName": "Limited, {limit}",
+  "noneName": "Not allowed",
+  "limitLine": "{role}: {limit}",
+  "cardYes": "Yes: {roles}",
+  "cardLimited": "Limited: {role}, {limit}",
+  "others": "Others: not allowed",
+  "loading": "Loading the roles",
+  "errorTitle": "Couldn't load the roles"
+}

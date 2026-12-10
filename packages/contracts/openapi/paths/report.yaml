@@ -1,0 +1,75 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: reportId
+    in: path
+    required: true
+    description: The report's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c5a-1b32-7c43-8d54-9e65af7b8c90
+get:
+  operationId: getReport
+  summary: Get one report
+  description: >-
+    The source's report read (04 §4); its fields are inferred (02 · N16; E6 §6; G2 §6). E6's report card
+    reads the run's `report_id`; G2 reads all of it. Needs `reports.read`.
+  tags: [reports]
+  responses:
+    "200":
+      description: The report.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/report-read.yaml#/ReportRead
+          examples:
+            heldForApproval:
+              summary: The daily report held for its reviewer since 06:52 (reportsFixtures.heldForApproval)
+              value:
+                id: 019a8c5a-1b32-7c43-8d54-9e65af7b8c90
+                title: Daily KPI report · 17 Nov
+                kind: daily
+                period: { from: "2026-11-17", to: "2026-11-17" }
+                scope: { kind: all }
+                status: waiting_for_approval
+                created_at: "2026-11-18T03:38:00Z"
+                built_at: "2026-11-18T03:44:00Z"
+                sent_at: null
+                failed_at: null
+                failure: null
+                recipient_list: { name: Optimisation team }
+                approver_label: the assigned reviewer
+                waiting_since: "2026-11-18T03:52:00Z"
+                approval:
+                  id: 019a8c43-9d44-7e55-8f66-b077c813d904
+                  status: pending
+                  decision: null
+                  requested_at: "2026-11-18T03:52:00Z"
+                  waiting_for_you: true
+                  decided_by: null
+                  decided_at: null
+                  reason_label: null
+                  allowed_actions: [approve, reject]
+                data_changed_after_sending: false
+                next_due_at: "2026-11-19T04:00:00Z"
+                health_score: 92
+                health_reason: null
+                partial: null
+                counts: { issues: 31, critical: 4, major: 11, minor: 16, approved_notes: 9, pending_notes: 6,
+                  episodes: 2, episode_cells: 32 }
+                checked_at: "2026-11-18T05:40:00Z"
+                run_id: 019a8c3a-4e65-7f76-b087-c19daebfc005
+                load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+                cells: { reported: 956, expected: 956 }
+                branding: { display_name: Sample Telecom, logo_url: null }
+                sheets:
+                  - { id: pscell-change, kind: kpi, title: PSCell change success, row_count: 6 }
+                  - { id: episodes, kind: episodes, title: Episodes, row_count: 2 }
+                  - { id: notes, kind: notes, title: Notes, row_count: 15 }
+                  - { id: data-health, kind: data_health, title: Data health, row_count: 117 }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The report path: one report with its state, approval, data health and sheets, for E6's card and G2.

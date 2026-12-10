@@ -1,0 +1,31 @@
+KpiSettingUpdate:
+  type: object
+  description: >-
+    The changed parts of one KPI (J6 §7; J8 §7). The limits are J6's, the formula parts J8's, all under
+    `kpis.manage`; the unit never changes (P78). An alarm level on the better side of the target, or a
+    percentage outside 0 to 100, answers 422 on its field (P73). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    target:
+      type: [number, "null"]
+      description: The target, in the KPI's unit; null for no limit.
+      examples: [98]
+    alarm_at:
+      type: [number, "null"]
+      description: The alarm level, in the KPI's unit; null for no limit.
+      examples: [95]
+    better:
+      type: string
+      enum: [higher, lower]
+      description: Which way is better.
+      examples: [higher]
+    agg:
+      $ref: ./kpi-aggregation.yaml#/KpiAggregation
+    weight_slot:
+      type: [integer, "null"]
+      minimum: 1
+      description: The volume KPI that weights a rate without counters; null when none is needed.
+      examples: [7]
+# The KpiSettingUpdate schema: one KPI's changed limits or formula parts.

@@ -1,0 +1,76 @@
+LoadSummary:
+  type: object
+  description: >-
+    One day's load with its analysis run, as Home's load card reads it: the day-level grain of E4-Q2 (a),
+    whose score is the stored health row for the day (0010 · E4-Q2; D1-Q4). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - id
+    - day
+    - state
+    - arrived_at
+    - file_count
+    - cell_count
+    - health_score
+    - run
+    - partial
+    - stale
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The load's ID, the `loadId` that E4 opens.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    day:
+      type: string
+      format: date
+      description: The day the data covers, YYYY-MM-DD in the workspace's time zone.
+      examples: ["2026-11-17"]
+    state:
+      type: string
+      enum:
+        - checking
+        - loaded
+        - failed
+        - superseded
+      description: The load's state, as E4 names it; `failed` gives the "Load failed" pill.
+      examples: [loaded]
+    arrived_at:
+      type: string
+      format: date-time
+      description: When the day's last file arrived, RFC 3339 in UTC.
+      examples: ["2026-11-18T03:12:00Z"]
+    file_count:
+      type: integer
+      minimum: 0
+      description: Files loaded for the day, in files.
+      examples: [4]
+    cell_count:
+      type: integer
+      minimum: 0
+      description: Cells in the day's files, in cells.
+      examples: [956]
+    health_score:
+      type:
+        - integer
+        - "null"
+      minimum: 0
+      maximum: 100
+      description: Data health, in points of 100; null when the files could not be scored.
+      examples: [92]
+    run:
+      description: The day's analysis run; null when none ran, as after a failed load.
+      oneOf:
+        - $ref: ./load-run.yaml#/LoadRun
+        - type: "null"
+    partial:
+      description: Set when fewer files loaded than expected.
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+    stale:
+      description: Set when the data is older than the stale limit.
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+# The LoadSummary schema: a day's load, its data health and its run, for Home.

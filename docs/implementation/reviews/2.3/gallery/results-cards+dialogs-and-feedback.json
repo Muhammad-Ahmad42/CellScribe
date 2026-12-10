@@ -1,0 +1,54 @@
+[
+  {
+    "file": "cards--midnight.png",
+    "sameSize": true,
+    "different": 1495,
+    "share": 0.0007415674603174603,
+    "box": {
+      "left": 79,
+      "top": 517,
+      "right": 1140,
+      "bottom": 1029
+    },
+    "pass": true
+  },
+  {
+    "file": "cards--daylight.png",
+    "sameSize": true,
+    "different": 1508,
+    "share": 0.000748015873015873,
+    "box": {
+      "left": 79,
+      "top": 517,
+      "right": 1140,
+      "bottom": 1029
+    },
+    "pass": true
+  },
+  {
+    "file": "dialogs-and-feedback--midnight.png",
+    "sameSize": true,
+    "different": 931,
+    "share": 0.0004618055555555556,
+    "box": {
+      "left": 651,
+      "top": 511,
+      "right": 1042,
+      "bottom": 594
+    },
+    "pass": true
+  },
+  {
+    "file": "dialogs-and-feedback--daylight.png",
+    "sameSize": true,
+    "different": 909,
+    "share": 0.0004508928571428571,
+    "box": {
+      "left": 651,
+      "top": 511,
+      "right": 1040,
+      "bottom": 594
+    },
+    "pass": true
+  }
+]

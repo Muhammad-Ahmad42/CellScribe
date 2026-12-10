@@ -1,0 +1,68 @@
+RejectPage:
+  type: object
+  description: >-
+    One page of a file's rejected rows, in row order, cursor-paged: "Rejected rows · {file}", "Showing
+    {shown} of {total}" (E4 §4, §6). "/0", NIL, blanks and text in a number column are stored as missing,
+    never rejected (DID · Missing values and outages). Inferred.
+  x-cellscribe-label: inferred
+  required: [load_id, file_name, total, data, next_cursor]
+  properties:
+    load_id:
+      type: string
+      format: uuid
+      description: The file's load whose rows these are.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    file_name:
+      type: string
+      minLength: 1
+      description: The file's name, for the table's title.
+      examples: [KPI_NR_17Nov.xlsx]
+    total:
+      type: integer
+      minimum: 0
+      description: Rows rejected in the file, in rows.
+      examples: [214]
+    data:
+      type: array
+      description: The rejected rows on this page.
+      items:
+        $ref: '#/RejectedRow'
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page, for GET /loads/{loadId}/rejects; null on the last page.
+      examples: [eyJyb3ciOjQxOH0]
+RejectedRow:
+  type: object
+  description: One rejected row, "418 · DL throughput · {reason}" (E4 §4); its reason codes are proposed (E4-Q6).
+  x-cellscribe-label: proposed
+  required: [row, column, reason]
+  properties:
+    row:
+      type: integer
+      minimum: 1
+      description: The row's number in the file.
+      examples: [418]
+    column:
+      type: string
+      minLength: 1
+      description: The column that failed, as the file names it.
+      examples: [DL throughput]
+    reason:
+      type: object
+      description: Why, a code with the intake module's text beside it (0010 · R4).
+      required: [code, text]
+      properties:
+        code:
+          type: string
+          enum: [unknown_cell, bad_date, outside_period, repeated_row]
+          description: >-
+            Proposed first codes (E4 §6, Q6): the cell is not in the cell list; the date cannot be read; the
+            date is outside the file's period; the same cell and day appear twice.
+          examples: [unknown_cell]
+        text:
+          type: string
+          minLength: 1
+          description: The reason, display text in the request's locale.
+          examples: [The cell isn't in this workspace's cell list]
+# The RejectPage and RejectedRow schemas: a cursor page of a file's rejected rows with their reasons.

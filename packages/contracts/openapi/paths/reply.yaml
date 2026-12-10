@@ -1,0 +1,80 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: replyId
+    in: path
+    required: true
+    description: The reply's ID, the same across its draft versions.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d12-4a5b-7c6d-8e7f-9a0b1c2d3e04
+get:
+  operationId: getReply
+  summary: Get one reply for review
+  description: >-
+    Inferred (F5 §6; 0010 · F5-Q3 (a)): no source endpoint reads a draft. One read composed by the agent
+    module from the message, the draft, the approval and the delivery. Needs `replies.read`; a care agent
+    reads only their assigned complaints' replies (0010 · E7-Q4).
+  x-cellscribe-label: inferred
+  tags: [replies]
+  responses:
+    "200":
+      description: The reply.
+      headers:
+        ETag:
+          description: The draft's version, `"<version>"`, for If-Match.
+          schema: { type: string }
+          example: '"1"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/reply.yaml#/Reply
+          examples:
+            regulatorDesk:
+              $ref: ../examples/reply-regulator-desk.yaml#/ReplyRegulatorDesk
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+patch:
+  operationId: updateReply
+  summary: Edit a reply's text
+  description: >-
+    Inferred (F5 §6; 0010 · F5-Q3): writes a new draft version under the same reply ID, runs the number
+    check on it again and gives the waiting approval the new content hash (07 §11 step 5). Needs
+    `replies.edit` and `edit` in the reply's `allowed_actions`; If-Match required. The API checks the
+    edited text's links against the workspace's `link_allowlist` again, as the output filter does for the
+    agent's text (07 §10; 07b §1; on a person's edit inferred). Writes the audit event `reply.edited` in
+    the change's transaction (07 §9; the name inferred, in the form of DID · Audit chain).
+  x-cellscribe-label: inferred
+  tags: [replies]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/reply-update.yaml#/ReplyUpdate
+  responses:
+    "200":
+      description: The reply after the edit, with its new version, hash, number check and steps.
+      headers:
+        ETag:
+          description: The new draft version, `"<version>"`.
+          schema: { type: string }
+          example: '"2"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/reply.yaml#/Reply
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The reply path: read a composed reply, and edit its text with If-Match (inferred).

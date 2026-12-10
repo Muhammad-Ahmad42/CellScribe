@@ -1,0 +1,41 @@
+DevicePage:
+  type: object
+  description: >-
+    One page of the phones enrolled to the workspace for J16, never seen first, then by last seen, oldest
+    first, so silent phones lead (J16 §4, proposed); 50 a page. Inferred: only `POST /devices` is named.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total, silent_count, allowed_actions, withheld_actions]
+  properties:
+    data:
+      type: array
+      description: The devices on this page.
+      items: { $ref: ./device.yaml#/Device }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJzZWVuIjoiMjAyNi0xMS0xNiJ9]
+    total:
+      type: integer
+      minimum: 0
+      description: Enrolled devices, in devices.
+      examples: [3]
+    silent_count:
+      type: integer
+      minimum: 0
+      description: Devices silent for 3 days or more across every page, for the banner's {count}.
+      examples: [1]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do on the page.
+      items:
+        type: string
+        enum: [issue_code]
+      examples:
+        - [issue_code]
+    withheld_actions:
+      type: array
+      description: "`issue_code` without `devices.manage`, with its reason."
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The DevicePage schema: J16's page of enrolled phones, silent ones first, with the count for its banner.

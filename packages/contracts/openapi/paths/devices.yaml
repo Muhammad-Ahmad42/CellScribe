@@ -1,0 +1,60 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listDevices
+  summary: List the phones enrolled to the workspace (V1)
+  description: >-
+    Inferred (J16 §6; the source names only `POST /devices`): each phone with its owner, last contact and
+    silent state, never seen first, then oldest contact first. Needs `devices.read`. Flag `field`; with it
+    off, 404.
+  x-cellscribe-label: inferred
+  tags: [field]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of devices.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/device-page.yaml#/DevicePage
+          examples:
+            silent:
+              summary: Omar's phone silent for 4 days, Hamza's active (devicesSilent)
+              value:
+                data:
+                  - id: 019a9a30-1a2b-7c3d-8e4f-5a6b7c8d9e02
+                    model: Samsung Galaxy XCover7
+                    os: Android 14
+                    app_version: 1.2.0
+                    owner: { id: 019a6e92-4d5e-7f6a-9b7c-8d9e0f1a2b02, name: Omar Example }
+                    enrolled_at: "2026-11-02T06:00:00Z"
+                    last_seen_at: "2026-11-14T18:10:00Z"
+                    state: silent
+                    silent_days: 4
+                    allowed_actions: [revoke]
+                    withheld_actions: []
+                  - id: 019a9a30-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                    model: Pixel 8
+                    os: Android 14
+                    app_version: 1.2.0
+                    owner: { id: 019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01, name: Hamza Qureshi }
+                    enrolled_at: "2026-11-10T06:15:00Z"
+                    last_seen_at: "2026-11-18T02:48:00Z"
+                    state: active
+                    silent_days: null
+                    allowed_actions: [revoke]
+                    withheld_actions: []
+                next_cursor: null
+                total: 2
+                silent_count: 1
+                allowed_actions: [issue_code]
+                withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The devices path: J16's enrolled phones with owner, last contact and silent state (V1).

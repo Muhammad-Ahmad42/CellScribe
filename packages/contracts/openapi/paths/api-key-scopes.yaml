@@ -1,0 +1,29 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listApiKeyScopes
+  summary: List the scopes a key may take (V1)
+  description: >-
+    Inferred (J15 §6.2; J15-Q3 (a), proposed): the scope checkboxes with their words, and the longest
+    expiry. Needs `api_keys.manage`. Flag `integrations`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  responses:
+    "200":
+      description: The scope choices.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/api-key.yaml#/ApiKeyScopeList
+          example:
+            data:
+              - { scope: "issues:read", label: Read issues }
+              - { scope: "tickets:write", label: Write tickets }
+              - { scope: "mcp:read", label: Read through MCP }
+            max_expiry_days: 365
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The API key scopes path: the scopes an integration key may take and its longest expiry (V1).

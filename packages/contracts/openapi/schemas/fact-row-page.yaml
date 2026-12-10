@@ -1,0 +1,98 @@
+FactRowPage:
+  type: object
+  description: >-
+    One page of a fact's source rows, 25 by default, with the columns the kind shows (O5 §4.1, §6). The rows
+    are removed on their own retention, hourly rows after 13 months (DID · Retention). Inferred.
+  x-cellscribe-label: inferred
+  required: [columns, data, total, next_cursor, removed_at, kept_for_days]
+  properties:
+    columns:
+      type: array
+      minItems: 1
+      description: The columns in order; the web words each header by its key.
+      items:
+        $ref: '#/FactColumn'
+    data:
+      type: array
+      description: The rows on this page; empty once the rows are removed.
+      items:
+        $ref: '#/FactRow'
+    total:
+      type: integer
+      minimum: 0
+      description: Rows behind the fact, in rows, "22 rows".
+      examples: [1]
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for GET /facts/{factId}/rows; null on the last page.
+      examples: [eyJyb3ciOjE0MjQ0fQ]
+    removed_at:
+      type: [string, "null"]
+      format: date-time
+      description: When the rows were removed, for "The rows are no longer kept"; null while kept.
+      examples: [null]
+    kept_for_days:
+      type: [integer, "null"]
+      minimum: 1
+      description: How long such rows are kept, in days, for the removed banner; null while kept.
+      examples: [null]
+FactColumn:
+  type: object
+  description: One column of the rows table.
+  required: [key, unit, numeric]
+  properties:
+    key:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The column's key, a KPI code, a counter or `cell`, `day`, `site`, `used`.
+      examples: [pscell_change_sr]
+    unit:
+      type: [string, "null"]
+      minLength: 1
+      description: The column's unit; null for text.
+      examples: ["%"]
+    numeric:
+      type: boolean
+      description: Whether the column holds numbers, set end-aligned in tabular numerals.
+      examples: [true]
+FactRow:
+  type: object
+  description: One source row, "Row 14,220", with its values by column key.
+  required: [file_row, load_id, values, missing, marks]
+  properties:
+    file_row:
+      type: integer
+      minimum: 1
+      description: The row's number in its file.
+      examples: [2417]
+    load_id:
+      type: string
+      format: uuid
+      description: The load the row came from, one of the fact's `loads`.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    values:
+      type: object
+      description: The row's values by column key; a missing value is null, never 0.
+      additionalProperties:
+        type: [number, string, "null"]
+      examples:
+        - { cell: NR_0412_2, day: "2026-11-17", pscell_change_sr: 51.5, successes: 5118, attempts: 9930 }
+    missing:
+      type: object
+      description: For each null value, why it is missing, by column key.
+      additionalProperties:
+        type: string
+        enum: [zero_division, nil, blank, outage]
+      examples:
+        - {}
+    marks:
+      type: array
+      uniqueItems: true
+      description: The row's flags (DID · kpi.cell_hour `flags`), shown as words.
+      items:
+        type: string
+        enum: [outage, partial_hour, corrected]
+      examples:
+        - []
+# The FactRowPage, FactColumn and FactRow schemas: a cursor page of a fact's source rows with their columns.

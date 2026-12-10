@@ -1,0 +1,116 @@
+DeviceCodeCreate:
+  type: object
+  description: J16's code panel, the field engineer the code is for, "Choose a person." Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [owner_id]
+  properties:
+    owner_id:
+      type: string
+      format: uuid
+      description: A field engineer of the workspace, from `listMembers?role=field_engineer`.
+      examples: [019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01]
+DeviceCodeIssued:
+  type: object
+  description: >-
+    A one-time code, shown once (J16 §7): single use, for one person, kept as a hash and looked up by it
+    (0010 · R8, FA-17). A pending code is never listed. A replay of the same Idempotency-Key answers with
+    `code` null (proposed), so the code is never stored to replay. Inferred.
+  x-cellscribe-label: inferred
+  required: [code, owner, expires_at]
+  properties:
+    code:
+      type: [string, "null"]
+      pattern: '^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$'
+      description: >-
+        Eight characters of Crockford base 32 in two groups, 40 bits, the least ADR 0010 allows (K1 §6,
+        proposed); for the "Give this code to {owner}." Banner. Null on a replay.
+      examples: [K7Q2-M9XD]
+    owner: { $ref: ./person-ref.yaml#/PersonRef }
+    expires_at:
+      type: string
+      format: date-time
+      description: When the unused code stops working, RFC 3339 in UTC (J16-Q1; 24 hours proposed).
+      examples: ["2026-11-19T05:40:00Z"]
+DeviceEnrolment:
+  type: object
+  description: >-
+    The phone's enrolment, K1 step 5 (06c §5.2 step 4): the code, the token the phone made and its facts.
+    The API keeps the token's hash only. Inferred (FA-17).
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [code, device_token, model, os_version, app_version, platform]
+  properties:
+    code:
+      type: string
+      minLength: 8
+      maxLength: 16
+      description: The code as typed; the API ignores case, spaces and dashes and reads I and L as 1, O as 0.
+      examples: [K7Q2-M9XD]
+    device_token:
+      type: string
+      writeOnly: true
+      pattern: '^[A-Za-z0-9_-]{43}$'
+      description: 256 random bits from the phone, base64url; sent once, never returned, logged or stored as is.
+      examples: [Zm9yLXRlc3RzLW9ubHktbm90LWEtcmVhbC1kZXZpY2U]
+    model:
+      type: string
+      minLength: 1
+      maxLength: 500
+      description: The phone's model.
+      examples: [Pixel 8]
+    os_version:
+      type: string
+      minLength: 1
+      maxLength: 64
+      description: The operating system and version.
+      examples: [Android 14]
+    app_version:
+      type: string
+      pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+      maxLength: 32
+      description: The field app's version, semver.
+      examples: [1.2.0]
+    platform:
+      type: string
+      enum: [android, ios]
+      description: The phone's platform; Android in V1.
+      examples: [android]
+DeviceEnrolled:
+  type: object
+  description: The enrolled phone's ID and the names it shows on K1's ready step; it never carries the token.
+  required: [device_id, workspace, user]
+  properties:
+    device_id:
+      type: string
+      format: uuid
+      description: The new device's ID, the row J16 lists.
+      examples: [019a9a30-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    workspace: { $ref: ./workspace-ref.yaml#/WorkspaceRef }
+    user: { $ref: ./person-ref.yaml#/PersonRef }
+AppTooOldProblem:
+  description: >-
+    The 426 of any device call from an app older than the server allows (0010 · R21, FA-9); it never wipes
+    the phone, which opens K1's update step. Inferred.
+  x-cellscribe-label: inferred
+  allOf:
+    - $ref: ./problem.yaml#/Problem
+    - type: object
+      required: [min_app_version]
+      properties:
+        type:
+          type: string
+          const: /problems/app-too-old
+          description: The problem type; the app branches on it, never on the text.
+          examples: [/problems/app-too-old]
+        title:
+          type: string
+          minLength: 1
+          description: A short summary of the problem type.
+          examples: [Update the app]
+        min_app_version:
+          type: string
+          pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+          description: The lowest version the server takes, "{serverName} needs version {minVersion} or later."
+          examples: [1.3.0]
+# The device code and enrolment schemas: J16's one-time code, the field app's enrolment with it, and app-too-old.

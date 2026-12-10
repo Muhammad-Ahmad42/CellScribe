@@ -1,0 +1,57 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/Schedule
+post:
+  operationId: pauseSchedule
+  summary: Pause a report schedule
+  description: >-
+    Inferred (J12 §6.1): nothing goes out until it resumes; `next_due_at` becomes null. Pausing a paused
+    schedule changes nothing and answers 200. Pausing the last active one puts B5's "Set the schedule" back
+    to To do (P49). Needs `schedules.manage`. Writes the audit event `schedule.paused` (07 §9; the name
+    inferred).
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "200":
+      description: The schedule, paused.
+      headers:
+        ETag:
+          description: The schedule's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"4"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/schedule.yaml#/Schedule
+          example:
+            id: 019a7a10-1b2c-7d3e-8f4a-5b6c7d8e9f01
+            name: Daily KPI report
+            cadence: daily
+            at_local: "07:00"
+            weekday: null
+            month_day: null
+            scope: { groups: all, kpis: all }
+            recipient_list: { id: 019a6f50-1a2b-7c3d-8e4f-5a6b7c8d9e01, name: Optimisation team }
+            formats: [xlsx, pdf]
+            pdf_theme: light
+            wait_sources:
+              - { id: 019a6f31-3c4d-7e5f-8a6b-7c8d9e0f1a23, name: Watched mailbox }
+            wait_minutes: 90
+            next_due_at: null
+            paused_at: "2026-11-18T05:40:00Z"
+            paused_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+            last_report: { id: 019a8c5a-1b32-7c43-8d54-9e65af7b8c90, sent_at: "2026-11-18T04:00:00Z" }
+            version: 4
+            allowed_actions: [edit, resume]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The schedule pause path: stop a schedule sending until it resumes, with If-Match.

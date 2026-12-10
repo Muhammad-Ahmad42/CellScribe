@@ -1,0 +1,26 @@
+NotificationQuarantineHeld:
+  description: >-
+    An email was held in quarantine (O3 §6.1; F7). Inferred.
+  allOf:
+    - $ref: ./notification-common.yaml#/NotificationCommon
+    - type: object
+      required:
+        - kind
+        - params
+      properties:
+        kind:
+          type: string
+          const: quarantine_held
+          examples:
+            - quarantine_held
+        params:
+          type: object
+          description: The parts of the item's line.
+          additionalProperties: false
+          required:
+            - reason
+          properties:
+            reason:
+              $ref: ./hold-reason.yaml#/HoldReason
+              description: Why it was held.
+# The NotificationQuarantineHeld schema: a quarantine_held notification with its line's parts.

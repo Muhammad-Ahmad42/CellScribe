@@ -1,0 +1,43 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-admin-field.yaml#/FieldSession
+get:
+  operationId: listFieldSessionSamples
+  summary: List a route session's radio readings (V1)
+  description: >-
+    Inferred (K14 §6): the table view of a route, by time, 50 a page. Needs `field_sessions.read`, with
+    K14's read's rules.
+  x-cellscribe-label: inferred
+  tags: [field]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of readings.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/session-sample-page.yaml#/SessionSamplePage
+          example:
+            data:
+              - at: "2026-11-17T07:06:00Z"
+                lat: 24.7104
+                lon: 46.6751
+                serving:
+                  cell: { id: 4227, name: NR_0227_1 }
+                  rat: LTE
+                  pci: 118
+                  band: B3
+                  rsrp_dbm: -101
+                  rsrq_db: -12.5
+                  sinr_db: null
+            next_cursor: eyJhdCI6IjIwMjYtMTEtMTdUMDc6MTAifQ
+            total: 612
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The field session samples path: a route's radio readings, paged, for K14's table view (V1).

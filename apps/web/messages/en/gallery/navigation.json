@@ -1,0 +1,152 @@
+{
+  "eyebrow": "CellScribe · Design foundation · Phase 2",
+  "title": "Navigation",
+  "lead": "The rail shows only the areas a role may use; the top bar always names the workspace.",
+  "areas": {
+    "main": "Main",
+    "home": "Home",
+    "worklist": "Worklist",
+    "health": "Network health",
+    "analyses": "Analyses",
+    "approvals": "Approvals",
+    "email": "Email agent",
+    "reports": "Reports",
+    "changes": "Changes",
+    "ask": "Ask CellScribe",
+    "knowledge": "Knowledge base",
+    "visits": "Field visits",
+    "manager": "Manager",
+    "settings": "Settings",
+    "more": "More",
+    "count": "3",
+    "countLabel": ", 3 waiting for you",
+    "wordmark": "CellScribe",
+    "collapse": "Collapse the menu",
+    "close": "Close the menu",
+    "workspace": "North region",
+    "workspaceLabel": "North region, switch workspace",
+    "mark": "N"
+  },
+  "desktop": {
+    "title": "App frame · desktop",
+    "note": "Shown for a manager in V1. The MVP rail holds Home, Analyses, Approvals, Email agent, Reports and Settings; each role sees only the areas it may use.",
+    "crumbs": "Breadcrumb",
+    "help": "Help",
+    "bell": "Notifications, 2 unread",
+    "account": "Your account",
+    "initials": "MA",
+    "tabs": {
+      "you": "Waiting for you · 3",
+      "others": "Waiting for others · 5",
+      "decided": "Decided"
+    },
+    "review": "Review",
+    "rows": {
+      "note": {
+        "kind": "Note",
+        "title": "NR_0412_2 · PSCell change success",
+        "detail": "Number check passed · 4 of 4",
+        "who": "You approve as reviewer",
+        "wait": "Waiting 2 h"
+      },
+      "reply": {
+        "kind": "External reply",
+        "title": "Re: Weekly availability, North region",
+        "detail": "To the regulator desk · 1 attachment",
+        "who": "You approve as manager",
+        "wait": "Waiting 40 min"
+      },
+      "pack": {
+        "kind": "Compliance pack",
+        "title": "Week 46 · availability against 99.0%",
+        "detail": "3 cells below target",
+        "who": "You approve as manager",
+        "wait": "Waiting 15 min"
+      }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "markRead": "Mark all read",
+      "preferences": "Notification preferences",
+      "items": {
+        "note": {
+          "title": "A note waits for you",
+          "detail": "NR_0412_2 · 06:41"
+        },
+        "email": {
+          "title": "An email was held in quarantine",
+          "detail": "Sender not on the allowlist · 06:12"
+        },
+        "report": {
+          "title": "Daily report sent",
+          "detail": "Optimisation team · 07:00"
+        },
+        "analysis": {
+          "title": "Analysis finished",
+          "detail": "17 Nov · 31 issues · 06:38"
+        }
+      }
+    }
+  },
+  "smaller": {
+    "title": "Smaller screens",
+    "laptop": {
+      "label": "Main, icons only",
+      "tile": "C",
+      "tooltip": "Approvals · 3",
+      "name": "Laptop · icon rail",
+      "note": "Each icon names itself in a tooltip and to screen readers."
+    },
+    "tablet": {
+      "name": "Tablet · menu sheet",
+      "note": "44 px rows for touch; the sheet closes on choice."
+    },
+    "phone": {
+      "name": "Phone · web",
+      "note": "Bottom bar; More opens the sheet."
+    },
+    "field": {
+      "label": "Field app",
+      "today": "Today",
+      "synced": "Synced 07:10",
+      "sync": "Sync",
+      "settings": "Settings",
+      "visits": {
+        "first": {
+          "time": "09:30",
+          "site": "Site 0412",
+          "detail": "After a change · 3 points"
+        },
+        "second": {
+          "time": "13:00",
+          "site": "Site 0388",
+          "detail": "Complaint · route"
+        }
+      },
+      "name": "Field app",
+      "note": "Three places, 48 px targets, works offline."
+    }
+  },
+  "tabs": {
+    "title": "Tabs inside a page",
+    "label": "Cell",
+    "cell": "NR_0412_2",
+    "detail": "Site 0412 · sector 2 · n78 · North cluster",
+    "critical": "1 critical issue",
+    "items": {
+      "overview": "Overview",
+      "kpis": "KPIs and baseline",
+      "issues": "Issues and causes",
+      "neighbours": "Neighbours and handover",
+      "changed": "What changed",
+      "capacity": "Capacity"
+    }
+  },
+  "switcher": {
+    "title": "Workspace switcher",
+    "label": "Workspaces",
+    "north": "North region <muted>· Manager</muted>",
+    "south": "South region <muted>· Viewer</muted>",
+    "note": "Switching reloads the page; nothing carries over."
+  }
+}

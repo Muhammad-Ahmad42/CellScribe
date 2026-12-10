@@ -1,0 +1,50 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+post:
+  operationId: changePlan
+  summary: Request a plan change (V1)
+  description: >-
+    Inferred (J18 §6, §7; J18-Q4 (a), proposed: it takes effect at the next renewal, with no proration
+    shown): `accepted` with the pending change, or `needs_payment` with the provider's hosted page. A
+    change already waiting answers 409; the plan in force answers 422 at `/plan_id`. Needs `billing.manage`
+    (org). Writes the audit event `subscription.change_requested` on the organisation's chain (07 §9; the
+    name inferred).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/plan-change.yaml#/PlanChangeRequest
+        example: { plan_id: cloud_annual }
+  responses:
+    "200":
+      description: The change requested, or the page to pay on.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/plan-change.yaml#/PlanChangeResult
+          examples:
+            accepted:
+              summary: Cloud annual from 1 Dec (planChangeAccepted)
+              value:
+                status: accepted
+                pending_change: { plan_name: Cloud annual, takes_effect_at: "2026-12-01T00:00:00Z" }
+                redirect_url: null
+            needsPayment:
+              summary: The provider needs the person first (planChangeNeedsPayment)
+              value:
+                status: needs_payment
+                pending_change: null
+                redirect_url: https://pay.example/session/cs_test_example
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-admin-field.yaml#/PlanChangeWaiting }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The plan change path: request a new plan, in place or through the provider's hosted page (V1).

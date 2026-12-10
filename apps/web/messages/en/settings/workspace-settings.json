@@ -1,0 +1,83 @@
+{
+  "title": "Workspace settings",
+  "line": "{workspace} · {zone} · {offset}",
+  "details": {
+    "title": "Workspace",
+    "name": "Workspace name",
+    "nameHelp": "Shown in the top bar and on every report.",
+    "operator": "Operator name",
+    "operatorHelp": "The network operator whose KPI files this workspace reads.",
+    "region": "Region",
+    "regionHelp": "The part of the network this workspace covers.",
+    "zone": "Time zone",
+    "zoneHelp": "Local days and report times follow this zone.",
+    "zoneLocked": "Set by your organisation admin.",
+    "zonePlaceholder": "Choose a time zone",
+    "zoneChanged": "Days already loaded keep their dates. From the next local midnight, files are cut into days in {zone}. The day of the change is marked partial and left out of baselines.",
+    "id": "Workspace ID",
+    "idHelp": "Read-only. Quote it when you contact support."
+  },
+  "health": {
+    "title": "Data health",
+    "threshold": "Data health threshold",
+    "thresholdHelp": "A score from 0 to 100. Below it, the file is flagged on its data health page and workspace admins get a service alert.",
+    "stale": "Stale after",
+    "staleHelp": "Hours since the last file before pages show the data as stale. 26 by default."
+  },
+  "kpis": {
+    "title": "KPI thresholds",
+    "hint": "The operator's own limits for each KPI. Leave a field empty for no limit.",
+    "kpi": "KPI",
+    "unit": "Unit",
+    "better": "Better when",
+    "target": "Target",
+    "alarm": "Alarm level",
+    "higher": "Higher",
+    "lower": "Lower",
+    "higherIsBetter": "Higher is better",
+    "lowerIsBetter": "Lower is better",
+    "unitLine": "{unit} · {better}",
+    "targetFor": "Target for {kpi}, in {unit}",
+    "alarmFor": "Alarm level for {kpi}, in {unit}",
+    "noLimit": "No limit set",
+    "emptyTitle": "No KPIs yet",
+    "emptyLine": "KPIs appear when the columns of the first file are mapped.",
+    "emptyAction": "Open file formats and mapping",
+    "error": "Couldn't load the KPI thresholds"
+  },
+  "save": "Save changes",
+  "saving": "Saving the settings",
+  "nothingToSave": "Nothing to save yet",
+  "saved": "Settings saved",
+  "viewOnlyLead": "View only.",
+  "viewOnly": "{roles} can change these settings.",
+  "banners": {
+    "conflictLead": "These settings changed since you opened them.",
+    "conflict": "Fields you didn't touch now show the latest values. Your changes are kept; save again to apply them.",
+    "partialLead": "Some changes weren't saved.",
+    "partial": "{parts} saved; the rest are still in the form. Try again.",
+    "saveFailed": "Couldn't save the settings. Your changes are kept. Try again.",
+    "forbidden": "You can't change these settings."
+  },
+  "parts": {
+    "settings": "Workspace and data health",
+    "kpis": "KPI thresholds"
+  },
+  "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+  "error": "Couldn't load the workspace settings",
+  "loading": "Loading the workspace settings",
+  "problems": {
+    "nameMissing": "Enter a name for the workspace",
+    "operatorMissing": "Enter the operator's name",
+    "regionMissing": "Enter the region this workspace covers",
+    "length80": "Use 2 to 80 characters",
+    "length120": "Use 2 to 120 characters",
+    "zoneMissing": "Choose a time zone",
+    "threshold": "Enter a score from 0 to 100",
+    "stale": "Enter a number of hours from 24 to 72",
+    "number": "Enter a number, or leave it empty",
+    "percent": "Use a value from 0 to 100",
+    "alarmHigher": "The alarm level must be at or below the target, since higher is better",
+    "alarmLower": "The alarm level must be at or above the target, since lower is better"
+  }
+}

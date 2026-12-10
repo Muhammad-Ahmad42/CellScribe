@@ -1,0 +1,39 @@
+EmailAttachment:
+  type: object
+  description: >-
+    One file an incoming email carried, with its scan and, once loaded, its load and data health
+    (04b · intake.attachment; F3 §6). The name is untrusted text. `load_id` and the score are inferred.
+  required: [name, media_type, bytes, scan, load_id, health_score]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      description: The file's name as sent, untrusted text.
+      examples: [KPI_NR_17Nov.xlsx]
+    media_type:
+      type: string
+      minLength: 1
+      description: The file's media type as the gate identified it.
+      examples: [application/vnd.openxmlformats-officedocument.spreadsheetml.sheet]
+    bytes:
+      type: integer
+      minimum: 0
+      description: The file's size, in bytes; shown in decimal MB.
+      examples: [9800000]
+    scan:
+      type: string
+      enum: [clean, infected, not_scanned]
+      description: The virus scan's verdict.
+      examples: [clean]
+    load_id:
+      type: [string, "null"]
+      format: uuid
+      description: The load it became, for "Open data health" (E4); null when not loaded.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    health_score:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 100
+      description: The load's data health, in points of 100; null until scored.
+      examples: [94]
+# The EmailAttachment schema: a file an incoming email carried, its scan and its load.

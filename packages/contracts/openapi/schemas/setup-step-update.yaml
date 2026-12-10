@@ -1,0 +1,14 @@
+SetupStepUpdate:
+  type: object
+  description: >-
+    Skip an optional step or put it back (B5 §6, inferred). The step's `allowed_actions` holds `skip` or
+    `unskip`, else 422 on `/skipped`.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [skipped]
+  properties:
+    skipped:
+      type: boolean
+      description: True to skip the step, false to put it back on the checklist.
+      examples: [true]
+# The SetupStepUpdate schema: skip a setup step or undo the skip.

@@ -1,0 +1,75 @@
+get:
+  operationId: getMe
+  summary: Get the signed-in person
+  description: >-
+    The person, their organisations and their workspace memberships with capabilities, flags,
+    role text and start route (ADR 0009; 07 §6). Refetched on `membership.changed` and after a 403.
+  tags: [session]
+  responses:
+    "200":
+      description: The signed-in person.
+      headers:
+        ETag:
+          description: The version of the person's own profile (`user`), `"<version>"`, for If-Match on PATCH.
+          schema: { type: string }
+          example: '"1"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/me.yaml#/Me
+          examples:
+            mvpRelease:
+              $ref: ../examples/me-mvp-release.yaml#/MeMvpRelease
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+patch:
+  operationId: updateMe
+  summary: Change the signed-in person's name
+  description: >-
+    Inferred (J1 §7; P77): the person's own account only, no capability checked; the work email cannot
+    change. `If-Match` carries the profile's ETag from GET /v1/me (07 §5); the key is made once per click
+    and reused on retries, so a time-out never saves twice. A 422 names `/display_name`. Writes the audit
+    event `user.profile_updated` on the platform chain (07 §9; the name inferred). No password reaches
+    CellScribe: J1 starts Keycloak's update-password action from the web tier (0010 · J1-Q1).
+  x-cellscribe-label: inferred
+  tags: [session]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/me-update.yaml#/MeUpdate
+        example:
+          display_name: Muhammad Aziz
+  responses:
+    "200":
+      description: The person after the change.
+      headers:
+        ETag:
+          description: The profile's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"2"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/me-user.yaml#/MeUser
+          example:
+            id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60
+            display_name: Muhammad Aziz
+            email: muhammad.aziz@example.com
+            locale: en
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The /v1/me path: read the signed-in person, and change their name with If-Match.

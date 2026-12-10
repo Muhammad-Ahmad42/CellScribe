@@ -1,0 +1,31 @@
+WorkspaceCreated:
+  type: object
+  description: >-
+    The new workspace and its mailbox (B3 §6, inferred). The caller is now its admin member (0009 · C4), and
+    the mailbox receives mail at once (0010 · 07 §17 item 8). The web opens it with a full page load.
+  x-cellscribe-label: inferred
+  required: [workspace, mailbox]
+  properties:
+    workspace:
+      type: object
+      description: The new workspace.
+      required: [id]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Its ID, the `{ws}` of every workspace path.
+          examples: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
+    mailbox:
+      type: object
+      description: Its hosted mailbox.
+      required: [address]
+      properties:
+        address:
+          type: string
+          format: email
+          description: >-
+            The whole address as the API made it, shown on B5 and B7; the web never builds it. Whether it
+            carries a random part is open (0010 · 07 §17 item 8 against P47).
+          examples: [kpi-reports@mail.cellscribe.example]
+# The WorkspaceCreated schema: a new workspace's ID and its mailbox address.

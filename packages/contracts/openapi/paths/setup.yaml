@@ -1,0 +1,35 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getSetup
+  summary: Get a workspace's setup steps and what now runs
+  description: >-
+    Inferred (B5-Q3; B5 §6, B7 §6): one read for both pages, composed from the owning modules, each part
+    within 2 s (0010 · R3; 07 §5). Step states are computed by the API (P49). B5 reloads on mount and on
+    `job.progress` and `load.failed`, the stream's events for a resource behind a step (B5 §9; 07 §8). Needs
+    `settings.manage`.
+  x-cellscribe-label: inferred
+  tags: [setup]
+  responses:
+    "200":
+      description: The setup, with the parts that could not be read named in `partial`.
+      headers:
+        ETag:
+          description: The version of the stored skips, `"<version>"`, for If-Match.
+          schema: { type: string }
+          example: '"2"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/setup.yaml#/Setup
+          examples:
+            halfway:
+              $ref: ../examples/setup-halfway.yaml#/SetupHalfway
+            requiredDone:
+              $ref: ../examples/setup-required-done.yaml#/SetupRequiredDone
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The setup path: a workspace's checklist and what now runs, for B5 and B7 (inferred).

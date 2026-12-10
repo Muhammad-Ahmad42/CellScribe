@@ -1,0 +1,57 @@
+ListNameTaken:
+  description: Another list in the workspace already has this name (J11 §6); `errors[0].pointer` is `/name`. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/list-name-taken
+        title: Name already used
+        status: 409
+        detail: A list with that name already exists.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        errors:
+          - pointer: /name
+            detail: A list with that name already exists.
+ListChangeConflict:
+  description: >-
+    A change to this list already waits for approval, one at a time (0010 · J11-Q4); or the new name is
+    another list's, with `errors[0].pointer` `/rename`. The web keeps the input. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        listChangeWaiting:
+          summary: A change already waits (problemFixtures.listChangeWaiting)
+          value:
+            type: /problems/list-change-waiting
+            title: A change is already waiting
+            status: 409
+            detail: A change to this list is already waiting for approval.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        listNameTaken:
+          summary: The new name is taken (problemFixtures.listNameTaken)
+          value:
+            type: /problems/list-name-taken
+            title: Name already used
+            status: 409
+            detail: A list with that name already exists.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /rename
+                detail: A list with that name already exists.
+AlertRuleExists:
+  description: >-
+    A rule for this group, KPI and condition already exists, one per triple (J12 §6, proposed). Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/alert-rule-exists
+        title: Rule already exists
+        status: 409
+        detail: A rule for this group, KPI and condition already exists.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+# The problem+json responses of recipient lists and schedules: a taken name, a waiting change and a repeated rule.

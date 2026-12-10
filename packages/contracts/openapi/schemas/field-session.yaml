@@ -1,0 +1,146 @@
+FieldSession:
+  type: object
+  description: >-
+    One recording run from a phone (field.session, 04b; K14 §6), with its visit, places, results and the
+    verdict it joins (0010 · K13-Q9: one read). Data still arriving is missing, never 0. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, started_at, ended_at, test_plan, where, phase, visit, recorded_by, device, upload, points,
+    results, nr_reporting, route, validation, allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The session's ID.
+      examples: [019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    started_at:
+      type: string
+      format: date-time
+      description: When recording started, RFC 3339 in UTC.
+      examples: ["2026-11-17T12:10:00Z"]
+    ended_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it ended, RFC 3339 in UTC; null until the phone sends its end.
+      examples: ["2026-11-17T12:52:00Z"]
+    test_plan: { $ref: ./test-plan.yaml#/TestPlan }
+    where:
+      type: string
+      enum: [points, route]
+      description: Measured at points or along a route.
+      examples: [points]
+    phase: { $ref: ./visit.yaml#/SessionPhase }
+    visit: { $ref: '#/SessionVisit' }
+    recorded_by: { $ref: ./person-ref.yaml#/PersonRef }
+    device:
+      type: object
+      description: The phone, "Pixel 8 · Android 14", from field.device.
+      required: [model, os, app_version]
+      properties:
+        model:
+          type: string
+          minLength: 1
+          description: The phone's model.
+          examples: [Pixel 8]
+        os:
+          type: string
+          minLength: 1
+          description: The operating system and version.
+          examples: [Android 14]
+        app_version:
+          type: string
+          pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+          description: The field app's version.
+          examples: [1.2.0]
+    upload: { $ref: '#/SessionUploadStatus' }
+    points:
+      type: array
+      description: The places measured at, in order; empty for a route.
+      items: { $ref: ./session-reading.yaml#/SessionPoint }
+    results:
+      type: array
+      description: The test results, by point and test, or by time along a route.
+      items: { $ref: ./session-reading.yaml#/SessionResult }
+    nr_reporting:
+      type: string
+      enum: [full, anchor_only]
+      description: "`anchor_only` when the phone in NSA mode reported only the LTE anchor, the NSA banner."
+      examples: [full]
+    route:
+      description: A route's length and readings, "3.4 km · 612 samples"; null at points.
+      oneOf:
+        - type: object
+          required: [distance_m, sample_count]
+          properties:
+            distance_m:
+              type: integer
+              minimum: 0
+              description: The route's length, in metres.
+              examples: [3400]
+            sample_count:
+              type: integer
+              minimum: 0
+              description: Radio samples received, in samples.
+              examples: [612]
+        - type: "null"
+    validation:
+      description: The change validation it joins; null for a session not linked to a change.
+      oneOf:
+        - $ref: ./session-validation.yaml#/SessionValidation
+        - type: "null"
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do.
+      items:
+        type: string
+        enum: [export]
+      examples:
+        - [export]
+    withheld_actions:
+      type: array
+      description: "`export` without `field_sessions.export`, or `nothing_arrived` while nothing has."
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+SessionVisit:
+  type: object
+  description: The visit the session belongs to, for the crumbs and "Visit".
+  required: [id, day, kind, reason, site]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The visit's ID.
+      examples: [019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e07]
+    day:
+      type: string
+      format: date
+      description: The visit's day, K13's `?day=` for the crumb.
+      examples: ["2026-11-17"]
+    kind: { $ref: ./visit.yaml#/VisitKind }
+    reason:
+      type: string
+      minLength: 1
+      description: The visit's reason.
+      examples: [Change validation]
+    site: { $ref: ./session-reading.yaml#/SessionSite }
+SessionUploadStatus:
+  type: object
+  description: What has arrived from the phone (0010 · FA-12), "412 samples and 1 result so far, last data 08:36".
+  required: [state, samples_received, results_received, last_received_at]
+  properties:
+    state: { $ref: ./visit.yaml#/SessionUpload }
+    samples_received:
+      type: integer
+      minimum: 0
+      description: Radio samples received, in samples.
+      examples: [180]
+    results_received:
+      type: integer
+      minimum: 0
+      description: Test results received, in results.
+      examples: [16]
+    last_received_at:
+      type: [string, "null"]
+      format: date-time
+      description: When the last data arrived, RFC 3339 in UTC; null when nothing has.
+      examples: ["2026-11-17T13:04:00Z"]
+# The FieldSession schema: K14's one recording run, its visit, phone, upload state, places, results and route.

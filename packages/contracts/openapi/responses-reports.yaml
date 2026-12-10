@@ -1,0 +1,44 @@
+ReportRequestRefused:
+  description: >-
+    The report was not created (O10 §6): no analysed day in the period, unknown cell names, a list that may
+    not receive reports, a period over 92 days, or a schedule over named cells. `errors[]` points at the
+    field with a code; nothing was created. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        unknownCells:
+          summary: Two names the workspace does not have (reportsFixtures.unknownCells)
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /cells/names
+                detail: "These cells aren't in this workspace: NR_9999_1, NR_0412_9"
+                code: unknown_cells
+        noAnalysedDay:
+          summary: No day of 19 to 20 Nov analysed yet (reportsFixtures.noAnalysedDay)
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /period/from
+                detail: No day in this period has been analysed yet.
+                code: no_analysed_day
+        listNotUsable:
+          summary: A list not yet approved (reportsFixtures.listNotUsable)
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /recipient_list_id
+                detail: That list can't receive reports yet. Choose another.
+                code: list_not_usable
+# The reports' problem responses: why a new report was refused, by field and code.

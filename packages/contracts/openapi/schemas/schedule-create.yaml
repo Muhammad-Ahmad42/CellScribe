@@ -1,0 +1,115 @@
+ScheduleCreate:
+  type: object
+  description: >-
+    A new schedule (J12 §6.1). The API refuses an external list or one not yet approved (P80), and a group,
+    KPI or source that no longer exists, with 422 on the field; `weekday` goes with `weekly` and `month_day`
+    with `monthly`, null otherwise. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [name, cadence, weekday, month_day, at_local, group_ids, kpi_slots, recipient_list_id, formats,
+    pdf_theme, wait_source_ids, wait_minutes]
+  properties:
+    name: { $ref: '#/ScheduleName' }
+    cadence: { $ref: ./schedule-parts.yaml#/ScheduleCadence }
+    weekday: { $ref: '#/ScheduleWeekday' }
+    month_day: { $ref: '#/ScheduleMonthDay' }
+    at_local: { $ref: '#/ScheduleTime' }
+    group_ids: { $ref: '#/ScheduleGroupIds' }
+    kpi_slots: { $ref: '#/ScheduleKpiSlots' }
+    recipient_list_id: { $ref: '#/ScheduleListId' }
+    formats: { $ref: '#/ScheduleFormats' }
+    pdf_theme: { $ref: ./schedule-parts.yaml#/PdfTheme }
+    wait_source_ids: { $ref: '#/ScheduleWaitSourceIds' }
+    wait_minutes: { $ref: '#/ScheduleWaitMinutes' }
+ScheduleUpdate:
+  type: object
+  description: The fields that changed (J12 §6.1), at least one, with the same rules as a new schedule. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    name: { $ref: '#/ScheduleName' }
+    cadence: { $ref: ./schedule-parts.yaml#/ScheduleCadence }
+    weekday: { $ref: '#/ScheduleWeekday' }
+    month_day: { $ref: '#/ScheduleMonthDay' }
+    at_local: { $ref: '#/ScheduleTime' }
+    group_ids: { $ref: '#/ScheduleGroupIds' }
+    kpi_slots: { $ref: '#/ScheduleKpiSlots' }
+    recipient_list_id: { $ref: '#/ScheduleListId' }
+    formats: { $ref: '#/ScheduleFormats' }
+    pdf_theme: { $ref: ./schedule-parts.yaml#/PdfTheme }
+    wait_source_ids: { $ref: '#/ScheduleWaitSourceIds' }
+    wait_minutes: { $ref: '#/ScheduleWaitMinutes' }
+ScheduleName:
+  type: string
+  minLength: 2
+  maxLength: 80
+  description: The schedule's name, 2 to 80 characters (J12 §6, proposed).
+  examples: [Daily KPI report]
+ScheduleWeekday:
+  type: [integer, "null"]
+  minimum: 1
+  maximum: 7
+  description: For `weekly`, 1 for Monday to 7 for Sunday; null otherwise.
+  examples: [null]
+ScheduleMonthDay:
+  type: [integer, "null"]
+  minimum: 1
+  maximum: 28
+  description: For `monthly`, 1 to 28 (P81); null otherwise.
+  examples: [null]
+ScheduleTime:
+  type: string
+  pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$'
+  description: When it runs, HH:MM in the workspace's zone.
+  examples: ["07:00"]
+ScheduleGroupIds:
+  type: [array, "null"]
+  minItems: 1
+  maxItems: 100
+  uniqueItems: true
+  description: The groups it covers, each one of GET /groups; null for all cells.
+  items:
+    type: string
+    format: uuid
+  examples: [null]
+ScheduleKpiSlots:
+  type: [array, "null"]
+  minItems: 1
+  uniqueItems: true
+  description: The KPIs it covers, by catalogue slot (GET /kpis); null for all KPIs.
+  items:
+    type: integer
+    minimum: 1
+  examples: [null]
+ScheduleListId:
+  type: string
+  format: uuid
+  description: The list it goes to, one of GET /recipient-lists?purpose=reports.
+  examples: [019a6f50-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+ScheduleFormats:
+  type: array
+  minItems: 1
+  uniqueItems: true
+  description: The files it sends, at least one.
+  items:
+    $ref: ./schedule-parts.yaml#/ReportFormat
+  examples:
+    - [xlsx]
+ScheduleWaitSourceIds:
+  type: array
+  uniqueItems: true
+  maxItems: 20
+  description: The sources whose daily file it waits for, each one of GET /sources; empty for none.
+  items:
+    type: string
+    format: uuid
+  examples:
+    - [019a6f31-3c4d-7e5f-8a6b-7c8d9e0f1a23]
+ScheduleWaitMinutes:
+  type: integer
+  minimum: 0
+  maximum: 360
+  description: How long it waits for a late file, in minutes, 0 to 360 (0010 · E4-Q3).
+  examples: [90]
+# The ScheduleCreate and ScheduleUpdate schemas and their field rules: J12's schedule writes.

@@ -1,0 +1,67 @@
+UsersSampleTelecom:
+  summary: >-
+    Sample Telecom's four people by name (usersFixtures.sampleTelecom); South region's admin stands in for
+    the faker person
+  value:
+    data:
+      - id: 019a8c62-3c4d-7e5f-8a61-728394a5b6c7
+        display_name: Bilal Ahmed
+        email: bilal.ahmed@example.com
+        is_org_admin: false
+        memberships:
+          - { workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, workspace_name: North region, role: Manager }
+        state: active
+        deactivated_at: null
+        deactivated_by: null
+        devices: []
+        approver_duties: []
+        allowed_actions: [deactivate]
+        withheld_actions: []
+      - id: 019a6e8c-2f47-7b81-9d36-6a1e4c8b5f72
+        display_name: Layla Haddad
+        email: layla.haddad@example.com
+        is_org_admin: true
+        memberships:
+          - { workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, workspace_name: North region, role: Workspace admin }
+        state: active
+        deactivated_at: null
+        deactivated_by: null
+        devices: []
+        approver_duties: []
+        allowed_actions: []
+        withheld_actions:
+          - action: deactivate
+            code: own_account
+            reason: You can't deactivate your own account.
+            required_roles: []
+      - id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60
+        display_name: Muhammad Aziz
+        email: muhammad.aziz@example.com
+        is_org_admin: false
+        memberships:
+          - { workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, workspace_name: North region, role: Manager }
+          - { workspace_id: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35, workspace_name: South region, role: Viewer }
+        state: active
+        deactivated_at: null
+        deactivated_by: null
+        devices: []
+        approver_duties:
+          - { workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, workspace_name: North region, item_types: [notes, reports] }
+        allowed_actions: [deactivate]
+        withheld_actions: []
+      - id: 019a8c63-4d5e-7f60-9b72-8394a5b6c7d8
+        display_name: Sami Rahman
+        email: sami.rahman@example.com
+        is_org_admin: false
+        memberships:
+          - { workspace_id: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35, workspace_name: South region, role: Workspace admin }
+        state: active
+        deactivated_at: null
+        deactivated_by: null
+        devices: []
+        approver_duties: []
+        allowed_actions: [deactivate]
+        withheld_actions: []
+    next_cursor: null
+    total: 4
+# The users example: Sample Telecom's people with their roles, state and actions, as J3 lists them.

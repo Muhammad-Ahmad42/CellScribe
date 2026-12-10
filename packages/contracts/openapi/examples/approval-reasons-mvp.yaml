@@ -1,0 +1,36 @@
+ApprovalReasonsMvp:
+  summary: The reject reasons of O7 §6.2 for the MVP subject types (approvalReasonsFixtures.mvp)
+  value:
+    data:
+      - subject_type: note
+        reasons:
+          - { code: figure_wrong, chip: A figure is wrong, short: a figure is wrong }
+          - { code: cause_wrong, chip: The cause is wrong, short: cause is wrong }
+          - { code: not_enough_evidence, chip: Not enough evidence, short: not enough evidence }
+          - { code: not_a_real_issue, chip: Not a real issue, short: not a real issue }
+          - { code: other, chip: Other, short: other }
+      - subject_type: reply
+        reasons:
+          - { code: figure_wrong, chip: A figure is wrong, short: a figure is wrong }
+          - { code: needs_person, chip: Needs a person to answer, short: needs a person to answer }
+          - { code: wrong_recipients, chip: Wrong recipients, short: wrong recipients }
+          - { code: other, chip: Other, short: other }
+      - subject_type: complaint_reply
+        reasons:
+          - { code: figure_wrong, chip: A figure is wrong, short: a figure is wrong }
+          - { code: verdict_wrong, chip: The verdict is wrong, short: verdict is wrong }
+          - { code: needs_rewording, chip: Needs rewording, short: needs rewording }
+          - { code: other, chip: Other, short: other }
+      - subject_type: report
+        reasons:
+          - { code: figure_wrong, chip: A figure is wrong, short: a figure is wrong }
+          - { code: files_missing, chip: Files are missing, short: files are missing }
+          - { code: wrong_recipients, chip: Wrong recipients, short: wrong recipients }
+          - { code: other, chip: Other, short: other }
+      - subject_type: recipient_list_change
+        reasons:
+          - { code: address_wrong, chip: An address is wrong, short: an address is wrong }
+          - { code: should_not_get_it, chip: "Someone shouldn't get it", short: "someone shouldn't get it" }
+          - { code: someone_missing, chip: Someone is missing, short: someone is missing }
+          - { code: other, chip: Other, short: other }
+# The reject reasons example: each MVP subject type's chips and short labels.

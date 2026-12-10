@@ -1,0 +1,55 @@
+Run17NovRunning:
+  summary: The 17 Nov run at 06:16, three steps done and the signatures running since 06:15 (runsFixtures.running)
+  value:
+    id: 019a8c3a-4e65-7f76-b087-c19daebfc005
+    kind: daily
+    trigger: schedule
+    day: "2026-11-17"
+    state: running
+    scope:
+      cells: { kind: all }
+      group_name: null
+      excluded_cell_ids: []
+      cell_count: 956
+      kpi_slots: null
+      kpi_count: null
+    started_at: "2026-11-18T03:12:00Z"
+    finished_at: null
+    file_count: 4
+    cell_count: 956
+    health_score: 92
+    load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+    report_id: null
+    superseded_by: null
+    superseded_by_started_at: null
+    failure: null
+    steps:
+      - { key: read_files, state: done, started_at: "2026-11-18T03:11:20Z", finished_at: "2026-11-18T03:12:00Z",
+        done_by_load: true, figure: null, warnings: [], reason: null }
+      - { key: check_data_health, state: done, started_at: "2026-11-18T03:12:00Z",
+        finished_at: "2026-11-18T03:12:30Z", done_by_load: true, figure: { value: 92, of: 100, unit: points },
+        warnings: [], reason: null }
+      - { key: compare_baselines, state: done, started_at: "2026-11-18T03:12:40Z",
+        finished_at: "2026-11-18T03:15:00Z", done_by_load: false, figure: null, warnings: [], reason: null }
+      - { key: match_signatures, state: running, started_at: "2026-11-18T03:15:00Z", finished_at: null,
+        done_by_load: false, figure: null, warnings: [], reason: null }
+      - { key: rank_impact, state: waiting, started_at: null, finished_at: null, done_by_load: false, figure: null,
+        warnings: [], reason: null }
+      - { key: find_causes, state: waiting, started_at: null, finished_at: null, done_by_load: false, figure: null,
+        warnings: [], reason: null }
+      - { key: write_notes, state: waiting, started_at: null, finished_at: null, done_by_load: false, figure: null,
+        warnings: [], reason: null }
+      - { key: check_numbers, state: waiting, started_at: null, finished_at: null, done_by_load: false,
+        figure: null, warnings: [], reason: null }
+    files:
+      - { load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7, file_name: KPI_NR_17Nov.xlsx, health_score: 94 }
+      - { load_id: 019a8c39-6a87-7198-a2a9-e3b4c5d6e7f8, file_name: kpi_daily_17nov.csv, health_score: 91 }
+      - { load_id: 019a8c39-7b98-72a9-b3ba-f4c5d6e7f809, file_name: KPI_NR_17Nov_mobility.xlsx, health_score: 93 }
+      - { load_id: 019a8c39-8ca9-73ba-84cb-05d6e7f8091a, file_name: KPI_NR_17Nov_throughput.csv, health_score: 90 }
+    summary: null
+    allowed_actions: [cancel]
+    withheld_actions: []
+    partial: null
+    stale: null
+    checked_at: "2026-11-18T03:16:00Z"
+# The running run example: the 17 Nov run with three steps done and Match fault signatures running.

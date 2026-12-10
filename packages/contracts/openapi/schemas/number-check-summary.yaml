@@ -1,0 +1,27 @@
+NumberCheckSummary:
+  type: object
+  description: >-
+    A number check in short, for a list row: "Number check 5 of 5", "1 figure held back" (E7 §6; E6 §6).
+    Inferred. E7 names the first count `passed`; it is `matched` here, as D4, E6 and F5 name it.
+  x-cellscribe-label: inferred
+  required:
+    - matched
+    - total
+    - held_back
+  properties:
+    matched:
+      type: integer
+      minimum: 0
+      description: Figures that match their source rows, in figures.
+      examples: [5]
+    total:
+      type: integer
+      minimum: 0
+      description: Figures checked, in figures.
+      examples: [5]
+    held_back:
+      type: integer
+      minimum: 0
+      description: Figures held back because they do not match, in figures.
+      examples: [0]
+# The NumberCheckSummary schema: matched, total and held-back figures for a list row.

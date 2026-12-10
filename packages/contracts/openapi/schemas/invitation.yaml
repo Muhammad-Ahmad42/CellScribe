@@ -1,0 +1,56 @@
+Invitation:
+  type: object
+  description: >-
+    One invitation to one workspace (A2-Q5), as B6 lists it and O12's send returns it. It never carries the
+    token or its hash (07b §1). Inferred (B6-Q5; O12 §6).
+  x-cellscribe-label: inferred
+  required: [id, workspace_id, workspace_name, email, role, state, created_at, expires_at, accepted_at, revoked_at]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The invitation's ID, the row's key (O12 §6).
+      examples: [019a8c61-2b3c-7d4e-8f50-61728394a5b6]
+    workspace_id:
+      type: string
+      format: uuid
+      description: The workspace it is for (O12 §6).
+      examples: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
+    workspace_name:
+      type: string
+      minLength: 1
+      description: That workspace's name (O12 §6).
+      examples: [North region]
+    email:
+      type: string
+      format: email
+      description: The invited address, as stored.
+      examples: [sara.nasser@example.com]
+    role:
+      type: string
+      minLength: 1
+      description: The role, display text in the request's locale; shown, never compared (0009 · C13).
+      examples: [Engineer]
+    state:
+      $ref: ./invitation-state.yaml#/InvitationState
+    created_at:
+      type: string
+      format: date-time
+      description: When it was sent, RFC 3339 in UTC; the order of B6's rows (B6-Q5).
+      examples: ["2026-11-18T05:40:00Z"]
+    expires_at:
+      type: string
+      format: date-time
+      description: When it expires, 7 days after it was sent (P45), RFC 3339 in UTC.
+      examples: ["2026-11-25T05:40:00Z"]
+    accepted_at:
+      type: [string, "null"]
+      format: date-time
+      description: When the person joined, RFC 3339 in UTC; null otherwise.
+      examples: ["2026-11-18T08:20:00Z"]
+    revoked_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was withdrawn, RFC 3339 in UTC; null otherwise.
+      examples: ["2026-11-18T07:05:00Z"]
+# The Invitation schema: one invitation to one workspace with its role, state and dates.

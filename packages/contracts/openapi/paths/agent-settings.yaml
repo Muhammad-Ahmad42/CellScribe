@@ -1,0 +1,100 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getAgentSettings
+  summary: Get the email agent's settings
+  description: >-
+    Inferred (J10 §6; 04 §9.3 names none): the agent's level, confidence floor, release rules and the daily
+    reply's list, owned by the agent module (0010 · J10-Q4). Needs `agent_settings.read`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  responses:
+    "200":
+      description: The agent's settings.
+      headers:
+        ETag:
+          description: The settings' version, `"<version>"`, for If-Match on PATCH.
+          schema: { type: string }
+          example: '"7"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent-settings.yaml#/AgentSettings
+          examples:
+            northRegion:
+              summary: Advise at 70%, two of the seven rules (agentSettingsFixtures.northRegion)
+              value:
+                autonomy: advise
+                confidence_floor_pct: 70
+                release_rules:
+                  - { email_type: kpi_report, rule: send, reviewer_first: false,
+                      rule_label: Replies on its own to the approved internal list, editable: true }
+                  - { email_type: complaint, rule: approve, reviewer_first: false,
+                      rule_label: "Drafts a reply; a named approver decides", editable: false }
+                kpi_report_list: { id: 019a6f40-5e6f-7a8b-9c0d-1e2f3a4b5c61, name: Optimisation team }
+                list_options:
+                  - { id: 019a6f40-5e6f-7a8b-9c0d-1e2f3a4b5c61, name: Optimisation team }
+                  - { id: 019a6f41-6f7a-7b8c-8d1e-2f3a4b5c6d72, name: RAN optimisation }
+                version: 7
+                allowed_actions: [edit]
+                withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+patch:
+  operationId: updateAgentSettings
+  summary: Change the email agent's settings
+  description: >-
+    Inferred (J10 §6.1): the changed fields only. Needs `agent_settings.manage`. Turning reviewer first off
+    needs a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with
+    `max_age_minutes: 10` (0010 · Values, Security). Writes the audit event `agent.settings_changed` with the
+    old and new values (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/agent-settings-update.yaml#/AgentSettingsUpdate
+        example:
+          release_rules:
+            - { email_type: kpi_report, reviewer_first: true }
+  responses:
+    "200":
+      description: The settings after the change.
+      headers:
+        ETag:
+          description: The settings' new version, `"<version>"`.
+          schema: { type: string }
+          example: '"8"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent-settings.yaml#/AgentSettings
+          example:
+            autonomy: advise
+            confidence_floor_pct: 70
+            release_rules:
+              - { email_type: kpi_report, rule: send, reviewer_first: true,
+                  rule_label: "Waits for a reviewer, then replies to the approved internal list", editable: true }
+            kpi_report_list: { id: 019a6f40-5e6f-7a8b-9c0d-1e2f3a4b5c61, name: Optimisation team }
+            list_options:
+              - { id: 019a6f40-5e6f-7a8b-9c0d-1e2f3a4b5c61, name: Optimisation team }
+            version: 8
+            allowed_actions: [edit]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/MfaRequired }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The agent settings path: read the email agent's level, floor and release rules, and change them with If-Match.

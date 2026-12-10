@@ -1,0 +1,19 @@
+NotificationPreferences:
+  type: object
+  description: >-
+    The signed-in person's choices in one workspace (0010 · J2-Q1, per workspace): one row per event they
+    can receive, in J2's fixed order; `service_alert` only for a workspace admin. Inferred.
+  x-cellscribe-label: inferred
+  required: [workspace_id, preferences]
+  properties:
+    workspace_id:
+      type: string
+      format: uuid
+      description: The workspace they apply to.
+      examples: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
+    preferences:
+      type: array
+      description: The rows; empty shows "Nothing to choose yet".
+      items:
+        $ref: ./notification-preference.yaml#/NotificationPreference
+# The NotificationPreferences schema: a person's email choices per event in one workspace.

@@ -1,0 +1,518 @@
+{
+  "frame": {
+    "brand": "CellScribe",
+    "timesIn": "Times in {zone} · UTC{offset}",
+    "datesInUtc": "Dates in UTC",
+    "copyLink": "Or copy this link into your browser:",
+    "workspaceLine": "Workspace: {name}",
+    "organisationLine": "Organisation: {name}",
+    "preferences": "Choose which emails you get in {link}.",
+    "preferencesLink": "Notification preferences",
+    "repliesNotRead": "Replies to this email aren't read.",
+    "sentBy": "Sent by CellScribe",
+    "sentByFor": "Sent by CellScribe for {workspace}."
+  },
+  "serviceAlert": {
+    "reportLate": {
+      "subject": "The daily report is late · {workspace}",
+      "preheader": "Nothing from {source} yet. It usually arrives by {usual}.",
+      "heading": "The daily report is {minutes} minutes late",
+      "intro": "Today's file from {source} usually arrives by {usual} and hasn't come yet. Check the OSS schedule and the mailbox.",
+      "next": "The analysis starts when the file arrives.",
+      "sourceLabel": "Source",
+      "usualLabel": "Usual time",
+      "alertAfterLabel": "Alert after",
+      "lastFileLabel": "Last file",
+      "mailboxLabel": "Mailbox"
+    },
+    "healthLow": {
+      "subject": "Data health is below your threshold · {workspace}",
+      "preheader": "{day} scored {score} of 100, against your threshold of {threshold}.",
+      "heading": "Data health for {day} is {score}, below your threshold of {threshold}",
+      "intro": "Check what is missing before you rely on the notes.",
+      "dayLabel": "Day",
+      "healthLabel": "Data health",
+      "healthValue": "{score} of 100",
+      "thresholdLabel": "Threshold",
+      "thresholdValue": "{threshold}, set in Workspace settings",
+      "checkedLabel": "Checked"
+    },
+    "parseFailed": {
+      "subject": "A file couldn't be read · {workspace}",
+      "preheaderRows": "{file}: {rows} rows were rejected, so no analysis runs on it.",
+      "preheaderFile": "{file}: {reason}",
+      "heading": "{file} couldn't be read",
+      "introRows": "{rows} rows were rejected, so no analysis runs on this file. Fix the rows or the column mapping, then replace the file.",
+      "introFile": "{reason} Fix the column mapping, then replace the file.",
+      "fileLabel": "File",
+      "receivedLabel": "Received",
+      "rowsLabel": "Rejected rows",
+      "reasonLabel": "Reason",
+      "rowLabel": "Row {row}",
+      "rowValue": "{column}: {reason}",
+      "more": "And {count} more rows. Data health lists them all."
+    },
+    "spendOver": {
+      "subject": "AI spend passed today's budget · {workspace}",
+      "preheader": "{spent} of {budget} so far today. Non-urgent AI jobs are held until {resetTime}.",
+      "heading": "AI spend passed today's budget",
+      "intro": "{workspace} has spent {spent} of its {budget} daily budget. Non-urgent AI jobs are held until {resetTime}, when the budget resets.",
+      "plan": "CellScribe sets this budget from your plan.",
+      "spentLabel": "Spent today",
+      "budgetLabel": "Daily budget",
+      "heldLabel": "Jobs held",
+      "passedLabel": "Passed at",
+      "resetsLabel": "Budget resets"
+    },
+    "licenceExpiring": {
+      "subject": "Your licence expires on {date} · {organisation}",
+      "preheader": "{days} days left. Upload a renewed licence before then.",
+      "heading": "Your licence expires on {date}",
+      "intro": "Upload a renewed licence before then.",
+      "grace": "After it expires, CellScribe keeps working for a {grace}-day grace period, then becomes read-only. Your data is kept.",
+      "licensedLabel": "Licensed to",
+      "expiresLabel": "Expires",
+      "daysLabel": "Days left",
+      "graceLabel": "Grace period",
+      "graceValue": "{grace} days",
+      "readOnlyLabel": "Read-only from"
+    },
+    "deviceSilentAdmin": {
+      "subject": "A phone has been silent for {days} days · {workspace}",
+      "preheader": "{owner}'s {model} last reached CellScribe on {shortSeen}.",
+      "heading": "{owner}'s phone hasn't reached CellScribe for {days} days",
+      "intro": "Data on it may be missing. {owner} has been told too."
+    },
+    "deviceSilentEngineer": {
+      "subject": "Your phone hasn't reached CellScribe for {days} days · {workspace}",
+      "preheader": "Open the field app with a connection so your results sync.",
+      "heading": "Your phone hasn't reached CellScribe for {days} days",
+      "intro": "Your {model} last reached CellScribe on {seen}. Open the field app with a connection so your results sync. The phone keeps up to seven days of sessions."
+    },
+    "device": {
+      "ownerLabel": "Owner",
+      "phoneLabel": "Phone",
+      "phoneValue": "{model} · {os} · app {version}",
+      "lastSeenLabel": "Last seen"
+    },
+    "actions": {
+      "serviceHealth": "Open service health",
+      "dataHealth": "Open data health",
+      "licence": "Open the licence",
+      "devices": "Open devices",
+      "fieldApp": "Open the field app"
+    },
+    "why": {
+      "workspace_admin": "You get this because you're a workspace admin in {workspace}. Service alerts stay on for workspace admins.",
+      "org_admin": "You get this because you're an organisation admin of {organisation}. Licence alerts stay on for organisation admins.",
+      "field_engineer": "You get this because this phone is enrolled to you in {workspace}."
+    }
+  },
+  "agentReply": {
+    "subjectCounts": "{subject} | {cells}, {episodes}",
+    "subjectPartial": "{subject} | partial data",
+    "criticalCells": { "zero": "no critical cells", "one": "# critical cell", "other": "# critical cells" },
+    "episodes": { "zero": "no network-wide episodes", "one": "# network-wide episode", "other": "# network-wide episodes" },
+    "partialLine": "Partial data: {loaded} of {expected} files loaded for {day}.",
+    "summary": "Summary",
+    "fallback": "The written summary didn't pass the number check, so here are the facts as computed.",
+    "fallbackCriticalCells": "Critical cells: {count}",
+    "fallbackEpisodes": "Network-wide episodes: {count}",
+    "fallbackIssue": "{cell}, {kpi}: {value} (normal {normal})",
+    "topIssues": "Top issues, ranked by users or attempts affected",
+    "issueLine": "{cell} | {kpi} {value} | {impact} | Likely cause: {cause} ({confidence}%) | Action: {action}",
+    "notePending": "{line} | Note pending review",
+    "findings": "Findings",
+    "likelyCause": "Likely cause: {cause} ({confidence})",
+    "action": "Action: {action}",
+    "chart": "Chart: {description}",
+    "dataHealth": "Data health: {reported} of {expected} cells reported",
+    "dataHealthMissing": "Data health: {reported} of {expected} cells reported; missing cells listed in the report",
+    "dataUsed": "Data used: {items}",
+    "notChecked": "Not checked: {items}",
+    "listJoin": " · ",
+    "analysisResults": "Analysis results:",
+    "reportAttached": "| Full report attached",
+    "details": "Details in CellScribe:",
+    "why": {
+      "sender": "You get this because you sent the email it answers.",
+      "list": "You get this because you're on the {list} list.",
+      "sender_and_list": "You get this because you sent the email it answers, or you're on the {list} list."
+    }
+  },
+  "clarifyingQuestion": {
+    "opening": "CellScribe isn't sure what you need from your email of {received}, so it has done nothing with it yet.",
+    "oneType": "Do you want CellScribe to {action}? {followUp}",
+    "twoTypes": "Do you want CellScribe to {actionA}, or to {actionB}? Reply with the one you need.",
+    "answer": "Reply to this email to answer. If CellScribe still can't tell, or there's no answer by {deadline}, a person in {workspace} picks it up.",
+    "answerNoDeadline": "Reply to this email to answer. If CellScribe still can't tell, a person in {workspace} picks it up.",
+    "linkLabel": "See what CellScribe did with your email:",
+    "why": "You get this because you sent the email it asks about.",
+    "types": {
+      "scheduled_kpi_report": { "action": "load the attached file as a KPI report and reply with the summary", "followUp": "If so, reply yes." },
+      "analysis_request": { "action": "check the cells you name and reply with what it finds", "followUp": "If so, reply with the cells or cluster, the days and the KPIs, for example \"check NR_0412_2, last 7 days\"." },
+      "customer_complaint": { "action": "check the network for the customer complaint you forwarded", "followUp": "If so, reply yes." },
+      "alarm_notice": { "action": "pass it to a person in {workspace} as an alarm or outage notice", "followUp": "If so, reply yes." },
+      "change_completed": { "action": "pass it to a person in {workspace} as a completed change", "followUp": "If so, reply yes." },
+      "management_request": { "action": "pass your request for figures to a person in {workspace}", "followUp": "If so, reply yes." }
+    }
+  },
+  "approvalRequest": {
+    "types": {
+      "note": {
+        "word": "Note",
+        "plural": "notes",
+        "subject": "A note on {name} waits for your approval",
+        "heading": "A note waits for your approval",
+        "paragraph": "CellScribe wrote a note on {name} and checked every figure in it against the source rows. Approved notes go into tomorrow's report and the cell's history.",
+        "action": "Review the note",
+        "reminderSubject": "Reminder: a note on {name} waits for your approval",
+        "reminderHeading": "A note still waits for your approval"
+      },
+      "reply": {
+        "word": "Reply",
+        "plural": "replies",
+        "subject": "A reply to {name} waits for your approval",
+        "heading": "A reply waits for your approval",
+        "paragraph": "CellScribe drafted a reply and checked every figure in it. Nothing is sent until it is approved.",
+        "action": "Review the reply",
+        "reminderSubject": "Reminder: a reply to {name} waits for your approval",
+        "reminderHeading": "A reply still waits for your approval"
+      },
+      "complaint_reply": {
+        "word": "Complaint reply",
+        "plural": "complaint replies",
+        "subject": "A complaint reply for {name} waits for your approval",
+        "heading": "A complaint reply waits for your approval",
+        "paragraph": "{agent} sent a reply to a customer complaint for approval. Customer details are masked, and nothing is sent until it is approved.",
+        "paragraphUnassigned": "CellScribe drafted a reply to a customer complaint. Customer details are masked, and nothing is sent until it is approved.",
+        "action": "Review the reply",
+        "reminderSubject": "Reminder: a complaint reply for {name} waits for your approval",
+        "reminderHeading": "A complaint reply still waits for your approval"
+      },
+      "report": {
+        "word": "Report",
+        "plural": "reports",
+        "subject": "{name} waits for your approval",
+        "heading": "A report waits for your approval",
+        "paragraph": "Nothing goes to the {list} until it is approved.",
+        "action": "Review the report",
+        "reminderSubject": "Reminder: {name} waits for your approval",
+        "reminderHeading": "A report still waits for your approval"
+      },
+      "recipient_list_change": {
+        "word": "List change",
+        "plural": "recipient list changes",
+        "subject": "A change to {name} waits for your approval",
+        "heading": "A recipient list change waits for your approval",
+        "paragraph": "{proposer} proposed a change to {name}. The list keeps sending to its current members until another workspace admin approves.",
+        "action": "Review the change",
+        "reminderSubject": "Reminder: a change to {name} waits for your approval",
+        "reminderHeading": "A recipient list change still waits for your approval"
+      },
+      "external_reply": {
+        "word": "External reply",
+        "plural": "external replies",
+        "subject": "An external reply to {name} waits for your approval",
+        "heading": "An external reply waits for your approval",
+        "paragraph": "It goes outside the company once you approve it and confirm what will be sent.",
+        "action": "Review the reply"
+      },
+      "compliance_pack": {
+        "word": "Compliance pack",
+        "plural": "compliance packs",
+        "subject": "The compliance pack for {name} waits for your approval",
+        "heading": "A compliance pack waits for your approval",
+        "paragraph": "Nothing leaves the company until a manager approves it.",
+        "action": "Review the pack"
+      },
+      "ticket": {
+        "word": "P1 ticket",
+        "plural": "P1 tickets",
+        "subject": "A P1 ticket for {name} waits for your approval",
+        "heading": "A P1 ticket waits for your approval",
+        "paragraph": "CellScribe drafted a P1 ticket. It is opened only once a named approver agrees.",
+        "action": "Review the ticket"
+      },
+      "change_draft": {
+        "word": "Change draft",
+        "plural": "change drafts",
+        "subject": "A change draft for {name} waits for your approval",
+        "heading": "A change draft waits for your approval",
+        "paragraph": "Nothing is pushed to the network.",
+        "action": "Review the change draft"
+      }
+    },
+    "labels": {
+      "issue": "Issue",
+      "severity": "Severity",
+      "impact": "Impact",
+      "numberCheck": "Number check",
+      "whyItWaits": "Why it waits",
+      "waitingSince": "Waiting since",
+      "expires": "Expires",
+      "email": "Email",
+      "from": "From",
+      "complaint": "Complaint",
+      "forwardedBy": "Forwarded by",
+      "report": "Report",
+      "sendsTo": "Sends to",
+      "issuesInIt": "Issues in it",
+      "list": "List",
+      "proposedBy": "Proposed by",
+      "adds": "Adds",
+      "removes": "Removes",
+      "to": "To",
+      "attached": "Attached",
+      "pack": "Pack",
+      "built": "Built",
+      "ticket": "Ticket",
+      "affects": "Affects",
+      "change": "Change"
+    },
+    "check": {
+      "matched": "{matched} of {total} figures match",
+      "heldBackOne": "{matched} of {total} figures match · {count} figure held back",
+      "heldBackOther": "{matched} of {total} figures match · {count} figures held back"
+    },
+    "decide": "Approve or reject it in CellScribe. If someone else decides first, the link shows their decision.",
+    "preheader": "{why} · waiting since {time}",
+    "reminder": {
+      "waitedOne": "It has waited {hours} hour.",
+      "waitedOther": "It has waited {hours} hours.",
+      "preheader": "Waiting {hours} h · {why}"
+    },
+    "digest": {
+      "subjectOne": "{count} item waits for your approval",
+      "subjectOther": "{count} items wait for your approval",
+      "preheader": "{count} {plural} · waiting since {time}",
+      "items": "items",
+      "decide": "Approve or reject each one in CellScribe. If someone else decides first, its link shows their decision.",
+      "more": "And {count} more in Approvals.",
+      "action": "Open approvals"
+    },
+    "why": {
+      "named": "You get this because you're named to approve {types} in {workspace}.",
+      "role_default": "You get this because your role approves {types} in {workspace}.",
+      "workspace_admin": "You get this because you're a workspace admin in {workspace}."
+    },
+    "typesJoin": " and "
+  },
+  "quarantineNotice": {
+    "reasons": {
+      "sender_not_allowed": { "word": "Sender not on the allowlist", "sentence": "The sender isn't on the allowlist." },
+      "authentication_failed": { "word": "Authentication failed", "sentence": "It failed sender authentication, so the sender may not be who they claim." },
+      "type_not_allowed": { "word": "Attachment type not allowed", "sentence": "An attachment's type isn't allowed." },
+      "too_large": { "word": "Attachment too large", "sentence": "An attachment is over the size limit." },
+      "infected": { "word": "Infected attachment", "sentence": "The virus scan found an infected attachment." },
+      "archive_limits": { "word": "Archive over the limits", "sentence": "An archive is nested too deep, holds too many files or unpacks too large." },
+      "sender_limit": { "word": "Over the sender limit", "sentence": "Too many emails came from this sender at once." },
+      "workspace_limit": { "word": "Over the workspace limit", "sentence": "Too many emails came for this workspace at once." },
+      "unknown_type": { "word": "No known email type", "sentence": "CellScribe couldn't tell what kind of email this is." }
+    },
+    "held": {
+      "subject": "An email was held in quarantine · {workspace}",
+      "heading": "An email was held in quarantine",
+      "preheader": "{reason} · {time} · No tools have run on it.",
+      "intro": "An email sent to {workspace}'s mailbox failed a check, so CellScribe held it before any model read it. No tools have run on it."
+    },
+    "sorting": {
+      "intro": "An email sent to {workspace}'s mailbox passed the gate, but CellScribe couldn't tell what kind of email it is, so it's held. No tools have run on it."
+    },
+    "infected": {
+      "subject": "An email with an infected attachment was held · {workspace}",
+      "heading": "An email with an infected attachment was held",
+      "preheader": "Infected attachment · {time} · CellScribe won't release it."
+    },
+    "notTextShown": "Its text isn't shown here. Open it in Quarantine to see it masked, with every check.",
+    "notices": {
+      "authentication": { "word": "Warning", "lead": "Authentication failed.", "body": "The sender may not be who they claim. Release it only after you've checked with them." },
+      "infected": { "word": "Critical", "lead": "Infected attachment.", "body": "CellScribe doesn't release an email with an infected attachment. Delete this email and ask the sender for a clean copy." }
+    },
+    "labels": {
+      "from": "From",
+      "fromNotVerified": "From, not verified",
+      "received": "Received",
+      "why": "Why it's held",
+      "attachments": "Attachments",
+      "held": "Held"
+    },
+    "attachments": {
+      "none": "None",
+      "infected": "{count} · {infected} infected"
+    },
+    "heldAt": {
+      "gate": "At the gate",
+      "sorting": "After sorting"
+    },
+    "action": "Review the email",
+    "digest": {
+      "subjectOne": "1 more email was held in quarantine · {workspace}",
+      "subjectOther": "{count} more emails were held in quarantine · {workspace}",
+      "headingOne": "1 more email was held in quarantine",
+      "headingOther": "{count} more emails were held in quarantine",
+      "preheader": "Held between {from} and {to} · No tools have run on them.",
+      "intro": "Since the last notice at {time}, CellScribe held {count} more emails sent to {workspace}'s mailbox. No tools have run on them.",
+      "introOne": "Since the last notice at {time}, CellScribe held 1 more email sent to {workspace}'s mailbox. No tools have run on it.",
+      "why": "Quarantine emails come at most once an hour, so this one gathers the rest. Their text isn't shown here.",
+      "infectedOne": "1 of them has an infected attachment. CellScribe won't release those.",
+      "infectedOther": "{count} of them have an infected attachment. CellScribe won't release those.",
+      "byReason": "By reason",
+      "latest": "Latest",
+      "latestRow": "{address} · {reason}",
+      "more": "And {count} more in Quarantine.",
+      "action": "Review held emails"
+    },
+    "why": "You get this because you're a workspace admin in {workspace}."
+  },
+  "invitation": {
+    "invited": {
+      "subject": "{inviter} invited you to {workspace} on CellScribe",
+      "preheader": "Join as {role}. The link works until {expiryDate}.",
+      "heading": "Join {workspace} on CellScribe",
+      "intro": "{inviter} invited you to {workspace} as {role}. CellScribe is where your team works on KPI analysis and reports.",
+      "rules": "The link works once, for {days} days, and only for {email}. If you're new to CellScribe, you'll choose your name and a password first.",
+      "why": "You get this because {inviter} invited {email} to {workspace}. If you didn't expect it, you can ignore this email: the invitation ends on its own on {expiryDate}."
+    },
+    "sentAgain": {
+      "subject": "Your invitation to {workspace} on CellScribe, sent again",
+      "preheader": "Use this link: the earlier one no longer works.",
+      "rules": "This replaces the earlier invitation, whose link no longer works. The new link works once, for {days} days, and only for {email}. If you're new to CellScribe, you'll choose your name and a password first."
+    },
+    "firstOrgAdmin": {
+      "subject": "Set up {organisation} on CellScribe",
+      "preheader": "You're its organisation admin. The link works until {expiryDate}.",
+      "heading": "Set up {organisation} on CellScribe",
+      "intro": "You're invited as the organisation admin of {organisation}. You'll create its first workspace and invite your team.",
+      "why": "You get this because {email} was named as {organisation}'s first admin. If you didn't expect it, you can ignore this email: the invitation ends on its own on {expiryDate}."
+    },
+    "organisationLabel": "Organisation",
+    "expiresLabel": "Expires",
+    "action": "Accept the invitation"
+  },
+  "kpiAlert": {
+    "subject": "KPI alert · {group} · {kpi} {value}, {direction} {limit}",
+    "preheader": "Checked once the {day} files loaded. {action} for the group's issues.",
+    "preheaderPartial": "Partial data: {loaded} of {expected} files loaded. {action} for the group's issues.",
+    "paragraph": "{group}'s {kpiInSentence} was {value} on {date}, {direction} the rule's limit of {limit}.",
+    "below": {
+      "word": "below",
+      "heading": "{kpi} in {group} fell below {limit}",
+      "limit": "Alert when it falls below {limit}",
+      "repeat": "CellScribe sends this alert once for each crossing. It comes again only after {group}'s {kpiInSentence} is back at {limit} or above, then falls below it."
+    },
+    "above": {
+      "word": "above",
+      "heading": "{kpi} in {group} rose above {limit}",
+      "limit": "Alert when it rises above {limit}",
+      "repeat": "CellScribe sends this alert once for each crossing. It comes again only after {group}'s {kpiInSentence} is back at {limit} or below, then rises above it."
+    },
+    "noticeWord": "Warning",
+    "noticeLead": "Partial data.",
+    "noticeBody": "{loaded} of {expected} files loaded for {day}; the figure may change.",
+    "groupLabel": "Group",
+    "groupValue": "{group} · {cells} cells",
+    "kpiLabel": "KPI",
+    "valueLabel": "Value on {date}",
+    "limitLabel": "Limit",
+    "checkedLabel": "Checked",
+    "openAnalysis": "Open the analysis",
+    "openWorklist": "Open the worklist",
+    "why": "You get this because your address is on the {list} list in {workspace}.",
+    "notMember": "To stop these emails, ask a workspace admin of {workspace} to change the list."
+  },
+  "verifyEmail": {
+    "subject": "Confirm your email for CellScribe",
+    "preheader": "The link works once, for {hours} hours.",
+    "heading": "Confirm your email",
+    "intro": "Confirm that {email} is your address to finish signing in to CellScribe.",
+    "lifetime": "The link works once, for {hours} hours. If it has expired, sign in to get a new one.",
+    "action": "Confirm your email",
+    "why": "You get this because this address was used to sign in to CellScribe or to accept an invitation. If that wasn't you, you can ignore this email: nothing changes unless the link is opened."
+  },
+  "passwordReset": {
+    "subject": "Reset your CellScribe password",
+    "preheader": "The link works once, for {minutes} minutes.",
+    "heading": "Reset your password",
+    "intro": "We got a request to reset the password for {email}. Open the link to choose a new one.",
+    "lifetime": "The link works once, for {minutes} minutes. When you save a new password, you're signed out of CellScribe everywhere else.",
+    "action": "Set a new password",
+    "why": "You get this because a password reset was asked for this address on CellScribe. If you didn't ask, you can ignore this email: your password stays the same. CellScribe never asks for your password by email."
+  },
+  "scheduledReport": {
+    "subject": "{title} · {workspace}",
+    "partialSuffix": " · partial data",
+    "heading": {
+      "daily": "Daily KPI report for {period}",
+      "weekly": "Weekly KPI report for {period}",
+      "monthly": "Monthly KPI report for {period}",
+      "on_demand": "On-demand report for {period}"
+    },
+    "periodOn": "on {period}",
+    "periodFrom": "from {period}",
+    "periodIn": "in {period}",
+    "issueCount": "{count} issues",
+    "issueCountOne": "1 issue",
+    "criticalPart": "{count} critical",
+    "majorPart": "{count} major",
+    "minorPart": "{count} minor",
+    "summary": "{issues} {period}: {breakdown}.",
+    "summaryNone": "No issues {period}. {cells} stayed within their normal range.",
+    "allCellsCount": "All {count} cells",
+    "allCells": "All cells",
+    "attached": "The full report is attached as {formats}.",
+    "tooLarge": "The files are too large to attach. Download them from the report.",
+    "preheader": "{issues}, {critical} of them critical. Data health {score} of 100. {formats} attached.",
+    "preheaderNoCritical": "{issues}. Data health {score} of 100. {formats} attached.",
+    "preheaderNone": "No issues. Data health {score} of 100. {formats} attached.",
+    "preheaderTooLarge": "{issues}. Data health {score} of 100. Download the files from the report.",
+    "preheaderPartial": "Partial data: {partial}. {issues}, {critical} of them critical.",
+    "partialFiles": "{loaded} of {expected} files loaded",
+    "partialDays": "{partial} of {days} days had missing files",
+    "noticeWord": "Warning",
+    "noticeLead": "Partial data.",
+    "noticeFiles": "{loaded} of {expected} files loaded for {day}; the ranking may change.",
+    "noticeDays": "{partial} of {days} days had missing files; the ranking may change.",
+    "topIssues": "Top issues, ranked by impact",
+    "showing": "Showing {shown} of {total}. The rest are in the attached report.",
+    "severity": { "critical": "Critical", "major": "Major", "minor": "Minor" },
+    "issueTitle": "{cell} · {severity}",
+    "issueDetail": "{kpi} {value} vs {normal} normal",
+    "issueCause": "{impact} {unit} · Likely cause: {cause} · {word} · {pct}%",
+    "issueNoCause": "{impact} {unit} · Likely cause: not enough data",
+    "labels": {
+      "period": "Period",
+      "covers": "Covers",
+      "health": "Data health",
+      "episodes": "Episodes",
+      "notes": "Notes",
+      "attached": "Attached",
+      "built": "Built"
+    },
+    "allCellsScope": "All cells",
+    "cellsScope": "{count} cells",
+    "allKpis": "all KPIs",
+    "kpisScope": "{count} KPIs",
+    "healthScore": "{score} of 100",
+    "healthCells": "{reported} of {expected} cells reported",
+    "healthFiles": "{loaded} of {expected} files",
+    "episodesValue": "{episodes} network-wide, {cells} cells",
+    "none": "None",
+    "approvedNotes": "{count} approved",
+    "pendingNotes": "{count} pending review",
+    "noNotes": "None written",
+    "excel": "Excel",
+    "pdf": "PDF",
+    "dark": "{formats}, dark",
+    "notAttached": "Not attached: over 10 MB",
+    "action": "Open the report",
+    "schedule": {
+      "daily": "Sent on the schedule {name}, every day at {time}.",
+      "weekly": "Sent on the schedule {name}, every {weekday} at {time}.",
+      "monthly": "Sent on the schedule {name}, on the {day} of each month at {time}."
+    },
+    "onDemand": "Built on demand for {period}.",
+    "why": "You get this because your address is on the {list} list in {workspace}.",
+    "notMember": "To stop these emails, ask a workspace admin of {workspace} to change the list."
+  }
+}

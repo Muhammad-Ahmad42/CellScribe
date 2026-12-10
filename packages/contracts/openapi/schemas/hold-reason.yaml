@@ -1,0 +1,17 @@
+HoldReason:
+  type: string
+  description: >-
+    Why an email is held in quarantine, F7's reason codes (F7 §8.1, proposed), shared by F7 and O3.
+  enum:
+    - sender_not_allowed
+    - authentication_failed
+    - type_not_allowed
+    - too_large
+    - infected
+    - archive_limits
+    - sender_limit
+    - workspace_limit
+    - unknown_type
+  examples:
+    - sender_not_allowed
+# The HoldReason enum: why an email is held in quarantine.

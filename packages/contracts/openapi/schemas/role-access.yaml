@@ -1,0 +1,12 @@
+RoleAccess:
+  type: string
+  description: >-
+    What a role may do with one capability in J4's table: allowed, limited (with a limit line, such as
+    "assigned only"), or not allowed. Display only; the web never works out a grant (0009 · C13). Inferred.
+  enum:
+    - allowed
+    - limited
+    - none
+  examples:
+    - allowed
+# The RoleAccess enum: allowed, limited or none for a role and capability.

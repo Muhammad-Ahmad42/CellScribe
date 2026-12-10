@@ -1,0 +1,79 @@
+ReportCreate:
+  type: object
+  description: >-
+    The body of POST /reports, O10's "Create the report" (O10 §6). At most 92 days (P103); a period with no
+    analysed day answers 422 on `/period/from`, unknown names on `/cells/names`, a list that may not receive
+    reports on `/recipient_list_id`. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [period, cells, kpi_slots, recipient_list_id, formats, pdf_theme, schedule]
+  properties:
+    period: { $ref: ./report-period.yaml#/ReportPeriod }
+    cells: { $ref: ./report-cells.yaml#/ReportCells }
+    kpi_slots:
+      type: [array, "null"]
+      minItems: 1
+      uniqueItems: true
+      description: The KPIs chosen, by catalogue slot (GET /kpis); null for all KPIs.
+      items:
+        type: integer
+        minimum: 1
+      examples:
+        - [4, 5, 6]
+    recipient_list_id:
+      type: [string, "null"]
+      format: uuid
+      description: The list it goes to, one of GET /recipient-lists; null for "Don't send it".
+      examples: [019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12]
+    formats:
+      type: array
+      uniqueItems: true
+      maxItems: 2
+      description: The files it sends; at least one with a list, else empty (02 · S9).
+      items:
+        type: string
+        enum: [xlsx, pdf]
+      examples:
+        - [xlsx]
+    pdf_theme:
+      type: string
+      enum: [light, dark]
+      description: A PDF's look, light unless asked (02 · I10).
+      examples: [light]
+    schedule:
+      description: >-
+        Also send it on a schedule; needs `schedules.manage`, a list, and all cells or groups (O10 §6); null
+        for once only.
+      oneOf:
+        - $ref: '#/ReportScheduleRequest'
+        - type: "null"
+ReportScheduleRequest:
+  type: object
+  description: A schedule set from O10, the fields of J12 (07b §1 delivery.schedule). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [cadence, weekday, month_day, at_local]
+  properties:
+    cadence:
+      type: string
+      enum: [daily, weekly, monthly]
+      description: How often it runs.
+      examples: [weekly]
+    weekday:
+      type: [integer, "null"]
+      minimum: 1
+      maximum: 7
+      description: The day of a weekly schedule, 1 for Monday to 7 for Sunday; null otherwise.
+      examples: [7]
+    month_day:
+      type: [integer, "null"]
+      minimum: 1
+      maximum: 28
+      description: The day of a monthly schedule, 1 to 28 (P81); null otherwise.
+      examples: [null]
+    at_local:
+      type: string
+      pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$'
+      description: When it runs, HH:MM in the workspace's zone.
+      examples: ["07:00"]
+# The ReportCreate and ReportScheduleRequest schemas: O10's period, cells, KPIs, list, formats and schedule.

@@ -1,0 +1,113 @@
+HealthAlert:
+  type: object
+  description: >-
+    One active alert, a banner on J21 with its first action (J21 §8; approved, P85, P112, P126). `params` holds
+    the figures its copy needs. Inferred.
+  x-cellscribe-label: inferred
+  required: [kind, severity, since, params]
+  properties:
+    kind:
+      $ref: '#/HealthAlertKind'
+    severity:
+      type: string
+      enum: [critical, warning]
+      description: Critical for a disconnected mailbox and stopped AI; warning for the rest.
+      examples: [warning]
+    since:
+      type: string
+      format: date-time
+      description: When the alert began, RFC 3339 in UTC.
+      examples: ["2026-11-18T03:30:00Z"]
+    params:
+      type: object
+      additionalProperties: false
+      description: The alert's figures; each kind sends the ones its copy names.
+      properties:
+        late_minutes:
+          type: integer
+          minimum: 0
+          description: '`report_late`: how late, in minutes.'
+          examples: [160]
+        usual_at:
+          type: string
+          pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$'
+          description: '`report_late`: the usual time, HH:MM in the zone.'
+          examples: ["06:00"]
+        last_arrived_at:
+          type: string
+          format: date-time
+          description: '`report_late`: when the last report came, RFC 3339 in UTC.'
+          examples: ["2026-11-17T03:12:00Z"]
+        day:
+          type: string
+          format: date
+          description: '`data_health_low`: the day scored.'
+          examples: ["2026-11-17"]
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: '`data_health_low`: its score, in points of 100.'
+          examples: [74]
+        threshold:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: '`data_health_low`: the threshold, in points of 100.'
+          examples: [80]
+        spent:
+          type: number
+          minimum: 0
+          description: '`ai_spend_over`, `ai_spend_stopped`: spent today, in `currency`.'
+          examples: [5.62]
+        budget:
+          type: number
+          minimum: 0
+          description: '`ai_spend_over`, `ai_spend_stopped`: the daily budget, in `currency`.'
+          examples: [5.0]
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: '`ai_spend_over`, `ai_spend_stopped`: ISO 4217.'
+          examples: [USD]
+        resets_at:
+          type: string
+          format: date-time
+          description: '`ai_spend_over`, `ai_spend_stopped`: when the budget resets, RFC 3339 in UTC.'
+          examples: ["2026-11-18T21:00:00Z"]
+        job_count:
+          type: integer
+          minimum: 1
+          description: '`jobs_waiting`: jobs waiting over 10 minutes, in jobs.'
+          examples: [2]
+        oldest_waiting_at:
+          type: string
+          format: date-time
+          description: '`jobs_waiting`: since when the oldest waits, RFC 3339 in UTC.'
+          examples: ["2026-11-18T05:26:00Z"]
+        file_name:
+          type: string
+          minLength: 1
+          description: '`parse_failed`: the file that could not be read.'
+          examples: [KPI_NR_17Nov.xlsx]
+        load_id:
+          type: string
+          format: uuid
+          description: '`data_health_low`, `parse_failed`: the load E4 opens.'
+          examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+HealthAlertKind:
+  type: string
+  description: >-
+    The alerts J21 shows (J21 §6, §8): M10's four MVP service alerts with `ai_spend_stopped` (P126), and the
+    disconnected mailbox and long queue waits (ARCH · Operations). V1's licence and device alerts are left out.
+  enum:
+    - mailbox_disconnected
+    - report_late
+    - data_health_low
+    - ai_spend_over
+    - ai_spend_stopped
+    - parse_failed
+    - jobs_waiting
+  examples:
+    - report_late
+# The HealthAlert schema and HealthAlertKind enum: an active service alert on J21 with the figures its copy needs.

@@ -1,0 +1,128 @@
+FactScope:
+  type: object
+  description: What a fact covers, "NR_0412_2", "North region · 956 cells" or "episode R-12" (O5 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [cells, cell_count, group, episode, site]
+  properties:
+    cells:
+      type: array
+      maxItems: 25
+      description: The cells, when few enough to name; empty for a group.
+      items:
+        type: object
+        required: [id, name]
+        properties:
+          id:
+            type: integer
+            minimum: 1
+            description: The cell's compact key.
+            examples: [4182]
+          name:
+            type: string
+            minLength: 1
+            description: The cell's name, as the OSS spells it.
+            examples: [NR_0412_2]
+    cell_count:
+      type: integer
+      minimum: 0
+      description: Cells covered, in cells.
+      examples: [1]
+    group:
+      description: The group covered; null for named cells.
+      oneOf:
+        - { $ref: '#/FactNamed' }
+        - type: "null"
+    episode:
+      description: The episode a count is about; null otherwise.
+      oneOf:
+        - { $ref: '#/FactNamed' }
+        - type: "null"
+    site:
+      type: [string, "null"]
+      minLength: 1
+      description: The site's code, for one cell or an alarm; null otherwise.
+      examples: ["0412"]
+FactNamed:
+  type: object
+  description: A group or an episode a fact names.
+  required: [id, name]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: Its ID.
+      examples: [019a8c37-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    name:
+      type: string
+      minLength: 1
+      description: Its name, display text.
+      examples: [R-12]
+FactPeriod:
+  type: object
+  description: The time a fact covers, from its start to its end, shown in the workspace's zone (DID · Conventions).
+  required: [grain, from, to]
+  properties:
+    grain:
+      type: string
+      enum: [day, hour, range]
+      description: A day, an hour (V1) or a range of days.
+      examples: [day]
+    from:
+      type: string
+      format: date-time
+      description: The start, RFC 3339 in UTC, included.
+      examples: ["2026-11-16T21:00:00Z"]
+    to:
+      type: string
+      format: date-time
+      description: The end, RFC 3339 in UTC, left out; "17 Nov 2026, 00:00–23:59".
+      examples: ["2026-11-17T21:00:00Z"]
+FactCoverage:
+  type: object
+  description: The hours with data, "24 of 24 hours", and those left out as outage (DID · Examples `coverage`).
+  required: [hours, of, outage_hours]
+  properties:
+    hours:
+      type: integer
+      minimum: 0
+      description: Hours with data, in hours.
+      examples: [24]
+    of:
+      type: integer
+      minimum: 1
+      description: Hours in the period, in hours.
+      examples: [24]
+    outage_hours:
+      type: integer
+      minimum: 0
+      description: Hours left out as outage, in hours.
+      examples: [0]
+FactBaseline:
+  type: object
+  description: A cell's normal, "the median of 54 of the 56 days to 16 Nov" (DID · Rollups and baselines; O5 §6).
+  required: [window_days, days_used, window_end, p10, p90]
+  properties:
+    window_days:
+      type: integer
+      minimum: 1
+      description: Days in the baseline window, in days.
+      examples: [56]
+    days_used:
+      type: integer
+      minimum: 0
+      description: Days used, without outage days or days with an open change, in days.
+      examples: [54]
+    window_end:
+      type: string
+      format: date
+      description: The window's last day, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-16"]
+    p10:
+      type: number
+      description: The 10th percentile, the normal range's low end, in the KPI's unit.
+      examples: [71.8]
+    p90:
+      type: number
+      description: The 90th percentile, the normal range's high end, in the KPI's unit.
+      examples: [77.2]
+# The FactScope, FactNamed, FactPeriod, FactCoverage and FactBaseline schemas: what and when a fact covers.

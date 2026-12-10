@@ -1,0 +1,147 @@
+{
+  "eyebrow": "CellScribe · Design foundation · Phase 2",
+  "title": "Glass",
+  "lead": "Glass is for layers that float: dialogs, drawers, menus, phone sheets and the top bar. Every screen sits on the background image by default, so its cards and tables are glass panels too. The White setting turns them back to solid.",
+  "over": {
+    "title": "Glass over content",
+    "bar": {
+      "name": "Top bar and menu",
+      "note": "The bar turns to glass only once the page scrolls under it.",
+      "title": "Analysis results",
+      "bell": "Notifications",
+      "account": "Your account",
+      "initials": "MA",
+      "kpi": "PSCell change success",
+      "critical": "Critical",
+      "major": "Major",
+      "minor": "Minor",
+      "cells": {
+        "first": "NR_0412_2",
+        "second": "NR_0388_1",
+        "third": "NR_0291_3",
+        "fourth": "NR_0107_2"
+      }
+    },
+    "menu": {
+      "name": "Muhammad Ahmad",
+      "role": "Reviewer · North region",
+      "profile": "Profile",
+      "preferences": "Notification preferences",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "signOut": "Sign out"
+    },
+    "dialog": {
+      "name": "Dialog over the scrim",
+      "note": "The scrim dims the page first, so the glass reads calmly.",
+      "health": "Data health",
+      "healthValue": "92",
+      "issues": "Issues found",
+      "issuesValue": "31",
+      "split": "4 critical · 11 major",
+      "steps": {
+        "read": "Read the files",
+        "health": "Check data health",
+        "baselines": "Compare with baselines",
+        "notes": "Write notes",
+        "numbers": "Check every number"
+      },
+      "done": "Done",
+      "running": "Running",
+      "waiting": "Waiting",
+      "title": "Re-run 17 Nov?",
+      "body": "The analysis runs again on the same 4 files. Today's results stay in place until the new run finishes.",
+      "cancel": "Cancel",
+      "confirm": "Re-run day"
+    },
+    "phone": {
+      "name": "Phone sheet, dark",
+      "note": "Dark glass keeps the same recipe on a deep green ground.",
+      "title": "Approvals",
+      "workspace": "North region",
+      "workspaceLabel": "Switch workspace, North region",
+      "mark": "N",
+      "cards": {
+        "note": {
+          "title": "Note on NR_0412_2",
+          "state": "Waiting for you"
+        },
+        "reply": {
+          "title": "Complaint reply",
+          "state": "Waiting for the care lead"
+        },
+        "pack": {
+          "title": "Compliance pack",
+          "state": "Waiting for a manager"
+        }
+      },
+      "sheet": "Switch workspace",
+      "regions": {
+        "north": {
+          "name": "North region",
+          "role": "Reviewer"
+        },
+        "south": {
+          "name": "South region",
+          "role": "Viewer"
+        },
+        "central": {
+          "name": "Central region",
+          "role": "Engineer"
+        }
+      },
+      "current": "Current workspace",
+      "reload": "Switching reloads the page."
+    }
+  },
+  "recipe": {
+    "title": "Recipe",
+    "rows": {
+      "fill": {
+        "name": "Fill",
+        "value": "Overlays #101E19 at 86%; panels on the image at 70%"
+      },
+      "backdrop": {
+        "name": "Backdrop",
+        "value": "Blur 16 px, saturation 140%"
+      },
+      "edges": {
+        "name": "Edges",
+        "value": "1 px light line on top; 1 px hairline around"
+      },
+      "shadow": {
+        "name": "Shadow",
+        "value": "shadow-overlay"
+      },
+      "radius": {
+        "name": "Radius",
+        "value": "16 for dialogs and sheets, 10 for menus"
+      },
+      "text": {
+        "name": "Text",
+        "value": "Mist keeps 5.2:1 or more over any content"
+      }
+    }
+  },
+  "use": {
+    "title": "Use glass for",
+    "items": {
+      "dialogs": "Dialogs and confirmations",
+      "drawers": "Drawers, such as the issue preview",
+      "menus": "Menus: workspace switcher, notifications, help, user menu",
+      "sheets": "Phone sheets, and cards on pages with the background image",
+      "bar": "The top bar, once content scrolls under it"
+    }
+  },
+  "never": {
+    "title": "Never on glass",
+    "items": {
+      "image": "Text or tables straight on the background image: they always sit on a panel",
+      "long": "Long text or forms longer than a dialog",
+      "stacked": "Glass stacked on glass",
+      "status": "Status: a pill never sits on glass without its solid ground",
+      "glows": "Gradients or glows behind it"
+    }
+  }
+}

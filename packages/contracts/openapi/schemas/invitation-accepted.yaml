@@ -1,0 +1,12 @@
+InvitationAccepted:
+  type: object
+  description: The membership that accepting made (A2 §6, inferred).
+  x-cellscribe-label: inferred
+  required: [workspace_id]
+  properties:
+    workspace_id:
+      type: string
+      format: uuid
+      description: The workspace joined; the web refreshes /v1/me and opens its `start_route` (0009 · C13).
+      examples: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
+# The InvitationAccepted schema: the workspace a person joined.

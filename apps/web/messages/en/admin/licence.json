@@ -1,0 +1,94 @@
+{
+  "title": "Licence",
+  "line": "The signed licence file this install runs on.",
+  "loading": "Loading the licence",
+  "errorTitle": "Couldn't load the licence",
+  "zoneNote": "Dates are in {zone} time.",
+  "card": {
+    "title": "Licence in force",
+    "licensedTo": "Licensed to",
+    "status": "Status",
+    "expires": "Expires",
+    "readOnlyFrom": "Read-only from {date}",
+    "cellLimit": "Cell limit",
+    "workspaceLimit": "Workspace limit",
+    "grace": "Grace period",
+    "keyId": "Key ID",
+    "cells": "{count} cells",
+    "workspaces": "{count} workspaces",
+    "days": "{count} days",
+    "noLimit": "The licence sets no limit.",
+    "noLimitMark": "—"
+  },
+  "states": {
+    "valid": "Valid",
+    "expiring": "Expires soon",
+    "grace": "Grace period",
+    "read_only": "Read-only"
+  },
+  "banners": {
+    "expiringLead": "Your licence expires on {date}.",
+    "expiring": "Upload a renewed licence before then.",
+    "graceLead": "Your licence expired on {date}.",
+    "grace": "CellScribe becomes read-only on {readOnlyDate}. Upload a renewed licence.",
+    "readOnlyLead": "Your licence has expired and CellScribe is read-only.",
+    "readOnly": "Your data is kept. Upload a renewed licence to continue."
+  },
+  "features": {
+    "title": "Features",
+    "included": "Included"
+  },
+  "empty": {
+    "title": "No licence file",
+    "line": "This organisation has no licence file. Upload one if it runs a self-hosted install."
+  },
+  "upload": {
+    "title": "Upload a new licence",
+    "line": "Choose the licence file you were sent. CellScribe checks its signature on this install.",
+    "prompt": "Drop a licence file here, or",
+    "choose": "Choose file",
+    "input": "Choose a licence file",
+    "install": "Install licence",
+    "installing": "Installing the licence",
+    "cancel": "Cancel",
+    "size": "{size} MB",
+    "ready": "Ready to install",
+    "remove": "Remove {name}",
+    "list": "Chosen licence file",
+    "noManage": "Ask an organisation admin.",
+    "nothing": "Choose a file."
+  },
+  "status": {
+    "ready": "{name} ready",
+    "removed": "{name} removed",
+    "refused": "{name} can't be used. {line}"
+  },
+  "rules": {
+    "tooLarge": "This file is too large.",
+    "wrongType": "Choose a licence file.",
+    "nothing": "Choose a file."
+  },
+  "refusals": {
+    "malformed": "This isn't a CellScribe licence file.",
+    "signatureInvalid": "This licence's signature doesn't match. Ask for a new file.",
+    "wrongOrganisation": "This licence is for another organisation.",
+    "older": "This licence is older than the one in force. Ask for the latest file."
+  },
+  "toasts": {
+    "installed": "Licence installed · expires {date}",
+    "failed": "Couldn't install the licence",
+    "retry": "Retry",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds."
+  },
+  "side": {
+    "title": "How the licence works",
+    "offline": "Offline",
+    "offlineValue": "Works with no connection",
+    "checked": "Checked",
+    "checkedValue": "At start-up and every day",
+    "afterExpiry": "After expiry",
+    "afterExpiryValue": "30 days of warnings, then read-only. Your data is kept",
+    "usage": "See cell usage",
+    "usageReason": "Ask an organisation admin."
+  }
+}

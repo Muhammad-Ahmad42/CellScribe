@@ -1,0 +1,49 @@
+SessionValidation:
+  type: object
+  description: >-
+    The change validation a session joins (K14 §6; DID · Workflow `field_result`): the change, this
+    session's phase, the verdict's state, and the same points before and after. The verdict and its
+    windows are D10's; the latest valid result per point and phase counts (0010 · K14-Q5). Inferred.
+  x-cellscribe-label: inferred
+  required: [change, phase, verdict_state, window_end, verification, other_session, points]
+  properties:
+    change: { $ref: ./visit.yaml#/VisitChange }
+    phase:
+      type: string
+      enum: [before, after]
+      description: "\"Before the change\" or \"After the change\"."
+      examples: [before]
+    verdict_state: { $ref: ./change.yaml#/ChangeVerdictState }
+    window_end:
+      type: [string, "null"]
+      format: date-time
+      description: When the after window closes and CellScribe judges, RFC 3339 in UTC; null for a planned change.
+      examples: ["2026-11-21T04:00:00Z"]
+    verification:
+      description: The verdict, once judged; null while waiting or checking.
+      oneOf:
+        - type: object
+          required: [id, verdict, decided_at]
+          properties:
+            id:
+              type: string
+              format: uuid
+              description: The verification's ID, D10's `?verification=`.
+              examples: [019a8e20-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+            verdict: { $ref: ./change.yaml#/ChangeVerdict }
+            decided_at:
+              type: string
+              format: date-time
+              description: When it was judged, RFC 3339 in UTC.
+              examples: ["2026-11-21T04:05:00Z"]
+        - type: "null"
+    other_session:
+      description: The change's session of the other phase, with "Open session"; null for "No session yet".
+      oneOf:
+        - $ref: ./verification-field.yaml#/FieldSessionRef
+        - type: "null"
+    points:
+      type: array
+      description: This session's points before and after, D10's rows; empty until both phases have results.
+      items: { $ref: ./verification-field.yaml#/FieldPointResult }
+# The SessionValidation schema: the change a field session validates, its verdict state and its points before and after.

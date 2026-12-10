@@ -1,0 +1,186 @@
+HeatmapPage:
+  type: object
+  description: >-
+    One page of D6's heatmap rows, groups by day, or with `?group=` that group's cells by day, each against
+    its own normal (D6 §6). The level cut-offs stay in the API. Which groups the top level lists is D6-Q1.
+    Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total, from, to, days, group, ignored_filters, partial, stale]
+  properties:
+    data:
+      type: array
+      description: The rows on this page, worst first.
+      items:
+        oneOf:
+          - $ref: '#/HeatmapGroupRow'
+          - $ref: '#/HeatmapCellRow'
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJyb3ciOjUwfQ]
+    total:
+      type: integer
+      minimum: 0
+      description: Rows with these filters, in groups or cells, "Showing {shown} of {total} cells".
+      examples: [6]
+    from:
+      type: [string, "null"]
+      format: date
+      description: The first day, YYYY-MM-DD in the workspace's zone; null before the first analysis.
+      examples: ["2026-11-04"]
+    to:
+      type: [string, "null"]
+      format: date
+      description: The last day, the latest analysed day by default; null before the first analysis.
+      examples: ["2026-11-17"]
+    days:
+      type: array
+      description: Every day from `from` to `to`, oldest first; each row has one square per day.
+      items: { type: string, format: date }
+      examples:
+        - ["2026-11-16", "2026-11-17"]
+    group:
+      description: The group whose cells these are; null for the group rows.
+      oneOf:
+        - $ref: ./cause-brief.yaml#/GroupRef
+        - type: "null"
+    ignored_filters:
+      type: array
+      uniqueItems: true
+      description: Filters left out because their value matched nothing; `group` gives "This group no longer exists".
+      items: { $ref: ./worklist-page.yaml#/IgnoredFilter }
+      examples:
+        - []
+    partial:
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+    stale:
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+HeatmapGroupRow:
+  type: object
+  description: A group by day; its name picks the group.
+  required: [kind, id, name, cell_count, squares]
+  properties:
+    kind:
+      type: string
+      enum: [group]
+      description: Picks the row's form.
+      examples: [group]
+    id:
+      type: string
+      format: uuid
+      description: The group's ID, `?group=`.
+      examples: [019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60]
+    name:
+      type: string
+      minLength: 1
+      description: The group's name, display text.
+      examples: [North]
+    cell_count:
+      type: integer
+      minimum: 0
+      description: Cells in the group, in cells.
+      examples: [140]
+    squares:
+      type: array
+      description: One square per day of `days`.
+      items: { $ref: '#/HeatmapSquare' }
+HeatmapCellRow:
+  type: object
+  description: A cell by day; its name opens D5.
+  required: [kind, id, name, squares]
+  properties:
+    kind:
+      type: string
+      enum: [cell]
+      description: Picks the row's form.
+      examples: [cell]
+    id:
+      type: integer
+      minimum: 1
+      description: The cell's compact key.
+      examples: [4182]
+    name:
+      type: string
+      minLength: 1
+      description: The cell's name.
+      examples: [NR_0412_2]
+    squares:
+      type: array
+      description: One square per day of `days`.
+      items: { $ref: '#/HeatmapSquare' }
+HeatmapSquare:
+  type: object
+  description: >-
+    One day of a row: how far below its own normal, "Normal" to "Far below normal", ringed on a critical
+    day. A day with no level is the missing square with its reason, never Normal.
+  required: [day, level, critical, gap, normal_days, below, total, worst]
+  properties:
+    day:
+      type: string
+      format: date
+      description: The day, YYYY-MM-DD.
+      examples: ["2026-11-17"]
+    level:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 3
+      description: 0 normal to 3 far below normal; null with `gap`.
+      examples: [3]
+    critical:
+      type: boolean
+      description: Whether the day holds a critical issue ("Critical day").
+      examples: [true]
+    gap:
+      description: Why the day has no level; null with a level.
+      oneOf:
+        - $ref: ./cell-state.yaml#/HeatmapGap
+        - type: "null"
+    normal_days:
+      description: With `no_normal_yet`, "{have} of {needed} days"; null otherwise.
+      oneOf:
+        - type: object
+          required: [have, needed]
+          properties:
+            have:
+              type: integer
+              minimum: 0
+              description: Days the files cover, in days.
+              examples: [9]
+            needed:
+              type: integer
+              minimum: 1
+              description: Days needed for a normal, in days.
+              examples: [28]
+        - type: "null"
+    below:
+      type: [integer, "null"]
+      minimum: 0
+      description: A group's cells below normal that day, in cells; null on a cell row.
+      examples: [12]
+    total:
+      type: [integer, "null"]
+      minimum: 0
+      description: A group's cells with data that day, in cells; null on a cell row.
+      examples: [140]
+    worst:
+      description: A cell's worst KPI that day, or `?kpi=`'s; null on a group row or with no issue.
+      oneOf:
+        - type: object
+          required: [kpi, value, normal]
+          properties:
+            kpi: { $ref: ./kpi-ref.yaml#/KpiRef }
+            value:
+              type: [number, "null"]
+              description: The value, in the KPI's unit.
+              examples: [51.5]
+            normal:
+              type: [number, "null"]
+              description: The cell's normal, in the KPI's unit.
+              examples: [74.5]
+        - type: "null"
+# The HeatmapPage, row and HeatmapSquare schemas: D6's groups or cells by day against their own normal.

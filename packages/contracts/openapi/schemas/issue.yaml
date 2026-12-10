@@ -1,0 +1,141 @@
+Issue:
+  type: object
+  description: >-
+    One issue as D4 reads it: the cell, the KPI, the figures against the cell's normal, its impact, episode,
+    causes, evidence and the signature that fired (D4 §6; DID · Examples). The note, the series and the
+    approval are their own reads. Most fields beyond the source's example are inferred.
+  required: [id, cell, kpi, day, run, value, normal, band, gap, lowest_in_days, baseline_window_days,
+    coverage, partial, stale, severity, severity_reason, impact, episode, causes, not_enough_data, evidence,
+    signature, note_id]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The issue's ID.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    cell: { $ref: ./issue-cell.yaml#/IssueCell }
+    kpi: { $ref: ./kpi-ref.yaml#/KpiRef }
+    day:
+      type: string
+      format: date
+      description: The issue's day, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-17"]
+    run: { $ref: ./run-ref.yaml#/RunRef }
+    value:
+      type: [number, "null"]
+      description: The day's value, in the KPI's unit; null when missing, never 0.
+      examples: [51.5]
+    normal:
+      type: [number, "null"]
+      description: The cell's normal, the median of its baseline window (`baseline` in the source's example).
+      examples: [74.5]
+    band:
+      description: The normal range; null without a baseline (inferred).
+      oneOf:
+        - $ref: ./band.yaml#/Band
+        - type: "null"
+    gap:
+      type: [number, "null"]
+      description: The distance from the normal, in points for a rate, else in the KPI's unit (inferred).
+      examples: [23.0]
+    lowest_in_days:
+      type: [integer, "null"]
+      minimum: 1
+      description: Set when the value is the lowest in this many days, for "lowest in 90 days" (inferred).
+      examples: [90]
+    baseline_window_days:
+      type: [integer, "null"]
+      minimum: 1
+      description: The days the normal was learned from, in days; shown in whole weeks (inferred, D4-Q3).
+      examples: [56]
+    coverage:
+      type: object
+      description: The hours the day's facts cover (DID · Examples).
+      required: [hours, of]
+      properties:
+        hours:
+          type: integer
+          minimum: 0
+          description: Hours with data, in hours.
+          examples: [24]
+        of:
+          type: integer
+          minimum: 1
+          description: Hours in the day, in hours.
+          examples: [24]
+    partial:
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+    stale:
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+    severity: { $ref: ./severity.yaml#/Severity }
+    severity_reason:
+      type: string
+      minLength: 1
+      description: Why it has its severity, display text (inferred).
+      examples: [Second day below normal on a busy cell]
+    impact: { $ref: ./impact-counts.yaml#/ImpactCounts }
+    episode:
+      description: The episode it belongs to; null when it stands on its own.
+      oneOf:
+        - $ref: ./episode-ref.yaml#/EpisodeRef
+        - type: "null"
+    causes:
+      type: array
+      description: The likely causes, most likely first; empty when there is not enough data.
+      items: { $ref: ./cause.yaml#/Cause }
+    not_enough_data:
+      description: Why CellScribe names no cause (inferred); null when it does.
+      oneOf:
+        - type: object
+          required: [reason, load_id]
+          properties:
+            reason:
+              type: string
+              minLength: 1
+              description: The reason line, display text.
+              examples: ["The files for NR_0107_2 cover 3 of the 14 days needed, so CellScribe does not guess."]
+            load_id:
+              type: string
+              format: uuid
+              description: The load that E4 opens to show what is missing.
+              examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+        - type: "null"
+    evidence:
+      type: array
+      description: Evidence for and against the leading cause (inferred).
+      items: { $ref: ./evidence.yaml#/Evidence }
+    signature:
+      description: The fault signature that fired; null when none did (inferred).
+      oneOf:
+        - $ref: ./fault-signature-match.yaml#/FaultSignatureMatch
+        - type: "null"
+    note_id:
+      type: [string, "null"]
+      format: uuid
+      description: The issue's note, which GET /notes/{noteId} reads; null when none is written (inferred).
+      examples: [019a8c41-7b22-7c33-8d44-9e55af66b701]
+    missing_reason:
+      description: Why `value` is missing, for O16's "No value" line; null when present (V1, optional).
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    impact_count:
+      type: [integer, "null"]
+      minimum: 0
+      description: The count D2's row shows, so the row and O16 agree, in `impact_unit` (V1, optional).
+      examples: [4812]
+    impact_unit:
+      description: What `impact_count` counts; null with it (V1, optional).
+      oneOf:
+        - $ref: ./cause-brief.yaml#/ImpactUnit
+        - type: "null"
+    triage:
+      description: The issue's triage, for O16's Assign; sent with `web_workspace` on (V1, optional).
+      oneOf:
+        - $ref: ./issue-triage.yaml#/IssueTriage
+        - type: "null"
+# The Issue schema: one issue with its cell, KPI, figures, impact, causes, evidence and signature.

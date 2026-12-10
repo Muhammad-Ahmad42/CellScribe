@@ -1,0 +1,67 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listEnergySavings
+  summary: List the energy-saving candidates (V2)
+  description: >-
+    Inferred (D13 §6; D13-Q6): no source endpoint holds candidates. Low-traffic windows and sleep-mode
+    candidates by cell name, found in hourly data. Behind `energy_advisor`; with it off, 404. Needs
+    `energy_savings.read`.
+  x-cellscribe-label: inferred
+  tags: [changes]
+  parameters:
+    - name: sort
+      in: query
+      required: false
+      description: The one sorted column, the cell's name, `-` for descending (D13 §4; D13-Q3).
+      schema:
+        type: string
+        enum: [cell, -cell]
+        default: cell
+      example: cell
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of candidates.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/energy-saving-page.yaml#/EnergySavingPage
+          example:
+            data:
+              - id: 019a9100-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                cell_id: 4182
+                cell_name: NR_0412_2
+                site_name: Site 0412
+                kind: sleep_mode
+                window: { start_hour: 1, end_hour: 5, weekdays: [1, 2, 3, 4, 5, 6, 7] }
+                guardrails:
+                  - { kpi_name: Drop rate, limit: Stays below 1.0%, now: 0.4, unit: "%", state: holds }
+                  - { kpi_name: Accessibility, limit: Stays above 99.0%, now: 99.4, unit: "%", state: holds }
+                proposal_id: null
+                allowed_actions: [send_for_approval]
+                withheld_actions: []
+              - id: 019a9100-2b3c-7d4e-9f5a-6b7c8d9e0f02
+                cell_id: 4183
+                cell_name: NR_0412_3
+                site_name: Site 0412
+                kind: low_traffic_window
+                window: { start_hour: 2, end_hour: 4, weekdays: [1, 2, 3, 4, 5] }
+                guardrails:
+                  - { kpi_name: Drop rate, limit: Stays below 1.0%, now: 0.9, unit: "%", state: at_risk }
+                  - { kpi_name: Accessibility, limit: Stays above 99.0%, now: null, unit: "%", state: unknown }
+                proposal_id: 019a9110-2b3c-7d4e-9f5a-6b7c8d9e0f02
+                allowed_actions: []
+                withheld_actions: []
+            next_cursor: null
+            granularity: hourly
+            as_of: "2026-11-17T20:00:00Z"
+            stale: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The energy savings path: D13's cursor page of candidates by cell, with guardrails (V2, inferred).

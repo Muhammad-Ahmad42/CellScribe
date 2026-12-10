@@ -1,0 +1,38 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listEpisodes
+  summary: List a run's network-wide episodes
+  description: >-
+    Inferred (E6 §6, E6-Q6): no source endpoint lists episodes (01 · 5.2); they come from
+    analysis.episode_group (07b §1). Most severe first. Needs `issues.read`.
+  x-cellscribe-label: inferred
+  tags: [analyses]
+  parameters:
+    - name: run_id
+      in: query
+      required: true
+      description: The run whose episodes to list.
+      schema:
+        type: string
+        format: uuid
+      example: 019a8c3a-4e65-7f76-b087-c19daebfc005
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of episodes.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/episode-page.yaml#/EpisodePage
+          examples:
+            day17Nov:
+              $ref: ../examples/episodes-17nov.yaml#/Episodes17Nov
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The episodes list path: a run's network-wide episodes, for E6 (inferred).

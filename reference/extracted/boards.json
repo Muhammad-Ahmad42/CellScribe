@@ -1,0 +1,631 @@
+{
+  "source": "reference/design/CellScribe — Design foundation.html",
+  "boards": [
+    {
+      "id": "A1",
+      "name": "A1 · Sign in",
+      "slug": "a1-sign-in",
+      "kind": "screen",
+      "width": 1440,
+      "height": 900,
+      "title": "Sign in",
+      "settings": {
+        "background": {
+          "options": [
+            "Image",
+            "White"
+          ],
+          "default": "Image"
+        },
+        "state": {
+          "options": [
+            "Default",
+            "Wrong password"
+          ],
+          "default": "Default"
+        }
+      },
+      "conditions": [
+        "showError"
+      ],
+      "actions": [
+        "submit"
+      ],
+      "links": [
+        "d1-home"
+      ],
+      "localClasses": [
+        "home-image"
+      ],
+      "localStyle": "body{margin:0}\na{color:inherit}\n.home-image{background-image:url(\"../assets/background.jpg\")}"
+    },
+    {
+      "id": "D1",
+      "name": "D1 · Home",
+      "slug": "d1-home",
+      "kind": "screen",
+      "width": 1440,
+      "height": 960,
+      "title": "Home",
+      "settings": {
+        "background": {
+          "options": [
+            "Image",
+            "White"
+          ],
+          "default": "Image"
+        }
+      },
+      "conditions": [],
+      "actions": [],
+      "links": [
+        "e6-analysis-results",
+        "e7-approvals",
+        "d4-issue-analysis",
+        "f5-reply-review"
+      ],
+      "localClasses": [
+        "home-image",
+        "hm",
+        "hm0",
+        "hm1",
+        "hm2",
+        "hm3",
+        "hmc",
+        "home-rail",
+        "rail-push",
+        "cs-divider"
+      ],
+      "localStyle": "body{margin:0}\na{color:inherit}\n.home-image{background-image:url(\"../assets/background.jpg\")}\n.hm{display:block;height:18px;border-radius:4px}\n.hm0{background:color-mix(in srgb,var(--text) 7%,transparent)}\n.hm1{background:color-mix(in srgb,var(--text) 24%,transparent)}\n.hm2{background:color-mix(in srgb,var(--text) 48%,transparent)}\n.hm3{background:color-mix(in srgb,var(--text) 78%,transparent)}\n.hmc{box-shadow:inset 0 0 0 2px var(--critical)}\n@media (max-width:800px){\n.home-rail{max-width:none!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;border-right:0!important;border-bottom:1px solid var(--rail-border)}\n.home-rail .rail-push,.home-rail .cs-divider{display:none}\n}"
+    },
+    {
+      "id": "E6",
+      "name": "E6 · Analysis results",
+      "slug": "e6-analysis-results",
+      "kind": "screen",
+      "width": 1440,
+      "height": 1580,
+      "title": "Analysis results",
+      "settings": {
+        "background": {
+          "options": [
+            "Image",
+            "White"
+          ],
+          "default": "Image"
+        }
+      },
+      "conditions": [],
+      "actions": [],
+      "links": [
+        "d1-home",
+        "e6-analysis-results",
+        "e7-approvals",
+        "d4-issue-analysis"
+      ],
+      "localClasses": [
+        "home-image",
+        "home-rail",
+        "rail-push",
+        "cs-divider",
+        "cs-sr",
+        "rk"
+      ],
+      "localStyle": "body{margin:0}\na{color:inherit}\n.home-image{background-image:url(\"../assets/background.jpg\")}\n@media (max-width:800px){\n.home-rail{max-width:none!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;border-right:0!important;border-bottom:1px solid var(--rail-border)}\n.home-rail .rail-push,.home-rail .cs-divider{display:none}\n}\n.cs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.rk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--surface-3);font:600 12px/16px var(--font-sans);color:var(--text-muted)}"
+    },
+    {
+      "id": "D4",
+      "name": "D4 · Issue analysis",
+      "slug": "d4-issue-analysis",
+      "kind": "screen",
+      "width": 1440,
+      "height": 1720,
+      "title": "Issue analysis",
+      "settings": {
+        "background": {
+          "options": [
+            "Image",
+            "White"
+          ],
+          "default": "Image"
+        },
+        "dialog": {
+          "options": [
+            "None",
+            "Reject the note"
+          ],
+          "default": "None"
+        }
+      },
+      "conditions": [
+        "rejecting"
+      ],
+      "actions": [
+        "openReject",
+        "closeReject"
+      ],
+      "links": [
+        "d1-home",
+        "e6-analysis-results",
+        "e7-approvals"
+      ],
+      "localClasses": [
+        "home-image",
+        "home-rail",
+        "rail-push",
+        "cs-divider",
+        "fig",
+        "src",
+        "ev"
+      ],
+      "localStyle": "body{margin:0}\na{color:inherit}\n.home-image{background-image:url(\"../assets/background.jpg\")}\n@media (max-width:800px){\n.home-rail{max-width:none!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;border-right:0!important;border-bottom:1px solid var(--rail-border)}\n.home-rail .rail-push,.home-rail .cs-divider{display:none}\n}\n.fig{font-weight:600;color:var(--text);text-decoration:underline;text-decoration-color:var(--primary-text);text-decoration-thickness:1.5px;text-underline-offset:3px}\n.src{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--border-strong);border-radius:8px;background:transparent;color:var(--primary-text);font:500 12px/16px var(--font-mono);cursor:pointer;text-decoration:none;white-space:nowrap}\n.src:hover{background:var(--surface-2)}\n.ev{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--border)}\n.ev:first-of-type{border-top:0;padding-top:4px}"
+    },
+    {
+      "id": "E7",
+      "name": "E7 · Approvals",
+      "slug": "e7-approvals",
+      "kind": "screen",
+      "width": 1440,
+      "height": 1040,
+      "title": "Approvals",
+      "settings": {
+        "background": {
+          "options": [
+            "Image",
+            "White"
+          ],
+          "default": "Image"
+        }
+      },
+      "conditions": [
+        "isYou",
+        "isOthers",
+        "isDone",
+        "rejecting"
+      ],
+      "actions": [
+        "showYou",
+        "showOthers",
+        "showDone",
+        "rejectNote",
+        "rejectReply",
+        "rejectPack",
+        "closeReject"
+      ],
+      "links": [
+        "d1-home",
+        "e6-analysis-results",
+        "e7-approvals",
+        "d4-issue-analysis",
+        "f5-reply-review"
+      ],
+      "localClasses": [
+        "home-image",
+        "home-rail",
+        "rail-push",
+        "cs-divider",
+        "ap-ic",
+        "rule"
+      ],
+      "localStyle": "body{margin:0}\na{color:inherit}\n.home-image{background-image:url(\"../assets/background.jpg\")}\n@media (max-width:800px){\n.home-rail{max-width:none!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;border-right:0!important;border-bottom:1px solid var(--rail-border)}\n.home-rail .rail-push,.home-rail .cs-divider{display:none}\n}\n.ap-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--primary-text);flex:none}\n.rule{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border);font-size:13px;line-height:20px}\n.rule:first-of-type{border-top:0}"
+    },
+    {
+      "id": "F5",
+      "name": "F5 · Reply review",
+      "slug": "f5-reply-review",
+      "kind": "screen",
+      "width": 1440,
+      "height": 1220,
+      "title": "Reply review",
+      "settings": {
+        "background": {
+          "options": [
+            "Image",
+            "White"
+          ],
+          "default": "Image"
+        },
+        "state": {
+          "options": [
+            "Waiting for you",
+            "Approved and sent"
+          ],
+          "default": "Waiting for you"
+        }
+      },
+      "conditions": [
+        "waiting",
+        "sent",
+        "rejecting"
+      ],
+      "actions": [
+        "approve",
+        "openReject",
+        "closeReject"
+      ],
+      "links": [
+        "d1-home",
+        "e6-analysis-results",
+        "e7-approvals"
+      ],
+      "localClasses": [
+        "home-image",
+        "home-rail",
+        "rail-push",
+        "cs-divider",
+        "fref",
+        "src",
+        "frow",
+        "step",
+        "step-dot"
+      ],
+      "localStyle": "body{margin:0}\na{color:inherit}\n.home-image{background-image:url(\"../assets/background.jpg\")}\n@media (max-width:800px){\n.home-rail{max-width:none!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;border-right:0!important;border-bottom:1px solid var(--rail-border)}\n.home-rail .rail-push,.home-rail .cs-divider{display:none}\n}\n.fref{display:inline;padding:0 4px;margin:0 1px;border:0;border-radius:5px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--text);font:600 14px/22px var(--font-sans);font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:inset 0 -1.5px 0 var(--primary-text)}\n.fref:hover{background:color-mix(in srgb,var(--accent) 26%,transparent)}\n.src{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid var(--border-strong);border-radius:6px;background:transparent;color:var(--primary-text);font:500 11px/16px var(--font-mono);cursor:pointer;white-space:nowrap}\n.src:hover{background:var(--surface-2)}\n.frow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--border)}\n.frow:first-of-type{border-top:0;padding-top:0}\n.step{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:13px;line-height:20px}\n.step-dot{width:20px;height:20px;border-radius:999px;display:grid;place-items:center}"
+    },
+    {
+      "id": null,
+      "name": "Colour",
+      "slug": "colour",
+      "kind": "foundation",
+      "width": 1440,
+      "height": 1260,
+      "title": "Colour",
+      "settings": {
+        "theme": {
+          "options": [
+            "dark",
+            "light"
+          ],
+          "default": "dark"
+        }
+      },
+      "conditions": [],
+      "actions": [],
+      "links": [],
+      "localClasses": [
+        "sw-image"
+      ],
+      "localStyle": "body{margin:0}\na{color:#34D399}a:hover{color:#6EE7B7}\n.sw-image{background:#070E0C url(\"../assets/background.jpg\") center/cover no-repeat}"
+    },
+    {
+      "id": null,
+      "name": "Type",
+      "slug": "type",
+      "kind": "foundation",
+      "width": 1440,
+      "height": 1440,
+      "title": "Type",
+      "settings": {
+        "theme": {
+          "options": [
+            "dark",
+            "light"
+          ],
+          "default": "dark"
+        }
+      },
+      "conditions": [],
+      "actions": [],
+      "links": [],
+      "localClasses": [],
+      "localStyle": "body{margin:0}\na{color:#1F5A40}a:hover{color:#0F2A1E}"
+    },
+    {
+      "id": null,
+      "name": "Spacing, shape and layout",
+      "slug": "spacing-shape-and-layout",
+      "kind": "foundation",
+      "width": 1440,
+      "height": 1320,
+      "title": "Spacing, shape and layout",
+      "settings": {
+        "theme": {
+          "options": [
+            "dark",
+            "light"
+          ],
+          "default": "dark"
+        }
+      },
+      "conditions": [],
+      "actions": [],
+      "links": [],
+      "localClasses": [],
+      "localStyle": "body{margin:0}\na{color:#1F5A40}a:hover{color:#0F2A1E}"
+    },
+    {
+      "id": null,
+      "name": "Glass",
+      "slug": "glass",
+      "kind": "foundation",
+      "width": 1440,
+      "height": 1100,
+      "title": "Glass",
+      "settings": {
+        "theme": {
+          "options": [
+            "dark",
+            "light"
+          ],
+          "default": "dark"
+        }
+      },
+      "conditions": [],
+      "actions": [],
+      "links": [],
+      "localClasses": [],
+      "localStyle": "body{margin:0}\na{color:#1F5A40}a:hover{color:#0F2A1E}"
+    },
+    {
+      "id": null,
+      "name": "Buttons",
+      "slug": "buttons",
+      "kind": "foundation",
+      "width": 1440,
+      "height": 1240,
+      "title": "Buttons",
+      "settings": {
+        "theme": {
+          "options": [
+            "dark",
+            "light"
+          ],
+          "default": "dark"
+        }
+      },
+      "conditions": [],
+      "actions": [],
+      "links": [],
+      "localClasses": [],
+      "localStyle": "body{margin:0}\na{color:#1F5A40}a:hover{color:#0F2A1E}"
+    },
+    {
+      "id": null,
+      "name": "Inputs",
+      "slug": "inputs",
+      "kind": "foundation",
+      "width": 1440,
+      "height": 1280,
+      "title": "Inputs",
+      "settings": {
+        "theme": {
+          "options": [
+            "dark",
+            "light"
+          ],
+          "default": "dark"
+        }
+      },
+      "conditions": [],
+      "actions": [],
+      "links": [],
+      "localClasses": [],
+      "localStyle": "body{margin:0}\na{color:#1F5A40}a:hover{color:#0F2A1E}"
+    },
+    {
+      "id": null,
+      "name": "Cards",
+      "slug": "cards",
+      "kind": "foundation",
+      "width": 1440,
+      "height": 1400,
+      "title": "Cards",
+      "settings": {
+        "theme": {
+          "options": [
+            "dark",
+            "light"
+          ],
+          "default": "dark"
+        }
+      },
+      "conditions": [],
+      "actions": [],
+      "links": [],
+      "localClasses": [],
+      "localStyle": "body{margin:0}\na{color:#1F5A40}a:hover{color:#0F2A1E}"
+    },
+    {
+      "id": null,
+      "name": "Tables",
+      "slug": "tables",
+      "kind": "foundation",
+      "width": 1440,
+      "height": 1160,
+      "title": "Tables",
+      "settings": {
+        "theme": {
+          "options": [
+            "dark",
+            "light"
+          ],
+          "default": "dark"
+        }
+      },
+      "conditions": [],
+      "actions": [],
+      "links": [],
+      "localClasses": [],
+      "localStyle": "body{margin:0}\na{color:#1F5A40}a:hover{color:#0F2A1E}"
+    },
+    {
+      "id": null,
+      "name": "Dialogs and feedback",
+      "slug": "dialogs-and-feedback",
+      "kind": "foundation",
+      "width": 1440,
+      "height": 1400,
+      "title": "Dialogs and feedback",
+      "settings": {
+        "theme": {
+          "options": [
+            "dark",
+            "light"
+          ],
+          "default": "dark"
+        }
+      },
+      "conditions": [],
+      "actions": [],
+      "links": [],
+      "localClasses": [],
+      "localStyle": "body{margin:0}\na{color:#1F5A40}a:hover{color:#0F2A1E}"
+    },
+    {
+      "id": null,
+      "name": "Navigation",
+      "slug": "navigation",
+      "kind": "foundation",
+      "width": 1440,
+      "height": 1740,
+      "title": "Navigation",
+      "settings": {
+        "theme": {
+          "options": [
+            "dark",
+            "light"
+          ],
+          "default": "dark"
+        }
+      },
+      "conditions": [],
+      "actions": [],
+      "links": [],
+      "localClasses": [],
+      "localStyle": "body{margin:0}\na{color:#1F5A40}a:hover{color:#0F2A1E}"
+    }
+  ],
+  "assets": [
+    {
+      "path": "assets/background.jpg",
+      "mime": "image/jpeg",
+      "bytes": 278973,
+      "sha256": "8157208eb9d5fd50"
+    },
+    {
+      "path": "assets/fonts/inter-cyrillic-ext.woff2",
+      "mime": "font/woff2",
+      "bytes": 25960,
+      "sha256": "ca157063339ac4ad"
+    },
+    {
+      "path": "assets/fonts/inter-cyrillic.woff2",
+      "mime": "font/woff2",
+      "bytes": 18748,
+      "sha256": "71d5ee93cc1e9f1d"
+    },
+    {
+      "path": "assets/fonts/inter-greek-ext.woff2",
+      "mime": "font/woff2",
+      "bytes": 11232,
+      "sha256": "6e9e020a25f9b56d"
+    },
+    {
+      "path": "assets/fonts/inter-greek.woff2",
+      "mime": "font/woff2",
+      "bytes": 18996,
+      "sha256": "1be3448e292fbf05"
+    },
+    {
+      "path": "assets/fonts/inter-latin-ext.woff2",
+      "mime": "font/woff2",
+      "bytes": 85068,
+      "sha256": "34b9c504cab7a73e"
+    },
+    {
+      "path": "assets/fonts/inter-latin.woff2",
+      "mime": "font/woff2",
+      "bytes": 48256,
+      "sha256": "3100e775e8616cd2"
+    },
+    {
+      "path": "assets/fonts/inter-vietnamese.woff2",
+      "mime": "font/woff2",
+      "bytes": 10252,
+      "sha256": "5c66f9e07e90c6d4"
+    },
+    {
+      "path": "assets/fonts/jetbrains-mono-cyrillic-ext.woff2",
+      "mime": "font/woff2",
+      "bytes": 1640,
+      "sha256": "62213be8a78b42f1"
+    },
+    {
+      "path": "assets/fonts/jetbrains-mono-cyrillic.woff2",
+      "mime": "font/woff2",
+      "bytes": 8872,
+      "sha256": "e17cfd15fb96909d"
+    },
+    {
+      "path": "assets/fonts/jetbrains-mono-greek.woff2",
+      "mime": "font/woff2",
+      "bytes": 6836,
+      "sha256": "0a557721b1f8b36d"
+    },
+    {
+      "path": "assets/fonts/jetbrains-mono-latin-ext.woff2",
+      "mime": "font/woff2",
+      "bytes": 11624,
+      "sha256": "db5ff4db83e58042"
+    },
+    {
+      "path": "assets/fonts/jetbrains-mono-latin.woff2",
+      "mime": "font/woff2",
+      "bytes": 31432,
+      "sha256": "83c005d49d8a6a50"
+    },
+    {
+      "path": "assets/fonts/jetbrains-mono-vietnamese.woff2",
+      "mime": "font/woff2",
+      "bytes": 5888,
+      "sha256": "c89b9cc0bc6262bd"
+    },
+    {
+      "path": "assets/fonts/noto-sans-arabic-arabic.woff2",
+      "mime": "font/woff2",
+      "bytes": 165960,
+      "sha256": "ce85091f020920b6"
+    },
+    {
+      "path": "assets/fonts/noto-sans-arabic-latin-ext.woff2",
+      "mime": "font/woff2",
+      "bytes": 16816,
+      "sha256": "27fe6458d54bcf13"
+    },
+    {
+      "path": "assets/fonts/noto-sans-arabic-latin.woff2",
+      "mime": "font/woff2",
+      "bytes": 31416,
+      "sha256": "fed070abc960c5f2"
+    },
+    {
+      "path": "assets/fonts/noto-sans-arabic-math.woff2",
+      "mime": "font/woff2",
+      "bytes": 22716,
+      "sha256": "2c7bffd56133bb33"
+    },
+    {
+      "path": "assets/fonts/noto-sans-arabic-symbols.woff2",
+      "mime": "font/woff2",
+      "bytes": 14584,
+      "sha256": "090786c8626fb67f"
+    },
+    {
+      "path": "raw/runtime/dc-runtime.js",
+      "mime": "text/javascript",
+      "bytes": 55393,
+      "sha256": "b5a2247a5d9443f6"
+    },
+    {
+      "path": "raw/runtime/react-dom.production.min.js",
+      "mime": "text/javascript",
+      "bytes": 131835,
+      "sha256": "35f4f974f4b2bcd4"
+    },
+    {
+      "path": "raw/runtime/react.production.min.js",
+      "mime": "text/javascript",
+      "bytes": 10751,
+      "sha256": "d949f1c3687aedad"
+    }
+  ]
+}

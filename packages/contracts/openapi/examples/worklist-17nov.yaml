@@ -1,0 +1,72 @@
+Worklist17Nov:
+  summary: The first two rows of 17 Nov, the 214-cell episode and NR_0412_2 (worklist17Nov)
+  value:
+    data:
+      - kind: episode
+        id: 019a8c38-3c4d-7e5f-8a60-7b8c9d0e1f03
+        rank: 1
+        name: PSCell change success fell across 214 cells
+        cell_count: 214
+        days: 3
+        kpi: { code: pscell_change_sr, name: PSCell change success, unit: "%", better: higher }
+        value: 51.5
+        normal: 74.5
+        missing_reason: null
+        trend:
+          values: [74.2, 75.0, 74.6, 73.9, 74.8, 75.3, 74.4, 74.9, 73.8, 74.7, 75.1, 70.2, 63.8, 51.5]
+          band: { low: 71.8, high: 77.2 }
+          episode_from: "2026-11-15"
+        cause: { code: x2_link_fault, family: Transport, name: X2 link degraded, confidence_pct: 82, confidence_word: High }
+        cause_state: named
+        impact_count: 18400
+        impact_unit: failed
+        severity: critical
+        triage: { state: new, assignee: null, allowed_actions: [assign, watch], withheld_actions: [] }
+      - kind: issue
+        id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+        rank: 2
+        cell: { id: 4182, name: NR_0412_2, site: "0412", sector: 2, band: n78 }
+        kpi: { code: pscell_change_sr, name: PSCell change success, unit: "%", better: higher }
+        value: 51.5
+        normal: 74.5
+        missing_reason: null
+        coverage: null
+        trend:
+          values: [74.2, 75.0, 74.6, 73.9, 74.8, 75.3, 74.4, 74.9, 73.8, 74.7, 75.1, 74.5, 63.8, 51.5]
+          band: { low: 71.8, high: 77.2 }
+          episode_from: "2026-11-16"
+        likely_cause:
+          code: x2_link_fault
+          family: Transport
+          name: X2 link degraded
+          confidence_pct: 82
+          confidence_word: High
+          allowed_actions: [accept, reject]
+          withheld_actions: []
+        cause_state: named
+        impact_count: 4812
+        impact_unit: failed
+        severity: critical
+        triage:
+          issue_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+          state: assigned
+          assignee: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+          dismiss_reason: null
+          version: 3
+          allowed_actions: [assign, watch]
+          withheld_actions: []
+    next_cursor: eyJyYW5rIjoyNX0
+    prev_cursor: null
+    total: 312
+    day: "2026-11-17"
+    analysed_days: ["2026-11-17", "2026-11-16", "2026-11-15"]
+    run_id: 019a8c3a-4e65-7f76-b087-c19daebfc005
+    cells_checked: 956
+    report_id: null
+    group: null
+    signature: null
+    ignored_filters: []
+    partial: null
+    stale: null
+    checked_at: "2026-11-18T05:40:00Z"
+# The worklist example: the 214-cell episode row and NR_0412_2, assigned to you, on 17 Nov.

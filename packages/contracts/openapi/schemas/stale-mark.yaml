@@ -1,0 +1,23 @@
+StaleMark:
+  type: object
+  description: >-
+    The API's mark that the data is older than expected: no file has arrived for longer than the workspace's
+    stale limit, 26 hours by default, decided by the API (02 · N17; 06 §6.4). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - last_file_at
+    - usual_at
+  properties:
+    last_file_at:
+      type: string
+      format: date-time
+      description: When the last file arrived, RFC 3339 in UTC; shown in the workspace's zone.
+      examples: ["2026-11-17T03:12:00Z"]
+    usual_at:
+      type: [string, "null"]
+      pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$'
+      description: >-
+        When the file usually arrives, HH:MM in the workspace's zone, for "usual time 06:00" (E1 §8; D2, F1,
+        G1; the source's usual arrival, 07b §2); null when no source sets one. E1 names the other `last_arrival_at`.
+      examples: ["06:00"]
+# The StaleMark schema: when the last file arrived and when it usually does, for the Stale data banner.

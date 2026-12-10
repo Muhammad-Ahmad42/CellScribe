@@ -1,0 +1,58 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: getSubscription
+  summary: Get the organisation's plan, limits and card (V1)
+  description: >-
+    Inferred (J18 §6): the subscription or null, with the plans on offer and the card as the provider
+    returns it; the card number never reaches CellScribe (J18-Q1). Needs `usage.read` (org). Flag
+    `plans_and_licence`; with it off, 404.
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  responses:
+    "200":
+      description: The subscription.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/subscription.yaml#/SubscriptionRead
+          examples:
+            cloud:
+              summary: Cloud monthly, 1,596 of 5,000 cells, Visa 4242 (subscriptionCloud)
+              value:
+                subscription:
+                  plan:
+                    id: cloud_monthly
+                    name: Cloud monthly
+                    kind: subscription
+                    price: { amount: 0.5, currency: USD, per: cell_month }
+                  status: active
+                  period: { start: "2026-11-01T00:00:00Z", end: "2026-12-01T00:00:00Z" }
+                  renews_at: "2026-12-01T00:00:00Z"
+                  pilot_ends_at: null
+                  limits:
+                    - { id: cells, label: Active cells, used: 1596, limit: 5000, unit: cells }
+                    - { id: workspaces, label: Workspaces, used: 2, limit: 10, unit: workspaces }
+                    - { id: ask, label: Ask CellScribe, used: null, limit: null, unit: feature }
+                  pending_change: null
+                  available_plans:
+                    - id: cloud_annual
+                      name: Cloud annual
+                      price: { amount: 5.4, currency: USD, per: year }
+                      cell_limit: 5000
+                      takes_effect_at: "2026-12-01T00:00:00Z"
+                  payment_method: { brand: Visa, last4: "4242", exp_month: 8, exp_year: 2028 }
+                allowed_actions: [change_plan, update_card, download_invoices]
+                withheld_actions: []
+            noPlan:
+              summary: A self-hosted organisation on a licence file (subscriptionNone)
+              value:
+                subscription: null
+                allowed_actions: []
+                withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The subscription path: J18's plan, status, period, limits, plans on offer and card on file (V1).

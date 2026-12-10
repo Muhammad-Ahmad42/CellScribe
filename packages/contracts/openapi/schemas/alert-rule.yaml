@@ -1,0 +1,97 @@
+AlertRule:
+  type: object
+  description: >-
+    An alert rule (07b §1 delivery.alert_rule; J12 §6): M5 goes to its list when the group's daily figure
+    crosses the limit, only on the crossing from not past to past; a day with no figure changes nothing
+    (0010 · M5-Q3, M5-Q5). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, group, kpi, operator, threshold, recipient_list, last_fired_at, paused_at, paused_by, version,
+    allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The rule's ID.
+      examples: [019a7a20-2c3d-7e4f-9a5b-6c7d8e9f0a01]
+    group:
+      $ref: '#/AlertRuleGroup'
+    kpi:
+      $ref: '#/AlertRuleKpi'
+    operator:
+      $ref: ./alert-direction.yaml#/AlertDirection
+    threshold:
+      type: number
+      minimum: 0
+      description: The limit, in the KPI's unit, at most two decimals; 0 to 100 for a KPI in %.
+      examples: [70]
+    recipient_list:
+      $ref: ./agent-settings.yaml#/RecipientListOption
+    last_fired_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it last sent M5, RFC 3339 in UTC; null for "Not sent yet".
+      examples: ["2026-11-18T03:45:00Z"]
+    paused_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was paused, RFC 3339 in UTC; null while active.
+      examples: [null]
+    paused_by:
+      description: Who paused it; null while active.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    version:
+      type: integer
+      minimum: 1
+      description: The rule's version, sent as the ETag and checked by If-Match on edit, pause and resume.
+      examples: [1]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`edit`, and `pause` or `resume` as it stands, over `schedules.manage`.'
+      items:
+        type: string
+        enum: [edit, pause, resume]
+      examples:
+        - [edit, pause]
+    withheld_actions:
+      type: array
+      description: The same actions withheld with their reason.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+AlertRuleGroup:
+  type: object
+  description: The group a rule watches, by ID and name (GET /groups).
+  required: [id, name]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The group's ID.
+      examples: [019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60]
+    name:
+      type: string
+      minLength: 1
+      description: The group's name, display text.
+      examples: [North cluster]
+AlertRuleKpi:
+  type: object
+  description: The KPI a rule watches, by catalogue slot, with its name and unit (GET /kpis).
+  required: [slot, name, unit]
+  properties:
+    slot:
+      type: integer
+      minimum: 1
+      description: The KPI's catalogue slot.
+      examples: [5]
+    name:
+      type: string
+      minLength: 1
+      description: The KPI's name, display text.
+      examples: [PSCell change success]
+    unit:
+      type: string
+      minLength: 1
+      description: The KPI's unit, such as "%" or "Mbps", shown after the limit.
+      examples: ["%"]
+# The AlertRule schemas: a group's KPI limit with its list and state, and the group and KPI it watches.

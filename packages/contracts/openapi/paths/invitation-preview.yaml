@@ -1,0 +1,62 @@
+post:
+  operationId: previewInvitation
+  summary: Read an invitation before signing in
+  description: >-
+    Inferred (A2 §6; 0010 · 07 §17 item 7): a definer function by token hash, for whoever holds the token,
+    signed in or not, so the forwarder passes it on with no session and the API reads no identity.
+    Rate-limited before the lookup, 10 a minute per address of origin. A read sent as POST to keep the token
+    out of URLs; it creates and sends nothing and takes no Idempotency-Key, so a repeat is always safe.
+    Opening a link spends nothing (M1 §3).
+  x-cellscribe-label: inferred
+  tags: [invitations]
+  security: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/invitation-token.yaml#/InvitationToken
+        example: { token: inv-new }
+  responses:
+    "200":
+      description: A valid invitation.
+      headers:
+        Cache-Control:
+          description: Never stored (A2-Q3).
+          required: true
+          schema: { type: string, const: no-store }
+          example: no-store
+        Referrer-Policy:
+          description: No referrer leaves the page (A2-Q3).
+          required: true
+          schema: { type: string, const: no-referrer }
+          example: no-referrer
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/invitation-preview.yaml#/InvitationPreview
+          examples:
+            newAccount:
+              summary: No account for the address yet (invitationNew)
+              value:
+                inviter_name: Layla Haddad
+                workspace_name: North region
+                role: Engineer
+                email: sara.nasser@example.com
+                account_exists: false
+            existingAccount:
+              summary: The address has an account (invitationExistingAccount)
+              value:
+                inviter_name: Layla Haddad
+                workspace_name: South region
+                role: Viewer
+                email: muhammad.aziz@example.com
+                account_exists: true
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses-invitations.yaml#/InvitationInvalid }
+    "409": { $ref: ../responses-invitations.yaml#/InvitationUsed }
+    "410": { $ref: ../responses-invitations.yaml#/InvitationExpired }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The invitation preview path: what an invitation's holder sees before signing in (inferred).

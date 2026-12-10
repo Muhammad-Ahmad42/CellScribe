@@ -1,0 +1,83 @@
+{
+  "title": "Branding",
+  "line": "The operator's name and logo on reports.",
+  "loading": "Loading the branding",
+  "errorTitle": "Couldn't load the branding",
+  "viewOnly": {
+    "lead": "View only.",
+    "line": "{roles} can change the branding."
+  },
+  "card": {
+    "title": "On reports",
+    "name": "Name on reports",
+    "nameHelp": "Shown beside the logo at the head of every report.",
+    "logo": "Logo",
+    "file": "File",
+    "size": "Size",
+    "uploaded": "Uploaded",
+    "sizeLine": "{size} MB · {width} × {height} px",
+    "uploadedLine": "{day} · {time} by {name}",
+    "replace": "Replace the logo",
+    "remove": "Remove the logo",
+    "save": "Save branding",
+    "nothing": "Nothing to save yet",
+    "savedLine": "Reports built from now on use this name and logo. Reports already sent keep theirs.",
+    "saving": "Saving the branding"
+  },
+  "drop": {
+    "prompt": "Drop a PNG or JPEG file here, or",
+    "choose": "Choose a file",
+    "input": "Choose a PNG or JPEG logo",
+    "note": "Up to 2 MB and 2,000 × 2,000 pixels, at least 80 pixels high. Reports show it 40 pixels high and up to 160 wide. CellScribe saves it as a PNG without its metadata."
+  },
+  "chosen": {
+    "list": "Chosen logo",
+    "size": "{size} MB",
+    "ready": "Ready to save",
+    "remove": "Remove {name}",
+    "wrongType": "Wrong type",
+    "tooLarge": "Too large",
+    "tooSmall": "Too small"
+  },
+  "rules": {
+    "nameMissing": "Enter the name to show on reports",
+    "nameLength": "Use 2 to 120 characters",
+    "wrongType": "Use a PNG or JPEG file.",
+    "tooLarge": "Larger than the 2 MB limit.",
+    "tooManyPixels": "Larger than 2,000 × 2,000 pixels.",
+    "tooShort": "Use an image at least 80 pixels high."
+  },
+  "status": {
+    "ready": "{name} ready to save. The preview shows it.",
+    "refused": "{name} refused: {line}",
+    "removed": "{name} removed"
+  },
+  "preview": {
+    "title": "Report preview",
+    "hint": "The head of every report, with this name and logo.",
+    "unsaved": "Showing changes not saved yet.",
+    "times": "Times in {zone} · {offset}"
+  },
+  "banners": {
+    "partialLead": "The logo was saved; the name wasn't.",
+    "partial": "The name is still in the form. Try again.",
+    "conflictLead": "The branding changed since you opened it.",
+    "conflict": "The preview now shows the latest saved branding. Your changes are kept; save again to apply them.",
+    "saveFailed": "Couldn't save the branding. Your changes are kept. Try again.",
+    "forbidden": "You can't change the branding."
+  },
+  "remove": {
+    "title": "Remove the logo?",
+    "body": "Reports built from now on show the name alone. Reports already sent keep their logo.",
+    "keep": "Keep the logo",
+    "confirm": "Remove the logo",
+    "openFailed": "Couldn't open the confirmation. Try again."
+  },
+  "toasts": {
+    "saved": "Branding saved",
+    "removed": "Logo removed",
+    "removeFailed": "Couldn't remove the logo",
+    "retry": "Retry",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds."
+  }
+}

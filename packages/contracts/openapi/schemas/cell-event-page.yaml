@@ -1,0 +1,76 @@
+CellEventPage:
+  type: object
+  description: >-
+    One page of what changed on a cell over a period, newest first, 50 a page, for D5's "What changed": its
+    log and the chart's markers (D5 §6; DID · Endpoints, the cell read's `changes` and `alarms`). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor]
+  properties:
+    data:
+      type: array
+      description: The events on this page, newest first.
+      items: { $ref: '#/CellEvent' }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJhdCI6IjIwMjYtMTEtMTBUMDI6MTA6MDBaIn0]
+CellEvent:
+  type: object
+  description: One change, alarm or KPI drop on the cell, "17 Nov 2026 · 02:10 · Alarm · X2 link down".
+  required: [id, at, kind, title, detail, source, cleared_at, ref]
+  properties:
+    id:
+      type: string
+      minLength: 1
+      description: The event's ID, unique in the cell's log.
+      examples: [alarm-88213]
+    at:
+      type: string
+      format: date-time
+      description: When it happened, RFC 3339 in UTC; shown in the workspace's zone.
+      examples: ["2026-11-16T23:10:00Z"]
+    kind:
+      type: string
+      enum: [parameter_change, hardware_change, software_upgrade, alarm, registered_change, kpi_drop]
+      description: >-
+        The kind; `registered_change` only with the flag `changes` (V1), `alarm` only with `alarms`.
+      examples: [alarm]
+    title:
+      type: string
+      minLength: 1
+      description: What changed, display text.
+      examples: [X2 link down]
+    detail:
+      type: [string, "null"]
+      minLength: 1
+      description: More of it, display text; null when there is none.
+      examples: [Major alarm on the transport port]
+    source:
+      type: string
+      minLength: 1
+      description: Where it came from, display text, such as the OSS alarm feed.
+      examples: [OSS alarm feed]
+    cleared_at:
+      type: [string, "null"]
+      format: date-time
+      description: When an alarm cleared, "Cleared {time}"; null while raised ("Still raised") or for any other kind.
+      examples: [null]
+    ref:
+      description: What the row opens; null when nothing.
+      oneOf:
+        - type: object
+          required: [kind, id]
+          properties:
+            kind:
+              type: string
+              enum: [change, issue]
+              description: A registered change (D10) or an issue (D4).
+              examples: [issue]
+            id:
+              type: string
+              format: uuid
+              description: Its ID.
+              examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+        - type: "null"
+# The CellEventPage and CellEvent schemas: a cursor page of a cell's changes, alarms and KPI drops.

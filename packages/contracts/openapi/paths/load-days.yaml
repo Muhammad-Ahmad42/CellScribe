@@ -1,0 +1,48 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listLoadDays
+  summary: List the days that hold a current load, newest first
+  description: >-
+    Inferred (E2 §6): the day's view of its current loads, keyed by the day (0010 · E4-Q2, R11), for E2's
+    "First day" and "Last day" and its "already analysed" banner. E2 sends `limit=60`. GET /loads lists
+    D1's day-level loads with their run in full; this list is the lighter, day-keyed one. Needs `loads.read`.
+  x-cellscribe-label: inferred
+  tags: [loads]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of loaded days, newest first.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/load-day-page.yaml#/LoadDayPage
+          examples:
+            recent:
+              summary: The two newest of 30 loaded days (loadDaysFixtures.recent)
+              value:
+                data:
+                  - day: "2026-11-17"
+                    file_count: 4
+                    cells_reported: 944
+                    cells_expected: 956
+                    health_score: 92
+                    run: { id: 019a8c3a-4e65-7f76-b087-c19daebfc005, state: done }
+                  - day: "2026-11-16"
+                    file_count: 4
+                    cells_reported: 951
+                    cells_expected: 956
+                    health_score: 95
+                    run: { id: 019a8778-8c9d-7e0f-a1b2-c3d4e5f6a7b8, state: done }
+                next_cursor: eyJkYXkiOiIyMDI2LTExLTE2In0
+                allowed_actions: [start, upload]
+                withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The load days path: the days with a current load, newest first, for E2's day options.

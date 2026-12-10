@@ -1,0 +1,144 @@
+{
+  "title": "Sites and cells",
+  "line": "Where each cell is: its site, region and cluster, with coordinates, azimuth and neighbours. Times in {zone}.",
+  "import": "Import sites and cells",
+  "manageReason": "Needs the {roles} role.",
+  "loading": "Loading the cells",
+  "errorTitle": "Couldn't load the cells",
+  "search": {
+    "label": "Search cells and sites",
+    "placeholder": "Search by cell name or site code",
+    "rat": "Technology",
+    "region": "Region",
+    "cluster": "Cluster",
+    "all": "All",
+    "cellsOne": "{count} cell",
+    "cellsOther": "{count} cells",
+    "sitesOne": "{count} site",
+    "sitesOther": "{count} sites",
+    "matchOne": "{count} cell matches",
+    "matchOther": "{count} cells match"
+  },
+  "rat": {
+    "NR": "5G NR",
+    "LTE": "LTE",
+    "UMTS": "3G",
+    "GSM": "2G"
+  },
+  "table": {
+    "caption": "Cells and their sites",
+    "cell": "Cell",
+    "site": "Site",
+    "group": "Region and cluster",
+    "azimuth": "Azimuth",
+    "neighbours": "Neighbours",
+    "actions": "Actions",
+    "correct": "Correct",
+    "correctName": "Correct {name}"
+  },
+  "values": {
+    "dash": "—",
+    "noBand": "No band in the file",
+    "noPci": "No PCI in the file",
+    "noAzimuth": "No azimuth in the file",
+    "noSite": "No site",
+    "noCoordinates": "No coordinates on record",
+    "notInGroup": "Not in a group",
+    "notInFile": "Not in the file",
+    "noSector": "No sector in the file",
+    "azimuth": "{value}°",
+    "neighboursOne": "{count} neighbour",
+    "neighboursOther": "{count} neighbours",
+    "noNeighbours": "No neighbours",
+    "sector": "Sector {value}",
+    "separator": " · "
+  },
+  "partial": {
+    "leadOne": "{count} cell has no site.",
+    "leadOther": "{count} cells have no site.",
+    "line": "Cell pages and complaints can't place them until a site is added."
+  },
+  "empty": {
+    "title": "No sites or cells yet",
+    "line": "Import a file of your sites and cells so reports and complaints can name places."
+  },
+  "noMatch": {
+    "title": "Nothing matches “{q}”",
+    "titleFilters": "Nothing matches these filters",
+    "line": "Try another name or site code.",
+    "clear": "Clear search"
+  },
+  "more": {
+    "show": "Show more",
+    "failed": "Couldn't load more cells.",
+    "retry": "Retry"
+  },
+  "importPanel": {
+    "title": "Import sites and cells",
+    "prompt": "Drop a CSV or Excel file here",
+    "choose": "Choose a file",
+    "inputLabel": "Sites and cells file",
+    "rule": "CSV or XLSX, up to 50 MB, one row per cell.",
+    "chosen": "Chosen: {file}",
+    "start": "Import",
+    "cancel": "Cancel",
+    "reading": "Reading {file}…",
+    "doneTitle": "Import finished",
+    "summary": "{sites} sites added · {cells} cells updated · {skipped} rows skipped.",
+    "skippedOne": "{count} row was skipped.",
+    "skippedOther": "{count} rows were skipped.",
+    "row": "Row {row}: {reason}",
+    "close": "Close",
+    "wrongType": "This file type isn't supported.",
+    "tooLarge": "This file is too large.",
+    "failed": "Couldn't import the file"
+  },
+  "toasts": {
+    "imported": "Import finished · {count} cells updated",
+    "importFailed": "Couldn't import the file",
+    "saved": "Cell saved · {name}",
+    "saveFailed": "Couldn't save the cell",
+    "retry": "Retry",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+    "editorFailed": "Couldn't open the cell editor"
+  },
+  "editor": {
+    "title": "Correct {name}",
+    "close": "Close",
+    "readOnly": "The name and technology come from your OSS and can't be changed here.",
+    "name": "Cell name",
+    "technology": "Technology",
+    "siteCode": "Site code",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "band": "Band",
+    "pci": "PCI",
+    "eci": "Cell identity (ECI)",
+    "nci": "Cell identity (NCI)",
+    "arfcn": "ARFCN",
+    "azimuth": "Azimuth, in degrees",
+    "sector": "Sector",
+    "region": "Region",
+    "cluster": "Cluster",
+    "noGroup": "Not in a group",
+    "firstSeen": "First seen {day}",
+    "lastSeen": "Last seen {day}",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "conflict": "Someone else changed this cell. Reload to see it.",
+    "reload": "Reload"
+  },
+  "rules": {
+    "siteCode": "Enter a site code.",
+    "latitude": "Enter a latitude from -90 to 90.",
+    "longitude": "Enter a longitude from -180 to 180.",
+    "azimuth": "Enter a whole number from 0 to 359.",
+    "whole": "Enter a whole number."
+  },
+  "neighbours": {
+    "title": "Neighbours",
+    "loading": "Loading the neighbours",
+    "errorTitle": "Couldn't load the neighbours",
+    "none": "No neighbours"
+  }
+}

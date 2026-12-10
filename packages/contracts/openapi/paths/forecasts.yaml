@@ -1,0 +1,65 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listForecasts
+  summary: List cells by weeks until congestion (V1)
+  description: >-
+    Inferred (D8 §6; D8-Q6; 04 · 9.3): no endpoint reads analysis.forecast. Soonest first, cells with no
+    projection last. D5's Capacity tab reads one cell with `cell_id`. Behind `web_workspace`; with it off,
+    404. Needs `forecasts.read`.
+  x-cellscribe-label: inferred
+  tags: [network]
+  parameters:
+    - $ref: ../parameters-network.yaml#/FilterGroup
+    - name: cell_id
+      in: query
+      required: false
+      description: One cell's compact key, for D5's Capacity tab; left out for every cell.
+      schema: { type: integer, minimum: 1 }
+      example: 4182
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of forecasts.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/forecast-page.yaml#/ForecastPage
+          example:
+            data:
+              - cell:
+                  id: 4120
+                  name: NR_0291_3
+                  site: "0291"
+                  band: n78
+                  groups: [{ id: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60, name: North cluster, kind: cluster }]
+                kpi: { code: dl_throughput, name: Downlink throughput, unit: Mbps, direction: falling }
+                weeks_to_congestion: 4
+                congestion_on: "2026-12-15"
+                reason: null
+                last_data_on: "2026-11-17"
+                now: 38
+                limit: 30
+                change_per_week: -2.1
+                trend:
+                  grain: week
+                  points: [{ period_start: "2026-11-09", value: 40.1 }, { period_start: "2026-11-16", value: 38 }]
+                projection: [{ period_start: "2026-11-23", value: 35.9 }, { period_start: "2026-12-14", value: 29.6 }]
+                next_hour: { now: busy, next: congested, hour_start: "2026-11-18T12:00:00Z" }
+            next_cursor: eyJ3ZWVrcyI6OX0
+            total: 60
+            as_of_day: "2026-11-17"
+            granularity: hourly
+            latest_load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+            group: null
+            stale: null
+            partial: null
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The forecasts path: D8's cells by weeks until congestion, with their trends and next-hour risk (V1, inferred).

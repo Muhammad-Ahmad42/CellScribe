@@ -1,0 +1,18 @@
+EmailState:
+  type: string
+  description: >-
+    The seven states an incoming email shows in F1, F2 and F3, computed by the API from the message's gate
+    verdict and its run's state, so the web never composes them (F2 §6; 0009 · C10; 07 §17 item 4).
+    Rejected, expired, Observe and needs-attention outcomes map onto them (F2-Q1). Inferred.
+  x-cellscribe-label: inferred
+  enum:
+    - processing
+    - sent
+    - waiting
+    - quarantined
+    - failed
+    - asked_sender
+    - handed_over
+  examples:
+    - waiting
+# The EmailState enum: the seven states an incoming email shows.

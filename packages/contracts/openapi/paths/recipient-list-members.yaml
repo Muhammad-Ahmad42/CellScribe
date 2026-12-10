@@ -1,0 +1,35 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/RecipientList
+get:
+  operationId: listRecipientListMembers
+  summary: List a recipient list's approved members
+  description: >-
+    Inferred (J11 §6; 07b §1 delivery.recipient_list_member): the approved members, by name then address,
+    50 a page, each marked when the person turned off report emails (P125). A waiting change's adds are not
+    members yet. Needs `recipient_lists.read`; addresses show to every Reader (0010 · J11-Q5).
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of members.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/recipient-list-member-page.yaml#/RecipientListMemberPage
+          example:
+            data:
+              - { address: bilal.ahmed@example.com, name: Bilal Ahmed, added_at: "2026-11-03T06:00:00Z", opted_out: false }
+              - { address: ran.optimisation@operator.example, name: RAN optimisation, added_at: "2026-11-03T06:00:00Z", opted_out: false }
+              - { address: zara.example@example.com, name: Zara Example, added_at: "2026-11-03T06:00:00Z", opted_out: false }
+            next_cursor: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The recipient list members path: a page of a list's approved members with their opt-out.

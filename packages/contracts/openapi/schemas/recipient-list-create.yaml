@@ -1,0 +1,79 @@
+RecipientListCreate:
+  type: object
+  description: >-
+    A new list (J11 §6.1). The list is written at once, empty and waiting, with its first change pending
+    (0010 · J11-Q4). A name already used answers 409 on `/name`; `external` answers 422 until
+    `external_sends` (V1; P80); an address outside the company's domains answers 422 on its pointer (rule
+    26; J11-Q8). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [name, audience, members]
+  properties:
+    name:
+      type: string
+      minLength: 2
+      maxLength: 80
+      description: The list's name, 2 to 80 characters, no edge spaces.
+      examples: [Field team]
+    audience:
+      type: string
+      enum: [internal, external]
+      description: '`internal` in the MVP; `external` from V1 (P80).'
+      examples: [internal]
+    members:
+      type: array
+      minItems: 1
+      maxItems: 200
+      description: The addresses to add, each once; at least one.
+      items:
+        $ref: '#/RecipientListMemberInput'
+RecipientListMemberInput:
+  type: object
+  description: An address on a list with the name shown beside it (07b §1 delivery.recipient_list_member).
+  additionalProperties: false
+  required: [address, name]
+  properties:
+    address:
+      type: string
+      format: email
+      maxLength: 254
+      description: The email address, compared without case.
+      examples: [hina.example@example.com]
+    name:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 80
+      description: The name shown beside it; null for "No name given".
+      examples: [Hina Example]
+RecipientListChangeCreate:
+  type: object
+  description: >-
+    A proposed change (J11 §6.1): something must change, and at least one address must remain, else 422 on
+    `/removes`. An address already on the list answers 422 on `/adds/{i}/address`. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [rename, adds, removes]
+  properties:
+    rename:
+      type: [string, "null"]
+      minLength: 2
+      maxLength: 80
+      description: The new name; null to keep it.
+      examples: [null]
+    adds:
+      type: array
+      maxItems: 200
+      description: The addresses to add.
+      items:
+        $ref: '#/RecipientListMemberInput'
+    removes:
+      type: array
+      maxItems: 200
+      uniqueItems: true
+      description: The members' addresses to remove.
+      items:
+        type: string
+        format: email
+        maxLength: 254
+        examples: [bilal.ahmed@example.com]
+# The RecipientListCreate, RecipientListMemberInput and RecipientListChangeCreate schemas: J11's two writes.

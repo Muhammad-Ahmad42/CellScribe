@@ -1,0 +1,19 @@
+MailboxPage:
+  type: object
+  description: >-
+    The workspace's connected mailboxes, cursor-paged as every list is (DID · Conventions); one in the MVP.
+  required:
+    - data
+    - next_cursor
+  properties:
+    data:
+      type: array
+      description: The mailboxes on this page.
+      items:
+        $ref: ./mailbox.yaml#/Mailbox
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [null]
+# The MailboxPage schema: a cursor page of connected mailboxes.

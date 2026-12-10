@@ -1,0 +1,84 @@
+Integration:
+  name: integrationId
+  in: path
+  required: true
+  description: One of the workspace's ticketing or chat connections (J15).
+  schema:
+    type: string
+    format: uuid
+  example: 019a9a10-1a2b-7c3d-8e4f-5a6b7c8d9e01
+ApiKey:
+  name: keyId
+  in: path
+  required: true
+  description: One of the workspace's integration keys (J15; core.api_key, 04b).
+  schema:
+    type: string
+    format: uuid
+  example: 019a9a20-1a2b-7c3d-8e4f-5a6b7c8d9e01
+Device:
+  name: deviceId
+  in: path
+  required: true
+  description: One phone enrolled to the workspace (J16; field.device, 04b).
+  schema:
+    type: string
+    format: uuid
+  example: 019a9a30-1a2b-7c3d-8e4f-5a6b7c8d9e01
+Visit:
+  name: visitId
+  in: path
+  required: true
+  description: One field visit (K13; field.visit, 04b).
+  schema:
+    type: string
+    format: uuid
+  example: 019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e02
+FieldSession:
+  name: sessionId
+  in: path
+  required: true
+  description: One recording run from a phone, K14's `sessionId` (field.session, 04b).
+  schema:
+    type: string
+    format: uuid
+  example: 019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e01
+Invoice:
+  name: invoiceId
+  in: path
+  required: true
+  description: One of the organisation's invoices (J18).
+  schema:
+    type: string
+    format: uuid
+  example: 019a9aa0-1a2b-7c3d-8e4f-5a6b7c8d9e01
+VisitDay:
+  name: day
+  in: query
+  required: false
+  description: The day, YYYY-MM-DD in the workspace's zone, K13's `?day=`; left out for today.
+  schema:
+    type: string
+    format: date
+  example: "2026-11-18"
+VisitPerson:
+  name: person
+  in: query
+  required: false
+  description: >-
+    Whose visits, K13's `?person=`: a user's ID, or `unassigned` for the "Not assigned" card; left out for
+    every engineer. A field engineer's own visits come whatever it holds (07b §4, rule 10).
+  schema:
+    type: string
+    pattern: '^(?:unassigned|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$'
+    maxLength: 36
+  example: 019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01
+VisitStateFilter:
+  name: state
+  in: query
+  required: false
+  description: One state chip, K13's `?state=`; left out for All.
+  schema:
+    $ref: ./schemas/visit.yaml#/VisitState
+  example: assigned
+# The path and query parameters of J15 to J18, K13 and K14: connections, keys, devices, visits, sessions and invoices.

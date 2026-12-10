@@ -1,0 +1,69 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/RecipientList
+get:
+  operationId: getRecipientList
+  summary: Read one recipient list with its waiting change
+  description: >-
+    Inferred (J11 §6): the drawer's list, its uses and its waiting change in full, with who must approve it.
+    Its members are GET …/members. Needs `recipient_lists.read`.
+  x-cellscribe-label: inferred
+  tags: [reports]
+  responses:
+    "200":
+      description: The list.
+      headers:
+        ETag:
+          description: The list's version, `"<version>"`, for If-Match on a proposed change.
+          schema: { type: string }
+          example: '"2"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/recipient-list-detail.yaml#/RecipientListDetail
+          example:
+            id: 019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12
+            name: RAN optimisation
+            audience: internal
+            status: approved
+            member_count: 3
+            used_by:
+              - { kind: schedule, id: 019a7a10-1b2c-7d3e-8f4a-5b6c7d8e9f04, label: North cluster weekly }
+              - { kind: alert_rule, id: 019a7a20-2c3d-7e4f-9a5b-6c7d8e9f0a01, label: North cluster · PSCell change success below 70% }
+            change:
+              id: 019a8d60-3d4e-7f5a-8b6c-7d8e9f0a1b01
+              list_id: 019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12
+              list_name: RAN optimisation
+              state: pending
+              base_version: 2
+              rename: null
+              adds:
+                - { address: hina.example@example.com, name: Hina Example }
+              removes: [bilal.ahmed@example.com]
+              proposed_by: { id: 019a6e8e-74a5-7d9f-9b48-2f6c5e0a7d93, name: Ali Example }
+              requested_at: "2026-11-18T05:12:00Z"
+              closed_at: null
+              content_hash: sha256:9b74c9897bac770ffc029102a200c5de
+              approval:
+                id: 019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c01
+                status: pending
+                decided_by: null
+                decided_at: null
+                reason_label: null
+                approver_count: 1
+              allowed_actions: [approve, reject]
+              withheld_actions: []
+            last_change: null
+            version: 2
+            allowed_actions: []
+            withheld_actions:
+              - action: edit
+                code: change_waiting
+                reason: A change to this list is waiting for approval.
+                required_roles: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The recipient list path: one list with its uses and its waiting change, for J11's drawer.

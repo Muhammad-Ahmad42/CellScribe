@@ -1,0 +1,37 @@
+ReplyRecipients:
+  type: object
+  description: >-
+    Who a reply goes to: the mailbox it is sent from, and its To and Cc lines, a list showing its name
+    (F5 §6; recipient-list IDs only, ARCH · Agent design). Inferred.
+  x-cellscribe-label: inferred
+  required: [from_label, to, cc]
+  properties:
+    from_label:
+      type: string
+      minLength: 1
+      description: The sending mailbox, display text.
+      examples: [North operations mailbox]
+    to:
+      type: array
+      minItems: 1
+      description: The To line.
+      items: { $ref: '#/ReplyRecipient' }
+    cc:
+      type: array
+      description: The Cc line; empty when none.
+      items: { $ref: '#/ReplyRecipient' }
+ReplyRecipient:
+  type: object
+  description: One address or list on a reply.
+  required: [label, external]
+  properties:
+    label:
+      type: string
+      minLength: 1
+      description: The address, or the list's name, display text.
+      examples: [quality.desk@regulator.example]
+    external:
+      type: boolean
+      description: Whether it is outside the company by J10's domain list, which fails to outside (0010 · R26).
+      examples: [true]
+# The ReplyRecipients schema: a reply's sending mailbox and its To and Cc recipients.

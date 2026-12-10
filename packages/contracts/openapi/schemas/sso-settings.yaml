@@ -1,0 +1,111 @@
+SsoSettings:
+  type: object
+  description: >-
+    The organisation's company sign-in, J5 §6: Keycloak federates to the client's directory over OIDC or SAML
+    (ARCH · Integrations; 0007 · B9). The client secret is never returned, only `secret_set`. Inferred.
+  x-cellscribe-label: inferred
+  required: [enabled, protocol, provider_url, client_id, secret_set, redirect_url, domains, mappings,
+    role_options, workspace_options, last_test, version]
+  properties:
+    enabled:
+      type: boolean
+      description: Whether company sign-in is on, "Turn on company sign-in".
+      examples: [true]
+    protocol: { $ref: '#/SsoProtocol' }
+    provider_url:
+      type: [string, "null"]
+      format: uri
+      description: The OIDC issuer address or the SAML metadata address (J5-Q3); null before it is set.
+      examples: [https://login.example.com/realms/ops]
+    client_id:
+      type: [string, "null"]
+      minLength: 1
+      description: The OIDC client ID; null for SAML or before it is set.
+      examples: [cellscribe-sample-telecom]
+    secret_set:
+      type: boolean
+      description: Whether a client secret is saved, "Secret saved" with "Replace"; the secret itself never leaves the API.
+      examples: [true]
+    redirect_url:
+      type: string
+      format: uri
+      description: The address the directory must allow, read only with a copy button.
+      examples: [https://auth.cellscribe.example/realms/cellscribe/broker/sample-telecom/endpoint]
+    domains:
+      type: array
+      description: The email domains that show the company sign-in on A1 (J5-Q1 (a)); empty before it is set.
+      items:
+        type: string
+        minLength: 3
+        examples: [sampletelecom.example]
+    mappings:
+      type: array
+      description: One row per directory group, at most one each (J5 §6.2).
+      items: { $ref: '#/SsoMapping' }
+    role_options:
+      type: array
+      description: The roles a mapping may give, the Role select's options; never the organisation admin (J5-Q2).
+      items: { $ref: ./role-option.yaml#/RoleOption }
+    workspace_options:
+      type: array
+      description: The organisation's workspaces a mapping may name (J5-Q2 (a)).
+      items: { $ref: ./workspace-ref.yaml#/WorkspaceRef }
+    last_test:
+      description: The last test of the saved settings; null is "Not tested yet".
+      oneOf:
+        - $ref: '#/SsoTest'
+        - type: "null"
+    version:
+      type: integer
+      minimum: 1
+      description: The settings' version, for If-Match on PUT.
+      examples: [4]
+SsoProtocol:
+  type: string
+  description: How Keycloak talks to the directory, "OIDC" or "SAML" (ARCH · Integrations).
+  enum: [oidc, saml]
+  examples: [oidc]
+SsoMapping:
+  type: object
+  description: A directory group and the role its members get in one workspace (J5-Q2 (a), proposed).
+  required: [group, role, workspace]
+  properties:
+    group:
+      type: string
+      minLength: 1
+      maxLength: 256
+      description: The group as the directory spells it, kept verbatim.
+      examples: [CellScribe-Engineers]
+    role: { $ref: ./role-option.yaml#/RoleOption }
+    workspace: { $ref: ./workspace-ref.yaml#/WorkspaceRef }
+SsoTest:
+  type: object
+  description: >-
+    One test of the settings (J5 §7): the provider answered or not. `group_count` is set when the test
+    returned the person's groups (J5-Q3 (b)). Inferred.
+  required: [result, tested_at, reason, group_count]
+  properties:
+    result:
+      type: string
+      enum: [passed, failed]
+      description: "Whether it passed: \"Last test passed\" or the critical banner."
+      examples: [passed]
+    tested_at:
+      type: string
+      format: date-time
+      description: When it ran, RFC 3339 in UTC; shown in the last workspace's zone.
+      examples: ["2026-11-20T03:02:00Z"]
+    reason:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 200
+      description: >-
+        On a failure, a short plain text the API maps from the identity provider's answer, never the raw
+        upstream body (batch 3.8 security review S4); null when it passed.
+      examples: [The directory refused the client ID.]
+    group_count:
+      type: [integer, "null"]
+      minimum: 0
+      description: Groups the directory returned, in groups, "returned {n} groups"; null when none were asked for.
+      examples: [6]
+# The SsoSettings schema: J5's company sign-in, its group mappings, role options and last test; never the secret.

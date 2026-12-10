@@ -1,0 +1,28 @@
+FieldErrorCode:
+  type: string
+  description: >-
+    Why one input of a 422 was refused, for the web to pick its words by (0010 · R4; O12 §6, inferred). More
+    codes join with their features; a client that does not know one shows the error's `detail`.
+  enum:
+    - already_member
+    - invitation_waiting
+    - role_not_offered
+    - unknown_cells
+    - no_load_for_day
+    - range_too_long
+    - no_analysed_day
+    - list_not_usable
+    - schedule_cells_not_allowed
+  x-enum-descriptions:
+    - The person already works in that workspace (O12 §6; 0010 · O12-Q3).
+    - An invitation to that workspace already waits for the address (O12 §6; 0010 · O12-Q3).
+    - The role is not one of the workspace's options (O12 §6).
+    - Inferred (E2 §6) cell names the workspace does not have; the detail names them.
+    - Inferred (E2 §6; E4 §7) a day of the range has no current load.
+    - Inferred (0010 · E2-Q1; P103) the range is too long, over 31 days for a run or 92 for a report; its copy is open (E2-Q7).
+    - Inferred (O10 §6) no day of the report's period has been analysed yet.
+    - Inferred (O10 §6) the recipient list is not internal and approved, so it may not receive reports.
+    - Inferred (O10 §6; 07b §1) a schedule covers all cells or chosen groups, not named cells.
+  examples:
+    - invitation_waiting
+# The FieldErrorCode enum: the codes a refused input can carry.

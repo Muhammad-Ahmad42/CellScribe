@@ -1,0 +1,115 @@
+CellNeighbours:
+  type: object
+  description: >-
+    A cell's neighbour list on a day, with handover to each and the neighbour analysis's findings (D5 §6;
+    PLAN · `neighbour_check`). J9's editor lists the same neighbours. Not paged: a list is short. Inferred.
+  x-cellscribe-label: inferred
+  required: [cell_id, day, data, findings]
+  properties:
+    cell_id:
+      type: integer
+      minimum: 1
+      description: The cell's compact key.
+      examples: [4182]
+    day:
+      type: [string, "null"]
+      format: date
+      description: The day, YYYY-MM-DD; the latest analysed day by default; null before the first.
+      examples: ["2026-11-17"]
+    data:
+      type: array
+      maxItems: 256
+      description: The neighbours, worst state first; empty for "No neighbour list for {cell}".
+      items: { $ref: '#/CellNeighbour' }
+    findings:
+      type: array
+      description: The day's findings; empty for "No findings on {day}".
+      items: { $ref: '#/NeighbourFinding' }
+CellNeighbour:
+  type: object
+  description: One neighbour (net.neighbour) with its state and the handover to it.
+  required: [cell, site, state, handover]
+  properties:
+    cell:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          description: The neighbour's compact key, a D5 link.
+          examples: [4181]
+        name:
+          type: string
+          minLength: 1
+          description: The neighbour's name.
+          examples: [NR_0412_1]
+    site:
+      type: [string, "null"]
+      minLength: 1
+      description: The neighbour's site code; null when it has none.
+      examples: ["0412"]
+    state: { $ref: ./cell-state.yaml#/CellState }
+    handover:
+      description: Handover from this cell to it that day; null with no counters.
+      oneOf:
+        - type: object
+          required: [value, normal, attempts]
+          properties:
+            value:
+              type: [number, "null"]
+              description: Handover success, in per cent; null when missing.
+              examples: [96.4]
+            normal:
+              type: [number, "null"]
+              description: Its normal, in per cent.
+              examples: [98.9]
+            attempts:
+              type: [integer, "null"]
+              minimum: 0
+              description: Handover attempts, in attempts.
+              examples: [5210]
+        - type: "null"
+NeighbourFinding:
+  type: object
+  description: One finding, "Failing handover pair · NR_0413_3 · 71.2% vs 97.8%".
+  required: [kind, cell, value, normal, unit, day]
+  properties:
+    kind:
+      type: string
+      enum: [neighbour_outage, failing_handover_pair, overshooting]
+      description: The finding's kind.
+      examples: [failing_handover_pair]
+    cell:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          description: The cell the finding names.
+          examples: [4187]
+        name:
+          type: string
+          minLength: 1
+          description: Its name.
+          examples: [NR_0413_3]
+    value:
+      type: [number, "null"]
+      description: The figure behind it, in `unit`; null when the finding has none, as an outage.
+      examples: [71.2]
+    normal:
+      type: [number, "null"]
+      description: Its normal, in `unit`.
+      examples: [97.8]
+    unit:
+      type: [string, "null"]
+      minLength: 1
+      description: The figures' unit; null with no figure.
+      examples: ["%"]
+    day:
+      type: string
+      format: date
+      description: The day, YYYY-MM-DD.
+      examples: ["2026-11-17"]
+# The CellNeighbours, CellNeighbour and NeighbourFinding schemas: a cell's neighbours, handover and findings.

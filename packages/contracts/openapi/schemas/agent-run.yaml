@@ -1,0 +1,111 @@
+AgentRun:
+  type: object
+  description: >-
+    One attempt of an email's agent run as F3 reads it, composed by the agent module: state, type, fields,
+    tools, draft, release, delivery, timeline, the analysis it waited on, budgets and versions (DID ·
+    Endpoints: each run's steps and tool calls; 0010 · F3-Q3 (a)). The composed fields are inferred.
+  required: [id, email_id, attempt, state, waiting_on, status, state_detail, autonomy, classification,
+    fields, tool_calls, draft, release, delivery, steps, analysis_run, budgets, versions, started_at,
+    finished_at, partial, allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: This attempt's ID; each run again makes a new attempt (0010 · F3-Q2).
+      examples: [019a8d21-2b3c-7d4e-9f5a-6b7c8d9e0f01]
+    email_id:
+      type: string
+      format: uuid
+      description: The inbound message it works on.
+      examples: [019a8d20-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    attempt:
+      type: integer
+      minimum: 1
+      description: Which attempt this is, unique with the message (07b §2; F3-Q2), for "Attempt 2".
+      examples: [1]
+    state: { $ref: ./agent-run-state.yaml#/AgentRunState }
+    waiting_on:
+      description: What a waiting run waits on, beside the state (0009 · C10; 0010 · F8-Q6); null otherwise.
+      oneOf:
+        - $ref: ./agent-run-waiting-on.yaml#/AgentRunWaitingOn
+        - type: "null"
+    status: { $ref: ./email-state.yaml#/EmailState }
+    state_detail: { $ref: ./email-state-detail.yaml#/EmailStateDetail }
+    autonomy: { $ref: ./agent-autonomy.yaml#/AgentAutonomy }
+    classification: { $ref: ./agent-run-classification.yaml#/AgentRunClassification }
+    fields:
+      description: The extracted fields; null when none were extracted, as when it asked the sender first.
+      oneOf:
+        - $ref: ./agent-run-classification.yaml#/AgentRunFields
+        - type: "null"
+    tool_calls:
+      type: array
+      description: The tools called, in order.
+      items: { $ref: ./agent-tool-call.yaml#/AgentToolCall }
+    draft:
+      description: The draft reply; null when the run writes none.
+      oneOf:
+        - $ref: ./agent-run-draft.yaml#/AgentRunDraft
+        - type: "null"
+    release:
+      description: The release rule and approval; null until the run reaches releasing.
+      oneOf:
+        - $ref: ./agent-run-release.yaml#/AgentRunRelease
+        - type: "null"
+    delivery: { $ref: ./agent-run-delivery.yaml#/AgentRunDelivery }
+    steps:
+      type: array
+      description: The timeline, oldest first.
+      items: { $ref: ./agent-run-step.yaml#/AgentRunStep }
+    analysis_run:
+      description: The analysis run it read or waited on (a nullable ID on the run, 0010 · F3-Q3); null when none.
+      oneOf:
+        - type: object
+          required: [id, kind, day, state]
+          properties:
+            id:
+              type: string
+              format: uuid
+              description: The analysis run's ID, which E5 or E6 opens.
+              examples: [019a8c3a-4e65-7f76-b087-c19daebfc005]
+            kind: { $ref: ./run-kind.yaml#/RunKind }
+            day:
+              type: string
+              format: date
+              description: The day analysed, YYYY-MM-DD in the workspace's zone.
+              examples: ["2026-11-17"]
+            state: { $ref: ./run-state.yaml#/RunState }
+        - type: "null"
+    budgets: { $ref: ./agent-run-budgets.yaml#/AgentRunBudgets }
+    versions: { $ref: ./agent-run-budgets.yaml#/AgentRunVersions }
+    started_at:
+      type: string
+      format: date-time
+      description: When the attempt started, RFC 3339 in UTC.
+      examples: ["2026-11-18T03:12:20Z"]
+    finished_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it ended, RFC 3339 in UTC; null while it runs or waits.
+      examples: ["2026-11-18T03:41:00Z"]
+    partial:
+      description: Set when the day it drew on loaded fewer files than expected (06 §6.4); null otherwise.
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: >-
+        `rerun` when the caller may run it again: only when it failed, needs attention or ended with nothing
+        sent (0010 · F3-Q2), over `agent_runs.rerun`.
+      items:
+        type: string
+        enum: [rerun]
+      examples:
+        - [rerun]
+    withheld_actions:
+      type: array
+      description: '`rerun` when the run allows it but the caller lacks `agent_runs.rerun`, with its roles.'
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The AgentRun schema: one attempt of an email's agent run as the email run page shows it.

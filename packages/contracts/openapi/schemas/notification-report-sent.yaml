@@ -1,0 +1,33 @@
+NotificationReportSent:
+  description: >-
+    A report was sent: "Daily report sent" and the like (O3 §6.1; G2). Inferred.
+  allOf:
+    - $ref: ./notification-common.yaml#/NotificationCommon
+    - type: object
+      required:
+        - kind
+        - params
+      properties:
+        kind:
+          type: string
+          const: report_sent
+          examples:
+            - report_sent
+        params:
+          type: object
+          description: The parts of the item's line.
+          additionalProperties: false
+          required:
+            - report_kind
+            - recipient_list_name
+          properties:
+            report_kind:
+              $ref: ./report-kind.yaml#/ReportKind
+              description: How the report was scheduled.
+            recipient_list_name:
+              type: string
+              minLength: 1
+              description: The recipient list it went to.
+              examples:
+                - Optimisation team
+# The NotificationReportSent schema: a report_sent notification with its line's parts.

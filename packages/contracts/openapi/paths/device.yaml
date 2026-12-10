@@ -1,0 +1,22 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-admin-field.yaml#/Device
+delete:
+  operationId: revokeDevice
+  summary: Revoke a phone (V1)
+  description: >-
+    Inferred (J16 §6, §7), after O13's long form with the owner's name typed: the token is revoked in the
+    same transaction, so the phone's next call answers 401 `device-revoked` and the app wipes its data
+    (0010 · R20, FA-8; pull only, no push). A device already revoked answers 404. Needs `devices.manage`.
+    Writes the audit event `device.revoked` (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [field]
+  responses:
+    "204":
+      description: The phone is revoked.
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The device path: revoke one enrolled phone, which wipes it at its next contact (V1).

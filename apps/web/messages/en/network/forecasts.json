@@ -1,0 +1,113 @@
+{
+  "title": "Capacity forecast",
+  "crumbs": "Breadcrumb",
+  "networkHealth": "Network health",
+  "meta": "Forecast from the daily load of {day}. Times in {zone}.",
+  "metaNone": "No forecast yet. Times in {zone}.",
+  "heading": "Cells by weeks until congestion",
+  "hint": "Projected from each cell's own trend",
+  "groupLabel": "Group",
+  "allGroups": "All groups",
+  "groupsError": "Couldn't load the groups.",
+  "retry": "Retry",
+  "caption": "Cells by weeks until congestion, {group}",
+  "columns": {
+    "cell": "Cell",
+    "weeks": "Weeks to congestion",
+    "trend": "Trend",
+    "nowVsLimit": "Now vs limit",
+    "nextHour": "Next hour"
+  },
+  "cellSub": "site {site} · {band}",
+  "pick": "Show the trend for {cell}",
+  "weeks": { "one": "{count} week", "other": "{count} weeks" },
+  "underWeek": "Under 1 week",
+  "atLimit": "At its limit",
+  "around": "around {date}",
+  "vs": "vs",
+  "dash": "—",
+  "reasons": {
+    "not_near_limit": "Not heading for its limit",
+    "no_recent_data": "No data since {day}",
+    "not_enough_history": "Too little history to project a trend",
+    "hourly": "Needs hourly data"
+  },
+  "notEnoughPill": "Not enough data",
+  "risk": { "normal": "Normal", "busy": "Busy", "congested": "Congested" },
+  "riskNow": "now {state}",
+  "nextHourFrom": "Next hour from {time} {zone}",
+  "spark": {
+    "falling": "Falling {change} a week, {weeks} to its limit.",
+    "rising": "Rising {change} a week, {weeks} to its limit.",
+    "none": "{change} a week, no projection."
+  },
+  "foot": {
+    "showing": "Showing {shown} of {total} cells",
+    "more": "Show more",
+    "moreFailed": "Couldn't load more cells.",
+    "retry": "Retry"
+  },
+  "announce": {
+    "group": {
+      "one": "{count} cell in {group}",
+      "other": "{count} cells in {group}"
+    },
+    "cell": "Showing {cell}",
+    "more": {
+      "one": "{count} more cell loaded",
+      "other": "{count} more cells loaded"
+    }
+  },
+  "card": {
+    "head": "site {site} · {band} · {groups}",
+    "headline": "until {kpi} reaches its limit of {limit}, around {date}.",
+    "headlineAt": "{kpi} has reached its limit of {limit}.",
+    "view": "Trend view",
+    "chart": "Chart",
+    "table": "Table",
+    "projection": "Projection",
+    "limit": "Limit",
+    "now": "Now",
+    "change": "Change a week",
+    "nextHour": "Next hour",
+    "weekOf": "Week of",
+    "projected": "Projected",
+    "open": "Open cell page",
+    "sentence": "{kpi} on {cell} over {count} weeks, {change} a week, projected to reach {limit} around {date}.",
+    "sentenceNone": "{kpi} on {cell} over {count} weeks, {change} a week.",
+    "tableCaption": "{kpi} on {cell} by week",
+    "chartError": "Couldn't load the chart",
+    "changeValue": "{change} a week"
+  },
+  "notEnough": {
+    "title": "Not enough data",
+    "cell": "{cell} has too little history to project a trend. It appears once more days have loaded.",
+    "all": "The forecast needs more weeks of daily data than this workspace holds. It appears once enough has loaded.",
+    "action": "Open data health"
+  },
+  "daily": {
+    "lead": "Next-hour risk",
+    "body": "appears once hourly data flows. This workspace sends daily data."
+  },
+  "stale": {
+    "lead": "Stale data.",
+    "body": "This forecast is from {day}; the last file arrived {lastDay} · {time} {zone}."
+  },
+  "partial": {
+    "lead": {
+      "one": "{count} cell has no recent data.",
+      "other": "{count} cells have no recent data."
+    },
+    "body": "They show a dash; the other forecasts are current."
+  },
+  "empty": {
+    "title": "No forecast yet",
+    "line": "CellScribe forecasts after each daily analysis. None has run in this workspace yet.",
+    "action": "Open analyses",
+    "groupTitle": "No forecast for {group}",
+    "groupLine": "None of its cells has a forecast yet.",
+    "groupAction": "Show all groups"
+  },
+  "error": "Couldn't load the forecast",
+  "needsRoles": "Needs the {roles} role."
+}

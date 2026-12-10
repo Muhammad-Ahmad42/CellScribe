@@ -1,0 +1,15 @@
+{
+  "--doc-type-card-padding": "20px",
+  "--doc-type-family-min-height": "212px",
+  "--doc-type-display-size": "56px",
+  "--doc-type-display-line": "64px",
+  "--doc-type-mono-sample-size": "24px",
+  "--doc-type-arabic-sample-size": "32px",
+  "--doc-type-col-style": "170px",
+  "--doc-type-col-size": "110px",
+  "--doc-type-col-weight": "80px",
+  "--doc-type-col-use": "290px",
+  "--doc-type-col-example": "260px",
+  "--doc-type-row-block": "10px",
+  "--doc-type-row-inline": "20px"
+}

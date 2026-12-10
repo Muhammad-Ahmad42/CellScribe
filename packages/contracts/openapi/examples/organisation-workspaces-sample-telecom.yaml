@@ -1,0 +1,36 @@
+OrganisationWorkspacesSampleTelecom:
+  summary: North region, a member's, and South region, not a member's (workspacesFixtures.sampleTelecom)
+  value:
+    data:
+      - id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+        name: North region
+        operator_name: Sample Telecom
+        region: North
+        time_zone: Asia/Riyadh
+        people_count: 3
+        admin_count: 1
+        is_member: true
+        load:
+          state: analysed
+          day: "2026-11-17"
+          finished_at: "2026-11-18T03:38:00Z"
+          files_loaded: 4
+          files_expected: 4
+          last_day: "2026-11-17"
+        load_unavailable: null
+        allowed_actions: []
+        withheld_actions: []
+      - id: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35
+        name: South region
+        operator_name: Sample Telecom
+        region: South
+        time_zone: Asia/Riyadh
+        people_count: 2
+        admin_count: 1
+        is_member: false
+        load: null
+        load_unavailable: not_member
+        allowed_actions: [assign_me_admin]
+        withheld_actions: []
+    next_cursor: null
+# The organisation workspaces example: Sample Telecom's two workspaces as I1 lists them.

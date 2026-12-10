@@ -1,0 +1,122 @@
+OutgoingMessage:
+  type: object
+  description: >-
+    An approval's message exactly as it will be sent, rendered by the code the send job uses, footer
+    included; the send job renders it again and refuses a changed hash (0010 · O6-Q1). Inferred: no source
+    returns a message as it will be sent.
+  x-cellscribe-label: inferred
+  required: [approval_id, subject_type, to, cc, subject, body, attachments, number_check, content_hash]
+  properties:
+    approval_id:
+      type: string
+      format: uuid
+      description: The approval it belongs to, whose decision O6 posts.
+      examples: [019a8d13-5b6c-7d7e-8f80-a1b2c3d4e5f5]
+    subject_type:
+      type: string
+      enum: [external_reply, compliance_pack]
+      description: What is sent; `compliance_pack` under G3-Q4. Both V1 (`external_sends`).
+      examples: [external_reply]
+    to:
+      type: array
+      minItems: 1
+      description: The To line.
+      items: { $ref: '#/OutgoingRecipient' }
+    cc:
+      type: array
+      description: The Cc line; empty when none.
+      items: { $ref: '#/OutgoingRecipient' }
+    subject:
+      type: string
+      minLength: 1
+      description: The subject line.
+      examples: ["Re: North region: service availability for week 46"]
+    body:
+      type: object
+      description: >-
+        The body as M6 sends it. Untrusted for display: `html` is sanitised by the send path, and the web
+        sanitises it again and shows it only through `safe-email-body`, remote images never loaded and links
+        as text (0010 · F5-Q5; 06 §16).
+      required: [html, text]
+      properties:
+        html:
+          type: string
+          minLength: 1
+          description: The HTML part, untrusted.
+          examples: ["<p>Dear Service Quality Desk,</p>"]
+        text:
+          type: string
+          minLength: 1
+          description: The plain text part.
+          examples: ["Dear Service Quality Desk,"]
+    attachments:
+      type: array
+      description: The files attached; empty when none.
+      items:
+        type: object
+        required: [name, size_bytes, media_type]
+        properties:
+          name:
+            type: string
+            minLength: 1
+            description: The file's name.
+            examples: [North_week46_availability.xlsx]
+          size_bytes:
+            type: integer
+            minimum: 0
+            description: The file's size, in bytes.
+            examples: [188416]
+          media_type:
+            type: string
+            minLength: 1
+            description: The file's media type.
+            examples: [application/vnd.openxmlformats-officedocument.spreadsheetml.sheet]
+    number_check:
+      type: object
+      required: [matched, total]
+      properties:
+        matched:
+          type: integer
+          minimum: 0
+          description: Figures that match the data, in figures.
+          examples: [6]
+        total:
+          type: integer
+          minimum: 0
+          description: Figures checked, in figures.
+          examples: [6]
+    content_hash:
+      type: string
+      minLength: 1
+      description: The hash of what is shown, sent back with the decision (07 §11 step 4).
+      examples: [sha256:9b74c9897bac770ffc029102a200c5de]
+OutgoingRecipient:
+  type: object
+  description: One recipient, a list or an address (ARCH · Agent design), with whether it is outside the company.
+  required: [label, address, list_id, member_count, external]
+  properties:
+    label:
+      type: string
+      minLength: 1
+      description: The list's name or the address, display text.
+      examples: [quality.desk@regulator.example]
+    address:
+      type: [string, "null"]
+      format: email
+      description: The address, for one person; null for a list.
+      examples: [quality.desk@regulator.example]
+    list_id:
+      type: [string, "null"]
+      format: uuid
+      description: The recipient list's ID; null for an address.
+      examples: [null]
+    member_count:
+      type: [integer, "null"]
+      minimum: 0
+      description: How many people the list holds, in people; null for an address, or when not known.
+      examples: [null]
+    external:
+      type: boolean
+      description: Whether it is outside the company by J10's domain list, which fails to outside (0010 · R26).
+      examples: [true]
+# The OutgoingMessage and OutgoingRecipient schemas: an approval's message as it will be sent, for O6.

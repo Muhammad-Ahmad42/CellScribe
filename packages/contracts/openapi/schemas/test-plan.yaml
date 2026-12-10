@@ -1,0 +1,85 @@
+TestPlan:
+  type: object
+  description: A saved test script (PLAN · What it does), "Standard test" runs download, upload, latency and the web page load.
+  required: [id, name]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The plan's ID.
+      examples: [019a9a50-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    name:
+      type: string
+      minLength: 1
+      description: The plan's name.
+      examples: [Standard test]
+TestPlanList:
+  type: object
+  description: The workspace's test plans, "Standard test" first; not paged. Inferred (K13 §6).
+  x-cellscribe-label: inferred
+  required: [data]
+  properties:
+    data:
+      type: array
+      description: The plans, the form's Test plan select.
+      items: { $ref: '#/TestPlan' }
+TestPointList:
+  type: object
+  description: >-
+    The test points proposed around a change's chosen cells (0010 · K13-Q7, field.test_point): one per
+    sector at 200 m from the site and one at the site, at most 12; a result matches a point within 50 m.
+    Cells with no coordinates or azimuth give `not_enough`. Inferred.
+  x-cellscribe-label: inferred
+  required: [change_id, data, not_enough]
+  properties:
+    change_id:
+      type: string
+      format: uuid
+      description: The change the points are for.
+      examples: [019a8e10-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    data:
+      type: array
+      maxItems: 12
+      description: The points, in their order.
+      items: { $ref: '#/TestPoint' }
+    not_enough:
+      description: The cells that could not be placed, for Not enough data; null when every cell was.
+      oneOf:
+        - type: object
+          required: [cells_without_place]
+          properties:
+            cells_without_place:
+              type: integer
+              minimum: 1
+              description: Cells with no coordinates or azimuth on record, in cells.
+              examples: [2]
+        - type: "null"
+TestPoint:
+  type: object
+  description: One proposed point, "Point 1", near a cell, with its place.
+  required: [id, name, lat, lon, near_cell]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The point's ID, sent in `test_point_ids`.
+      examples: [019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    name:
+      type: string
+      minLength: 1
+      description: The point's label.
+      examples: [Point 1]
+    lat:
+      type: number
+      minimum: -90
+      maximum: 90
+      description: Latitude, in degrees, four places shown.
+      examples: [24.7012]
+    lon:
+      type: number
+      minimum: -180
+      maximum: 180
+      description: Longitude, in degrees, four places shown.
+      examples: [46.662]
+    near_cell: { $ref: ./cell-ref.yaml#/CellRef }
+# The TestPlan and TestPointList schemas: K13's test plans and the points proposed around a change.

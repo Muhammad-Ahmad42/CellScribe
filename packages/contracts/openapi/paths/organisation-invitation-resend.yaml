@@ -1,0 +1,53 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+  - name: invitationId
+    in: path
+    required: true
+    description: One of the organisation's invitations; another organisation's answers 404.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c61-2b3c-7d4e-8f50-61728394a5b6
+post:
+  operationId: resendInvitation
+  summary: Send an invitation again
+  description: >-
+    Inferred (J3 §6.3; J3-Q7, recommended): the same row gets a new token, whose hash replaces the old one
+    so the earlier link stops working, a new `created_at` and an `expires_at` 7 days on (P45); M1 goes again
+    by a `send` job in the same transaction. Waiting or expired only; joined or withdrawn answers 409. Needs
+    `users.manage` (org) and `resend` in the row's `allowed_actions`; resends count against the rate limits,
+    set with the pilot (07 §5). The key is made once per click and reused on retries, so nobody is emailed
+    twice. Writes the audit event `invitation.resent` on the workspace's chain with a reference from the
+    organisation's (0009 · C7; 07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [invitations]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "200":
+      description: The invitation with its new dates.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organisation-invitation.yaml#/OrganisationInvitation
+          example:
+            id: 019a8c61-2b3c-7d4e-8f50-61728394a5b6
+            workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+            workspace_name: North region
+            email: sara.nasser@example.com
+            role: Engineer
+            state: waiting
+            created_at: "2026-11-18T05:55:00Z"
+            expires_at: "2026-11-25T05:55:00Z"
+            accepted_at: null
+            revoked_at: null
+            invited_by: { id: 019a6e8c-2f47-7b81-9d36-6a1e4c8b5f72, name: Layla Haddad }
+            allowed_actions: [resend, withdraw]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-access.yaml#/InvitationNotOpen }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The invitation resend path: a new link and expiry on the same row, M1 again (inferred).

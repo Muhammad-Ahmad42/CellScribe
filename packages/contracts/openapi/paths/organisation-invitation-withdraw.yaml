@@ -1,0 +1,51 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+  - name: invitationId
+    in: path
+    required: true
+    description: One of the organisation's invitations; another organisation's answers 404.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c61-2b3d-7e5f-9061-728394a5b6c7
+post:
+  operationId: withdrawInvitation
+  summary: Withdraw a waiting invitation
+  description: >-
+    Inferred (J3 §6.3; P74): sets `revoked_at`, so the link stops working (A2 reads it as not valid). Waiting
+    only; joined or withdrawn answers 409. Needs `users.manage` (org) and `withdraw` in the row's
+    `allowed_actions`. The key is made once per click and reused on retries. Writes the audit event
+    `invitation.withdrawn` on the workspace's chain with a reference from the organisation's (0009 · C7;
+    07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [invitations]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "200":
+      description: The invitation, now withdrawn.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organisation-invitation.yaml#/OrganisationInvitation
+          example:
+            id: 019a8c61-2b3d-7e5f-9061-728394a5b6c7
+            workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+            workspace_name: North region
+            email: omer.farooq@example.com
+            role: Reviewer
+            state: withdrawn
+            created_at: "2026-11-18T05:40:00Z"
+            expires_at: "2026-11-25T05:40:00Z"
+            accepted_at: null
+            revoked_at: "2026-11-18T07:05:00Z"
+            invited_by: { id: 019a6e8c-2f47-7b81-9d36-6a1e4c8b5f72, name: Layla Haddad }
+            allowed_actions: []
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-access.yaml#/InvitationNotOpen }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The invitation withdraw path: end a waiting invitation so its link stops working (inferred).

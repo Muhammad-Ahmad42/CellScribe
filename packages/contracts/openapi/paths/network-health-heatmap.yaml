@@ -1,0 +1,63 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getNetworkHeatmap
+  summary: List groups, or one group's cells, by day against their own normal (V1)
+  description: >-
+    Inferred (D6 §6; D6-Q6): 04 §4's group series and `/kpi-queries` give KPI series, not these levels.
+    Without `group`, groups by day; with it, that group's cells. Home's card keeps GET /network-health.
+    Behind `web_workspace`; with it off, 404. Needs `cells.read`; a field engineer sees assigned cells only.
+  x-cellscribe-label: inferred
+  tags: [network]
+  parameters:
+    - name: to
+      in: query
+      required: false
+      description: The last day, YYYY-MM-DD in the workspace's zone; left out for the latest analysed day.
+      schema: { type: string, format: date }
+      example: "2026-11-17"
+    - name: days
+      in: query
+      required: false
+      description: How many days up to `to`, O15's period (O15-Q2, proposed).
+      schema: { type: integer, enum: [7, 14, 28], default: 14 }
+      example: 14
+    - $ref: ../parameters-network.yaml#/FilterGroup
+    - $ref: ../parameters-network.yaml#/FilterBands
+    - $ref: ../parameters-network.yaml#/FilterSeverities
+    - $ref: ../parameters-network.yaml#/FilterKpi
+    - $ref: ../parameters-network.yaml#/FilterCauses
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of rows.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/heatmap-page.yaml#/HeatmapPage
+          example:
+            data:
+              - kind: group
+                id: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60
+                name: North
+                cell_count: 140
+                squares:
+                  - { day: "2026-11-16", level: 2, critical: false, gap: null, normal_days: null, below: 9, total: 140, worst: null }
+                  - { day: "2026-11-17", level: 3, critical: true, gap: null, normal_days: null, below: 12, total: 140, worst: null }
+            next_cursor: null
+            total: 6
+            from: "2026-11-16"
+            to: "2026-11-17"
+            days: ["2026-11-16", "2026-11-17"]
+            group: null
+            ignored_filters: []
+            partial: null
+            stale: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The network heatmap path: D6's groups or one group's cells by day against their own normal (V1, inferred).

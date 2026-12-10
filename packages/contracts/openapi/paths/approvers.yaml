@@ -1,0 +1,102 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getApprovers
+  summary: Get the named approvers and the complaint rota
+  description: >-
+    Inferred (J10 §6; 0010 · J10-Q4): owned by the workflow module, with its own version. Needs
+    `agent_settings.read`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  responses:
+    "200":
+      description: The approvers.
+      headers:
+        ETag:
+          description: The approvers' version, `"<version>"`, for If-Match on PUT.
+          schema: { type: string }
+          example: '"3"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/approvers.yaml#/Approvers
+          examples:
+            northRegion:
+              summary: Two of the groups, and the rota (approversFixtures.northRegion)
+              value:
+                groups:
+                  - subject_type: note
+                    label: Notes on critical and major issues
+                    default_label: "With nobody named, reviewers and managers approve."
+                    people: [{ id: 019a6e8c-52e3-7b7d-9f26-0d4a3c8e5b71, name: Omer Farooq }]
+                    editable: true
+                  - subject_type: recipient_list_change
+                    label: Recipient list changes
+                    default_label: "Another workspace admin, never the one who proposed it"
+                    people: []
+                    editable: false
+                complaint_assignees:
+                  - { id: 019a6e8d-63f4-7c8e-8a37-1e5b4d9f6c82, name: Sam Example }
+                version: 3
+                allowed_actions: [edit]
+                withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+put:
+  operationId: replaceApprovers
+  summary: Replace the named approvers and the complaint rota
+  description: >-
+    Inferred (J10 §6.1): the whole form, in order. Needs `approvers.manage`. A person who may not decide a type
+    answers 422 on `/rows/{i}/user_ids/{j}`. Writes the audit event `approvers.changed` with the old and new
+    names (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/approvers-update.yaml#/ApproversUpdate
+        example:
+          rows:
+            - { subject_type: note, user_ids: [019a6e8c-52e3-7b7d-9f26-0d4a3c8e5b71] }
+          complaint_assignees: [019a6e8d-63f4-7c8e-8a37-1e5b4d9f6c82]
+  responses:
+    "200":
+      description: The approvers after the change.
+      headers:
+        ETag:
+          description: The approvers' new version, `"<version>"`.
+          schema: { type: string }
+          example: '"4"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/approvers.yaml#/Approvers
+          example:
+            groups:
+              - subject_type: note
+                label: Notes on critical and major issues
+                default_label: "With nobody named, reviewers and managers approve."
+                people: [{ id: 019a6e8c-52e3-7b7d-9f26-0d4a3c8e5b71, name: Omer Farooq }]
+                editable: true
+            complaint_assignees:
+              - { id: 019a6e8d-63f4-7c8e-8a37-1e5b4d9f6c82, name: Sam Example }
+            version: 4
+            allowed_actions: [edit]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The approvers path: read the named approvers and complaint rota, and replace them with If-Match.

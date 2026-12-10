@@ -1,0 +1,35 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+post:
+  operationId: markAllNotificationsRead
+  summary: Mark the caller's notifications read
+  description: >-
+    Inferred (O3 §7): marks read every unread notification of the caller in this workspace created at
+    or before `up_to`, so one that arrived after the person looked stays unread. Answers how many it
+    marked, in notifications.
+  x-cellscribe-label: inferred
+  tags: [notifications]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/notifications-read-all.yaml#/NotificationsReadAll
+        example: { up_to: "2026-11-18T03:41:00Z" }
+  responses:
+    "200":
+      description: How many notifications were marked read.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/count.yaml#/Count
+          example: { count: 2 }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The mark-all-read path: every notification up to a time, read (inferred).

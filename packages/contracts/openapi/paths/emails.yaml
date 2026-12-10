@@ -1,0 +1,53 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listEmails
+  summary: List incoming emails, newest first
+  description: >-
+    Inferred (F2 §6; 0010 · F2-Q2 (a)): the source lists threads by type and state (DID · Endpoints); this
+    lists a row per email with its thread's ID, newest first by `received_at`, cursor-paged at 50. The API
+    computes each state from the message and its run. Needs `threads.read`.
+  x-cellscribe-label: inferred
+  tags: [emails]
+  parameters:
+    - name: type
+      in: query
+      required: false
+      description: One email type; left out for all.
+      schema:
+        $ref: ../schemas/email-type.yaml#/EmailType
+      example: analysis_request
+    - name: state
+      in: query
+      required: false
+      description: One state; left out for all.
+      schema:
+        $ref: ../schemas/email-state.yaml#/EmailState
+      example: waiting
+    - name: day
+      in: query
+      required: false
+      description: The day received, YYYY-MM-DD in the workspace's zone; left out for any day.
+      schema:
+        type: string
+        format: date
+      example: "2026-11-18"
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of emails.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/email-page.yaml#/EmailPage
+          examples:
+            list:
+              $ref: ../examples/emails-18nov.yaml#/EmailsPage
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The emails path: incoming emails filtered by type, state and day, a row per email (inferred).

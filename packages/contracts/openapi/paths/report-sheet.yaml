@@ -1,0 +1,89 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: reportId
+    in: path
+    required: true
+    description: The report's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c5a-1b32-7c43-8d54-9e65af7b8c90
+  - name: sheetId
+    in: path
+    required: true
+    description: The sheet's ID, one of the report's `sheets[].id`.
+    schema:
+      type: string
+      pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+      maxLength: 64
+    example: pscell-change
+get:
+  operationId: getReportSheet
+  summary: Get one page of a report's sheet
+  description: >-
+    Inferred (G2 §6; G2-Q5): no source pages a report's sheets. A table's columns and rows, or the notes
+    sheet's notes with their number checks, from the stored report, so a sent sheet does not change. Needs
+    `reports.read`.
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of the sheet.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/report-sheet-page.yaml#/ReportSheetPage
+          examples:
+            psCellChange:
+              summary: PSCell change success on 17 Nov, NR_0412_2 first (reportSheetsFixtures.psCellChange17Nov)
+              value:
+                kind: table
+                columns:
+                  - { key: rank, label: "#", type: rank, align: end }
+                  - { key: cell, label: Cell, type: cell, align: start }
+                  - { key: value_vs_normal, label: Value vs normal, type: versus, align: end }
+                  - { key: impact, label: Impact, type: count, align: end }
+                  - { key: cause, label: Likely cause, type: cause, align: start }
+                  - { key: severity, label: Severity, type: severity, align: start }
+                  - { key: note, label: Note, type: note, align: start }
+                data:
+                  - id: r1
+                    issue_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+                    cells:
+                      rank: { type: rank, value: 1 }
+                      cell: { type: cell, name: NR_0412_2, sub: Site 0412 · n78 }
+                      value_vs_normal: { type: versus, value: 51.5, normal: 74.5, unit: "%", missing_reason: null }
+                      impact: { type: count, value: 4812, noun: failed }
+                      cause: { type: cause, family: Transport, confidence_word: High, confidence_pct: 82 }
+                      severity: { type: severity, value: critical }
+                      note: { type: note, state: approved }
+                total: 6
+                next_cursor: null
+            notes:
+              summary: The first note of 17 Nov, NR_0412_2's (reportSheetsFixtures.notes17Nov)
+              value:
+                kind: notes
+                data:
+                  - issue_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+                    cell_name: NR_0412_2
+                    kpi_name: PSCell change success
+                    state: approved
+                    body:
+                      - { text: "PSCell change success on NR_0412_2 fell to " }
+                      - { text: "51.5% against a normal of 74.5%." }
+                    fallback: null
+                    number_check: { matched: 5, total: 5 }
+                    data_used: [Daily KPI file, 17 Nov, this cell's 8-week normal]
+                    not_checked: []
+                total: 15
+                next_cursor: eyJyb3ciOjF9
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The report sheet path: one cursor page of a report's table sheet or notes sheet.

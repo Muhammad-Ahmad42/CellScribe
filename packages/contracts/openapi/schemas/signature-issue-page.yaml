@@ -1,0 +1,48 @@
+SignatureIssuePage:
+  type: object
+  description: >-
+    One page of the issues a fault signature raised, newest day first, then by rank; D7's panel reads its
+    10 latest (D7 §6; 0010 · D7-Q2). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - data
+    - next_cursor
+  properties:
+    data:
+      type: array
+      description: The issues on this page.
+      items:
+        $ref: '#/SignatureIssue'
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJkYXkiOiIyMDI2LTExLTE2In0]
+SignatureIssue:
+  type: object
+  description: One issue a rule raised, "NR_0412_2 · Critical · 17 Nov", which opens D4.
+  required: [id, cell_name, kpi_name, severity, day]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The issue's ID, the `issueId` that D4 opens.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    cell_name:
+      type: string
+      minLength: 1
+      description: The cell's name, as the OSS spells it.
+      examples: [NR_0412_2]
+    kpi_name:
+      type: string
+      minLength: 1
+      description: The issue's KPI, display text.
+      examples: [PSCell change success]
+    severity:
+      $ref: ./severity.yaml#/Severity
+    day:
+      type: string
+      format: date
+      description: The issue's day, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-17"]
+# The SignatureIssuePage and SignatureIssue schemas: a cursor page of the issues one fault signature raised.

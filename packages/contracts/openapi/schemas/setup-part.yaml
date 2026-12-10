@@ -1,0 +1,19 @@
+SetupPart:
+  type: string
+  description: >-
+    A part of the setup read that could not be read in time: a step, or the mailbox or the schedules of
+    `running` (B5 §6; B7 §6). Inferred: B7 names `schedules`; `mailbox` is its other card.
+  x-cellscribe-label: inferred
+  enum:
+    - connect_data
+    - first_file
+    - data_health
+    - schedule
+    - action_library
+    - invite_team
+    - sites_and_cells
+    - mailbox
+    - schedules
+  examples:
+    - invite_team
+# The SetupPart enum: the steps and the running parts that a setup read may miss.

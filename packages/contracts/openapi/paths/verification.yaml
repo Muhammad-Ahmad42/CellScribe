@@ -1,0 +1,32 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-v1.yaml#/Verification
+get:
+  operationId: getVerification
+  summary: Get one verdict of a change (V1)
+  description: >-
+    The source's verification read (DID · Endpoints `GET /verifications/{id}`; D10 §6); the fields beyond
+    the DDL are inferred (D10-Q6). Every figure is computed by code. Its version is the ETag. Behind
+    `changes`; with it off, or a verdict of another workspace, 404. Needs `changes.read`.
+  tags: [changes]
+  responses:
+    "200":
+      description: The verdict.
+      headers:
+        ETag:
+          description: The verification's version, `"<version>"`, for If-Match on its acceptance.
+          schema: { type: string }
+          example: '"1"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/verification.yaml#/Verification
+          examples:
+            passed:
+              $ref: ../examples/verification-passed.yaml#/VerificationPassed
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The verification path: one verdict of a change, its results per KPI and cell, and its ETag (V1).

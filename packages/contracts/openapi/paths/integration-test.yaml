@@ -1,0 +1,57 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-admin-field.yaml#/Integration
+post:
+  operationId: testIntegration
+  summary: Test a connection (V1)
+  description: >-
+    The source's `POST /integrations/{id}/test` (DID · Endpoints): the API calls the system and answers with
+    the connection, `connected` when it answered, `needs_attention` with `last_failure` when not; a failed
+    test is a 200. The API calls only `https` addresses and refuses private, loopback, link-local and
+    metadata addresses (such as 169.254.169.254) after DNS resolution and on every redirect, which fails the
+    test; `last_failure` is a short text the API maps from the answer, never the raw upstream body (batch
+    3.8 security review S4). Needs `integrations.manage`. Writes the audit event `integration.tested` (07 §9;
+    the name inferred).
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "200":
+      description: The connection after the test.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/integration.yaml#/Integration
+          examples:
+            ok:
+              summary: ServiceNow answered (integrationTestOk)
+              value:
+                id: 019a9a10-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                kind: servicenow
+                category: ticketing
+                name: ServiceNow · Operations
+                status: connected
+                last_tested_at: "2026-11-20T03:02:00Z"
+                last_failure: null
+                secret_set: true
+                allowed_actions: [test]
+                withheld_actions: []
+            failed:
+              summary: Teams refused the app (integrationTestFailed)
+              value:
+                id: 019a9a10-1a2b-7c3d-8e4f-5a6b7c8d9e02
+                kind: microsoft_teams
+                category: chat
+                name: Teams · NOC alerts
+                status: needs_attention
+                last_tested_at: "2026-11-20T03:04:00Z"
+                last_failure: The app's secret has expired.
+                secret_set: true
+                allowed_actions: [test]
+                withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The integration test path: call a connected system and return the connection's new status (V1).

@@ -1,0 +1,45 @@
+InvitationsSendRequest:
+  summary: Two people, one of them for two workspaces (invitationsSendRequest)
+  value:
+    invitations:
+      - email: hina.example@example.com
+        role: engineer
+        workspace_ids: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
+      - email: zara.example@example.com
+        role: viewer
+        workspace_ids: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35]
+InvitationsSentAnswer:
+  summary: Three invitations, sent 18 Nov 2026 at 08:40 in Riyadh (invitationsSent)
+  value:
+    data:
+      - id: 019a8c62-4d5e-7f60-8172-93a4b5c6d7e8
+        workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+        workspace_name: North region
+        email: hina.example@example.com
+        role: Engineer
+        state: waiting
+        created_at: "2026-11-18T05:40:00Z"
+        expires_at: "2026-11-25T05:40:00Z"
+        accepted_at: null
+        revoked_at: null
+      - id: 019a8c62-4d5f-7071-9283-a4b5c6d7e8f9
+        workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+        workspace_name: North region
+        email: zara.example@example.com
+        role: Viewer
+        state: waiting
+        created_at: "2026-11-18T05:40:00Z"
+        expires_at: "2026-11-25T05:40:00Z"
+        accepted_at: null
+        revoked_at: null
+      - id: 019a8c62-4d60-7182-a394-b5c6d7e8f90a
+        workspace_id: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35
+        workspace_name: South region
+        email: zara.example@example.com
+        role: Viewer
+        state: waiting
+        created_at: "2026-11-18T05:40:00Z"
+        expires_at: "2026-11-25T05:40:00Z"
+        accepted_at: null
+        revoked_at: null
+# The invitations send example: O12's two people and the three invitations they make.

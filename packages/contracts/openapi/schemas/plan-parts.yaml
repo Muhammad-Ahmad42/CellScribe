@@ -1,0 +1,88 @@
+Price:
+  type: object
+  description: A price, "$0.50 per cell per month" (PLAN · Commercials).
+  required: [amount, currency, per]
+  properties:
+    amount:
+      type: number
+      minimum: 0
+      description: The amount, in `currency`, two decimals.
+      examples: [0.5]
+    currency:
+      type: string
+      pattern: '^[A-Z]{3}$'
+      description: ISO 4217.
+      examples: [USD]
+    per:
+      type: string
+      enum: [cell_month, month, year]
+      description: What the amount buys, "per cell per month", "per month" or "per year".
+      examples: [cell_month]
+PendingPlanChange:
+  type: object
+  description: A requested change that waits for its date (J18-Q4 (a), at the next renewal).
+  required: [plan_name, takes_effect_at]
+  properties:
+    plan_name:
+      type: string
+      minLength: 1
+      description: The plan it changes to.
+      examples: [Cloud annual]
+    takes_effect_at:
+      type: string
+      format: date-time
+      description: When, RFC 3339 in UTC.
+      examples: ["2026-12-01T00:00:00Z"]
+PlanOffer:
+  type: object
+  description: One plan on offer, with what the panel shows before the button.
+  required: [id, name, price, cell_limit, takes_effect_at]
+  properties:
+    id:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The plan's key, sent as `plan_id`.
+      examples: [cloud_annual]
+    name:
+      type: string
+      minLength: 1
+      description: The plan's name.
+      examples: [Cloud annual]
+    price: { $ref: '#/Price' }
+    cell_limit:
+      type: [integer, "null"]
+      minimum: 0
+      description: Its cell limit, in cells; null for none.
+      examples: [5000]
+    takes_effect_at:
+      type: string
+      format: date-time
+      description: When a change to it would start, "Takes effect", RFC 3339 in UTC.
+      examples: ["2026-12-01T00:00:00Z"]
+PaymentMethod:
+  type: object
+  description: No more than the provider returns (J18-Q1); the card number never reaches CellScribe.
+  required: [brand, last4, exp_month, exp_year]
+  properties:
+    brand:
+      type: string
+      minLength: 1
+      description: The card's brand, "Visa".
+      examples: [Visa]
+    last4:
+      type: string
+      pattern: '^[0-9]{4}$'
+      description: The last four digits, "ending 4242".
+      examples: ["4242"]
+    exp_month:
+      type: integer
+      minimum: 1
+      maximum: 12
+      description: The expiry month.
+      examples: [8]
+    exp_year:
+      type: integer
+      minimum: 2000
+      description: The expiry year, "Expires 08/2028".
+      examples: [2028]
+# The plan parts: J18's price, pending change, plans on offer and the card on file.

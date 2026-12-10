@@ -1,0 +1,35 @@
+QueueJobPage:
+  type: object
+  description: >-
+    One page of the workspace's running, waiting and failed jobs, cursor-paged at 50 (DID · Conventions;
+    F4 §6). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - data
+    - next_cursor
+  properties:
+    data:
+      type: array
+      description: The jobs on this page, in F4's order.
+      items:
+        $ref: ./queue-job.yaml#/QueueJob
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [null]
+JobRetryAccepted:
+  type: object
+  description: >-
+    The 202 of a retry: the job back in the queue, `waiting` with its attempts reset (core.retry_job,
+    07b §3; 0010 · F4-Q4), and its job link. Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - queued
+    - job
+  properties:
+    queued:
+      $ref: ./queue-job.yaml#/QueueJob
+    job:
+      $ref: ./job-ref.yaml#/JobRef
+# The QueueJobPage and JobRetryAccepted schemas: a cursor page of queued jobs, and a retry's 202 answer.

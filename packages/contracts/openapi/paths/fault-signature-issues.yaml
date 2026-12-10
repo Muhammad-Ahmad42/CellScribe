@@ -1,0 +1,47 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: signatureId
+    in: path
+    required: true
+    description: The fault signature's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a6f60-3b4c-7d5e-8f60-718293a4b5c6
+get:
+  operationId: listSignatureIssues
+  summary: List the issues a fault signature raised
+  description: >-
+    Inferred (D7 §6; 0010 · D7-Q2): the issues whose cause carries this signature, newest day first; D7's
+    panel sends `limit=10` and each issue opens D4. D7 names `GET /issues?signature_id=`; this sub-path keeps
+    the day-and-run issue page apart from a list across days. From V1, D2 opens with `?signature=`. Needs
+    `fault_signatures.read` and `issues.read`.
+  x-cellscribe-label: inferred
+  tags: [analyses]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of the rule's issues.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/signature-issue-page.yaml#/SignatureIssuePage
+          examples:
+            forSignature:
+              summary: The latest issues X2 degradation raised (issuesFixtures.issuesForSignature)
+              value:
+                data:
+                  - { id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01, cell_name: NR_0412_2, kpi_name: PSCell change success,
+                    severity: critical, day: "2026-11-17" }
+                  - { id: 019a8c3e-6a23-7c51-8d2f-3e8a5b7c9f02, cell_name: NR_0415_1, kpi_name: PSCell change success,
+                    severity: major, day: "2026-11-17" }
+                next_cursor: eyJkYXkiOiIyMDI2LTExLTE3IiwicmFuayI6OX0
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The signature issues path: a cursor page of the issues one fault signature raised, for D7's panel.

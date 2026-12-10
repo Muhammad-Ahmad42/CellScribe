@@ -1,0 +1,192 @@
+RecipientListChange:
+  type: object
+  description: >-
+    A proposed change to a recipient list and its approval (07b §1 delivery.recipient_list_change; J11 §6).
+    Another workspace admin approves it, never its author (P33); until then the list sends to its approved
+    members. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, list_id, list_name, state, base_version, rename, adds, removes, proposed_by, requested_at,
+    closed_at, content_hash, approval, allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The change's ID, J11's `?change=`.
+      examples: [019a8d60-3d4e-7f5a-8b6c-7d8e9f0a1b01]
+    list_id:
+      type: string
+      format: uuid
+      description: The list it changes.
+      examples: [019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12]
+    list_name:
+      type: string
+      minLength: 1
+      description: The list's name now, for O7's title and the toasts.
+      examples: [RAN optimisation]
+    state:
+      $ref: '#/RecipientListChangeState'
+    base_version:
+      type: integer
+      minimum: 1
+      description: The list's version it was proposed against, from the proposal's If-Match.
+      examples: [4]
+    rename:
+      description: The new name; null when the name stays.
+      oneOf:
+        - $ref: '#/RecipientListRename'
+        - type: "null"
+    adds:
+      type: array
+      description: The addresses it adds, each with its name.
+      items:
+        $ref: ./recipient-list-create.yaml#/RecipientListMemberInput
+    removes:
+      type: array
+      description: The addresses it removes.
+      items:
+        type: string
+        format: email
+        maxLength: 254
+        examples: [bilal.ahmed@example.com]
+    proposed_by:
+      $ref: ./person-ref.yaml#/PersonRef
+    requested_at:
+      type: string
+      format: date-time
+      description: When it was proposed, RFC 3339 in UTC; "waiting 28 min" counts from it.
+      examples: ["2026-11-18T05:12:00Z"]
+    closed_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was applied, rejected, expired or withdrawn, RFC 3339 in UTC; null while pending.
+      examples: [null]
+    content_hash:
+      type: string
+      minLength: 1
+      description: The hash of the change as proposed, sent back with the decision (07 §11 step 4).
+      examples: [sha256:9b74c9897bac770ffc029102a200c5de]
+    approval:
+      $ref: '#/RecipientListChangeApproval'
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: >-
+        `approve` and `reject` over `approvals.decide.recipient_list_change` for anyone but the author;
+        `withdraw` for the author (P80); none once it is closed.
+      items:
+        type: string
+        enum: [approve, reject, withdraw]
+      examples:
+        - [approve, reject]
+    withheld_actions:
+      type: array
+      description: >-
+        `approve` and `reject` withheld from the author with `author_cannot_approve` ("You proposed this change,
+        so another workspace admin approves it."), or with `missing_capability`.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+RecipientListChangeState:
+  type: string
+  description: >-
+    Where a change stands (07b §1): waiting, applied by the decision job, rejected, expired before anyone
+    decided, or withdrawn by its author (P80).
+  enum: [pending, applied, rejected, expired, withdrawn]
+  examples: [pending]
+RecipientListRename:
+  type: object
+  description: A change of name, "Name" with the old, then the new.
+  required: [from, to]
+  properties:
+    from:
+      type: string
+      minLength: 1
+      description: The name before.
+      examples: [RAN optimisation]
+    to:
+      type: string
+      minLength: 2
+      maxLength: 80
+      description: The name after.
+      examples: [RAN optimisation team]
+RecipientListChangeApproval:
+  type: object
+  description: The change's `recipient_list_change` approval (07 §11; 07b §2), as J11's drawer shows it. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, status, decided_by, decided_at, reason_label, approver_count]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The approval's ID, for POST /approvals/{approvalId}/decision and O7.
+      examples: [019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c01]
+    status:
+      $ref: ./approval-state.yaml#/ApprovalState
+    decided_by:
+      description: Who approved or rejected it; null until decided.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    decided_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was decided, RFC 3339 in UTC; null until then.
+      examples: [null]
+    reason_label:
+      type: [string, "null"]
+      minLength: 1
+      description: A rejection's reason as O7 words it, display text; null otherwise.
+      examples: [null]
+    approver_count:
+      type: integer
+      minimum: 0
+      description: >-
+        How many workspace admins other than the author may decide it, in people; 0 shows "No other workspace
+        admin can approve this yet." (P80).
+      examples: [1]
+RecipientListPendingChange:
+  type: object
+  description: A list's waiting change in brief, for its card (J11 §4 item 5). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, approval_id, proposed_by, requested_at, allowed_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The change's ID.
+      examples: [019a8d60-3d4e-7f5a-8b6c-7d8e9f0a1b01]
+    approval_id:
+      type: string
+      format: uuid
+      description: Its approval's ID.
+      examples: [019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c01]
+    proposed_by:
+      $ref: ./person-ref.yaml#/PersonRef
+    requested_at:
+      type: string
+      format: date-time
+      description: When it was proposed, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:12:00Z"]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: As the change's; `approve` shows "Review the change".
+      items:
+        type: string
+        enum: [approve, reject, withdraw]
+      examples:
+        - [approve, reject]
+RecipientListLastChange:
+  type: object
+  description: The last change applied to a list, "Approved by {name} on {date}" (P33). Inferred.
+  x-cellscribe-label: inferred
+  required: [applied_at, proposed_by, approved_by]
+  properties:
+    applied_at:
+      type: string
+      format: date-time
+      description: When it was applied, RFC 3339 in UTC.
+      examples: ["2026-11-12T06:20:00Z"]
+    proposed_by:
+      $ref: ./person-ref.yaml#/PersonRef
+    approved_by:
+      $ref: ./person-ref.yaml#/PersonRef
+# The RecipientListChange schemas: a proposed list change, its state, rename, approval, brief and last applied change.

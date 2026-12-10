@@ -1,0 +1,29 @@
+BrandingUpdate:
+  type: object
+  description: The new name on reports (J20 §7). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [display_name]
+  properties:
+    display_name:
+      type: string
+      minLength: 2
+      maxLength: 120
+      pattern: '^\S(?:.*\S)?$'
+      description: The name on reports, trimmed, 2 to 120 characters (proposed, as P52's operator name).
+      examples: [Sample Telecom]
+LogoUpload:
+  type: object
+  description: >-
+    The multipart body of POST /branding/logo: one PNG or JPEG, at most 2 MB and 2,000 × 2,000 pixels and at
+    least 80 pixels high (P84; 0010 · J20-Q5). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [logo]
+  properties:
+    logo:
+      type: string
+      format: binary
+      contentMediaType: application/octet-stream
+      description: The image's bytes, at most 2,097,152 bytes.
+# The BrandingUpdate and LogoUpload schemas: the new name on reports, and a logo's multipart body.

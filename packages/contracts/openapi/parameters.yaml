@@ -1,0 +1,177 @@
+Workspace:
+  name: ws
+  in: path
+  required: true
+  description: The workspace's ID; the API accepts it only for a member (ADR 0005 §5).
+  schema:
+    type: string
+    format: uuid
+  example: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+Organisation:
+  name: organisationId
+  in: path
+  required: true
+  description: >-
+    The organisation's ID; the API accepts it only for a person who belongs to it, as an admin or a member
+    of one of its workspaces, else 404 (07 §5 step 5; 0007 · B3; 0010 · R6).
+  schema:
+    type: string
+    format: uuid
+  example: 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+IdempotencyKey:
+  name: Idempotency-Key
+  in: header
+  required: true
+  description: >-
+    A key made once per user action and reused on its retries; a replay within 24 hours returns the
+    first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash
+    of the request to match the replay, never the body (batch 3.8 security review S2).
+  schema:
+    type: string
+    minLength: 1
+    maxLength: 255
+  example: 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
+IfMatch:
+  name: If-Match
+  in: header
+  required: true
+  description: >-
+    The ETag of the version the person saw, `"<version>"`. A stale one gets 412 and a missing one 428
+    (07 §5; 0007 · B8).
+  schema:
+    type: string
+    pattern: '^"[0-9]+"$'
+  example: '"3"'
+Limit:
+  name: limit
+  in: query
+  required: false
+  description: How many items a page holds, 1 to 200 (DID · Conventions).
+  schema:
+    type: integer
+    minimum: 1
+    maximum: 200
+    default: 50
+  example: 50
+Cursor:
+  name: cursor
+  in: query
+  required: false
+  description: >-
+    The `next_cursor` of the page before; left out for the first page. Opaque: the server applies the
+    caller's and the workspace's filters again whatever it holds.
+  schema:
+    type: string
+    minLength: 1
+  example: eyJyYW5rIjo4fQ
+Source:
+  name: sourceId
+  in: path
+  required: true
+  description: One of the workspace's data sources (J7, J8).
+  schema:
+    type: string
+    format: uuid
+  example: 019a6f31-3c4d-7e5f-8a6b-7c8d9e0f1a23
+SupportGrant:
+  name: grantId
+  in: path
+  required: true
+  description: One of the workspace's support grants (J21).
+  schema:
+    type: string
+    format: uuid
+  example: 019a8d50-1a2b-7c3d-8e4f-5a6b7c8d9e01
+RecipientList:
+  name: listId
+  in: path
+  required: true
+  description: One of the workspace's recipient lists (J11).
+  schema:
+    type: string
+    format: uuid
+  example: 019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12
+RecipientListChange:
+  name: changeId
+  in: path
+  required: true
+  description: A proposed change to one of the workspace's recipient lists (J11).
+  schema:
+    type: string
+    format: uuid
+  example: 019a8d60-3d4e-7f5a-8b6c-7d8e9f0a1b01
+Schedule:
+  name: scheduleId
+  in: path
+  required: true
+  description: One of the workspace's report schedules (J12).
+  schema:
+    type: string
+    format: uuid
+  example: 019a7a10-1b2c-7d3e-8f4a-5b6c7d8e9f01
+AlertRule:
+  name: ruleId
+  in: path
+  required: true
+  description: One of the workspace's alert rules (J12).
+  schema:
+    type: string
+    format: uuid
+  example: 019a7a20-2c3d-7e4f-9a5b-6c7d8e9f0a01
+LibraryAction:
+  name: actionId
+  in: path
+  required: true
+  description: One action of the workspace's action library (J13).
+  schema:
+    type: string
+    format: uuid
+  example: 019a7b30-5f6a-7b7c-8d8e-9f0a1b2c3d01
+AuditSeq:
+  name: seq
+  in: path
+  required: true
+  description: An event's place on the workspace's audit chain (DID · Audit chain; J14's `?event=`).
+  schema:
+    type: integer
+    minimum: 1
+  example: 48236
+AuditActor:
+  name: actor
+  in: query
+  required: false
+  description: >-
+    Whose events (J14 §1; 02b §3): `agent` for every agent run, `agent:{runId}` for one run (F3), `people`,
+    `support`, `system`, or a user's ID; left out for anyone.
+  schema:
+    type: string
+    pattern: '^(?:agent|people|support|system|(?:agent:)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$'
+    maxLength: 42
+  example: agent:019a8d21-2b3c-7d4e-9f5a-6b7c8d9e0f01
+AuditKind:
+  name: kind
+  in: query
+  required: false
+  description: One of the seven kinds (P83); left out for all.
+  schema:
+    $ref: ./schemas/audit-event.yaml#/AuditKind
+  example: approval
+AuditSince:
+  name: since
+  in: query
+  required: false
+  description: The first day, YYYY-MM-DD in the workspace's zone, J14's "From"; left out for no start.
+  schema:
+    type: string
+    format: date
+  example: "2026-11-18"
+AuditUntil:
+  name: until
+  in: query
+  required: false
+  description: The last day, YYYY-MM-DD in the workspace's zone, J14's "To"; left out for no end.
+  schema:
+    type: string
+    format: date
+  example: "2026-11-18"
+# The shared parameters: workspace, organisation, the item IDs, idempotency key, If-Match, a page's limit and cursor, and the audit filters.

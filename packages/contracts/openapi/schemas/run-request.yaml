@@ -1,0 +1,48 @@
+RunRequest:
+  type: object
+  description: >-
+    The body of POST /runs, from E2's "Run the analysis" and E4's "Continue to analysis" (E2 §6; E4 §7).
+    One run per day of the range, at most 31 days (0010 · E2-Q1). Every day needs a current load, else 422
+    on `/first_day`; unknown cell names answer 422 on `/cells/names`. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required:
+    - first_day
+    - last_day
+    - cells
+    - excluded_cell_ids
+    - kpi_slots
+  properties:
+    first_day:
+      type: string
+      format: date
+      description: The first day, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-17"]
+    last_day:
+      type: string
+      format: date
+      description: The last day, on or after `first_day`, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-17"]
+    cells:
+      $ref: ./run-cells.yaml#/RunCells
+    excluded_cell_ids:
+      type: array
+      maxItems: 5000
+      uniqueItems: true
+      description: Cells left out, by compact key, from E4's `?exclude=`; empty for none.
+      items:
+        type: integer
+        minimum: 1
+      examples:
+        - [4107, 4233]
+    kpi_slots:
+      type: [array, "null"]
+      minItems: 1
+      uniqueItems: true
+      description: The KPIs chosen, by catalogue slot (GET /kpis); null for all KPIs.
+      items:
+        type: integer
+        minimum: 1
+      examples:
+        - [4, 5, 6]
+# The RunRequest schema: the days, cells, cells left out and KPIs of an analysis to start.

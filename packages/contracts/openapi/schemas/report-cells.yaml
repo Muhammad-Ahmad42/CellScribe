@@ -1,0 +1,32 @@
+ReportCells:
+  description: >-
+    Which cells a new report covers: every cell, several groups, or names typed or pasted (O10 §6, E2's
+    run request with several groups). Inferred.
+  x-cellscribe-label: inferred
+  oneOf:
+    - $ref: ./run-cells.yaml#/RunCellsAll
+    - $ref: '#/ReportCellsGroups'
+    - $ref: ./run-cells.yaml#/RunCellsList
+ReportCellsGroups:
+  type: object
+  description: The cells of the groups chosen, "Chosen groups".
+  additionalProperties: false
+  required: [kind, group_ids]
+  properties:
+    kind:
+      type: string
+      const: groups
+      description: The chosen groups' cells.
+      examples: [groups]
+    group_ids:
+      type: array
+      minItems: 1
+      maxItems: 100
+      uniqueItems: true
+      description: The groups, each one of GET /groups.
+      items:
+        type: string
+        format: uuid
+      examples:
+        - [019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60]
+# The ReportCells schema: all cells, several groups or named cells for a new report.

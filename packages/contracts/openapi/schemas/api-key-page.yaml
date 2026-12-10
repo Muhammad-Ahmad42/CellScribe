@@ -1,0 +1,30 @@
+ApiKeyPage:
+  type: object
+  description: >-
+    One page of the workspace's integration keys for J15, newest first, 50 a page (DID · Endpoints
+    `GET /api-keys`). Revoked keys leave the list (J15-Q4 (a)). Needs `api_keys.manage`.
+  required: [data, next_cursor, allowed_actions, withheld_actions]
+  properties:
+    data:
+      type: array
+      description: The keys on this page.
+      items: { $ref: ./api-key.yaml#/ApiKey }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJjcmVhdGVkIjoiMjAyNi0xMS0xOCJ9]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do on the card.
+      items:
+        type: string
+        enum: [create]
+      examples:
+        - [create]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The ApiKeyPage schema: J15's page of integration keys, newest first.

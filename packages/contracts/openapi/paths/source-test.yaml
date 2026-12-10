@@ -1,0 +1,59 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/Source
+post:
+  operationId: testSource
+  summary: Test a source's last file with the saved or a draft map
+  description: >-
+    Inferred (DID · Endpoints `POST /sources/{id}/test`; 0010 · J7-Q6, J8-Q6): a job parses the source's last
+    file with the saved map, or with J8's draft in the body, and writes nothing to `kpi`. The saved map's last
+    result is kept on the source, a draft's in the job; GET /sources/{sourceId}/tests/{testId} reads it again
+    on `job.progress`. One test per source at a time (409). Needs `sources.manage`. Writes the audit event
+    `source.tested` (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: false
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/source-test-request.yaml#/SourceTestRequest
+        example:
+          columns:
+            - { header: Date, target: { kind: date, slot: null } }
+            - { header: Cell Name, target: { kind: cell, slot: null } }
+            - { header: PSCell Change Successes, target: { kind: kpi_numerator, slot: 1 } }
+  responses:
+    "202":
+      description: The test is queued.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/source-test-request.yaml#/SourceTestAccepted
+          example:
+            test:
+              id: 019a8d40-1a2b-7c3d-8e4f-5a6b7c8d9e03
+              draft: true
+              state: running
+              step: checking_file
+              started_at: "2026-11-18T05:30:00Z"
+              finished_at: null
+              file_name: KPI_NR_18Nov_new.xlsx
+              columns_found: null
+              columns_mapped: null
+              rows_read: null
+              rows_rejected: null
+              cells: null
+              days: null
+              reason: null
+            job: { id: "1902" }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-settings.yaml#/TestRunning }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The source test path: start a test parse of a source's last file, with the saved map or a draft.

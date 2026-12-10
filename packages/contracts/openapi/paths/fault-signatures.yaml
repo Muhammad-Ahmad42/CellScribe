@@ -1,0 +1,79 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listFaultSignatures
+  summary: List the fault signatures with how often each fired
+  description: >-
+    Inferred (D7 §6, Q4): the multi-KPI rules the workspace runs (analysis.fault_signature, 07b §1), each
+    with the KPIs it reads and its counts over analysis.cause. Retired rules are left out. Read only (D7-Q3).
+    Needs `fault_signatures.read`.
+  x-cellscribe-label: inferred
+  tags: [analyses]
+  parameters:
+    - name: family
+      in: query
+      required: false
+      description: One family, D7's segment; left out for all.
+      schema:
+        $ref: ../schemas/fault-signature-page.yaml#/FaultFamily
+      example: transport
+    - name: sort
+      in: query
+      required: false
+      description: >-
+        The one sorted column, `-` for descending (DID · Conventions); missing counts sort last, then by name.
+      schema:
+        type: string
+        enum: [-fired_cells_today, fired_cells_today, -fired_90d, fired_90d, -last_fired_day, last_fired_day,
+          name, -name]
+        default: -fired_cells_today
+      example: -fired_cells_today
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of fault signatures.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/fault-signature-page.yaml#/FaultSignaturePage
+          examples:
+            sample:
+              summary: The export's rule and a rule that has not fired (faultSignaturesSample)
+              value:
+                data:
+                  - id: 019a6f60-3b4c-7d5e-8f60-718293a4b5c6
+                    code: x2_degradation
+                    family: transport
+                    name: X2 degradation
+                    kpis:
+                      - { kpi_name: PSCell change success, condition: More than 10 points below normal }
+                      - { kpi_name: X2 setup success, condition: Below 95% }
+                      - { kpi_name: SgNB addition success, condition: Falls in the same hour }
+                    fired_cells_today: 23
+                    fired_90d: 4
+                    last_fired_day: "2026-11-17"
+                    counts_missing: null
+                    version: 3
+                  - id: 019a6f61-4c5d-7e6f-9a71-8293a4b5c6d7
+                    code: power_loss
+                    family: power
+                    name: Site power loss
+                    kpis:
+                      - { kpi_name: Availability, condition: Below 90% }
+                      - { kpi_name: RRC setup success, condition: Falls in the same hour }
+                    fired_cells_today: 0
+                    fired_90d: 0
+                    last_fired_day: null
+                    counts_missing: null
+                    version: 1
+                next_cursor: null
+                as_of: "2026-11-17T20:00:00Z"
+                stale: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The fault signatures path: the workspace's rules with their KPIs and counts, by family and one sorted column.

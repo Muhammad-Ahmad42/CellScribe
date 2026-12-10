@@ -1,0 +1,28 @@
+[
+  {
+    "file": "spacing-shape-and-layout--midnight.png",
+    "sameSize": true,
+    "different": 904,
+    "share": 0.0004755892255892256,
+    "box": {
+      "left": 189,
+      "top": 271,
+      "right": 733,
+      "bottom": 538
+    },
+    "pass": true
+  },
+  {
+    "file": "spacing-shape-and-layout--daylight.png",
+    "sameSize": true,
+    "different": 898,
+    "share": 0.00047243265993265996,
+    "box": {
+      "left": 189,
+      "top": 279,
+      "right": 236,
+      "bottom": 370
+    },
+    "pass": true
+  }
+]

@@ -1,0 +1,84 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getOperations
+  summary: Get the operations figures for a period (V1)
+  description: >-
+    Inferred (H3 §6; 0010 · R3, H3-Q5): one composed read of the email agent, the reports and the data
+    pipeline over the period, each part with its own status. Behind `manager_pages`; with it off, 404. Needs
+    `manager_views.read`. The store refetches on `reset` and when the page regains focus.
+  x-cellscribe-label: inferred
+  tags: [manager]
+  parameters:
+    - name: period
+      in: query
+      required: false
+      description: The period, H3's `?period=` (H3-Q1 (a), proposed); 14 days when left out.
+      schema:
+        type: string
+        enum: [7d, 14d, 30d]
+        default: 14d
+      example: 14d
+  responses:
+    "200":
+      description: The period's figures.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/operations.yaml#/Operations
+          example:
+            period: 14d
+            from: "2026-11-04"
+            to: "2026-11-17"
+            days_in_period: 14
+            days_with_data: 14
+            emails:
+              status: ok
+              checked_at: "2026-11-18T05:40:00Z"
+              trace_id: null
+              value:
+                total: 99
+                by_type:
+                  - { email_type: kpi_report, count: 14, sent_on_its_own: 14, approved_then_sent: 0 }
+                  - { email_type: analysis_request, count: 46, sent_on_its_own: 38, approved_then_sent: 6 }
+                  - { email_type: complaint, count: 9, sent_on_its_own: 0, approved_then_sent: 7 }
+                  - { email_type: alarm_notice, count: 12, sent_on_its_own: 8, approved_then_sent: 0 }
+                  - { email_type: change_completed, count: 11, sent_on_its_own: 0, approved_then_sent: 0 }
+                  - { email_type: management_request, count: 4, sent_on_its_own: 0, approved_then_sent: 0 }
+                  - { email_type: unknown, count: 3, sent_on_its_own: 0, approved_then_sent: 0 }
+            replies:
+              status: ok
+              checked_at: "2026-11-18T05:40:00Z"
+              trace_id: null
+              value: { total: 73, sent_on_its_own: 60, approved_then_sent: 13, waiting: 0 }
+            reports:
+              status: ok
+              checked_at: "2026-11-18T05:40:00Z"
+              trace_id: null
+              value:
+                total: 14
+                on_time: 13
+                late: 1
+                not_delivered: 0
+                late_reports:
+                  - report_id: 019a8a10-4b5c-7d6e-8f70-819a2b3c4d01
+                    title: Daily KPI report · 15 Nov
+                    due_at: "2026-11-15T04:00:00Z"
+                    sent_at: "2026-11-15T04:25:00Z"
+            data_health:
+              status: ok
+              checked_at: "2026-11-18T05:40:00Z"
+              trace_id: null
+              value:
+                - { day: "2026-11-16", score: 90, missing_reason: null }
+                - { day: "2026-11-17", score: 92, missing_reason: null }
+            partial: null
+            stale: null
+            checked_at: "2026-11-18T05:40:00Z"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The operations path: H3's composed figures of emails, replies, reports and data health for a period (V1).

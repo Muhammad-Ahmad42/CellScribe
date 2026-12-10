@@ -1,0 +1,37 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: complaintId
+    in: path
+    required: true
+    description: The complaint's ID, its run's.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d28-9c0d-7e1f-8a2b-3c4d5e6f7a01
+get:
+  operationId: getComplaint
+  summary: Get one complaint with its check, draft and approval
+  description: >-
+    Inferred (F8 §6; 0010 · F8-Q6 (a)): composed by the agent module from the run, its tools' results, the
+    draft and the approval. Text only, masked at intake. Cell figures are left out for a caller without
+    `kpis.read` (0010 · F8-Q7). A complaint not assigned to the calling care agent answers 404, as one that
+    does not exist. The draft is edited through PATCH /replies/{replyId} with the draft's `version` in
+    If-Match. Needs `complaints.read`.
+  x-cellscribe-label: inferred
+  tags: [complaints]
+  responses:
+    "200":
+      description: The complaint.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/complaint.yaml#/Complaint
+          examples:
+            harbourRoad:
+              $ref: ../examples/complaint-harbour-road.yaml#/ComplaintHarbourRoad
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The complaint path: one complaint's masked message, check, cells, draft and approval (inferred).

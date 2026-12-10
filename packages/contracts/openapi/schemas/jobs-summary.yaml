@@ -1,0 +1,61 @@
+JobsSummary:
+  type: object
+  description: >-
+    F4's counts, its oldest waiting job and the files being worked on, for the SegmentedControl, the banner
+    and the side card (F4 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [running, waiting, failed, oldest_waiting_at, files_in_progress, checked_at]
+  properties:
+    running:
+      type: integer
+      minimum: 0
+      description: Jobs running, in jobs.
+      examples: [3]
+    waiting:
+      type: integer
+      minimum: 0
+      description: Jobs waiting, in jobs.
+      examples: [4]
+    failed:
+      type: integer
+      minimum: 0
+      description: Jobs dead-lettered, in jobs.
+      examples: [1]
+    oldest_waiting_at:
+      type: [string, "null"]
+      format: date-time
+      description: When the oldest waiting job was queued, RFC 3339 in UTC; an alert goes out past 10 minutes.
+      examples: ["2026-11-18T05:36:00Z"]
+    files_in_progress:
+      type: array
+      description: The files jobs are working on now.
+      items:
+        type: object
+        required: [name, load_id, step, since]
+        properties:
+          name:
+            type: string
+            minLength: 1
+            description: The file's name.
+            examples: [KPI_NR_18Nov.xlsx]
+          load_id:
+            type: [string, "null"]
+            format: uuid
+            description: The file's load, which E4 opens; null before one is made.
+            examples: [019a8d25-6f7a-7b8c-9d9e-0f1a2b3c4d01]
+          step:
+            type: string
+            minLength: 1
+            description: The step it is on, display text.
+            examples: [Read the files]
+          since:
+            type: string
+            format: date-time
+            description: Since when, RFC 3339 in UTC.
+            examples: ["2026-11-18T05:36:00Z"]
+    checked_at:
+      type: string
+      format: date-time
+      description: When the API counted, RFC 3339 in UTC, set by the server.
+      examples: ["2026-11-18T05:40:00Z"]
+# The JobsSummary schema: running, waiting and failed counts, the oldest wait and the files in progress.

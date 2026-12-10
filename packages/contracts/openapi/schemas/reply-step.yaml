@@ -1,0 +1,38 @@
+ReplyStep:
+  type: object
+  description: >-
+    One step of a reply's release timeline, built by the API from the run, the approval and the delivery
+    (07 §10, §11; F5 §6; P65's `stopped`). Inferred.
+  x-cellscribe-label: inferred
+  required: [kind, state, at, by_name, by_you, line]
+  properties:
+    kind:
+      type: string
+      enum: [drafted, checked, edited, waiting, approved, rejected, expired, sending, sent, send_failed]
+      description: What the step is.
+      examples: [drafted]
+    state:
+      type: string
+      enum: [done, current, to_do, failed, stopped]
+      description: Where it stands; `stopped` follows a rejection or expiry (P65).
+      examples: [done]
+    at:
+      type: [string, "null"]
+      format: date-time
+      description: When it happened, RFC 3339 in UTC; null for a step to do. A waiting step's is its start.
+      examples: ["2026-11-18T04:22:00Z"]
+    by_name:
+      type: [string, "null"]
+      minLength: 1
+      description: Who took it, display name; null for the model's and the system's steps.
+      examples: [null]
+    by_you:
+      type: boolean
+      description: Whether the caller took it ("Approved by you").
+      examples: [false]
+    line:
+      type: [string, "null"]
+      minLength: 1
+      description: The step's detail line, display text; null when it has none.
+      examples: [Read-only queries on week 46 files]
+# The ReplyStep schema: one step of a reply's release timeline.

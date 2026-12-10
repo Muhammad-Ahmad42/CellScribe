@@ -1,0 +1,24 @@
+WorkspaceRoleOptions:
+  type: object
+  description: One workspace of the organisation and the roles it offers (I2 §6; O12 §6).
+  required: [id, name, role_options]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The workspace's ID.
+      examples: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
+    name:
+      type: string
+      minLength: 1
+      description: The workspace's name.
+      examples: [North region]
+    role_options:
+      type: array
+      minItems: 1
+      description: >-
+        Its roles in the API's order; Field engineer only where the workspace's `field` flag is on
+        (B6-Q6), which a non-member cannot read in /v1/me (0009 · C6).
+      items:
+        $ref: ./role-option.yaml#/RoleOption
+# The WorkspaceRoleOptions schema: a workspace and the roles a person can be given in it.

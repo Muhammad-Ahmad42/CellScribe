@@ -1,0 +1,49 @@
+SuggestedAction:
+  type: object
+  description: >-
+    An action from the approved library suggested for a note's cause, ticked to add it to the note (D4 §6;
+    ai.action, 07b §1; owner and reference with J13). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - id
+    - title
+    - owner
+    - reference
+    - selected
+    - allowed
+    - reason
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The library action's ID, sent in `action_ids`.
+      examples: [019a6f70-4c5d-7e6f-8a71-8293a4b5c6d7]
+    title:
+      type: string
+      minLength: 1
+      description: The action, display text.
+      examples: [Check the X2 transport link on ring R-12]
+    owner:
+      type: string
+      minLength: 1
+      description: Who carries it out, display text.
+      examples: [Transport team]
+    reference:
+      type: [string, "null"]
+      minLength: 1
+      description: The procedure it follows, display text; null when none.
+      examples: [procedure TR-07]
+    selected:
+      type: boolean
+      description: Whether it is ticked, so it is added to the note.
+      examples: [false]
+    allowed:
+      type: boolean
+      description: Whether the caller may tick it.
+      examples: [true]
+    reason:
+      type: [string, "null"]
+      minLength: 1
+      description: Why it cannot be ticked, display text; null when allowed.
+      examples: [Needs a named approver]
+# The SuggestedAction schema: a library action suggested for a note, ticked or not.

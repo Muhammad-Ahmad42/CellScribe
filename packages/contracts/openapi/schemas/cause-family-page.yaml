@@ -1,0 +1,55 @@
+CauseFamilyPage:
+  type: object
+  description: >-
+    The workspace's cause list, two levels, the families then their causes, as J13, O8 and O15 read it
+    (`{ families: [...] }` there; `data` here, cursor-paged like every list, one page in practice). The real
+    list waits for backlog B14 (N15). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - data
+    - next_cursor
+  properties:
+    data:
+      type: array
+      description: The families on this page, in the list's order.
+      items:
+        $ref: '#/CauseFamily'
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJmYW1pbHkiOiJ0cmFuc3BvcnQifQ]
+CauseFamily:
+  type: object
+  description: A family of causes, a heading in O8's Select; its causes in order.
+  required: [code, name, causes]
+  properties:
+    code:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The family's code; D4's board names a "Radio" family outside 07b's eight (O8-Q8).
+      examples: [transport]
+    name:
+      type: string
+      minLength: 1
+      description: The family's name, display text (`label` in J13 and O8).
+      examples: [Transport]
+    causes:
+      type: array
+      minItems: 1
+      description: The family's causes.
+      items:
+        type: object
+        required: [code, name]
+        properties:
+          code:
+            type: string
+            pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+            description: The cause's code, sent as `right_cause_code`.
+            examples: [x2_link_fault]
+          name:
+            type: string
+            minLength: 1
+            description: The cause's name, display text (`label` in J13 and O8).
+            examples: [X2 link degraded]
+# The CauseFamilyPage and CauseFamily schemas: the workspace's cause list by family, for O8's other cause.

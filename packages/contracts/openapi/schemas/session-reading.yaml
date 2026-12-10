@@ -1,0 +1,194 @@
+SessionSite:
+  type: object
+  description: The visit's site and its cells, drawn as sectors on the map.
+  required: [code, lat, lon, cells]
+  properties:
+    code:
+      type: string
+      minLength: 1
+      description: The site's code, "Site 0174".
+      examples: ["0174"]
+    lat:
+      type: [number, "null"]
+      minimum: -90
+      maximum: 90
+      description: The site's latitude, in degrees; null when not on record.
+      examples: [24.6997]
+    lon:
+      type: [number, "null"]
+      minimum: -180
+      maximum: 180
+      description: The site's longitude, in degrees; null when not on record.
+      examples: [46.6623]
+    cells:
+      type: array
+      description: The site's cells.
+      items:
+        type: object
+        required: [id, name, band, azimuth_deg]
+        properties:
+          id:
+            type: integer
+            minimum: 1
+            description: The cell's compact key.
+            examples: [4741]
+          name:
+            type: string
+            minLength: 1
+            description: The cell's name.
+            examples: [NR_0174_1]
+          band:
+            type: [string, "null"]
+            minLength: 1
+            description: The band; null when not on record.
+            examples: [n78]
+          azimuth_deg:
+            type: [integer, "null"]
+            minimum: 0
+            maximum: 359
+            description: The sector's azimuth, in degrees; null draws no sector.
+            examples: [30]
+SessionPoint:
+  type: object
+  description: One place measured at, "Point 1", with the serving cell's readings there.
+  required: [id, number, lat, lon, accuracy_m, at, serving]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The point's ID, K14's `?point=`.
+      examples: [019a9a80-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    number:
+      type: integer
+      minimum: 1
+      description: The point's number on the map.
+      examples: [1]
+    lat:
+      type: [number, "null"]
+      minimum: -90
+      maximum: 90
+      description: Latitude, in degrees; null is "No location fix".
+      examples: [24.7012]
+    lon:
+      type: [number, "null"]
+      minimum: -180
+      maximum: 180
+      description: Longitude, in degrees; null is "No location fix".
+      examples: [46.662]
+    accuracy_m:
+      type: [number, "null"]
+      minimum: 0
+      description: The fix's accuracy, in metres, "±6 m"; null with no fix.
+      examples: [6]
+    at:
+      type: string
+      format: date-time
+      description: When it was taken, RFC 3339 in UTC.
+      examples: ["2026-11-17T12:14:00Z"]
+    serving:
+      description: The serving cell's readings; null when "Not uploaded yet".
+      oneOf:
+        - $ref: '#/RadioReading'
+        - type: "null"
+RadioReading:
+  type: object
+  description: >-
+    The serving cell's identity and signal at one moment (DID · What the app records); no IMSI, IMEI or
+    phone number. A null value is "Not reported by this phone".
+  required: [cell, rat, pci, band, rsrp_dbm, rsrq_db, sinr_db]
+  properties:
+    cell:
+      description: The cell named from its identities (K4-Q3); null when it matches none on record.
+      oneOf:
+        - $ref: ./cell-ref.yaml#/CellRef
+        - type: "null"
+    rat: { $ref: ./cell-state.yaml#/Rat }
+    pci:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 1007
+      description: The physical cell ID.
+      examples: [311]
+    band:
+      type: [string, "null"]
+      minLength: 1
+      description: The band.
+      examples: [n78]
+    rsrp_dbm:
+      type: [number, "null"]
+      description: NR SS-RSRP or LTE RSRP, in dBm.
+      examples: [-94]
+    rsrq_db:
+      type: [number, "null"]
+      description: NR SS-RSRQ or LTE RSRQ, in dB.
+      examples: [-11.5]
+    sinr_db:
+      type: [number, "null"]
+      description: NR SS-SINR or LTE RSSNR, in dB.
+      examples: [9.0]
+SessionResult:
+  type: object
+  description: One test result against the workspace's speed-test server, at a point or along a route.
+  required: [id, point_id, test, value, unit, jitter_ms, at, lat, lon, failure]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The result's ID.
+      examples: [019a9a90-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    point_id:
+      type: [string, "null"]
+      format: uuid
+      description: The point it was taken at; null along a route.
+      examples: [019a9a80-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    test:
+      type: string
+      enum: [download, upload, latency, web]
+      description: "\"Download\", \"Upload\", \"Latency\" or \"Web page load\"."
+      examples: [download]
+    value:
+      type: [number, "null"]
+      minimum: 0
+      description: The result, in `unit`; null when the test failed, with `failure`.
+      examples: [96.4]
+    unit:
+      type: string
+      enum: [Mbps, ms, s]
+      description: Mbps for download and upload, ms for latency, s for the web page load.
+      examples: [Mbps]
+    jitter_ms:
+      type: [number, "null"]
+      minimum: 0
+      description: The latency test's jitter, in ms; null for the other tests.
+      examples: [null]
+    at:
+      type: string
+      format: date-time
+      description: When it ran, RFC 3339 in UTC.
+      examples: ["2026-11-17T12:15:00Z"]
+    lat:
+      type: [number, "null"]
+      description: Where it ran, latitude in degrees; null with no fix.
+      examples: [24.7012]
+    lon:
+      type: [number, "null"]
+      description: Where it ran, longitude in degrees; null with no fix.
+      examples: [46.662]
+    failure:
+      description: Why there is no value, "The test didn't finish" or "No connection"; null when it ran.
+      oneOf:
+        - type: object
+          required: [code, text]
+          properties:
+            code:
+              type: string
+              enum: [did_not_finish, no_connection]
+              description: Why, as a code.
+              examples: [did_not_finish]
+            text:
+              type: string
+              minLength: 1
+              description: The reason, display text in the request's locale.
+              examples: [The test didn't finish]
+        - type: "null"
+# The session reading schemas: K14's site and cells, points with their radio readings, and test results.

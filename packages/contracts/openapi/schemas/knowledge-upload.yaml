@@ -1,0 +1,30 @@
+KnowledgeDocumentUpload:
+  type: object
+  description: >-
+    D12's add form, one file (D12 §6; D12-Q2 (a), proposed): PDF, Word or plain text, up to 20 MB, scanned
+    before it is read (0010 · R17). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [title, kind, file]
+  properties:
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+      description: The title, "Enter a title."
+      examples: [Transport fault handling procedure]
+    kind: { $ref: ./knowledge-document-page.yaml#/KnowledgeKind }
+    file:
+      type: string
+      format: binary
+      contentMediaType: application/octet-stream
+      description: >-
+        The document's bytes, PDF, Word (.docx) or plain text, at most 20,971,520 bytes.
+KnowledgeDocumentAccepted:
+  type: object
+  description: The added document, `indexing`, and the job that reads it; the row shows first with "Indexing".
+  required: [document, job]
+  properties:
+    document: { $ref: ./knowledge-document-page.yaml#/KnowledgeDocument }
+    job: { $ref: ./job-ref.yaml#/JobRef }
+# The KnowledgeDocumentUpload and KnowledgeDocumentAccepted schemas: D12's add form and its 202 answer.

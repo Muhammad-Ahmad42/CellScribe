@@ -1,0 +1,53 @@
+NotificationAlert:
+  description: >-
+    A KPI alert rule fired: "KPI alert · {group}" (O3 §6.1; M5). Inferred.
+  allOf:
+    - $ref: ./notification-common.yaml#/NotificationCommon
+    - type: object
+      required:
+        - kind
+        - params
+      properties:
+        kind:
+          type: string
+          const: alert
+          examples:
+            - alert
+        params:
+          type: object
+          description: The parts of the item's line.
+          additionalProperties: false
+          required:
+            - group_name
+            - kpi_name
+            - direction
+            - limit
+            - unit
+          properties:
+            group_name:
+              type: string
+              minLength: 1
+              description: The group the rule watches.
+              examples:
+                - North cluster
+            kpi_name:
+              type: string
+              minLength: 1
+              description: The KPI's name.
+              examples:
+                - PSCell change success
+            direction:
+              $ref: ./alert-direction.yaml#/AlertDirection
+              description: Whether the value fell below or rose above the limit.
+            limit:
+              type: number
+              description: The rule's limit, in the KPI's unit.
+              examples:
+                - 70
+            unit:
+              type: string
+              minLength: 1
+              description: The KPI's unit.
+              examples:
+                - "%"
+# The NotificationAlert schema: a alert notification with its line's parts.

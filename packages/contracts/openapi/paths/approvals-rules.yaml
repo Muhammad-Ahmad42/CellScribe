@@ -1,0 +1,27 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getApprovalRules
+  summary: Get who approves what and the email agent's level
+  description: >-
+    Inferred (E7 §6, E7-Q7): E7's side card, composed by the API from the agent's settings and workflow's
+    approver assignments (07b §1), rule text from its owners (0010 · R4). Rows for types whose flag is off
+    are left out. Needs `approvals.read`.
+  x-cellscribe-label: inferred
+  tags: [approvals]
+  responses:
+    "200":
+      description: The level and the rule rows.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/approval-rules.yaml#/ApprovalRules
+          examples:
+            northRegion:
+              $ref: ../examples/approval-rules-north-region.yaml#/ApprovalRulesNorthRegion
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The approval rules path: who approves each type and the email agent's level (inferred).

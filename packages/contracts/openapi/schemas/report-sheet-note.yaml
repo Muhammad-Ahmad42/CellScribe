@@ -1,0 +1,64 @@
+ReportSheetNote:
+  type: object
+  description: >-
+    One note of a report's notes sheet, with its number check, as D4 shows it (G2 §6; DID · Endpoints:
+    drafts come "with their number-check results"). Inferred.
+  x-cellscribe-label: inferred
+  required: [issue_id, cell_name, kpi_name, state, body, fallback, number_check, data_used, not_checked]
+  properties:
+    issue_id:
+      type: string
+      format: uuid
+      description: The issue, which D4 opens.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    cell_name:
+      type: string
+      minLength: 1
+      description: The cell's name as the OSS spells it.
+      examples: [NR_0412_2]
+    kpi_name:
+      type: string
+      minLength: 1
+      description: The KPI's name, display text.
+      examples: [PSCell change success]
+    state:
+      type: string
+      enum: [approved, pending_review]
+      description: Whether the note is approved or marked "pending review" in the report (02 · N1).
+      examples: [approved]
+    body:
+      type: array
+      description: The text as runs, as D4's; empty when the fallback stands in.
+      items: { $ref: ./segment.yaml#/Segment }
+    fallback:
+      description: The fixed sentence and facts after two failed checks; null otherwise.
+      oneOf:
+        - $ref: ./fallback.yaml#/Fallback
+        - type: "null"
+    number_check:
+      type: object
+      required: [matched, total]
+      properties:
+        matched:
+          type: integer
+          minimum: 0
+          description: Figures that match their source rows, in figures.
+          examples: [5]
+        total:
+          type: integer
+          minimum: 0
+          description: Figures checked, in figures.
+          examples: [5]
+    data_used:
+      type: array
+      description: What the note was written from, joined with " · " (07 §10).
+      items: { type: string, minLength: 1 }
+      examples:
+        - [Daily KPI file, 17 Nov, this cell's 8-week normal]
+    not_checked:
+      type: array
+      description: What the note could not check, joined with " · " (07 §10).
+      items: { type: string, minLength: 1 }
+      examples:
+        - [Transport counters from the backhaul team; they were not in today's files]
+# The ReportSheetNote schema: a report's note with its text, number check and data used.

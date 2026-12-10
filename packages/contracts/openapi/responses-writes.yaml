@@ -1,0 +1,67 @@
+AlreadyDecided:
+  description: >-
+    The approval is no longer pending: someone decided it first, or it expired (07 §11 step 4). The web
+    reloads the item and its lists.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/approval-already-decided
+        title: Already decided
+        status: 409
+        detail: Someone already decided this note.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+ContentChanged:
+  description: >-
+    The item changed since the person read it: a stale If-Match, or a decision's content hash that no
+    longer matches the waiting version (07 §5; 0010 · R11, E7-Q5). The web keeps the input and reloads.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/content-changed
+        title: Changed since you opened it
+        status: 412
+        detail: This note changed since you opened it.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+IfMatchRequired:
+  description: A change sent without If-Match (07 §5); the web treats it as a defect.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/if-match-required
+        title: If-Match is required
+        status: 428
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+ExportTooLarge:
+  description: >-
+    The file is too large to render at once: more than 50,000 rows or 200 PDF pages within 20 s
+    (07 §5; 0010 · R15).
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/export-too-large
+        title: Too large to export at once
+        status: 422
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+IssueSuperseded:
+  description: >-
+    A newer analysis replaced the issue, so the feedback was not saved (O8 §8; D4 §7). The problem type is
+    inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/issue-superseded
+        title: Replaced by a newer analysis
+        status: 409
+        detail: A newer analysis replaced this issue.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+# The problem+json responses of writes: already decided, changed, If-Match required, too large and superseded.

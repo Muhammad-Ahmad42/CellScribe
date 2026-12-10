@@ -1,0 +1,23 @@
+{
+  "name": "@cellscribe/tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./generated/tokens.ts",
+    "./tokens.css": "./generated/tokens.css",
+    "./email": "./generated/email/tokens.ts",
+    "./native": "./generated/native/tokens.ts",
+    "./gallery.css": "./generated/gallery.css"
+  },
+  "scripts": {
+    "build": "node scripts/generate.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  }
+}

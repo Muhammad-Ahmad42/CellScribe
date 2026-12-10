@@ -1,0 +1,14 @@
+NoteState:
+  type: string
+  description: >-
+    Where an issue's note stands (D4 §6): waiting for its approver, approved, rejected, expired, or `none`
+    when no note is written, for not enough data or a minor issue (P62). Inferred.
+  enum:
+    - waiting
+    - approved
+    - rejected
+    - expired
+    - none
+  examples:
+    - waiting
+# The NoteState enum: the states of an issue's note.

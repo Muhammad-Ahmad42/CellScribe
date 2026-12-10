@@ -1,0 +1,73 @@
+# ADR 0015 · The app frame (batch 2.4)
+
+- **Status:** accepted by the user on 23 Nov 2026, with the batch 2.4 report (`reviews/2.4/report.md`) and P150 to P154 as recommended (02c §9). All five are applied.
+- **Scope:** the app frame C1 on the data layer of batch 2.5 (P144), the settings menu (P71), O1 to O4 and O14, page transitions and every 06b route stubbed [10 §3, batch 2.4]. The user said "go" on 22 Nov 2026.
+
+## Decisions
+
+1. **The navigation config is the one route list** (06 §3.2): `config/navigation.ts` holds an entry per routed screen, and `lib/navigation` derives everything from it as plain functions over an `access` object (`can`, `flag`): links (`hrefFor`), the current area, an area's first allowed entry, the rail, sheet, bottom bar and settings menu, and a route's access (allowed, A8 or A9). A unit test ties every `page.tsx` to an entry both ways.
+2. **Counts reach the rail through a frame context.** Kit components never import a feature, so `lib/frame` gives `FrameCountsProvider` and `useFrameCount`; each feature fills it from its own count hook, and the rail reads it (inferred, within 06 §4's slots).
+3. **Overlays are slots.** The workspace layout places O1 to O4 in `AppShell`'s slots as single elements, each with its own trigger (06 §4; C1 §9).
+4. **The current pill slides** with Motion's `layoutId` (C1 AC17), within the 300 KB budget (P147).
+
+5. **Routes.** 74 entries, one `page.tsx` each, plus the bare addresses `/w/[workspaceId]/settings`, `/org/[organisationId]` and `/account`, which redirect to their first allowed page (06 §3.3). Each `(app)` segment has a catch-all page that calls `notFound()`, so an unknown address shows A9 inside the frame, and the root `not-found.tsx` shows it in the card layout (06 Q23, A9-3 (b)). A route guard derives its scope from the route's params and renders A8 or A9 in `main` with the address unchanged.
+6. **Landing order** (inferred, within C1 AC5 and P76): an area opens its first allowed entry. The Email agent tries F1, then F8, then the rest, so a care agent lands on F8. Settings tries the account group before the organisation group, so a care agent lands on J1 although J4 is open to everyone in the organisation (P76); the menu's order is unchanged.
+7. **Area names in code** avoid role words, which rule L7 refuses: the Manager area is `managerPages`.
+
+8. **The frame** (C1 §4 to §12): `AppShell` with the full rail (≥1280), the icon rail with tooltips (1024–1279), the sheet from the inline start (768–1023) and from the foot through More, with the bottom bar (<768). The top bar turns to glass once content scrolls under it and drops its blur while an overlay is open (P56). The frame also has a polite live region for count changes, the paused pill (P54), the loading and error forms, 44 targets on coarse pointers and the skip link. `SessionGate` sends `signed_out` to A1; O14's host sends the other endings to A6 with `returnTo`.
+9. **Kit changes (B43):** IconButton's rail tone, round current form, account form named through its avatar, 24 size and disabled look (`--opacity-disabled`, the export's 0.45). NavItem's `pill` slot for the sliding pill, and Rail's `renderItem` for the icon rail's tooltips. The TopBar's scrolled glass, one root `Tooltip` provider, the Sheet's name, the Divider's glass tone, and AmbientBackground's `image` option with AuthShell's `ground={false}`, so no page stacks two grounds. New glyphs `search-x` and `external-link`; new tokens `--container-menu-account` (232, the export's) and `--opacity-disabled`.
+10. **The overlays.** O1 lives in `features/workspaces`, with a popover, a phone sheet and `SearchMenu` from eight workspaces; choosing writes the last-workspace cookie and reloads at that workspace's `start_route`. O2 and O3 live in `features/account`, O3 with its own service, store and the three notification endpoints (inferred). O4 is `components/overlays/help-menu.tsx`, with each page's help from its entry's key and the support and status links from the public deployment settings (decision 23). O14 is `components/overlays/session-ending-dialog.tsx`, 2.5's `SessionEnding` in a Radix Dialog, mounted at the root.
+11. **One last-workspace reader:** `useLastWorkspace()` in `lib/navigation` reads the cookie on the client and nothing during a server render, so hydration matches.
+12. **The toolbar reaches every new state:** session variants `oneWorkspace`, `manyWorkspaces` (12) and `noMembership`; seven O3 lists under the `account` source.
+
+13. **Within the 300 KB budget** (P147). The frame first put `/account` at 375 KB and `/` at 336 KB; after these changes and the reviews' fixes every static route is at most 286.9 KB (`/account`; `/` 272.9 KB). About 48 lucide glyphs share one map, so every route that shows an icon loads them all, a cost to weigh when P147 is revisited at batch 3.1:
+    - Motion's renderer loads on the first interaction (`lib/motion/motion-gate.ts`), and the page rise and the rail pill with it.
+    - Tooltips load on the first interaction (`DeferredTooltip`) and fade in with CSS; each keeps its own provider, since a shared one would load with every page (inferred).
+    - O1 to O4 show a plain trigger with its name and `aria-expanded`, and load their overlay on the first press. A feature's public entry no longer re-exports heavy client parts, because a server layout that imports an entry ships every client part it re-exports.
+    - The menu sheets, the toaster (on the first toast), O14's dialog (two minutes before the warning), A8 and A9 load when first needed.
+    - A rule for later screens: a part that animates on mount without being asked takes its motion from `useMotionPreset` or `useSlidePreset`, which wake Motion; otherwise it waits at its starting style until the first interaction.
+14. **AC15 between 768 and 1023:** the menu button sits in `nav aria-label="Main"` while the sheet is closed; when it is open, the page behind is inert and only the sheet's navigation is exposed.
+
+15. **The shell diff** (C1 AC1, AC2; 11 §1.4). `scripts/reference/capture-shell.mjs` captures D1, E6, D4, E7 and F5's routes at 1440 by each reference page's height, in both themes, as the reference Manager of North region at release V1 with `field` and `manager_pages` off (the session variant `designedShell`), and compares only the rail and the top bar with the screenshots. `scripts/reference/shell-masks.json` records two approved differences:
+    - the account button, left out (the export's button padding pushes its avatar 1 px off-centre; the 2.3 quirk, accepted and not copied);
+    - in Midnight, the rail and the top bar compared within 1 level, since the ground is an image fixed behind the page rather than the export's background scaled with it (P135, P136).
+
+    All ten captures pass; the largest share is 0.011 % (Midnight D4).
+16. **Contrast over the image ground** (B48): every frame part passes at 1440 over the ground's brightest spot under it; the lowest is the workspace chevron at 4.57:1 before the top bar turns to glass (`reviews/2.4/contrast.md`).
+
+17. **The first page change before Motion loads** (C1 AC16): `PageLayer` plays the same fade and rise with a CSS keyframe (`page-rise-in` in `src/styles/globals.css`, from `--page-rise`, `--dur-panel` and `--ease-enter`; a fade only under reduced motion), and each page picks its form once, so the rise never plays twice. Under reduced motion the keyframe fades over `--dur-fade` (200 ms), the token the reduced-motion block leaves alone (approved, P152), and the reduced Motion presets for the page and dialogs take the same time. The rail pill may still jump on the first tap after a load on a touch screen 1024 or wider, before Motion arrives; no narrower width slides a pill (inferred).
+18. **A tooltip opens on the first hover:** `DeferredTooltip` opens the loaded tooltip when its trigger is hovered or focused at the swap.
+
+19. **What a route guard may carry** (security review 2.4): what a page passes into `RouteGate` reaches the browser in the page's payload and its `<title>`, even when the guard shows A8 or A9. A stub passes only its navigation title and crumbs; a later screen never passes data fetched on the server into the guard, and loads its data inside it.
+
+20. **Fixes from the reviews** (security and Opus code review, 2.4):
+    - O1 sits outside the frame's scope, so on account and organisation pages choosing a workspace opens its `start_route`, and "manage" names the page's own organisation.
+    - Settings lands in its own order, workspace, then account, then organisation; the menu keeps `SETTINGS_ORDER`, and `/org/[organisationId]` still opens its own section. `roles.read` reaches every member of the organisation (P76), in the mock grants and the contract's example, so J4 shows in every member's menu. An organisation admin with no membership now lands on J1, as the order says.
+    - `/w/[workspaceId]` with no part of Home allowed replaces the address with the workspace's `start_route` (06 §3.3). The mock works `start_route` out as the API will: Home, else Field visits when it is open, else Home, so a field engineer at V1 reaches it from the toolbar.
+    - Retry waits out a 429's `Retry-After` (C1 §8), on the frame, the route guard and `/`.
+    - O4 checks a page's help in the page's own scope. Signing out from `/` shows the critical banner when it fails.
+21. **Requests stay within the person's workspaces:** the event stream, the counts and O3 start only when the page's workspace is one of the person's memberships, so another workspace's address shows A9 and sends nothing.
+22. **Links from data and leaving the session:**
+    - A notification links only to a page of the current workspace or of the account, with only the query names its entry lists; anything else shows as gone.
+    - One safe-path check (`lib/navigation/safe-path.ts`, the `start_route` pattern), `startHrefOf` and `pickWorkspace` replace their copies.
+    - Sign-out leaves by a full page load, dropping the router cache and the stores: O2 and O14 call it, and the frame's error card ends the session so `SessionGate` does it.
+    - `lib/navigation/safe-path.ts` imports `START_ROUTE` from `lib/session/schemas/me-schema` rather than `lib/session`'s entry, which would bring the session's client parts into plain navigation helpers; the one exception to importing a folder through its entry (inferred).
+    - The last-workspace cookie lasts a year and survives sign-out, since it only chooses among the person's own memberships; it is `Secure` on HTTPS, `SameSite=Lax`, path `/` (inferred).
+
+23. **Fixes from the design review (2.4):**
+    - `--spacing-sign-in-card` (22) shared its name with `--container-sign-in-card` (420), and `max-w-sign-in-card` read the spacing value, so every sign-in card was 65 wide. The gap is now `--spacing-sign-in-card-gap`, and a `packages/tokens` test refuses a name in both `--spacing-*` and `--container-*`. A heading focused by script (A8, A9) shows no ring, as `main` does (C1 §12).
+    - The public deployment settings (06 Q24, P97, A1-Q1) follow 2.5's data path in `lib/session`: a Zod schema (`supportUrl` by `https:` or `mailto:`, `statusUrl` and `privacyUrl` by `https:`, anything else none), the fixtures `publicSettingsMvp`, `publicSettingsV1` and `publicSettingsNoSupport`, a mock chosen by the release and the session's `noSupport` variant, and a `.http` twin that reads `NEXT_PUBLIC_CELLSCRIBE_SUPPORT_URL` and `NEXT_PUBLIC_CELLSCRIBE_STATUS_URL` until Phase 4 serves them. A root `PublicSettingsProvider` holds them in a resource store; `usePublicSettings()` reads them. A `mailto:` contact opens without a new tab. A9 at the root shows A1's footer (`AuthFooter`), each link hidden when its address is not set (inferred: A9 §4 asks for A1's footer).
+    - While a sheet from the foot is open, the Sheet marks the page root (`data-foot-sheet`) and the Demo data badge moves to the top end, over the scrim, keeping layer 45 (C1 AC28, P148). There it covers the account button behind the scrim, which is inert while the sheet is open, so it covers nothing a person can reach (inferred).
+    - From the design re-review: the paused pill sits on its solid ground (the Pill's new `ground` option, `pill-ground`; 05 §7, Q14); the frame's error card holds Sign out beside Retry (ErrorState's new `extra` action; C1 §8); NoPermission's actions are 44 high (A8 §10).
+    - From the final design check: an organisation admin with no membership, on an account page, has neither a workspace nor an organisation in the path, so the settings menu takes the Organisation group from the organisation they administer in `/v1/me` (C1 AC25; inferred, C1 §4.4 names only the workspace's and the path's organisation).
+    - A link that opens a new tab is named in one piece (`aria-label`, "Service status, opens in a new tab"), since a hidden suffix in its own element read with a stray space.
+    - Menus and popovers keep 16 from the viewport's edges (`collisionPadding` from `--spacing-4`, read as `tokens.overlay.collisionPadding`), so O2 to O4 span about x 16 to 374 at 390 (O3 §10, O4 §10).
+    - The settings column, and the open list under the disclosure below 1024, sit on the cards' panel recipe (inferred from 05 §7, which keeps text off the bare image; C1 §4.4 is silent on the surface); the column stays 240 wide, 20 from the page. The disclosure Button gains a trailing `chevron-down` that turns while open (inferred).
+
+## Consequences
+
+- Every later screen replaces a route's stub and keeps its entry: the navigation config stays the one list of routes, titles, crumbs, help keys and query names, and a new page needs its entry, its `page.tsx` and the two-way test.
+- Later screens take motion on mount from `useMotionPreset` or `useSlidePreset` (decision 13), pass no server data into the route guard (decision 19), and link to data-named pages only through `lib/navigation`'s target check (decision 22).
+- The budget stands at 286.9 KB of 300 on the heaviest route; the glyph map and P147's review at batch 3.1 decide where the screens' code fits.
+- The five decisions are approved and applied: F6 opens for a care agent with their complaints' replies only (P150); K13 filters by `?person=` (P151); the fades kept under reduced motion run on `--dur-fade` (P152); on phones More takes the current pill for a page in its sheet, and the sheet's link carries `aria-current` (P153); Settings lands in the order workspace, account, organisation (P154).
+- Deferred to the backlog: B56 (C1's criteria over real bodies and changing data), B57 (the unsaved-changes guard), B58 (tooltips for cut names) and B59 (J2's workspace check).

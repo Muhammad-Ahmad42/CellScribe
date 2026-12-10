@@ -1,0 +1,33 @@
+MfaRequiredProblem:
+  description: >-
+    The 403 of a write that needs a fresh two-step check (0010 · Values, Security). `/problems/mfa-required`
+    when the caller's last check is older than the write's window, which `max_age_minutes` carries; otherwise
+    the shared `/problems/forbidden`, with `required_roles`, for a caller without the capability or a call
+    that fails the forwarder's same-origin checks. The web branches on `type`, never on the text. Inferred.
+  x-cellscribe-label: inferred
+  allOf:
+    - $ref: ./problem.yaml#/Problem
+    - type: object
+      properties:
+        type:
+          type: string
+          enum: [/problems/mfa-required, /problems/forbidden]
+          description: >-
+            `/problems/mfa-required` when the two-step check is older than this write allows;
+            `/problems/forbidden` when the caller lacks the capability.
+          examples: [/problems/mfa-required]
+        title:
+          type: string
+          minLength: 1
+          description: A short summary of the problem type.
+          examples: [A fresh two-step check is needed]
+        max_age_minutes:
+          type: integer
+          enum: [5, 10]
+          description: >-
+            On `/problems/mfa-required`, always sent: how recent the two-step check must be, in minutes. 5 to
+            grant or extend support access, 10 to change access or a role, to turn reviewer first off, to
+            save company sign-in, to create an integration key or to connect an integration (0010 · Values,
+            Security). Absent on `/problems/forbidden`.
+          examples: [10]
+# The MfaRequiredProblem schema: the 403 of a write that needs a fresh two-step check, with its window in minutes.

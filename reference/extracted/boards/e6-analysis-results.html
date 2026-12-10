@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>E6 · Analysis results</title>
+<link rel="stylesheet" href="../cs-foundation.css">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+body{margin:0}
+a{color:inherit}
+.home-image{background-image:url("../assets/background.jpg")}
+@media (max-width:800px){
+.home-rail{max-width:none!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;border-right:0!important;border-bottom:1px solid var(--rail-border)}
+.home-rail .rail-push,.home-rail .cs-divider{display:none}
+}
+.cs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rk{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--surface-3);font:600 12px/16px var(--font-sans);color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div class="cs cs-on-image home-image" data-theme="dark" style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch; background-color: var(--bg); color: var(--text); font-family: var(--font-sans);"
+><nav class="cs-rail home-rail" aria-label="Main" style="flex: 1 1 240px; max-width: 240px; padding: 16px 12px;"
+><a href="d1-home.html" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0px 8px; margin-bottom: 10px; text-decoration: none;"
+><span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--primary); color: var(--on-primary);"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.5;"
+><path d="M6 18v-4"
+></path
+><path d="M12 18V9"
+></path
+><path d="M18 18V5"
+></path
+></svg
+></span
+><span style="font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--rail-text-strong);">CellScribe</span
+></a
+><a class="cs-nav-item" href="d1-home.html"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M3 10.5 12 3l9 7.5"
+></path
+><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"
+></path
+></svg>Home</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M8 6h13"
+></path
+><path d="M8 12h13"
+></path
+><path d="M8 18h13"
+></path
+><path d="M3 6h.01"
+></path
+><path d="M3 12h.01"
+></path
+><path d="M3 18h.01"
+></path
+></svg>Worklist</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><rect x="3" y="3" width="7" height="7" rx="1"
+></rect
+><rect x="14" y="3" width="7" height="7" rx="1"
+></rect
+><rect x="14" y="14" width="7" height="7" rx="1"
+></rect
+><rect x="3" y="14" width="7" height="7" rx="1"
+></rect
+></svg>Network health</a
+><hr class="cs-divider" style="margin: 7px 12px;"
+><a class="cs-nav-item" href="e6-analysis-results.html" aria-current="page"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M22 12h-4l-3 9L9 3l-3 9H2"
+></path
+></svg>Analyses</a
+><a class="cs-nav-item" href="e7-approvals.html"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m9 11 3 3L22 4"
+></path
+><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+></path
+></svg>Approvals<span class="cs-nav-count">3</span
+></a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><rect x="2" y="4" width="20" height="16" rx="2"
+></rect
+><path d="m22 7-10 6L2 7"
+></path
+></svg>Email agent</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+></path
+><path d="M14 2v6h6"
+></path
+><path d="M16 13H8"
+></path
+><path d="M16 17H8"
+></path
+></svg>Reports</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M8 3 4 7l4 4"
+></path
+><path d="M4 7h16"
+></path
+><path d="m16 21 4-4-4-4"
+></path
+><path d="M20 17H4"
+></path
+></svg>Changes</a
+><hr class="cs-divider" style="margin: 7px 12px;"
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+></path
+></svg>Ask CellScribe</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"
+></path
+><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"
+></path
+></svg>Knowledge base</a
+><span class="rail-push" style="flex: 1 1 0%;"
+></span
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 4h-7"
+></path
+><path d="M10 4H3"
+></path
+><path d="M21 12h-9"
+></path
+><path d="M8 12H3"
+></path
+><path d="M21 20h-5"
+></path
+><path d="M12 20H3"
+></path
+><path d="M14 2v4"
+></path
+><path d="M8 10v4"
+></path
+><path d="M16 18v4"
+></path
+></svg>Settings</a
+></nav
+><div style="flex: 999 1 560px; min-width: 0px; display: flex; flex-direction: column;"
+><header class="cs-topbar" style="height: auto; min-height: 64px; padding: 12px 28px; flex-wrap: wrap;"
+><button class="cs-ws" type="button" aria-haspopup="menu"
+><span class="cs-ws-mark">N</span>North region<svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text-muted);"
+><path d="m7 15 5 5 5-5"
+></path
+><path d="m7 9 5-5 5 5"
+></path
+></svg
+></button
+><span style="flex: 1 1 0%;"
+></span
+><button class="cs-iconbtn" type="button" aria-label="Help"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"
+></path
+><path d="M12 17h.01"
+></path
+></svg
+></button
+><button class="cs-iconbtn" type="button" aria-label="Notifications, 2 unread"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"
+></path
+><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"
+></path
+></svg
+><span class="cs-dot"
+></span
+></button
+><button class="cs-iconbtn" type="button" aria-label="Your account" style="width: 44px;"
+><span class="cs-avatar">MA</span
+></button
+></header
+><main style="width: 100%; max-width: 1180px; margin: 0px auto; padding: 20px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;"
+><div style="display: flex; flex-direction: column; gap: 8px;"
+><nav class="cs-crumbs" aria-label="Breadcrumb"
+><a href="#">Analyses</a
+><span aria-hidden="true">/</span
+><span aria-current="page">Daily load · 17 Nov</span
+></nav
+><div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;"
+><div style="display: flex; flex-direction: column; gap: 2px;"
+><h1 style="font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em;">Analysis results · 17 Nov</h1
+><p class="cs-muted cs-num" style="font-size: 13px; line-height: 20px;">Finished 06:38 · 4 files · 956 cells · data health 92 of 100</p
+></div
+><div style="display: flex; flex-wrap: wrap; gap: 8px;"
+><button class="cs-btn cs-btn--secondary" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+></path
+><path d="m7 10 5 5 5-5"
+></path
+><path d="M12 15V3"
+></path
+></svg>Download Excel</button
+><a class="cs-btn cs-btn--primary" href="#"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+></path
+><path d="M14 2v6h6"
+></path
+><path d="M16 13H8"
+></path
+><path d="M16 17H8"
+></path
+></svg>Open the report</a
+></div
+></div
+></div
+><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px;"
+><div class="cs-card" style="display: flex; flex-direction: column; gap: 6px; padding: 16px 18px;"
+><span class="cs-label" style="color: var(--text-muted);">Issues found</span
+><span class="cs-figure-lg">31</span
+><span class="cs-num" style="font-size: 13px; line-height: 20px;"
+><span style="color: var(--critical); font-weight: 500;">4 critical</span> · <span style="color: var(--warning); font-weight: 500;">11 major</span> · <span class="cs-muted">16 minor</span
+></span
+></div
+><div class="cs-card" style="display: flex; flex-direction: column; gap: 6px; padding: 16px 18px;"
+><span class="cs-label" style="color: var(--text-muted);">Network-wide episodes</span
+><span class="cs-figure-lg">2</span
+><span class="cs-muted cs-num" style="font-size: 13px; line-height: 20px;">32 cells folded into 2 rows</span
+></div
+><div class="cs-card cs-card--tint" style="display: flex; flex-direction: column; gap: 6px; padding: 16px 18px;"
+><span class="cs-label" style="color: var(--text-muted);">Notes waiting for review</span
+><span class="cs-figure-lg">6</span
+><span class="cs-num" style="font-size: 13px; line-height: 20px;">1 for you · 5 for others · 9 approved</span
+></div
+><div class="cs-card" style="display: flex; flex-direction: column; gap: 6px; padding: 16px 18px;"
+><span class="cs-label" style="color: var(--text-muted);">Number checks</span
+><span class="cs-figure-lg">147 <span style="font-size: 14px; font-weight: 500; color: var(--text-muted);">of 148</span
+></span
+><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; color: var(--warning); font-weight: 500;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"
+></path
+><path d="M12 9v4"
+></path
+><path d="M12 17h.01"
+></path
+></svg>1 figure held back</span
+></div
+></div
+><section aria-labelledby="h-ep" style="display: flex; flex-direction: column; gap: 12px;"
+><h2 id="h-ep" style="font-size: 16px; line-height: 24px; font-weight: 600;">Episodes</h2
+><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px;"
+><article class="cs-card" style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px;"
+><div class="cs-card-head"
+><h3 class="cs-card-title">Transport drop · ring R-12</h3
+><span class="cs-pill cs-pill--critical"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"
+></path
+><path d="M12 8v4"
+></path
+><path d="M12 16h.01"
+></path
+></svg>Critical</span
+></div
+><div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center;"
+><svg class="cs-spark" viewBox="0 0 200 56" width="200" height="56" role="img" aria-label="PSCell change success across the ring, steady for 12 days, then falling sharply on 16 and 17 November"
+><rect class="s-episode" x="170" y="0" width="30" height="56"
+></rect
+><rect class="s-band" x="0" y="10" width="200" height="12"
+></rect
+><polyline class="s-line" points="0,16 15,15 30,17 45,16 60,15 75,16 90,17 105,16 120,15 135,16 150,16 165,17 180,32 200,48" style="stroke-width: 2;"
+></polyline
+><circle class="s-dot" cx="200" cy="48" r="3"
+></circle
+></svg
+><dl style="display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0px; font-size: 13px; line-height: 20px;"
+><dt class="cs-muted">When</dt
+><dd class="cs-num" style="margin: 0px;">16 Nov 01:00 · still open</dd
+><dt class="cs-muted">Where</dt
+><dd class="cs-num" style="margin: 0px;">23 cells on 8 sites</dd
+><dt class="cs-muted">KPIs</dt
+><dd style="margin: 0px;">PSCell change, SgNB addition, DL throughput</dd
+></dl
+></div
+><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border);"
+><span class="cs-conf"
+><span>Likely shared cause: <span style="font-weight: 500;">Transport</span
+></span
+><span class="cs-conf-bar"
+><span style="width: 82%;"
+></span
+></span
+><span class="cs-muted cs-num">High · 82%</span
+></span
+><span style="display: inline-flex; align-items: center; gap: 6px;"
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#">Open episode<svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m9 18 6-6-6-6"
+></path
+></svg
+></a
+><span class="cs-tag">V1</span
+></span
+></div
+></article
+><article class="cs-card" style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px;"
+><div class="cs-card-head"
+><h3 class="cs-card-title">RRC setup dip · Central</h3
+><span class="cs-pill cs-pill--warning"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"
+></path
+><path d="M12 9v4"
+></path
+><path d="M12 17h.01"
+></path
+></svg>Major</span
+></div
+><div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center;"
+><svg class="cs-spark" viewBox="0 0 200 56" width="200" height="56" role="img" aria-label="RRC setup success across Central, steady, then a dip on the evening of 17 November"
+><rect class="s-episode" x="184" y="0" width="16" height="56"
+></rect
+><rect class="s-band" x="0" y="10" width="200" height="12"
+></rect
+><polyline class="s-line" points="0,15 15,16 30,15 45,16 60,15 75,17 90,16 105,15 120,16 135,17 150,16 165,15 180,17 190,26 200,30" style="stroke-width: 2;"
+></polyline
+><circle class="s-dot" cx="200" cy="30" r="3"
+></circle
+></svg
+><dl style="display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0px; font-size: 13px; line-height: 20px;"
+><dt class="cs-muted">When</dt
+><dd class="cs-num" style="margin: 0px;">17 Nov 18:00 to 23:00</dd
+><dt class="cs-muted">Where</dt
+><dd class="cs-num" style="margin: 0px;">9 cells on 4 sites</dd
+><dt class="cs-muted">KPIs</dt
+><dd style="margin: 0px;">RRC setup success</dd
+></dl
+></div
+><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border);"
+><span class="cs-conf"
+><span>Likely shared cause: <span style="font-weight: 500;">Interference</span
+></span
+><span class="cs-conf-bar"
+><span style="width: 58%;"
+></span
+></span
+><span class="cs-muted cs-num">Medium · 58%</span
+></span
+><span style="display: inline-flex; align-items: center; gap: 6px;"
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#">Open episode<svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m9 18 6-6-6-6"
+></path
+></svg
+></a
+><span class="cs-tag">V1</span
+></span
+></div
+></article
+></div
+></section
+><section class="cs-tablewrap" aria-labelledby="h-issues"
+><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 12px 20px;"
+><span style="display: flex; flex-direction: column;"
+><h2 class="cs-card-title" id="h-issues">Issues, ranked by impact</h2
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Impact is the users or attempts affected on the day</span
+></span
+><div class="cs-seg" role="group" aria-label="Severity"
+><button type="button" aria-pressed="true">All 31</button
+><button type="button" aria-pressed="false">Critical 4</button
+><button type="button" aria-pressed="false">Major 11</button
+><button type="button" aria-pressed="false">Minor 16</button
+></div
+></div
+><div style="overflow-x: auto;"
+><table class="cs-table" style="min-width: 1000px;"
+><thead
+><tr
+><th style="padding-left: 20px; width: 40px;">#</th
+><th>Cell</th
+><th>KPI</th
+><th class="num">Now vs normal</th
+><th class="num">Impact</th
+><th>Likely cause</th
+><th>Severity</th
+><th>Note</th
+></tr
+></thead
+><tbody
+><tr
+><td style="padding-left: 20px;"
+><span class="rk">1</span
+></td
+><td
+><span style="display: flex; flex-direction: column;"
+><a href="d4-issue-analysis.html" style="font-weight: 500; color: var(--primary-text);">NR_0412_2</a
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Episode R-12</span
+></span
+></td
+><td>PSCell change success</td
+><td class="num">51.5% <span class="cs-muted">vs 74.5%</span
+></td
+><td class="num">4,812 failed</td
+><td
+><span class="cs-conf"
+><span>Transport</span
+><span class="cs-conf-bar"
+><span style="width: 82%;"
+></span
+></span
+><span class="cs-muted cs-num">82%</span
+></span
+></td
+><td
+><span class="cs-pill cs-pill--critical"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"
+></path
+><path d="M12 8v4"
+></path
+><path d="M12 16h.01"
+></path
+></svg>Critical</span
+></td
+><td
+><a class="cs-pill cs-pill--primary" href="d4-issue-analysis.html" style="text-decoration: none;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="M12 6v6l4 2"
+></path
+></svg>Waiting for you</a
+></td
+></tr
+><tr
+><td style="padding-left: 20px;"
+><span class="rk">2</span
+></td
+><td
+><span style="display: flex; flex-direction: column;"
+><span style="font-weight: 500;">NR_0415_1</span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Episode R-12</span
+></span
+></td
+><td>Downlink throughput</td
+><td class="num">22 Mbps <span class="cs-muted">vs 58</span
+></td
+><td class="num">4,130 users</td
+><td
+><span class="cs-conf"
+><span>Transport</span
+><span class="cs-conf-bar"
+><span style="width: 71%;"
+></span
+></span
+><span class="cs-muted cs-num">71%</span
+></span
+></td
+><td
+><span class="cs-pill cs-pill--critical"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"
+></path
+><path d="M12 8v4"
+></path
+><path d="M12 16h.01"
+></path
+></svg>Critical</span
+></td
+><td
+><span class="cs-pill cs-pill--neutral"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="M12 6v6l4 2"
+></path
+></svg>Transport team</span
+></td
+></tr
+><tr
+><td style="padding-left: 20px;"
+><span class="rk">3</span
+></td
+><td
+><span style="display: flex; flex-direction: column;"
+><span style="font-weight: 500;">NR_0412_1</span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Episode R-12</span
+></span
+></td
+><td>PSCell change success</td
+><td class="num">58.2% <span class="cs-muted">vs 75.1%</span
+></td
+><td class="num">3,940 failed</td
+><td
+><span class="cs-conf"
+><span>Transport</span
+><span class="cs-conf-bar"
+><span style="width: 79%;"
+></span
+></span
+><span class="cs-muted cs-num">79%</span
+></span
+></td
+><td
+><span class="cs-pill cs-pill--critical"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"
+></path
+><path d="M12 8v4"
+></path
+><path d="M12 16h.01"
+></path
+></svg>Critical</span
+></td
+><td
+><span class="cs-pill cs-pill--success"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="m9 12 2 2 4-4"
+></path
+></svg>Approved</span
+></td
+></tr
+><tr
+><td style="padding-left: 20px;"
+><span class="rk">4</span
+></td
+><td
+><span style="display: flex; flex-direction: column;"
+><span style="font-weight: 500;">NR_0413_3</span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Episode R-12</span
+></span
+></td
+><td>SgNB addition success</td
+><td class="num">88.4% <span class="cs-muted">vs 97.6%</span
+></td
+><td class="num">2,615 failed</td
+><td
+><span class="cs-conf"
+><span>Transport</span
+><span class="cs-conf-bar"
+><span style="width: 76%;"
+></span
+></span
+><span class="cs-muted cs-num">76%</span
+></span
+></td
+><td
+><span class="cs-pill cs-pill--critical"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"
+></path
+><path d="M12 8v4"
+></path
+><path d="M12 16h.01"
+></path
+></svg>Critical</span
+></td
+><td
+><span class="cs-pill cs-pill--success"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="m9 12 2 2 4-4"
+></path
+></svg>Approved</span
+></td
+></tr
+><tr
+><td style="padding-left: 20px;"
+><span class="rk">5</span
+></td
+><td
+><span style="display: flex; flex-direction: column;"
+><span style="font-weight: 500;">NR_0291_3</span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">On its own</span
+></span
+></td
+><td>Downlink throughput</td
+><td class="num">38 Mbps <span class="cs-muted">vs 61</span
+></td
+><td class="num">3,380 users</td
+><td
+><span class="cs-conf"
+><span>Capacity</span
+><span class="cs-conf-bar"
+><span style="width: 64%;"
+></span
+></span
+><span class="cs-muted cs-num">64%</span
+></span
+></td
+><td
+><span class="cs-pill cs-pill--warning"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"
+></path
+><path d="M12 9v4"
+></path
+><path d="M12 17h.01"
+></path
+></svg>Major</span
+></td
+><td
+><span class="cs-pill cs-pill--neutral"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="M12 6v6l4 2"
+></path
+></svg>RAN optimisation</span
+></td
+></tr
+><tr
+><td style="padding-left: 20px;"
+><span class="rk">6</span
+></td
+><td
+><span style="display: flex; flex-direction: column;"
+><span style="font-weight: 500;">NR_0388_1</span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Episode Central</span
+></span
+></td
+><td>RRC setup success</td
+><td class="num">96.1% <span class="cs-muted">vs 99.2%</span
+></td
+><td class="num">2,210 failed</td
+><td
+><span class="cs-conf"
+><span>Interference</span
+><span class="cs-conf-bar"
+><span style="width: 58%;"
+></span
+></span
+><span class="cs-muted cs-num">58%</span
+></span
+></td
+><td
+><span class="cs-pill cs-pill--warning"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"
+></path
+><path d="M12 9v4"
+></path
+><path d="M12 17h.01"
+></path
+></svg>Major</span
+></td
+><td
+><span class="cs-pill cs-pill--warning"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"
+></path
+><path d="M12 9v4"
+></path
+><path d="M12 17h.01"
+></path
+></svg>Figure held back</span
+></td
+></tr
+><tr
+><td style="padding-left: 20px;"
+><span class="rk">7</span
+></td
+><td
+><span style="display: flex; flex-direction: column;"
+><span style="font-weight: 500;">NR_0107_2</span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">On its own</span
+></span
+></td
+><td>Call drop rate</td
+><td class="num">1.9% <span class="cs-muted">vs 0.6%</span
+></td
+><td class="num">1,204 drops</td
+><td
+><span class="cs-pill cs-pill--outline"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="9" stroke-dasharray="3.5 3"
+></circle
+></svg>Not enough data</span
+></td
+><td
+><span class="cs-pill cs-pill--warning"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"
+></path
+><path d="M12 9v4"
+></path
+><path d="M12 17h.01"
+></path
+></svg>Major</span
+></td
+><td
+><span class="cs-pill cs-pill--outline"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="9" stroke-dasharray="3.5 3"
+></circle
+></svg>No note written</span
+></td
+></tr
+><tr
+><td style="padding-left: 20px;"
+><span class="rk">8</span
+></td
+><td
+><span style="display: flex; flex-direction: column;"
+><span style="font-weight: 500;">NR_0614_3</span
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">On its own</span
+></span
+></td
+><td>Handover success</td
+><td class="num">97.8% <span class="cs-muted">vs 98.9%</span
+></td
+><td class="num">640 failed</td
+><td
+><span class="cs-conf"
+><span>Mobility</span
+><span class="cs-conf-bar"
+><span style="width: 34%;"
+></span
+></span
+><span class="cs-muted cs-num">34%</span
+></span
+></td
+><td
+><span class="cs-pill cs-pill--neutral"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"
+></circle
+></svg>Minor</span
+></td
+><td
+><span class="cs-muted" style="font-size: 13px;">Minor issues get no note</span
+></td
+></tr
+></tbody
+></table
+></div
+><div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px 8px 20px; border-top: 1px solid var(--border);"
+><span class="cs-muted cs-num" style="font-size: 13px;">Showing 8 of 31</span
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#">Show all 31 issues<svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m6 9 6 6 6-6"
+></path
+></svg
+></a
+></div
+></section
+><div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch;"
+><section class="cs-card" aria-labelledby="h-notes" style="flex: 2 1 560px; min-width: 0px; display: flex; flex-direction: column; padding: 0px; overflow: hidden;"
+><div style="display: flex; flex-direction: column; padding: 14px 20px 10px;"
+><h2 class="cs-card-title" id="h-notes">Notes waiting for review</h2
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Every figure in a note is checked against the source rows before anyone reviews it</span
+></div
+><div style="overflow-x: auto;"
+><table class="cs-table cs-table--compact" style="min-width: 620px;"
+><thead
+><tr
+><th style="padding-left: 20px;">Note</th
+><th>Number check</th
+><th>Reviewer</th
+><th class="num">Waiting</th
+><th style="padding-right: 16px;"
+><span class="cs-sr">Action</span
+></th
+></tr
+></thead
+><tbody
+><tr
+><td style="padding-left: 20px;"
+><span style="font-weight: 500;">NR_0412_2</span> · PSCell change</td
+><td
+><span class="cs-pill cs-pill--success"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="m9 12 2 2 4-4"
+></path
+></svg>5 of 5 match</span
+></td
+><td style="font-weight: 500;">You</td
+><td class="num cs-muted">2 h</td
+><td style="padding-right: 8px; text-align: right;"
+><a class="cs-btn cs-btn--secondary cs-btn--sm" href="d4-issue-analysis.html">Review</a
+></td
+></tr
+><tr
+><td style="padding-left: 20px;"
+><span style="font-weight: 500;">NR_0388_1</span> · RRC setup</td
+><td
+><span class="cs-pill cs-pill--warning"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"
+></path
+><path d="M12 9v4"
+></path
+><path d="M12 17h.01"
+></path
+></svg>3 of 4 match</span
+></td
+><td>RAN optimisation</td
+><td class="num cs-muted">2 h</td
+><td style="padding-right: 8px; text-align: right;"
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#">Open</a
+></td
+></tr
+><tr
+><td style="padding-left: 20px;"
+><span style="font-weight: 500;">NR_0415_1</span> · DL throughput</td
+><td
+><span class="cs-pill cs-pill--success"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="m9 12 2 2 4-4"
+></path
+></svg>5 of 5 match</span
+></td
+><td>Transport team</td
+><td class="num cs-muted">2 h</td
+><td style="padding-right: 8px; text-align: right;"
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#">Open</a
+></td
+></tr
+><tr
+><td style="padding-left: 20px;"
+><span style="font-weight: 500;">NR_0291_3</span> · DL throughput</td
+><td
+><span class="cs-pill cs-pill--success"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="m9 12 2 2 4-4"
+></path
+></svg>4 of 4 match</span
+></td
+><td>RAN optimisation</td
+><td class="num cs-muted">2 h</td
+><td style="padding-right: 8px; text-align: right;"
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#">Open</a
+></td
+></tr
+><tr
+><td style="padding-left: 20px;"
+><span style="font-weight: 500;">NR_0416_2</span> · SgNB addition</td
+><td
+><span class="cs-pill cs-pill--success"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="m9 12 2 2 4-4"
+></path
+></svg>6 of 6 match</span
+></td
+><td>Transport team</td
+><td class="num cs-muted">2 h</td
+><td style="padding-right: 8px; text-align: right;"
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#">Open</a
+></td
+></tr
+><tr
+><td style="padding-left: 20px;"
+><span style="font-weight: 500;">NR_0502_1</span> · Call setup</td
+><td
+><span class="cs-pill cs-pill--success"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="m9 12 2 2 4-4"
+></path
+></svg>3 of 3 match</span
+></td
+><td>RAN optimisation</td
+><td class="num cs-muted">2 h</td
+><td style="padding-right: 8px; text-align: right;"
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#">Open</a
+></td
+></tr
+></tbody
+></table
+></div
+></section
+><section class="cs-card" aria-labelledby="h-rep" style="flex: 1 1 300px; min-width: 0px; display: flex; flex-direction: column; gap: 14px; padding: 16px 20px;"
+><div class="cs-card-head"
+><h2 class="cs-card-title" id="h-rep">The report</h2
+><span class="cs-pill cs-pill--success"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="m9 12 2 2 4-4"
+></path
+></svg>Sent 07:00</span
+></div
+><div style="display: flex; align-items: center; gap: 12px;"
+><span style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--primary-text); flex: 0 0 auto;"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+></path
+><path d="M14 2v6h6"
+></path
+><path d="M8 13h2"
+></path
+><path d="M14 13h2"
+></path
+><path d="M8 17h2"
+></path
+><path d="M14 17h2"
+></path
+></svg
+></span
+><span style="display: flex; flex-direction: column;"
+><span style="font-weight: 600;">Daily KPI report · 17 Nov</span
+><span class="cs-muted" style="font-size: 13px;">To the Optimisation team</span
+></span
+></div
+><ul style="list-style: none; margin: 0px; padding: 0px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 20px;"
+><li style="display: flex; justify-content: space-between; gap: 12px;"
+><span class="cs-muted">Issues in it</span
+><span class="cs-num">31</span
+></li
+><li style="display: flex; justify-content: space-between; gap: 12px;"
+><span class="cs-muted">Approved notes</span
+><span class="cs-num">9</span
+></li
+><li style="display: flex; justify-content: space-between; gap: 12px;"
+><span class="cs-muted">Marked "pending review"</span
+><span class="cs-num">6</span
+></li
+></ul
+><div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto;"
+><button class="cs-btn cs-btn--secondary cs-btn--sm" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+></path
+><path d="m7 10 5 5 5-5"
+></path
+><path d="M12 15V3"
+></path
+></svg>Excel</button
+><button class="cs-btn cs-btn--secondary cs-btn--sm" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+></path
+><path d="m7 10 5 5 5-5"
+></path
+><path d="M12 15V3"
+></path
+></svg>PDF</button
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#">Open the report</a
+></div
+></section
+></div
+></main
+></div
+></div>
+</body>
+</html>

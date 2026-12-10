@@ -1,0 +1,162 @@
+SsoNotTested:
+  description: >-
+    Company sign-in was not saved: turning it on or changing the provider needs a passing test of the same
+    values in the last 10 minutes, so nobody is locked out (J5-Q4 (a), proposed). Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/sso-not-tested
+        title: Test it first
+        status: 409
+        detail: Test these settings before you turn company sign-in on.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+DeviceCodeRefused:
+  description: >-
+    The phone was not enrolled (K1 §8): an unknown, used or expired code is one answer, so nothing tells
+    them apart (0010 · R8, FA-17); a code issued to someone else is its own. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        invalid:
+          summary: The code didn't work (problemFixtures.deviceCodeInvalid)
+          value:
+            type: /problems/device-code-invalid
+            title: Code not accepted
+            status: 422
+            detail: That code didn't work. Check it, or ask your admin for a new one.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors: [{ pointer: /code, detail: That code didn't work. }]
+        otherPerson:
+          summary: The code is in another person's name (problemFixtures.deviceCodeOtherPerson)
+          value:
+            type: /problems/device-code-other-person
+            title: Code for someone else
+            status: 422
+            detail: This code is for someone else.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors: [{ pointer: /code, detail: This code is for someone else. }]
+AppTooOld:
+  description: The app is older than the server takes (0010 · R21, FA-9); it never wipes. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/device-code.yaml#/AppTooOldProblem
+      example:
+        type: /problems/app-too-old
+        title: Update the app
+        status: 426
+        detail: This server needs version 1.3.0 or later.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        min_app_version: 1.3.0
+PlanChangeWaiting:
+  description: A plan change already waits for its date (J18 §8); the web reads the plan again. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/plan-change-waiting
+        title: A change is already waiting
+        status: 409
+        detail: A change is already waiting.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+LicenceTooLarge:
+  description: The file is over 1 MB (J19-Q3, proposed); the browser checks first. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/file-too-large
+        title: Too large
+        status: 413
+        detail: This file is too large.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+LicenceFileType:
+  description: The file is not JSON (J19-Q3, proposed); the browser checks first. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/unsupported-file-type
+        title: Wrong type
+        status: 415
+        detail: Choose a licence file.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+LicenceRefused:
+  description: >-
+    The licence was not installed (J19 §6, §8; J19-Q2): not a licence, a signature that does not match the
+    release's key, another organisation's file, or a file issued before the licence in force
+    (`/problems/licence-older`, proposed; batch 3.8 security review S9); the old licence stays. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        malformed:
+          summary: Not a CellScribe licence file (licenceRejections.malformed)
+          value:
+            type: /problems/licence-malformed
+            title: Not a licence file
+            status: 422
+            detail: This isn't a CellScribe licence file.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        signatureInvalid:
+          summary: The signature does not match (licenceRejections.signatureInvalid)
+          value:
+            type: /problems/licence-signature-invalid
+            title: Signature doesn't match
+            status: 422
+            detail: This licence's signature doesn't match. Ask for a new file.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        wrongOrganisation:
+          summary: Another organisation's licence (licenceRejections.wrongOrganisation)
+          value:
+            type: /problems/licence-wrong-organisation
+            title: Another organisation's licence
+            status: 422
+            detail: This licence is for another organisation.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        older:
+          summary: Issued before the licence in force, proposed (licenceRejections.older, not in the fixtures yet)
+          value:
+            type: /problems/licence-older
+            title: An older licence
+            status: 422
+            detail: This licence is older than the one in force. Ask for the latest file.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+VisitRefused:
+  description: >-
+    The visit was not planned (K13 §8): a field fails its bounds, a cell the workspace does not have at
+    `/cell_ids/{n}` with `unknown_cells`, or an engineer who no longer is one at `/assignee_id`. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/validation
+        title: The request is not valid
+        status: 422
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        errors:
+          - pointer: /cell_ids/0
+            detail: No cell called NR_9999_1 in this workspace.
+            code: unknown_cells
+VisitHasSessions:
+  description: The visit has sessions now, so it keeps its engineer (K13 §7); the web reloads it. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/visit-has-sessions
+        title: The visit has sessions
+        status: 409
+        detail: This visit has sessions now, so it stays with Hamza Qureshi.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+# The problem responses of J5, J16, J18, J19 and K13, and the field app's enrolment: refusals, conflicts and files.

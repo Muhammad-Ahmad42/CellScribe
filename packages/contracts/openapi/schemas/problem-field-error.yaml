@@ -1,0 +1,23 @@
+ProblemFieldError:
+  type: object
+  description: One bad input in a 400, 409 or 422 answer, as RFC 9457 and the DID example give it.
+  required:
+    - pointer
+    - detail
+  properties:
+    pointer:
+      type: string
+      format: json-pointer
+      description: Where the bad input is, as a JSON Pointer (RFC 6901) into the request body.
+      examples:
+        - /kpis/0
+    detail:
+      type: string
+      minLength: 1
+      description: What is wrong, as display text in the request's locale.
+      examples:
+        - unknown code
+    code:
+      $ref: ./field-error-code.yaml#/FieldErrorCode
+      description: Why, as a code, where the web has its own words for it (inferred, O12 §6); left out otherwise.
+# The ProblemFieldError schema: one entry of a problem's errors list, a JSON Pointer, its detail and an optional code.

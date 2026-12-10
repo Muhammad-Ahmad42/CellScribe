@@ -1,0 +1,460 @@
+{
+  "latest": {
+    "title": "Latest report",
+    "next": "Next: {when}",
+    "today": "today {time}",
+    "tomorrow": "tomorrow {time}",
+    "dated": "{day} · {time}",
+    "noSchedule": "No schedule",
+    "sent": "Sent {time} to the {list}",
+    "sentNoList": "Sent {time}",
+    "preview": "Preview",
+    "error": "Couldn't load the latest report",
+    "emptyTitle": "No report yet",
+    "emptyLine": "The first report appears here once it is built.",
+    "emptyAction": "Open schedules"
+  },
+  "card": {
+    "title": "The report",
+    "sentPill": "Sent {time}",
+    "notSentPill": "Not sent",
+    "notSentYet": "Not sent yet",
+    "waitingPill": "Waiting for review",
+    "to": "To the {list}",
+    "issues": "Issues in it",
+    "approved": "Approved notes",
+    "pending": "Marked \"pending review\"",
+    "open": "Open the report",
+    "none": "No report for this analysis.",
+    "error": "Couldn't load the report"
+  },
+  "status": {
+    "building": "Building",
+    "buildingLine": "The report is being built.",
+    "held": "Waiting for {approver} since {time}",
+    "failed": "Not sent. Delivery failed at {time}.",
+    "failedShort": "Delivery failed at {time}.",
+    "dataChanged": "Data changed after sending"
+  },
+  "download": {
+    "excel": "Excel",
+    "pdf": "PDF",
+    "excelName": "Download Excel",
+    "pdfName": "Download PDF",
+    "excelDone": "Excel downloaded · {title}",
+    "pdfDone": "PDF downloaded · {title}",
+    "excelFailed": "Couldn't download the Excel file.",
+    "pdfFailed": "Couldn't download the PDF file."
+  },
+  "export": {
+    "title": "Export the report",
+    "close": "Close",
+    "cancel": "Cancel",
+    "format": "Format",
+    "excel": "Excel",
+    "pdf": "PDF",
+    "look": "PDF look",
+    "light": "Light",
+    "dark": "Dark",
+    "downloadPdf": "Download PDF",
+    "downloadExcel": "Download Excel",
+    "buttonName": "Export the report as a PDF",
+    "preparingPdf": "Preparing the PDF",
+    "preparingExcel": "Preparing the Excel file",
+    "failedPdf": "Couldn't prepare the PDF.",
+    "failedExcel": "Couldn't prepare the Excel file.",
+    "tooLarge": "This report is too large to export at once. Choose a shorter period or fewer cells.",
+    "notFound": "This report no longer exists.",
+    "forbidden": "You don't have access to download this report.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+    "openFailed": "Couldn't open the export form."
+  },
+  "list": {
+    "title": "Reports",
+    "line": "Every report, whether daily, weekly, monthly or on demand",
+    "schedules": "Open schedules",
+    "packs": "Open compliance packs",
+    "create": "Create a report",
+    "createReason": "Needs the Engineer, Manager or Workspace admin role.",
+    "heading": "All reports",
+    "hint": "Times in {zone} · {offset}",
+    "caption": "Reports, newest first",
+    "region": "Reports table",
+    "stateLabel": "State",
+    "kindLabel": "Kind",
+    "clear": "Clear the filters",
+    "dash": "—",
+    "dashName": "{column} {reason}",
+    "error": "Couldn't load the reports",
+    "states": {
+      "all": "All",
+      "ready": "Ready",
+      "generating": "Generating",
+      "failed": "Failed"
+    },
+    "kinds": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "on_demand": "On demand"
+    },
+    "day": {
+      "group": "Day",
+      "any": "Any day",
+      "previous": "Previous day",
+      "next": "Next day",
+      "nextReason": "That day hasn't happened yet",
+      "choose": "Choose a day, now {day}"
+    },
+    "columns": {
+      "report": "Report",
+      "period": "Period",
+      "scope": "Groups or cells",
+      "health": "Data health",
+      "state": "State"
+    },
+    "sub": {
+      "to": "{kind} · to the {list}",
+      "none": "{kind} · no recipients"
+    },
+    "scope": {
+      "all": "All cells",
+      "more": "{first} and {count} more",
+      "cells": { "one": "{count} cell", "other": "{count} cells" }
+    },
+    "range": "{from} to {to}",
+    "health": {
+      "value": "{score} of 100",
+      "notScoredYet": "Not scored yet",
+      "notBuilt": "Not scored: the report couldn't be built"
+    },
+    "partial": {
+      "files": "{loaded} of {expected} files",
+      "days": "{partial} of {days} days partial",
+      "filesTip": {
+        "one": "1 expected file was missing; the report went out marked partial",
+        "other": "{count} expected files were missing; the report went out marked partial"
+      },
+      "daysTip": "Some days were missing files; the report went out marked partial"
+    },
+    "pills": {
+      "generating": "Generating",
+      "notSentYet": "Not sent yet",
+      "ready": "Ready",
+      "waiting": "Waiting for review",
+      "sent": "Sent {time}",
+      "sentEarlier": "Sent {day} · {time}",
+      "notSent": "Not sent",
+      "buildFailed": "Build failed",
+      "rejected": "Rejected",
+      "expired": "Expired"
+    },
+    "tips": {
+      "waiting": "Waiting for {who} since {time}",
+      "deliveryFailed": "Delivery failed at {time}"
+    },
+    "changed": "Data changed after sending",
+    "card": {
+      "health": "Data health {score}",
+      "healthNone": "Data health {reason}"
+    },
+    "foot": {
+      "showing": {
+        "one": "Showing {count} report",
+        "other": "Showing {count} reports"
+      },
+      "more": "Show more reports",
+      "moreFailed": "Couldn't load more reports",
+      "retry": "Retry"
+    },
+    "empty": {
+      "title": "No reports yet",
+      "line": "Reports appear here once the first daily report is built, or when someone creates one.",
+      "action": "Create a report",
+      "filteredTitle": "No reports match these filters",
+      "filteredLine": "Try another state, kind or day."
+    },
+    "stale": {
+      "lead": "Stale data.",
+      "body": "Last file {day} · {time}, usual time {usual}; the report will be late."
+    },
+    "announce": {
+      "ready": "{title} ready",
+      "sent": "{title} sent",
+      "failed": "{title} couldn't be built"
+    }
+  },
+  "preview": {
+    "document": "{title} · CellScribe",
+    "crumbs": "Breadcrumb",
+    "error": "Couldn't load this report",
+    "zoneTip": "Times in {zone} ({offset})",
+    "zoneHidden": ", times in {zone}",
+    "kinds": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "on_demand": "On demand"
+    },
+    "meta": {
+      "allCells": "all cells",
+      "cells": {
+        "one": "{count} cell",
+        "other": "{count} cells"
+      },
+      "built": "built {time}",
+      "builtOn": "built {day} · {time}",
+      "toList": "to the {list}",
+      "noRecipients": "no recipients",
+      "range": "{from} – {to}"
+    },
+    "pills": {
+      "sent": "Sent {time}",
+      "notSentYet": "Not sent yet",
+      "ready": "Ready",
+      "waiting": "Waiting for review",
+      "rejected": "Rejected",
+      "expired": "Expired",
+      "notSent": "Not sent",
+      "buildFailed": "Build failed",
+      "generating": "Generating"
+    },
+    "actions": {
+      "exportPdf": "Export PDF",
+      "exportName": "Export the report as a PDF",
+      "building": "The report is still being built.",
+      "buildFailed": "This report couldn't be built."
+    },
+    "banners": {
+      "waitingOther": "Waiting for {approver} since {time}.",
+      "waitingYou": "Waiting for you since {time}.",
+      "waitingOtherLine": "Nothing goes to the {list} until it is approved.",
+      "waitingYouLine": "Nothing goes to the {list} until you approve it.",
+      "recipients": "recipients",
+      "openApprovals": "Open approvals",
+      "rejected": "Rejected by {name} at {time} · {reason}. Nothing was sent.",
+      "rejectedNoReason": "Rejected by {name} at {time}. Nothing was sent.",
+      "expired": "No one approved it before it expired. Nothing was sent.",
+      "deliveryLead": "Couldn't send the report.",
+      "deliveryAt": "Delivery failed at {time}.",
+      "openQueue": "Open the processing queue",
+      "changedLead": "Data changed after sending.",
+      "changed": "A corrected file replaced rows this report used. The figures here are as sent.",
+      "openAnalysis": "Open the analysis",
+      "generatingLead": "This report is being built.",
+      "generating": "It shows here when it's ready.",
+      "buildFailedLead": "This report couldn't be built.",
+      "partialLead": "Partial data.",
+      "partialFiles": "{loaded} of {expected} files loaded for {day}; the ranking may change.",
+      "partialDays": "{partial} of {days} days had missing files; the ranking may change.",
+      "openDataHealth": "Open data health"
+    },
+    "live": {
+      "sent": "Report sent at {time}.",
+      "ready": "Report ready.",
+      "buildFailed": "Report couldn't be built."
+    },
+    "cards": {
+      "label": "Summary",
+      "health": "Data health",
+      "ofHundred": "of 100",
+      "cellsReported": "{reported} of {expected} cells reported",
+      "noScore": "Not scored",
+      "issues": "Issues in it",
+      "critical": "{count} critical",
+      "major": "{count} major",
+      "minor": "{count} minor",
+      "notes": "Notes",
+      "approved": "{count} approved",
+      "pending": "{count} pending review",
+      "episodes": "Episodes",
+      "folded": "{cells} cells folded into {episodes} rows",
+      "noneFound": "None found",
+      "noneWritten": "None written"
+    },
+    "brand": {
+      "times": "Times in {zone} · {offset}"
+    },
+    "sheets": {
+      "tabs": "Sheets",
+      "frame": "Report sheets",
+      "region": "{sheet} sheet",
+      "showing": "Showing {shown} of {total} rows",
+      "showingNotes": "Showing {shown} of {total} notes",
+      "more": "Show more rows",
+      "moreFailed": "Couldn't load more rows",
+      "retry": "Retry",
+      "error": "Couldn't load this sheet"
+    },
+    "cells": {
+      "rank": "Rank",
+      "dash": "—",
+      "noValue": "No value: {reason}",
+      "vs": "vs {normal}",
+      "notEnoughData": "Not enough data",
+      "cause": "{family}, confidence {word}, {pct}%",
+      "confidence": "{word} · {pct}%",
+      "open": "{from} · still open",
+      "span": "{from} – {to}",
+      "severity": {
+        "critical": "Critical",
+        "major": "Major",
+        "minor": "Minor"
+      },
+      "note": {
+        "approved": "Approved",
+        "pending_review": "Pending review",
+        "none_not_enough_data": "No note written",
+        "none_minor": "Minor issues get no note"
+      }
+    },
+    "empty": {
+      "kpiTitle": "No issues on {sheet}",
+      "kpiLine": "All {cells} cells stayed within their normal range on {day}.",
+      "kpiLineBare": "All cells stayed within their normal range on {day}.",
+      "episodesTitle": "No network-wide episodes",
+      "episodesLine": "No drop on {day} was shared across cells.",
+      "notesTitle": "No notes in this report",
+      "notesLine": "Notes are written for critical and major issues only.",
+      "healthTitle": "Nothing flagged",
+      "healthLine": "Every expected cell reported, with no missing values."
+    },
+    "note": {
+      "approved": "Approved",
+      "pending": "Pending review",
+      "check": "{matched} of {total} figures match the source rows",
+      "dataUsed": "Data used",
+      "notChecked": "Not checked",
+      "open": "Open the issue",
+      "figure": "{figure}, open its source",
+      "fact": "Fact",
+      "value": "Value"
+    }
+  },
+  "newReport": {
+    "head": {
+      "title": "Create a report",
+      "line": "Build a report once for any period. It shows in Reports when it's ready.",
+      "close": "Close",
+      "restored": "Your last choices are back.",
+      "startAgain": "Start again",
+      "chunkFailed": "Couldn't open the report form.",
+      "creating": "Creating the report",
+      "loading": "Loading the choices"
+    },
+    "period": {
+      "legend": "Period",
+      "first": "First day",
+      "last": "Last day",
+      "help": "Days in the workspace time zone, {zone}."
+    },
+    "covers": {
+      "legend": "Covers",
+      "all": "All cells",
+      "groups": "Chosen groups",
+      "cells": "Chosen cells",
+      "region": "Regions",
+      "cluster": "Clusters",
+      "vendor": "Vendors",
+      "custom": "Custom",
+      "groupCount": {
+        "one": "{name} · {count} cell",
+        "other": "{name} · {count} cells"
+      },
+      "names": "Cell names",
+      "namesPlaceholder": "For example, NR_0412_2, NR_0415_1",
+      "namesHelp": "Separate names with commas, spaces or new lines.",
+      "namesCount": { "one": "{count} cell", "other": "{count} cells" },
+      "noGroups": "No groups yet. A workspace admin adds them with the site and group upload in Data sources.",
+      "groupsFailed": "Couldn't load the groups",
+      "scheduleLine": "Schedules cover all cells or chosen groups.",
+      "retry": "Retry"
+    },
+    "kpis": {
+      "legend": "KPIs",
+      "all": "All KPIs",
+      "chosen": "Chosen KPIs",
+      "label": "{name} · {unit}",
+      "count": "{chosen} of {total} KPIs chosen",
+      "failed": "Couldn't load the KPIs",
+      "retry": "Retry"
+    },
+    "sends": {
+      "label": "Sends to",
+      "none": "Don't send it",
+      "help": "Lists and their members are set in Recipient lists.",
+      "open": "Open recipient lists",
+      "empty": "No approved list yet. Create one in Recipient lists, and another workspace admin approves it.",
+      "failed": "Couldn't load the recipient lists",
+      "retry": "Retry"
+    },
+    "formats": {
+      "legend": "Formats",
+      "excel": "Excel",
+      "pdf": "PDF",
+      "look": "PDF look",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "schedule": {
+      "box": "Also send it on a schedule",
+      "line": "The schedule sends this cover, these KPIs and formats to the list above. Change or pause it later in Schedules.",
+      "needs": "Needs the Workspace admin role.",
+      "often": "How often",
+      "daily": "Every day",
+      "dailyLine": "Covers the day before.",
+      "weekly": "Every week",
+      "weeklyLine": "Covers the seven days before the day it goes out.",
+      "monthly": "Every month",
+      "monthlyLine": "Covers the previous calendar month.",
+      "day": "Day",
+      "dayPlaceholder": "Choose a day",
+      "monthDay": "Day of the month",
+      "monthDayPlaceholder": "Choose a day",
+      "time": "Time",
+      "timeHelp": "In the workspace time zone, {zone}.",
+      "ordinal": {
+        "one": "{n}st",
+        "two": "{n}nd",
+        "few": "{n}rd",
+        "other": "{n}th"
+      }
+    },
+    "actions": {
+      "create": "Create the report",
+      "createSchedule": "Create the report and schedule",
+      "cancel": "Cancel"
+    },
+    "problems": {
+      "firstMissing": "Choose a first day",
+      "lastMissing": "Choose a last day",
+      "dayLimit": "Choose a day up to {day}",
+      "lastBefore": "The last day can't be before the first",
+      "tooLong": "A report covers at most 92 days",
+      "groupsMissing": "Choose at least one group, or All cells",
+      "namesMissing": "Enter at least one cell name",
+      "kpisMissing": "Choose at least one KPI",
+      "listMissing": "Choose a recipient list",
+      "formatsMissing": "Choose Excel, PDF or both",
+      "weekdayMissing": "Choose a day",
+      "monthDayMissing": "Choose a day of the month",
+      "timeFormat": "Enter a time, such as 07:00",
+      "noAnalysedDay": "No day in this period has been analysed yet.",
+      "listNotUsable": "That list can't receive reports yet. Choose another.",
+      "unknownCells": "These cells aren't in this workspace: {names}"
+    },
+    "banner": {
+      "failed": "Couldn't create the report. Your choices are kept. Try again.",
+      "timeout": "The request timed out. Try again; it won't be created twice.",
+      "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+      "forbidden": "You don't have access to create reports. Your choices are kept."
+    },
+    "toast": {
+      "none": "Report created · {title}. It shows in Reports when it's ready.",
+      "sent": "Report created · {title}. It goes to {list} once it's built.",
+      "held": "Report created · {title}. It waits for review before it goes to {list}.",
+      "schedule": "Schedule set · next {date} · {time}.",
+      "open": "Open the report"
+    }
+  }
+}

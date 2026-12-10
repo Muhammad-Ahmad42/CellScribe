@@ -1,0 +1,24 @@
+ApprovalReasonCode:
+  type: string
+  description: >-
+    Why a person rejects an item, `reason_code` on workflow.approval, checked by the API against the
+    subject type's catalogue (07b §2; 0010 · O7-Q3). The codes of O7 §6.2 for the MVP subjects; the V1 and
+    V2 lists arrive with their releases (O7-Q8). A change draft takes `figure_wrong`, `not_enough_evidence`
+    and `other` (D14-Q5; proposed). Words come from GET /approvals/reasons (O7-Q5 (a)).
+  enum:
+    - figure_wrong
+    - cause_wrong
+    - not_enough_evidence
+    - not_a_real_issue
+    - needs_person
+    - wrong_recipients
+    - verdict_wrong
+    - needs_rewording
+    - files_missing
+    - address_wrong
+    - should_not_get_it
+    - someone_missing
+    - other
+  examples:
+    - cause_wrong
+# The ApprovalReasonCode enum: the reject reasons of O7 for every MVP subject type.

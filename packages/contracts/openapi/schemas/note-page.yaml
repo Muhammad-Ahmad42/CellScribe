@@ -1,0 +1,26 @@
+NotePage:
+  type: object
+  description: One page of notes, oldest request first (inferred), cursor-paged (DID · Conventions).
+  required:
+    - data
+    - next_cursor
+    - checked_at
+  properties:
+    checked_at:
+      type: string
+      format: date-time
+      description: When the server read this answer, RFC 3339 in UTC; a card shows its stale state from it.
+      examples: ["2026-11-18T05:40:00Z"]
+    data:
+      type: array
+      description: The notes on this page.
+      items:
+        $ref: ./note-list-item.yaml#/NoteListItem
+    next_cursor:
+      type:
+        - string
+        - "null"
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJyZXF1ZXN0ZWRfYXQiOiIyMDI2LTExLTE4VDAzOjQwOjAwWiJ9]
+# The NotePage schema: a cursor page of notes.

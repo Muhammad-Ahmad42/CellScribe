@@ -1,0 +1,50 @@
+FactAlarm:
+  type: object
+  description: >-
+    The alarm an `alarm` fact is, "X2 link alarm on site 0412 · raised 17 Nov · 01:14 · still active"
+    (O5 §4.1; V1, flag `alarms`). Inferred.
+  x-cellscribe-label: inferred
+  required: [name, site, raised_at, cleared_at]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      description: The alarm's name, display text.
+      examples: [X2 link alarm]
+    site:
+      type: string
+      minLength: 1
+      description: The site's code.
+      examples: ["0412"]
+    raised_at:
+      type: string
+      format: date-time
+      description: When it was raised, RFC 3339 in UTC.
+      examples: ["2026-11-16T22:14:00Z"]
+    cleared_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it cleared, RFC 3339 in UTC; null while it is still active.
+      examples: [null]
+FactChange:
+  type: object
+  description: The registered change a `change` fact is, "CHG-2291" with its title (O5 §4.1; V1). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, title, registered_at]
+  properties:
+    id:
+      type: string
+      minLength: 1
+      description: The change's reference.
+      examples: [CHG-2291]
+    title:
+      type: string
+      minLength: 1
+      description: The change's title, display text.
+      examples: [Tilt change on 12 cells]
+    registered_at:
+      type: string
+      format: date-time
+      description: When it was registered, RFC 3339 in UTC.
+      examples: ["2026-11-14T09:30:00Z"]
+# The FactAlarm and FactChange schemas: the alarm or registered change a V1 fact is.

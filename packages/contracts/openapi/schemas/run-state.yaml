@@ -1,0 +1,17 @@
+RunState:
+  type: string
+  description: >-
+    Where an analysis run stands: the DDL's `running`, `done`, `failed` and `superseded` (DID · Analysis);
+    `stopping` and `cancelled` from 07b §2 (0010 · E5-Q1); `queued` before its first job starts (inferred,
+    D1 §6, E6 §6). E6 names the field `status`; it is `state` here, as 07b, D1, E1 and E5 name it.
+  enum:
+    - queued
+    - running
+    - stopping
+    - done
+    - failed
+    - cancelled
+    - superseded
+  examples:
+    - done
+# The RunState enum: the states of an analysis run.

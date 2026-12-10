@@ -1,0 +1,25 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listBands
+  summary: List the bands of the workspace's cells (V1)
+  description: >-
+    Inferred (O15 §6; O15-Q6): no source endpoint lists bands; the distinct `net.cell.band` values. One
+    read-only reader in the web's `lib/reference` (0010 · R2). Needs `issues.read` or `cells.read`.
+  x-cellscribe-label: inferred
+  tags: [catalogue]
+  responses:
+    "200":
+      description: The bands.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/worklist-lists.yaml#/BandList
+          example:
+            data: [n78, n41, n28]
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The bands path: the distinct bands of the workspace's cells, for O15 (V1, inferred).

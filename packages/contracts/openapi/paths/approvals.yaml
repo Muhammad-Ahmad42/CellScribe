@@ -1,0 +1,49 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listApprovals
+  summary: List approvals for one of E7's tabs
+  description: >-
+    The source's queue (07 §11 step 3; DID · Endpoints): what waits for the caller, each item with
+    `allowed_actions`, one composed read that M8 shares. `view` and its two other tabs are inferred
+    (E7 §6). Items whose type's flag is off are left out (F4); a care agent sees only their assigned
+    complaints (0010 · E7-Q4). Needs `approvals.read`.
+  tags: [approvals]
+  parameters:
+    - name: view
+      in: query
+      required: false
+      description: >-
+        Which tab: waiting for the caller (oldest first), waiting for others (oldest first), or decided or
+        expired since 00:00 in the workspace's zone (newest first).
+      schema:
+        type: string
+        enum: [waiting_for_you, waiting_for_others, decided_today]
+        default: waiting_for_you
+      example: waiting_for_you
+    - name: type
+      in: query
+      required: false
+      description: One subject type, E7's chip (`?type=`); left out for all types.
+      schema:
+        $ref: ../schemas/approval-subject-type.yaml#/ApprovalSubjectType
+      example: note
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of approvals.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/approval-page.yaml#/ApprovalPage
+          examples:
+            waitingForYou:
+              $ref: ../examples/approvals-waiting-for-you.yaml#/ApprovalsWaitingForYou
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The approvals list path: one tab of approvals, filtered by type, cursor-paged.

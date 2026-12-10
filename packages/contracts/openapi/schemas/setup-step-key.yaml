@@ -1,0 +1,16 @@
+SetupStepKey:
+  type: string
+  description: >-
+    A step of the setup checklist, in the inventory's order (INV · B5; B5 §6). `sites_and_cells` is V1 and
+    is returned only where the flag of that name is on.
+  enum:
+    - connect_data
+    - first_file
+    - data_health
+    - schedule
+    - action_library
+    - invite_team
+    - sites_and_cells
+  examples:
+    - action_library
+# The SetupStepKey enum: the setup checklist's steps.

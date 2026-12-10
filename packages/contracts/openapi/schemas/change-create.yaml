@@ -1,0 +1,66 @@
+ChangeCreate:
+  type: object
+  description: >-
+    A change to register on D9 (DID · Workflow; D9 §6; D9-Q4, proposed). A done change sends `done_at`, a
+    planned one `planned_at`, each the date and time read in the workspace's zone, sent in UTC (P128). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [summary, cell_ids, status, done_at, planned_at, window_days, rollback, ticket_ref, target_kpi]
+  properties:
+    summary:
+      type: string
+      minLength: 1
+      maxLength: 200
+      description: What changed, "Say what changed." and "Keep it to 200 characters."
+      examples: [Tilt +2° on NR_0291_3]
+    cell_ids:
+      type: array
+      minItems: 1
+      maxItems: 500
+      uniqueItems: true
+      description: Every cell the change touched; an ID the workspace lacks answers 422 at `/cell_ids/{n}`.
+      items:
+        type: integer
+        minimum: 1
+      examples:
+        - [4291]
+    status:
+      type: string
+      enum: [done, planned]
+      description: Registered as made, or planned ahead; a change is never registered as cancelled.
+      examples: [done]
+    done_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was made, RFC 3339 in UTC; required with `done`, null with `planned`.
+      examples: ["2026-11-18T11:00:00Z"]
+    planned_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it will be made, RFC 3339 in UTC; required with `planned`, null with `done`.
+      examples: [null]
+    window_days:
+      type: integer
+      minimum: 1
+      maximum: 30
+      description: The after window, in days, 3 by default; "Enter a whole number of days from 1 to 30."
+      examples: [3]
+    rollback:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 2000
+      description: How to undo it, shown with a failed verdict; null when none is given.
+      examples: [Set the tilt back to its earlier value.]
+    ticket_ref:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 60
+      description: The change request or ticket number; null when none is given.
+      examples: [CR-2304]
+    target_kpi:
+      type: [string, "null"]
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      maxLength: 64
+      description: The code of the KPI it should improve, from GET /kpis (D9-Q2 (a)); null for "None".
+      examples: [pscell_change_sr]
+# The ChangeCreate schema: the fields of D9's register form, with their bounds.

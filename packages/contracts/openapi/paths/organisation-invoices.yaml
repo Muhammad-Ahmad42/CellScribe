@@ -1,0 +1,35 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: listInvoices
+  summary: List the organisation's invoices (V1)
+  description: >-
+    Inferred (J18 §6): newest first, 50 a page. Needs `usage.read` (org); downloading needs
+    `billing.manage`, given in `getSubscription`'s `allowed_actions`. Flag `plans_and_licence`.
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of invoices.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/invoice-page.yaml#/InvoicePage
+          example:
+            data:
+              - id: 019a9aa0-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                number: INV-2026-011
+                issued_at: "2026-11-01T00:00:00Z"
+                amount: 478.0
+                currency: USD
+            next_cursor: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The invoices path: J18's page of the organisation's invoices (V1).

@@ -1,0 +1,14 @@
+ProposalExists:
+  description: The candidate already has a proposal (D13 §7); the web offers "Open proposal". Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/proposal-exists-problem.yaml#/ProposalExistsProblem
+      example:
+        type: /problems/proposal-exists
+        title: Already sent
+        status: 409
+        detail: A proposal for this candidate already exists.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        proposal_id: 019a9110-1a2b-7c3d-8e4f-5a6b7c8d9e01
+# The V2 problem responses of D13 and D14: a candidate that already has a proposal.

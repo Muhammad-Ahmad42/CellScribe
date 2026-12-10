@@ -1,0 +1,62 @@
+NetworkHealthNorthRegion:
+  summary: North region's six groups from 4 to 17 Nov (networkHealthFixtures.northRegion, V1)
+  value:
+    checked_at: "2026-11-18T05:40:00Z"
+    from: "2026-11-04"
+    to: "2026-11-17"
+    groups:
+      - id: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60
+        name: North
+        days:
+          - { day: "2026-11-04", level: 0, critical: false }
+          - { day: "2026-11-05", level: 0, critical: false }
+          - { day: "2026-11-06", level: 1, critical: false }
+          - { day: "2026-11-07", level: 0, critical: false }
+          - { day: "2026-11-08", level: 0, critical: false }
+          - { day: "2026-11-09", level: 0, critical: false }
+          - { day: "2026-11-10", level: 1, critical: false }
+          - { day: "2026-11-11", level: 0, critical: false }
+          - { day: "2026-11-12", level: 0, critical: false }
+          - { day: "2026-11-13", level: 1, critical: false }
+          - { day: "2026-11-14", level: 0, critical: false }
+          - { day: "2026-11-15", level: 0, critical: false }
+          - { day: "2026-11-16", level: 2, critical: true }
+          - { day: "2026-11-17", level: 3, critical: true }
+      - id: 019a6f41-8d32-7e4f-ab5c-2d3e4f5a6b71
+        name: South
+        days: &calm
+          - { day: "2026-11-04", level: 0, critical: false }
+          - { day: "2026-11-05", level: 0, critical: false }
+          - { day: "2026-11-06", level: 0, critical: false }
+          - { day: "2026-11-07", level: 1, critical: false }
+          - { day: "2026-11-08", level: 0, critical: false }
+          - { day: "2026-11-09", level: 0, critical: false }
+          - { day: "2026-11-10", level: 0, critical: false }
+          - { day: "2026-11-11", level: 0, critical: false }
+          - { day: "2026-11-12", level: 1, critical: false }
+          - { day: "2026-11-13", level: 0, critical: false }
+          - { day: "2026-11-14", level: 0, critical: false }
+          - { day: "2026-11-15", level: 0, critical: false }
+          - { day: "2026-11-16", level: 0, critical: false }
+          - { day: "2026-11-17", level: 1, critical: false }
+      - id: 019a6f42-9e43-7f50-bc6d-3e4f5a6b7c82
+        name: Central
+        days:
+          - { day: "2026-11-04", level: 0, critical: false }
+          - { day: "2026-11-05", level: 1, critical: false }
+          - { day: "2026-11-06", level: 0, critical: false }
+          - { day: "2026-11-07", level: 0, critical: false }
+          - { day: "2026-11-08", level: 0, critical: false }
+          - { day: "2026-11-09", level: 1, critical: false }
+          - { day: "2026-11-10", level: 0, critical: false }
+          - { day: "2026-11-11", level: 0, critical: false }
+          - { day: "2026-11-12", level: 0, critical: false }
+          - { day: "2026-11-13", level: 0, critical: false }
+          - { day: "2026-11-14", level: 1, critical: false }
+          - { day: "2026-11-15", level: 0, critical: false }
+          - { day: "2026-11-16", level: 1, critical: false }
+          - { day: "2026-11-17", level: 2, critical: false }
+      - { id: 019a6f43-af54-7061-8d7e-4f5a6b7c8d93, name: Coastal, days: *calm }
+      - { id: 019a6f44-b065-7172-9e8f-5a6b7c8d9ea4, name: Industrial, days: *calm }
+      - { id: 019a6f45-c176-7283-af90-6b7c8d9eafb5, name: Airport, days: *calm }
+# The network health example: six groups by day, North critical on 16 and 17 Nov.

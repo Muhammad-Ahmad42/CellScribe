@@ -1,0 +1,42 @@
+TextBlock:
+  description: >-
+    One block of a reply's text: a paragraph of segments, or a list whose items are segments (F5 §6
+    `draft.body`; `body jsonb` on agent.draft, 07b §1). Inferred.
+  x-cellscribe-label: inferred
+  oneOf:
+    - type: object
+      additionalProperties: false
+      required:
+        - kind
+        - segments
+      properties:
+        kind:
+          type: string
+          const: paragraph
+          examples: [paragraph]
+        segments:
+          type: array
+          minItems: 1
+          description: The paragraph's runs, in order.
+          items:
+            $ref: ./segment.yaml#/Segment
+    - type: object
+      additionalProperties: false
+      required:
+        - kind
+        - items
+      properties:
+        kind:
+          type: string
+          const: list
+          examples: [list]
+        items:
+          type: array
+          minItems: 1
+          description: The list's items, each a run of segments.
+          items:
+            type: array
+            minItems: 1
+            items:
+              $ref: ./segment.yaml#/Segment
+# The TextBlock schema: a paragraph or a list of checked text, for reply bodies.

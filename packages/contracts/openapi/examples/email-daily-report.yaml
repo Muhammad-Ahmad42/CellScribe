@@ -1,0 +1,89 @@
+EmailDailyReport:
+  summary: The daily KPI report of 18 Nov, sent on its own at 06:41 (emailsFixtures.dailyReport)
+  value:
+    id: 019a8d20-1a2b-7c3d-8e4f-5a6b7c8d9e01
+    thread_id: 019a8d20-0a1b-7c2d-9e3f-4a5b6c7d8e01
+    received_at: "2026-11-18T03:12:00Z"
+    sender: { name: OSS report scheduler, address: prs-scheduler@operator.example }
+    subject: Daily KPI report, North region
+    body:
+      format: text
+      content: "Attached: the daily KPI files for North region, 17 Nov 2026."
+    attachments:
+      - name: KPI_NR_17Nov.xlsx
+        media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+        bytes: 9800000
+        scan: clean
+        load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+        health_score: 94
+      - name: KPI_LTE_17Nov.xlsx
+        media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+        bytes: 7400000
+        scan: clean
+        load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+        health_score: 92
+      - name: KPI_NR_17Nov_mobility.xlsx
+        media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+        bytes: 7100000
+        scan: clean
+        load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+        health_score: 91
+      - name: KPI_NR_17Nov_throughput.xlsx
+        media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+        bytes: 6900000
+        scan: clean
+        load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+        health_score: 90
+    gate_checks:
+      - { check: allowlist, result: passed, detail: matches prs-scheduler@operator.example }
+      - { check: authentication, result: passed, detail: "SPF pass · DKIM pass · DMARC pass" }
+      - { check: files, result: passed, detail: "4 xlsx files · 31.2 MB" }
+      - { check: scan, result: passed, detail: 4 files scanned at 06:12 }
+    hold: null
+    release: null
+    run_id: 019a8d21-2b3c-7d4e-9f5a-6b7c8d9e0f01
+    state: sent
+    state_detail:
+      code: on_its_own
+      step: null
+      hold_reason: null
+      at: "2026-11-18T03:41:00Z"
+      approver_label: null
+      waiting_since: null
+      waiting_for_you: false
+      released_by_name: null
+EmailQuarantined:
+  summary: The account statement held at the gate at 06:12, with no run (emailsFixtures.quarantined)
+  value:
+    id: 019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01
+    thread_id: 019a8d26-0a1b-7c2d-9e3f-4a5b6c7d8e04
+    received_at: "2026-11-18T03:12:00Z"
+    sender: { name: null, address: billing@unknown-sender.example }
+    subject: Account statement
+    body: null
+    attachments:
+      - name: statement.pdf
+        media_type: application/pdf
+        bytes: 240000
+        scan: clean
+        load_id: null
+        health_score: null
+    gate_checks:
+      - { check: allowlist, result: failed, detail: null }
+      - { check: authentication, result: not_checked, detail: null }
+      - { check: files, result: not_checked, detail: null }
+      - { check: scan, result: not_checked, detail: null }
+    hold: { reason: sender_not_allowed, stage: gate, at: "2026-11-18T03:12:00Z" }
+    release: null
+    run_id: null
+    state: quarantined
+    state_detail:
+      code: null
+      step: null
+      hold_reason: sender_not_allowed
+      at: null
+      approver_label: null
+      waiting_since: null
+      waiting_for_you: false
+      released_by_name: null
+# Examples of one incoming email: the daily KPI report sent on its own, and the account statement held at the gate.

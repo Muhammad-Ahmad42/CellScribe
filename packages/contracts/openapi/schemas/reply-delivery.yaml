@@ -1,0 +1,31 @@
+ReplyDelivery:
+  type: object
+  description: >-
+    How a reply's sending stands (delivery.outbound, which has no endpoint of its own, 04 §9.3; F5 §6).
+    Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - status
+    - sent_at
+    - attempts
+  properties:
+    status:
+      type: string
+      enum:
+        - not_sent
+        - sending
+        - sent
+        - failed
+      description: Not sent yet, sending, sent, or failed after its tries.
+      examples: [not_sent]
+    sent_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was sent, RFC 3339 in UTC; null until sent.
+      examples: ["2026-11-18T05:14:00Z"]
+    attempts:
+      type: integer
+      minimum: 0
+      description: Sends tried so far, in tries; 3 at most (0010 · Values).
+      examples: [0]
+# The ReplyDelivery schema: a reply's sending status, time and tries.

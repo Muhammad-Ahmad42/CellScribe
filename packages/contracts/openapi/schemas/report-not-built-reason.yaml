@@ -1,0 +1,10 @@
+ReportNotBuiltReason:
+  type: string
+  description: >-
+    Why a report could not be built: no analysis for its period, or a build error (O3 §6.1; P111).
+  enum:
+    - no_analysis
+    - build_error
+  examples:
+    - no_analysis
+# The ReportNotBuiltReason enum: why a report was not built.

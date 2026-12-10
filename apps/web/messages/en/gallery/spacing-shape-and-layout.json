@@ -1,0 +1,70 @@
+{
+  "eyebrow": "CellScribe · Design foundation · Phase 2",
+  "title": "Spacing, shape and layout",
+  "lead": "A 4 px grid, four radii and three soft elevations. Cards float on the ground; tables and lists use row dividers, not more boxes.",
+  "spacing": {
+    "title": "Spacing",
+    "note": "Bars drawn at four times their size.",
+    "1": "Icon to label; inside pills",
+    "2": "Between related controls",
+    "3": "Table cells, inputs, chip rows",
+    "4": "Card padding; page padding on phones",
+    "6": "Page padding on the web; between sections",
+    "8": "Between page regions",
+    "12": "Empty states; field-app targets"
+  },
+  "radius": {
+    "title": "Radius",
+    "sm": "Inputs, menu items",
+    "md": "Buttons, menus",
+    "lg": "Cards, dialogs, tables",
+    "full": "Pills, chips, the current area"
+  },
+  "touch": {
+    "title": "Touch targets",
+    "24": "Minimum with a mouse",
+    "44": "Web app on touch screens",
+    "48": "Field app, one hand outdoors"
+  },
+  "layout": {
+    "title": "Layout by screen width",
+    "desktop": {
+      "name": "Desktop · 1280 px and up",
+      "note": "Full rail; content and the detail panel side by side."
+    },
+    "laptop": {
+      "name": "Laptop · 1024–1279 px",
+      "note": "Icon rail with tooltips; the detail opens as a drawer."
+    },
+    "tablet": {
+      "name": "Tablet · 768–1023 px",
+      "note": "The rail becomes a sheet; wide tables scroll in their frame."
+    },
+    "phone": {
+      "name": "Phone · under 768 px",
+      "note": "Bottom bar; table rows become cards."
+    }
+  },
+  "elevation": {
+    "title": "Elevation",
+    "card": "Cards, tables",
+    "raised": "Sticky bars, selected segment",
+    "overlay": "Menus, dialogs, toasts"
+  },
+  "motion": {
+    "title": "Motion",
+    "120": "Hover, press, colour",
+    "160": "Menus and tooltips",
+    "200": "Drawers, sheets and dialogs",
+    "note": "Ease-out on the way in, ease-in on the way out. Instant when reduced motion is on."
+  },
+  "fixed": {
+    "title": "Fixed sizes",
+    "topbar": "Top bar",
+    "rail": "Rail · icons only",
+    "row": "Table row · compact",
+    "padding": "Page padding · phone",
+    "dialog": "Dialog width · with a preview",
+    "drawer": "Drawer width"
+  }
+}

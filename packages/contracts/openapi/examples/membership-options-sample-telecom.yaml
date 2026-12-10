@@ -1,0 +1,17 @@
+MembershipOptionsSampleTelecom:
+  summary: Both workspaces with the six MVP roles (invitationOptionsFixtures.sampleTelecom)
+  value:
+    workspaces:
+      - id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+        name: North region
+        role_options: &mvp-roles
+          - { key: workspace_admin, label: Workspace admin }
+          - { key: manager, label: Manager }
+          - { key: reviewer, label: Reviewer }
+          - { key: engineer, label: Engineer }
+          - { key: care_agent, label: Care agent }
+          - { key: viewer, label: Viewer }
+      - id: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35
+        name: South region
+        role_options: *mvp-roles
+# The membership options example: Sample Telecom's two workspaces and their roles.

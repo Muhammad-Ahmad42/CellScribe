@@ -1,0 +1,80 @@
+Device:
+  type: object
+  description: One enrolled phone (field.device, 04b); its token is held as a hash only and never returned.
+  required: [id, model, os, app_version, owner, enrolled_at, last_seen_at, state, silent_days, allowed_actions,
+    withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The device's ID.
+      examples: [019a9a30-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    model:
+      type: string
+      minLength: 1
+      maxLength: 500
+      description: The phone's model, as it reported it.
+      examples: [Pixel 8]
+    os:
+      type: string
+      minLength: 1
+      description: The operating system and version.
+      examples: [Android 14]
+    app_version:
+      type: string
+      pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+      description: The field app's version, semver.
+      examples: [1.2.0]
+    owner: { $ref: ./person-ref.yaml#/PersonRef }
+    enrolled_at:
+      type: string
+      format: date-time
+      description: When it enrolled, RFC 3339 in UTC.
+      examples: ["2026-11-10T06:15:00Z"]
+    last_seen_at:
+      type: [string, "null"]
+      format: date-time
+      description: >-
+        Its last call with its token, RFC 3339 in UTC (J16-Q2, proposed: any call counts); null is "Not
+        seen yet".
+      examples: ["2026-11-18T02:48:00Z"]
+    state:
+      type: string
+      enum: [active, silent]
+      description: "\"Active\", or \"Silent for {n} days\" after 3 days without contact (INV · M10); set by the API."
+      examples: [active]
+    silent_days:
+      type: [integer, "null"]
+      minimum: 3
+      description: Whole days without contact, in days, when silent; null when active.
+      examples: [null]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do on the row.
+      items:
+        type: string
+        enum: [revoke]
+      examples:
+        - [revoke]
+    withheld_actions:
+      type: array
+      description: "`revoke` without `devices.manage`, with its reason."
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+MemberList:
+  type: object
+  description: >-
+    The workspace's people who hold a role, here the field engineers, for J16's Owner and K13's engineer
+    choices, by name, up to 200; not paged (DID · Endpoints `GET /members`). Needs `members.read`.
+  required: [data, truncated]
+  properties:
+    data:
+      type: array
+      maxItems: 200
+      description: The people, by name.
+      items: { $ref: ./person-ref.yaml#/PersonRef }
+    truncated:
+      type: boolean
+      description: Whether more people hold the role than the list holds.
+      examples: [false]
+# The Device and MemberList schemas: one enrolled phone with its owner, last contact and silent state, and the people choices.

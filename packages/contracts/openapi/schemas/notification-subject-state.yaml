@@ -1,0 +1,12 @@
+NotificationSubjectState:
+  type: string
+  description: >-
+    The state of what the notification is about when it is read (O3 §6; ADR 0010 O3-Q4): `open`,
+    `decided` (an approval someone has decided) or `gone` (removed, or no longer readable). Inferred.
+  enum:
+    - open
+    - decided
+    - gone
+  examples:
+    - open
+# The NotificationSubjectState enum: open, decided or gone.

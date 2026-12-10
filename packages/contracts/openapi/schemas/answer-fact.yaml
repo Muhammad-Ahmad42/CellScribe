@@ -1,0 +1,80 @@
+AnswerFact:
+  type: object
+  description: >-
+    One fact of an answer's facts packet, built by code before the model writes (ARCH · Key decisions 10;
+    DID · Lineage; D11 §6). Every figure on screen renders from here, its value and unit, never from the
+    model's text. Its `id` opens O5 through `?figure=`; O5 reads it from the answer's packet. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, kind, label, value, unit, at, missing_reason, cell, period, sources]
+  properties:
+    id:
+      type: string
+      pattern: '^[a-z_]+\.[A-Za-z0-9_-]+$'
+      maxLength: 64
+      description: The opaque fact ID with its kind's prefix (0010 · O5-Q3), the `fact_id` of a figure segment.
+      examples: [kpi_value.Q2hYv7Lk]
+    kind: { $ref: ./fact.yaml#/FactKind }
+    label:
+      type: string
+      minLength: 1
+      description: What the fact is, display text written by code, "PSCell change success, 17 Nov".
+      examples: ["PSCell change success, 17 Nov"]
+    value:
+      type: [number, "null"]
+      description: >-
+        The figure, in `unit`; null when missing, with `missing_reason`, and for an alarm or a change, whose
+        time is `at`. Never 0 for a missing value.
+      examples: [51.5]
+    unit:
+      type: [string, "null"]
+      minLength: 1
+      description: The figure's unit, such as "%", "Mbps" or "cells"; null for an alarm or a change.
+      examples: ["%"]
+    at:
+      type: [string, "null"]
+      format: date-time
+      description: The time an alarm or a change fact holds, RFC 3339 in UTC, "01:14"; null for a figure.
+      examples: [null]
+    missing_reason:
+      description: Why the value is missing; null with a value.
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    cell:
+      description: The cell it is about; null for a group, a period or the workspace.
+      oneOf:
+        - $ref: ./cell-ref.yaml#/CellRef
+        - type: "null"
+    period: { $ref: ./fact-scope.yaml#/FactPeriod }
+    sources:
+      type: array
+      description: >-
+        The rows it came from, each a SourceLink, "kpi_daily_17nov.csv · row 14,220". Empty for a normal
+        built over its 28 days, which names its period instead (1C, overlays).
+      items: { $ref: '#/AnswerFactSource' }
+AnswerFactSource:
+  type: object
+  description: Where a fact's rows are, a file row, a count of rows, or a load (DID · Lineage). Inferred.
+  required: [file, row, rows, load_id]
+  properties:
+    file:
+      type: [string, "null"]
+      minLength: 1
+      description: The input file's name; null when the source is a load as a whole.
+      examples: [kpi_daily_17nov.csv]
+    row:
+      type: [integer, "null"]
+      minimum: 1
+      description: The one row, "row 14,220"; null when the fact uses several.
+      examples: [14220]
+    rows:
+      type: [integer, "null"]
+      minimum: 1
+      description: How many rows it uses, in rows, "22 rows"; null for one row.
+      examples: [null]
+    load_id:
+      type: [string, "null"]
+      format: uuid
+      description: The load the rows came from, "load 019a8c39"; null when the file names it.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+# The AnswerFact schema: one computed fact of an answer, its value, unit, cell, period and source rows.

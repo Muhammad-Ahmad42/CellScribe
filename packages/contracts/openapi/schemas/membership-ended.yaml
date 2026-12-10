@@ -1,0 +1,24 @@
+MembershipEnded:
+  type: object
+  description: >-
+    A membership that was ended, never deleted, so the name stays on history (0009 · C5); the phones it
+    held are revoked in the same transaction (FA-10). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, ended_at, devices_revoked]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The membership's ID.
+      examples: [019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e03]
+    ended_at:
+      type: string
+      format: date-time
+      description: When it ended, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:52:00Z"]
+    devices_revoked:
+      type: integer
+      minimum: 0
+      description: Phones revoked with it, in phones; 0 until the field app ships.
+      examples: [0]
+# The MembershipEnded schema: an ended membership's ID, end time and revoked phones.

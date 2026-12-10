@@ -1,0 +1,42 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-v1.yaml#/CompliancePack
+get:
+  operationId: listCompliancePackCells
+  summary: List the cells pulling a pack's KPI down (V1)
+  description: >-
+    Inferred (G3 §6; G3-Q5 (a), proposed): the cells pulling one KPI's average down, worst first, 10 a page.
+    Without `kpi`, the first KPI below its threshold, else the first. Needs `compliance_packs.read`.
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - name: kpi
+      in: query
+      required: false
+      description: The KPI's slot, G3's `?kpi=`; a slot not in the pack answers 422.
+      schema: { type: integer, minimum: 1 }
+      example: 1
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of cells.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/pack-cell-page.yaml#/PackCellPage
+          example:
+            data:
+              - { rank: 1, cell: { id: 4388, name: NR_0388_1 }, value: 97.1, missing_reason: null, drag: 0.12 }
+              - { rank: 2, cell: { id: 4415, name: NR_0415_1 }, value: 97.6, missing_reason: null, drag: 0.09 }
+              - { rank: 3, cell: { id: 4233, name: NR_0233_1 }, value: 97.9, missing_reason: null, drag: 0.07 }
+            next_cursor: eyJyYW5rIjoxMH0
+            total: 37
+            kpi_slot: 1
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The compliance pack cells path: the cells pulling one of a pack's KPIs down, 10 a page (V1, inferred).

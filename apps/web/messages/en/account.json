@@ -1,0 +1,130 @@
+{
+  "userMenu": {
+    "trigger": "Your account",
+    "menuLabel": "Your account",
+    "headLine": "{role} · {workspace}",
+    "organisationAdmin": "Organisation admin · {organisation}",
+    "profile": "Profile",
+    "preferences": "Notification preferences",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "solid": "Solid surfaces",
+    "signOut": "Sign out",
+    "signingOut": "Signing you out",
+    "signOutFailed": "Couldn't sign you out. Try again."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all read",
+    "preferences": "Notification preferences",
+    "showOlder": "Show older notifications",
+    "unread": ", unread",
+    "decided": " · Decided",
+    "gone": "No longer available · {time}",
+    "goneTooltip": "This item no longer exists",
+    "zone": "Times in {zone} ({offset})",
+    "yesterday": "Yesterday · {time}",
+    "dated": "{day} · {time}",
+    "empty": {
+      "title": "No notifications",
+      "line": "Approvals waiting for you, alerts, sent reports, finished analyses and held emails show here."
+    },
+    "noWorkspace": {
+      "title": "No notifications",
+      "line": "Notifications belong to a workspace, and you're not in one yet."
+    },
+    "error": {
+      "title": "Couldn't load notifications"
+    },
+    "older": {
+      "loaded": {
+        "one": "{count} older notification loaded",
+        "other": "{count} older notifications loaded"
+      },
+      "failed": "Couldn't load older notifications."
+    },
+    "markAllFailed": "Couldn't mark your notifications as read. Try again.",
+    "kinds": {
+      "approval": {
+        "titles": {
+          "note": "A note waits for you",
+          "reply": "A reply waits for you",
+          "complaint_reply": "A complaint reply waits for you",
+          "report": "A report waits for you",
+          "recipient_list_change": "A list change waits for you",
+          "external_reply": "An external reply waits for you",
+          "compliance_pack": "A compliance pack waits for you",
+          "ticket": "A P1 ticket waits for you",
+          "change_draft": "A change draft waits for you"
+        },
+        "line": "{label} · {time}"
+      },
+      "alert": {
+        "title": "KPI alert · {group}",
+        "below": "{kpi} below {limit} · {time}",
+        "above": "{kpi} above {limit} · {time}"
+      },
+      "reportSent": {
+        "titles": {
+          "daily": "Daily report sent",
+          "weekly": "Weekly report sent",
+          "monthly": "Monthly report sent",
+          "on_demand": "Report sent"
+        },
+        "line": "{list} · {time}"
+      },
+      "analysisFinished": {
+        "title": "Analysis finished",
+        "line": "{day} · {issues} · {time}",
+        "issues": {
+          "none": "no issues",
+          "one": "{count} issue",
+          "other": "{count} issues"
+        }
+      },
+      "quarantineHeld": {
+        "title": "An email was held in quarantine",
+        "line": "{reason} · {time}"
+      },
+      "serviceAlert": {
+        "titles": {
+          "report_late": "The daily report is late",
+          "data_health_low": "Data health is below your threshold",
+          "ai_spend_over": "AI spend passed today's budget",
+          "parse_failed": "A file couldn't be read",
+          "licence_expiring": "The licence expires",
+          "device_silent": "A phone has been silent for 3 days"
+        },
+        "lines": {
+          "report_late": "Usual time {usual} · {time}",
+          "data_health_low": "{day} · {score} of 100 · {time}",
+          "ai_spend_over": "{spent} of {budget} · {time}",
+          "parse_failed": "{file} · {time}",
+          "licence_expiring": "{time}",
+          "device_silent": "{time}"
+        }
+      },
+      "replySendFailed": {
+        "title": "A reply couldn't be sent",
+        "line": "{type} · tried {attempts} times · {time}"
+      },
+      "reportNotBuilt": {
+        "title": "A report couldn't be built",
+        "line": "{title} · nothing was sent · {time}, {reason}",
+        "reasons": {
+          "no_analysis": "no analysis for its day",
+          "build_error": "the build failed"
+        }
+      },
+      "handOver": {
+        "title": "An email was handed to a person",
+        "line": "{type} · {time}"
+      },
+      "auditChainBroken": {
+        "title": "The audit chain is broken",
+        "line": "At event {seq} · {time}"
+      }
+    }
+  }
+}

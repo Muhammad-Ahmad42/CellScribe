@@ -1,0 +1,41 @@
+ReplyDraft:
+  type: object
+  description: >-
+    The draft's current version: subject, attachments, checked text, author and number check (agent.draft,
+    07b §1; F5 §6). The body and fallback are inferred.
+  required: [subject, attachments, body, written_by, written_at, number_check, fallback]
+  properties:
+    subject:
+      type: string
+      minLength: 1
+      description: The reply's subject.
+      examples: ["Re: North region: service availability for week 46"]
+    attachments:
+      type: array
+      description: The files it attaches; the "Attached" row is left out when empty.
+      items:
+        type: object
+        required: [name]
+        properties:
+          name:
+            type: string
+            minLength: 1
+            description: The file's name.
+            examples: [North_week46_availability.xlsx]
+    body:
+      type: array
+      description: The text as blocks; empty when the fallback stands in.
+      items: { $ref: ./text-block.yaml#/TextBlock }
+    written_by: { $ref: ./author.yaml#/Author }
+    written_at:
+      type: string
+      format: date-time
+      description: When this version was written, RFC 3339 in UTC.
+      examples: ["2026-11-18T04:22:00Z"]
+    number_check: { $ref: ./number-check.yaml#/NumberCheck }
+    fallback:
+      description: The fixed sentence and facts after two failed checks; null otherwise.
+      oneOf:
+        - $ref: ./fallback.yaml#/Fallback
+        - type: "null"
+# The ReplyDraft schema: a reply's subject, attachments, checked text, author and number check.

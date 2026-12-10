@@ -1,0 +1,29 @@
+SetupMailbox:
+  type: object
+  description: The workspace's hosted mailbox as B5 and B7 show it; never a credential. Inferred (B7-Q2).
+  x-cellscribe-label: inferred
+  required: [address, state, last_received_at, disconnected_at]
+  properties:
+    address:
+      type: string
+      format: email
+      description: The mailbox's whole address.
+      examples: [kpi-reports@mail.cellscribe.example]
+    state:
+      type: string
+      enum:
+        - connected
+        - disconnected
+      description: Whether it receives mail; a new address does at once (0010 · 07 §17 item 8). Proposed (B7-Q2).
+      examples: [connected]
+    last_received_at:
+      type: [string, "null"]
+      format: date-time
+      description: When its last email arrived, RFC 3339 in UTC; null when none has.
+      examples: ["2026-11-18T05:38:00Z"]
+    disconnected_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was disconnected, RFC 3339 in UTC; null while connected.
+      examples: ["2026-11-18T04:15:00Z"]
+# The SetupMailbox schema: the hosted mailbox's address, state and last email.

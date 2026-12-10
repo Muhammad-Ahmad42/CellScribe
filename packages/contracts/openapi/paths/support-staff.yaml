@@ -1,0 +1,28 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listSupportStaff
+  summary: List the support people who may be granted access
+  description: >-
+    Inferred (J21 §6; 0010 · J21-Q6): the support directory through a definer function, names and teams only,
+    since support users are hidden from members (0009 · C5, C11). Needs `support_grants.manage`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  responses:
+    "200":
+      description: The support people.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/support-staff.yaml#/SupportStaff
+          example:
+            mode: available
+            people:
+              - { id: 019a6e90-85b6-7eaf-8c59-3a7d6f1b8e04, display_name: Daniel Reyes, team_label: CellScribe support }
+              - { id: 019a6e91-96c7-7fb0-9d6a-4b8e7a2c9f15, display_name: Amira Haddad, team_label: CellScribe support }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The support staff path: the support people a workspace admin may grant read-only access to.

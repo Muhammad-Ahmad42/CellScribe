@@ -1,0 +1,19 @@
+ApprovalSubjectType:
+  type: string
+  description: >-
+    What an approval is for, `subject_type` on workflow.approval (07 §11; 07b §2; E7 §4.2): MVP note,
+    reply, complaint reply, report and recipient-list change; V1 external reply, compliance pack and P1
+    ticket; V2 change draft.
+  enum:
+    - note
+    - reply
+    - complaint_reply
+    - report
+    - recipient_list_change
+    - external_reply
+    - compliance_pack
+    - ticket
+    - change_draft
+  examples:
+    - note
+# The ApprovalSubjectType enum: the item types an approval can hold, as 07b names them.

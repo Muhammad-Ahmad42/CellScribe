@@ -1,0 +1,59 @@
+QuarantineItem:
+  type: object
+  description: >-
+    One held email as F7's list shows it (intake.hold, 0010 · F7-Q5). Every string from the email is
+    untrusted, with bidirectional and zero-width control characters escaped by the API, and shown only as
+    text, never a link (F7 §6.2; F7-Q7). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, from, subject, received_at, held_at, reasons, attachment_count]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The inbound message's ID, for `?email=` and F3's `emailId`.
+      examples: [019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01]
+    from: { $ref: '#/QuarantineSender' }
+    subject:
+      type: [string, "null"]
+      description: The subject, masked by the API with intake's code (P66), untrusted; null when it had none.
+      examples: [Account statement]
+    received_at:
+      type: string
+      format: date-time
+      description: When it arrived, RFC 3339 in UTC.
+      examples: ["2026-11-18T03:12:00Z"]
+    held_at:
+      type: string
+      enum: [gate, sorting]
+      description: Held at the gate, or after sorting as unknown, the hold's stage (0010 · F7-Q5).
+      examples: [gate]
+    reasons:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      description: Why it is held, first the one the card's sentence gives.
+      items: { $ref: ./hold-reason.yaml#/HoldReason }
+      examples:
+        - [sender_not_allowed]
+    attachment_count:
+      type: integer
+      minimum: 0
+      description: How many files it carried, in files.
+      examples: [1]
+QuarantineSender:
+  type: object
+  description: The sender as the email gave it, untrusted.
+  required: [address, display_name]
+  properties:
+    address:
+      type: string
+      minLength: 3
+      maxLength: 320
+      description: The address the gate checked, untrusted text.
+      examples: [billing@unknown-sender.example]
+    display_name:
+      type: [string, "null"]
+      minLength: 1
+      description: The display name it claimed, for `Shown as "{name}"`; null when none. Untrusted text.
+      examples: [null]
+# The QuarantineItem and QuarantineSender schemas: a held email as the quarantine list shows it, and its sender.

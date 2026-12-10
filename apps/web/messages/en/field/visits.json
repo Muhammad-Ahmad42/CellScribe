@@ -1,0 +1,125 @@
+{
+  "title": "Field visits",
+  "line": "Visits for the field app, by day and engineer. A state shows what the phones have synced. Times in {zone}.",
+  "lineOwn": "Your visits, by day. A state shows what your phone has synced. Times in {zone}.",
+  "plan": "Plan a visit",
+  "planReason": "Engineers plan and assign visits",
+  "error": "Couldn't load the visits",
+  "loading": "Loading the visits",
+  "day": {
+    "group": "Day",
+    "previous": "Previous day",
+    "next": "Next day",
+    "choose": "Choose the day, now {day}"
+  },
+  "filters": {
+    "person": "Engineer",
+    "allPeople": "All engineers",
+    "unassigned": "Not assigned",
+    "state": "State",
+    "clear": "Show all visits"
+  },
+  "states": {
+    "all": "All",
+    "not_assigned": "Not assigned",
+    "assigned": "Assigned",
+    "in_progress": "In progress",
+    "done": "Done"
+  },
+  "kinds": {
+    "issue": "Open issue",
+    "complaint": "Complaint",
+    "change": "Change validation",
+    "site": "Site visit"
+  },
+  "card": {
+    "notAssigned": "Not assigned",
+    "count": { "one": "{count} visit", "other": "{count} visits" },
+    "caption": "Visits for {name} on {day}",
+    "captionNone": "Visits not assigned on {day}"
+  },
+  "columns": {
+    "due": "Due",
+    "site": "Site",
+    "reason": "Reason",
+    "tests": "Tests",
+    "state": "State",
+    "sessions": "Sessions",
+    "actions": "Actions"
+  },
+  "row": {
+    "site": "Site {code}",
+    "cells": { "one": "{count} cell", "other": "{count} cells" },
+    "points": { "one": "{count} point", "other": "{count} points" },
+    "atPoints": "At points",
+    "route": "Along a route",
+    "dueName": "{time} {zone}",
+    "change": "{ref} · {summary}"
+  },
+  "sessions": {
+    "none": "None yet",
+    "synced": "{count} synced",
+    "mixed": "{synced} synced · {arriving} arriving",
+    "show": "Show {count} sessions for Site {code}",
+    "hide": "Hide the sessions for Site {code}",
+    "range": "{start} to {end} · {plan}",
+    "open": "Open session",
+    "openName": "Open the session of {start} for Site {code}",
+    "pillSynced": "Synced",
+    "pillArriving": "Arriving",
+    "last": "Last data {time}",
+    "notEnded": "now",
+    "list": "Sessions for Site {code}"
+  },
+  "assign": {
+    "assign": "Assign",
+    "reassign": "Reassign",
+    "assignName": "Assign the visit to Site {code}",
+    "reassignName": "Reassign the visit to Site {code}",
+    "menu": "Assign to",
+    "none": "No field engineers in this workspace yet.",
+    "done": "Assigned to {name} · Site {code}",
+    "failed": "Couldn't assign the visit",
+    "retry": "Retry",
+    "hasSessions": "This visit has sessions now, so it stays with {name}.",
+    "changed": "This visit changed since you opened the page. It now shows the latest.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds."
+  },
+  "foot": {
+    "more": "Show more",
+    "moreFailed": "Couldn't load more visits.",
+    "retry": "Retry",
+    "showing": { "one": "{count} visit shown", "other": "{count} visits shown" }
+  },
+  "empty": {
+    "dayTitle": "No visits on {day}",
+    "dayLine": "Plan a visit, or pick another day.",
+    "neverTitle": "No field visits yet",
+    "neverLine": "Plan a visit and assign it to a field engineer. It reaches their phone at the next sync.",
+    "filteredTitle": "No visits match on {day}",
+    "filteredLine": "Pick another state or engineer, or show them all.",
+    "ownTitle": "No visits for you on {day}",
+    "ownLine": "Visits assigned to you show here and in the field app.",
+    "plan": "Plan a visit"
+  },
+  "announce": {
+    "visits": {
+      "one": "{count} visit on {day}",
+      "other": "{count} visits on {day}"
+    },
+    "assigned": "Assigned to {name}",
+    "planned": "Visit planned"
+  },
+  "side": {
+    "label": "About field visits",
+    "title": "How field visits work",
+    "line": "From the plan to the results.",
+    "rules": {
+      "plan": ["Plan", "An engineer plans the visit and assigns it"],
+      "phone": ["Phone", "It reaches the field app at the next sync"],
+      "sessions": ["Sessions", "They show here once the phone uploads them"],
+      "offline": ["Offline", "Phones keep 7 days of sessions"]
+    },
+    "info": "A phone without signal syncs later, so today's states can lag behind the field."
+  }
+}

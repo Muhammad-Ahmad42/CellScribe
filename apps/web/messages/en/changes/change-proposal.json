@@ -1,0 +1,86 @@
+{
+  "documentTitle": "{summary} · CellScribe",
+  "crumbs": "Breadcrumb",
+  "advisor": "Energy-saving advisor",
+  "approvals": "Approvals",
+  "current": "Change proposal",
+  "meta": "Written by {writer} on {day} · {time} {zone}",
+  "pills": {
+    "forYou": "Waiting for you",
+    "waiting": "Waiting for approval",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "expired": "Expired"
+  },
+  "change": {
+    "title": "The change",
+    "cells": "Cells",
+    "cell": "{name} · {site}",
+    "more": "and {count} more",
+    "window": "Window",
+    "windowValue": "{start} to {end} · {days} {zone}",
+    "dayRange": "{first} to {last}",
+    "noWindow": "No set window",
+    "caption": "Parameter changes",
+    "parameter": "Parameter",
+    "now": "Now",
+    "proposed": "Proposed"
+  },
+  "rollback": {
+    "title": "The rollback",
+    "caption": "Rollback",
+    "parameter": "Parameter",
+    "backTo": "Back to",
+    "when": "Use these values to undo the change if a KPI below stops holding."
+  },
+  "guardrails": {
+    "title": "KPIs that must hold",
+    "kpi": "KPI",
+    "limit": "Limit",
+    "now": "Now",
+    "holds": "Holds",
+    "at_risk": "At risk",
+    "unknown": "Not measured",
+    "dash": "—",
+    "none": "Not enough data",
+    "noneLine": "No KPI guardrails were set for this change. Check them before you approve."
+  },
+  "decision": {
+    "title": "Your decision",
+    "waitingTitle": "Waiting for approval",
+    "writtenBy": "Written by {writer}",
+    "at": "{day} · {time} {zone}",
+    "who": "{roles} approve this. {why}",
+    "waitingLine": "{roles} must approve this since {day}.",
+    "since": "Waiting since {day} · {time} {zone}",
+    "expires": "Expires {day}",
+    "nothingLead": "Nothing is changed on the network.",
+    "nothing": "Approving records the sign-off only.",
+    "approve": "Approve",
+    "reject": "Reject"
+  },
+  "banners": {
+    "approvedLead": "Approved by {name}",
+    "approved": "on {day} · {time} {zone}. Nothing was changed on the network.",
+    "rejectedLead": "Rejected by {name}",
+    "rejected": "on {day} · {time} {zone}.",
+    "reason": "Reason: {reason}",
+    "expiredLead": "This proposal expired",
+    "expired": "on {day}. Ask CellScribe for a new one from the advisor.",
+    "partialLead": "Some KPI values are missing.",
+    "partial": "They show a dash; the rest is current.",
+    "conflict": "This proposal changed since you opened it. It now shows the latest version."
+  },
+  "toasts": {
+    "approved": "Approved · {summary}",
+    "rejected": "Rejected · {summary}",
+    "approveFailed": "Couldn't record the approval",
+    "rejectFailed": "Couldn't record the rejection",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+    "retry": "Retry"
+  },
+  "liveApproved": "Approved",
+  "liveRejected": "Rejected",
+  "loading": "Loading the proposal",
+  "error": "Couldn't load the proposal"
+}

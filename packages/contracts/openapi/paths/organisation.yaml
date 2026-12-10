@@ -1,0 +1,82 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: getOrganisation
+  summary: Get an organisation's details
+  description: >-
+    Inferred (B1 §6, B2 §6, B3 §6, I1 §6): the sources list no endpoint for an organisation. Needs
+    `organisations.manage` (B1, B2), `workspaces.manage` (B3) or `workspaces.read` (I1, for its kind and
+    name); a person who belongs to the organisation
+    and holds neither gets 403 with `required_roles`, anyone else 404 (0010 · R6).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  responses:
+    "200":
+      description: The organisation.
+      headers:
+        ETag:
+          description: The details' version, `"<version>"`, for If-Match.
+          schema: { type: string }
+          example: '"1"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organisation.yaml#/Organisation
+          examples:
+            provisioned:
+              $ref: ../examples/organisations.yaml#/OrganisationProvisioned
+            detailsSaved:
+              $ref: ../examples/organisations.yaml#/OrganisationDetailsSaved
+            withWorkspaces:
+              $ref: ../examples/organisations.yaml#/OrganisationWithWorkspaces
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+patch:
+  operationId: updateOrganisation
+  summary: Save an organisation's name, type and country
+  description: >-
+    Inferred (B2 §7): records what B2 asks for, If-Match required (B2-Q3). Nothing is sent when nothing
+    changed (B2-Q5). Needs `organisations.manage`. A 422 names each bad field, such as `/name`. Writes the
+    audit event `organisation.updated` on the organisation's chain, in the change's transaction (0009 · C7;
+    07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/organisation-update.yaml#/OrganisationUpdate
+        examples:
+          firstSave:
+            summary: Type and country recorded, the name kept
+            value: { kind: operator, country: SA }
+  responses:
+    "200":
+      description: The organisation after the change.
+      headers:
+        ETag:
+          description: The new version, `"<version>"`.
+          schema: { type: string }
+          example: '"2"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organisation.yaml#/Organisation
+          examples:
+            detailsSaved:
+              $ref: ../examples/organisations.yaml#/OrganisationDetailsSaved
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The organisation path: read an organisation's details, and change them with If-Match (inferred).

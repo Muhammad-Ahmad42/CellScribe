@@ -1,0 +1,66 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: issueId
+    in: path
+    required: true
+    description: The issue's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+post:
+  operationId: labelIssueCause
+  summary: Give a verdict on one of an issue's causes
+  description: >-
+    The source's labels (DID · Endpoints; 04 §4), written to ai.label with the facts that produced the cause:
+    added, never edited, the latest per person counting (0010 · O8-Q4). D4 accepts a cause here; O8 accepts,
+    rejects with the right cause, or says "Not sure yet" (P101). The issue's causes do not change. No
+    If-Match: a label is added, never edited (O8 §6). A superseded issue answers 409. Needs `issues.label`
+    and the verdict's action in the cause's `allowed_actions` (P60). Writes the live event `cause.labelled`
+    (07 §8) and, in the same transaction, an audit event of that name (07 §9; the name inferred, in the form
+    of DID · Audit chain). The body is inferred (D4 §6; O8 §6).
+  tags: [worklist]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/cause-label-request.yaml#/CauseLabelRequest
+        examples:
+          accept:
+            summary: D4's Accept, or O8's "Accept cause"
+            value: { cause_code: x2_link_fault, verdict: accepted }
+          reject:
+            summary: O8's "Reject cause", naming the right one with a note
+            value:
+              cause_code: x2_link_fault
+              verdict: rejected
+              right_cause_code: missing_neighbour
+              note: The transport team confirmed the link was healthy overnight.
+          notSure:
+            summary: O8's "Not sure yet"
+            value: { cause_code: x2_link_fault, verdict: not_sure, right_cause_code: null, note: null }
+  responses:
+    "201":
+      description: The label as stored, "Accepted by you" or "Rejected by you".
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cause-label.yaml#/CauseLabel
+          example:
+            cause_code: x2_link_fault
+            verdict: accepted
+            right_cause_code: null
+            by_name: Muhammad Aziz
+            by_you: true
+            at: "2026-11-18T05:40:00Z"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-writes.yaml#/IssueSuperseded }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The cause label path: a person's verdict on one likely cause, with the right cause, safe to retry with its key.

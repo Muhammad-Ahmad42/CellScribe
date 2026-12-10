@@ -1,0 +1,115 @@
+Run:
+  type: object
+  description: >-
+    An analysis run as E5 and E6 read it, with its steps, summary and marks (DID · Endpoints `GET /runs/{id}`).
+    The source gives `kind`, `day`, the state, `started_at` and `finished_at`; the rest is inferred (E5 §6;
+    E6 §6).
+  required: [id, kind, trigger, day, state, scope, started_at, finished_at, file_count, cell_count,
+    health_score, load_id, report_id, superseded_by, superseded_by_started_at, failure, steps, files, summary,
+    allowed_actions, withheld_actions, partial, stale, checked_at]
+  properties:
+    trigger: { $ref: ./run-trigger.yaml#/RunTrigger }
+    scope: { $ref: ./run-scope.yaml#/RunScope }
+    started_at:
+      type: string
+      format: date-time
+      description: When it started, RFC 3339 in UTC (DID · Analysis).
+      examples: ["2026-11-18T03:12:00Z"]
+    superseded_by_started_at:
+      type: [string, "null"]
+      format: date-time
+      description: When the newer run started, for E5's replaced banner and E1's tooltip; null unless superseded.
+      examples: ["2026-11-18T04:55:00Z"]
+    steps:
+      type: array
+      description: The eight steps in their order (E5 §4); composed from the run's jobs (inferred).
+      items: { $ref: ./run-step.yaml#/RunStep }
+    files:
+      type: array
+      description: The files it reads, for E5's side card (inferred).
+      items: { $ref: ./run-file.yaml#/RunFile }
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do with the run now, over `analyses.run` (07b §4; F3).
+      items:
+        type: string
+        enum: [cancel, retry]
+      examples:
+        - [cancel]
+    withheld_actions:
+      type: array
+      description: Each action the run offers but the caller may not take, with its reason and roles.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+    checked_at:
+      type: string
+      format: date-time
+      description: When the server read this answer, RFC 3339 in UTC; a card shows its stale state from it.
+      examples: ["2026-11-18T05:40:00Z"]
+    id:
+      type: string
+      format: uuid
+      description: The run's ID.
+      examples: [019a8c3a-4e65-7f76-b087-c19daebfc005]
+    kind: { $ref: ./run-kind.yaml#/RunKind }
+    day:
+      type: string
+      format: date
+      description: The day analysed, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-17"]
+    state: { $ref: ./run-state.yaml#/RunState }
+    finished_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it finished, RFC 3339 in UTC; null while it runs.
+      examples: ["2026-11-18T03:38:00Z"]
+    file_count:
+      type: integer
+      minimum: 0
+      description: Files it read, in files (inferred).
+      examples: [4]
+    cell_count:
+      type: integer
+      minimum: 0
+      description: Cells it analysed, in cells (inferred).
+      examples: [956]
+    health_score:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 100
+      description: The data-health score it used, in points of 100 (0010 · R12); null when none was scored.
+      examples: [92]
+    load_id:
+      type: [string, "null"]
+      format: uuid
+      description: The load it read, which "Open data health" opens (E4); null for a scoped run of several.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    report_id:
+      type: [string, "null"]
+      format: uuid
+      description: The report built from it; null when it has none (inferred).
+      examples: [019a8c5a-1b32-7c43-8d54-9e65af7b8c90]
+    superseded_by:
+      type: [string, "null"]
+      format: uuid
+      description: The newer run that replaced it; null unless `state` is `superseded`.
+      examples: [019a8c50-2d3e-7f40-8a51-b6c7d8e9f001]
+    failure:
+      type: [string, "null"]
+      minLength: 1
+      description: What failed, display text naming the step (0010 · E5-Q1); null unless `state` is `failed`.
+      examples: [The load step could not read KPI_NR_17Nov.xlsx.]
+    summary:
+      description: The four stat cards; null until the run is done.
+      oneOf:
+        - $ref: ./run-summary.yaml#/RunSummary
+        - type: "null"
+    partial:
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+    stale:
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+# The Run schema: an analysis run with its scope, steps, files, counts, links, failure, summary, actions and marks.

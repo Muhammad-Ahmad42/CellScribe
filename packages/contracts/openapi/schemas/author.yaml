@@ -1,0 +1,33 @@
+Author:
+  type: object
+  description: >-
+    Who wrote the current text of a note or a reply: CellScribe's model, or the person who edited it last
+    (02 · P33; D4 §6; F5 §6). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - kind
+    - name
+    - user_id
+  properties:
+    kind:
+      type: string
+      enum:
+        - model
+        - person
+      description: Whether the model wrote it ("Written by CellScribe") or a person edited it ("Edited by …").
+      examples: [model]
+    name:
+      type: string
+      minLength: 1
+      description: The name shown, CellScribe for the model; display text.
+      examples: [CellScribe]
+    user_id:
+      type:
+        - string
+        - "null"
+      format: uuid
+      description: >-
+        The editor's user ID, so the web says "you" when it is the signed-in person's (inferred, as E7's
+        `decided_by`); null for the model.
+      examples: [019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60]
+# The Author schema: the model or the person behind a note's or reply's text.

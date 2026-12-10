@@ -1,0 +1,121 @@
+ProposalCell:
+  type: object
+  description: A cell the change would touch, as "NR_0412_2 · Site 0412" (D14 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, name, site_name]
+  properties:
+    id:
+      type: integer
+      minimum: 1
+      description: The cell's compact key, D5's `cellId`.
+      examples: [4182]
+    name:
+      type: string
+      minLength: 1
+      description: The cell's name.
+      examples: [NR_0412_2]
+    site_name:
+      type: string
+      minLength: 1
+      description: The cell's site, display text.
+      examples: [Site 0412]
+ParameterChange:
+  type: object
+  description: >-
+    One parameter of the draft. Values are display text without their unit, shown as the API gives them; names
+    are vendor terms and are not translated (D14 §6; D14-Q3, the sample names proposed). Inferred.
+  x-cellscribe-label: inferred
+  required: [parameter, unit, current, proposed, rollback_value]
+  properties:
+    parameter:
+      type: string
+      minLength: 1
+      description: The parameter's name.
+      examples: [Cell sleep mode]
+    unit:
+      type: [string, "null"]
+      minLength: 1
+      description: The unit of the three values; null for a switch or a text value.
+      examples: [null]
+    current:
+      type: string
+      minLength: 1
+      description: The value now.
+      examples: ["Off"]
+    proposed:
+      type: string
+      minLength: 1
+      description: The value the draft proposes.
+      examples: ["On"]
+    rollback_value:
+      type: string
+      minLength: 1
+      description: The value to set back to, "Back to" in the rollback table.
+      examples: ["Off"]
+ChangeProposalApproval:
+  type: object
+  description: The approval of a change draft, workflow.approval (07b §2), as D14's decision card reads it. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, required_roles, why, requested_at, expires_at, decision, decided_by, decided_at, reason_label,
+    content_hash]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The `approvalId` of the decision.
+      examples: [019a9120-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    required_roles:
+      type: array
+      minItems: 1
+      description: The roles that decide it, display text, never compared (0009 · C13).
+      items:
+        type: string
+        minLength: 1
+      examples:
+        - [Reviewer]
+    why:
+      type: string
+      minLength: 1
+      description: Why it waits, display text.
+      examples: [A change to the network always needs approval.]
+    requested_at:
+      type: string
+      format: date-time
+      description: When the approval was asked for, RFC 3339 in UTC, "Waiting since {day}".
+      examples: ["2026-11-17T20:10:00Z"]
+    expires_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it expires undecided, RFC 3339 in UTC; null when it does not.
+      examples: ["2026-11-24T20:10:00Z"]
+    decision:
+      description: How it was decided; null while pending and once expired.
+      oneOf:
+        - $ref: '#/ChangeProposalDecision'
+        - type: "null"
+    decided_by:
+      description: Who decided; null while pending and once expired.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    decided_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was decided or expired, RFC 3339 in UTC; null while pending.
+      examples: ["2026-11-18T06:05:00Z"]
+    reason_label:
+      type: [string, "null"]
+      minLength: 1
+      description: The rejection's short label, as "Reason {reason_label}"; null otherwise.
+      examples: [not enough evidence]
+    content_hash:
+      type: string
+      minLength: 1
+      description: The hash of the draft as read, sent back with the decision so a changed one is not approved.
+      examples: [sha256:7c9e6679f0b24f0a9d3b2a1c8e5f4d21]
+ChangeProposalDecision:
+  type: string
+  description: How a change draft was decided; it is approved or rejected, never edited (D14-Q1).
+  enum: [approved, rejected]
+  examples: [approved]
+# The parts of a change proposal: its cells, parameter changes, approval and decision.

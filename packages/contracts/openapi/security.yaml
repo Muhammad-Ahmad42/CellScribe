@@ -1,0 +1,21 @@
+session:
+  type: apiKey
+  in: cookie
+  name: __Host-cellscribe-session
+  description: >-
+    The web tier's session (ADR 0005). After the OIDC sign-in, Next.js sets this encrypted cookie:
+    httpOnly, Secure, SameSite=Lax. No script reads it and no token reaches the browser, which sends no
+    Authorization header. The forwarder calls the API with the access token as a bearer. It requires the
+    same origin, not merely the same site: every state-changing call (POST, PUT, PATCH, DELETE) under
+    /api/** must carry the fixed header `X-CellScribe-Request: 1` and an `Origin` equal to the app's
+    origin. A call with no `Origin` is refused unless it carries `Sec-Fetch-Site: same-origin`. A call
+    that fails either check gets 403 problem+json. The cookie name is proposed.
+fieldSignIn:
+  type: http
+  scheme: bearer
+  bearerFormat: JWT
+  description: >-
+    The field app's Keycloak access token, used only to enrol a phone (06c §5.2): a public client with
+    PKCE, no refresh token, 10 minutes long, and a sign-in from the last 10 minutes (0010 · K1-Q6). The
+    phone calls the API's own address; once enrolled it uses its device token instead.
+# The security schemes: the web tier's session cookie with its same-origin checks, and the field app's enrolment bearer.

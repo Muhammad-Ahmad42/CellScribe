@@ -1,0 +1,19 @@
+MembershipPage:
+  type: object
+  description: >-
+    One page of the organisation's current memberships, by workspace name, then person name (I2 §4,
+    proposed order), 50 a page. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor]
+  properties:
+    data:
+      type: array
+      description: The memberships on this page.
+      items:
+        $ref: ./membership.yaml#/Membership
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJ3cyI6Ik5vcnRoIHJlZ2lvbiJ9]
+# The MembershipPage schema: a cursor page of the organisation's current memberships.

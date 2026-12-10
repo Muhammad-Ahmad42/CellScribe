@@ -1,0 +1,40 @@
+MeOrganisation:
+  type: object
+  description: >-
+    An organisation the caller belongs to, with what the caller may do in it (ADR 0009 C12; 07 §6).
+  required:
+    - id
+    - name
+    - is_admin
+    - capabilities
+    - flags
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The organisation's ID.
+      examples:
+        - 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+    name:
+      type: string
+      minLength: 1
+      description: The organisation's name.
+      examples:
+        - Sample Telecom
+    is_admin:
+      type: boolean
+      description: Whether the caller is an organisation admin.
+      examples:
+        - false
+    capabilities:
+      type: array
+      uniqueItems: true
+      description: The organisation capabilities the caller holds.
+      items:
+        $ref: ./capability.yaml#/Capability
+      examples:
+        - - workspaces.read
+          - workspaces.manage
+    flags:
+      $ref: ./flags.yaml#/Flags
+# The MeOrganisation schema: one organisation in GET /v1/me, with its capabilities and flags.

@@ -1,0 +1,38 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getNetworkHealth
+  summary: Get cells below their normal by group and day (V1)
+  description: >-
+    Inferred, V1 (D1 §6; the same read as D6): how far each group's cells fell below their own normal on
+    each of the last days. Behind the flag `web_workspace`; with it off the path answers 404. Needs
+    `cells.read` (D1 §5; 07b §4).
+  x-cellscribe-label: inferred
+  tags: [network]
+  parameters:
+    - name: days
+      in: query
+      required: false
+      description: How many days up to the latest, in days.
+      schema:
+        type: integer
+        minimum: 1
+        default: 14
+      example: 14
+  responses:
+    "200":
+      description: The groups by day.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/network-health.yaml#/NetworkHealth
+          examples:
+            northRegion:
+              $ref: ../examples/network-health-north-region.yaml#/NetworkHealthNorthRegion
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The network health path: groups by day, how far below normal their cells were (V1, inferred).

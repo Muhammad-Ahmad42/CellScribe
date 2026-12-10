@@ -1,0 +1,66 @@
+LoadCellPage:
+  type: object
+  description: >-
+    One page of the cells with findings over a load's days, sorted by the API: most missing days, then
+    most outage days, then name (E4 §6, Q6). A cell with no finding is not listed. Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - data
+    - next_cursor
+  properties:
+    data:
+      type: array
+      description: The cells on this page.
+      items:
+        $ref: '#/LoadCell'
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJjZWxsIjoiTlJfMDIzM18xIn0]
+LoadCell:
+  type: object
+  description: One cell with findings, "0 of 1 days · 1 missing · 0 in outage · /0 0 · NIL 0".
+  required: [cell_id, name, days_expected, days_reported, missing_days, outage_days, slash_zero, nil]
+  properties:
+    cell_id:
+      type: integer
+      minimum: 1
+      description: The cell's compact key, which `?exclude=` and `excluded_cell_ids` carry.
+      examples: [4107]
+    name:
+      type: string
+      minLength: 1
+      description: The cell's name, as the OSS spells it.
+      examples: [NR_0107_2]
+    days_expected:
+      type: integer
+      minimum: 0
+      description: Days the load's period expects, in days.
+      examples: [1]
+    days_reported:
+      type: integer
+      minimum: 0
+      description: Days the cell reported, in days.
+      examples: [0]
+    missing_days:
+      type: integer
+      minimum: 0
+      description: Days missing, in days.
+      examples: [1]
+    outage_days:
+      type: integer
+      minimum: 0
+      description: Days in outage, in days.
+      examples: [0]
+    slash_zero:
+      type: integer
+      minimum: 0
+      description: Values sent as "/0", in values.
+      examples: [0]
+    nil:
+      type: integer
+      minimum: 0
+      description: Values sent as NIL, in values.
+      examples: [0]
+# The LoadCellPage and LoadCell schemas: a cursor page of cells with missing, outage, "/0" or NIL findings.

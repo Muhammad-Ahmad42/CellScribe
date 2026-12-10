@@ -1,0 +1,55 @@
+UploadLimits:
+  type: object
+  description: >-
+    The limits of an upload, published with the contract (E3-Q5; approved, P63): CSV or XLSX, up to 50 MB a
+    file, 10 files at a time, with the edge proxy's limit set to match (07 §12). The browser checks type and
+    size before sending; the count is the browser's rule, as each file is its own POST.
+  required:
+    - media_types
+    - max_bytes
+    - max_files
+  properties:
+    media_types:
+      type: array
+      description: The media types accepted, CSV and XLSX.
+      items:
+        type: string
+        enum:
+          - text/csv
+          - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      examples:
+        - [text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet]
+    max_bytes:
+      type: integer
+      const: 52428800
+      description: The largest file, in bytes, 50 MB.
+      examples: [52428800]
+    max_files:
+      type: integer
+      const: 10
+      description: The most files chosen at a time, in files.
+      examples: [10]
+UploadRefusedProblem:
+  description: >-
+    The 413 or 415 of POST /files: a file over the size limit or of a type CellScribe does not read, with
+    the limits that refused it (E3 §6). The browser's own checks make these rare. Inferred.
+  x-cellscribe-label: inferred
+  allOf:
+    - $ref: ./problem.yaml#/Problem
+    - type: object
+      required:
+        - limits
+      properties:
+        type:
+          type: string
+          enum: [/problems/file-too-large, /problems/unsupported-file-type]
+          description: The problem type, for a file too large (413) or of a type CellScribe does not read (415).
+          examples: [/problems/file-too-large]
+        title:
+          type: string
+          minLength: 1
+          description: A short summary of the problem type.
+          examples: [Too large]
+        limits:
+          $ref: '#/UploadLimits'
+# The UploadLimits and UploadRefusedProblem schemas: an upload's type, size and count limits, and their refusal.

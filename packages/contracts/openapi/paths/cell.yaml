@@ -1,0 +1,93 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-network.yaml#/Cell
+get:
+  operationId: getCell
+  summary: Get one cell (V1)
+  description: >-
+    The source's cell read (DID · Endpoints `GET /cells/{id}`; D5 §6); `sector`, `state` and the day's issues
+    are inferred. Its changes and alarms are their own cursor page, GET /cells/{cellId}/events (proposed).
+    Behind `web_workspace`; with it off, or a cell of another workspace, 404. Needs `cells.read`; a field
+    engineer's cell that is not assigned answers 403.
+  tags: [network]
+  responses:
+    "200":
+      description: The cell.
+      headers:
+        ETag:
+          description: The cell's version, `"<version>"`.
+          schema: { type: string }
+          example: '"2"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cell-detail.yaml#/CellDetail
+          example:
+            id: 4182
+            name: NR_0412_2
+            rat: NR
+            band: n78
+            sector: 2
+            pci: 226
+            azimuth_deg: 120
+            site: { id: 019a6f45-1b2c-7d3e-8f4a-5b6c7d8e9f12, code: "0412", lat: 24.7136, lon: 46.6753 }
+            groups: [{ id: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60, name: North cluster, kind: cluster }]
+            first_seen: "2026-09-04"
+            last_seen: "2026-11-17"
+            state: critical
+            as_of_day: "2026-11-17"
+            granularity: hourly
+            open_issues:
+              - id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+                kpi: { code: pscell_change_sr, name: PSCell change success, unit: "%", better: higher }
+                value: 51.5
+                normal: 74.5
+                missing_reason: null
+                severity: critical
+            stale: null
+            version: 2
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+patch:
+  operationId: correctCell
+  summary: Correct one cell's site, identities or groups (V1)
+  description: >-
+    Inferred (J9 §6.2; J9-Q4 (a), proposed): none is named in the sources. Changed fields only. Needs
+    `cells.manage`, with `sites_and_cells` on. Writes the audit event `cell.corrected` with the old and new
+    values (J9-Q6; 07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [network]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/cell-correction.yaml#/CellCorrection
+        example: { azimuth_deg: 125 }
+  responses:
+    "200":
+      description: The corrected row.
+      headers:
+        ETag:
+          description: The cell's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"3"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cell-page.yaml#/CellRow
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The cell path: one cell for D5, with its ETag, and J9's correction with If-Match.

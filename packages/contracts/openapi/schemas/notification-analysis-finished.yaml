@@ -1,0 +1,36 @@
+NotificationAnalysisFinished:
+  description: >-
+    A day's analysis finished: "Analysis finished" (O3 §6.1; E6). Inferred.
+  allOf:
+    - $ref: ./notification-common.yaml#/NotificationCommon
+    - type: object
+      required:
+        - kind
+        - params
+      properties:
+        kind:
+          type: string
+          const: analysis_finished
+          examples:
+            - analysis_finished
+        params:
+          type: object
+          description: The parts of the item's line.
+          additionalProperties: false
+          required:
+            - day
+            - issue_count
+          properties:
+            day:
+              type: string
+              format: date
+              description: The analysed day, YYYY-MM-DD in the workspace's time zone.
+              examples:
+                - "2026-11-17"
+            issue_count:
+              type: integer
+              minimum: 0
+              description: How many issues the run found, in issues.
+              examples:
+                - 31
+# The NotificationAnalysisFinished schema: a analysis_finished notification with its line's parts.

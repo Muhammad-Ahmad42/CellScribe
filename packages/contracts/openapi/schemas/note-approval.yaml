@@ -1,0 +1,54 @@
+NoteApproval:
+  type: object
+  description: >-
+    The approval a note waits on or was decided by, subject `note` (07 §11): who it waits for and since
+    when, the hash to decide on, and the decision line "Approved by you at 08:41." (D4 §6). Inferred.
+    D4 names the decider `decided_by_name`; it is a PersonRef here, as E7 and F5 have it.
+  x-cellscribe-label: inferred
+  required: [id, status, approver_name, waiting_for_you, requested_at, content_hash, decision, decided_by,
+    decided_at, reason_label]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The approval's ID, the `approvalId` of the decision and of O7.
+      examples: [019a8c42-8c33-7d44-9e55-af66b077c802]
+    status: { $ref: ./approval-state.yaml#/ApprovalState }
+    approver_name:
+      type: string
+      minLength: 1
+      description: Who it waits for, a person or a named group, display text (0010 · E7-Q3).
+      examples: [Muhammad Aziz]
+    waiting_for_you:
+      type: boolean
+      description: Whether it waits for the caller.
+      examples: [true]
+    requested_at:
+      type: string
+      format: date-time
+      description: When it was asked for, RFC 3339 in UTC.
+      examples: ["2026-11-18T03:40:00Z"]
+    content_hash:
+      type: string
+      minLength: 1
+      description: The hash of the note's waiting version, sent with the decision (0010 · E7-Q5).
+      examples: [sha256:5d41402abc4b2a76b9719d911017c592]
+    decision:
+      oneOf:
+        - $ref: ./approval-outcome.yaml#/ApprovalOutcome
+        - type: "null"
+    decided_by:
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    decided_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was decided or expired, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:41:00Z"]
+    reason_label:
+      type: [string, "null"]
+      minLength: 1
+      description: A rejection's short label, for "Rejected by you at {time} · {reason}."
+      examples: [cause is wrong]
+# The NoteApproval schema: a note's approval, who it waits for, its hash and its decision.

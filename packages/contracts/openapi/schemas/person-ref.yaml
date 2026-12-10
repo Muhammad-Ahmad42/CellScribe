@@ -1,0 +1,20 @@
+PersonRef:
+  type: object
+  description: >-
+    A person named on an item, such as who decided it: the ID, so the web shows "You" for the signed-in
+    person, and the display name (E7 §6; F5 §6).
+  required:
+    - id
+    - name
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The person's user ID.
+      examples: [019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60]
+    name:
+      type: string
+      minLength: 1
+      description: The person's display name.
+      examples: [Muhammad Aziz]
+# The PersonRef schema: a person's ID and display name.

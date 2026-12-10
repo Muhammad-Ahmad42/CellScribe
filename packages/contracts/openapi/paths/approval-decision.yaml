@@ -1,0 +1,84 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: approvalId
+    in: path
+    required: true
+    description: The approval's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c42-8c33-7d44-9e55-af66b077c802
+post:
+  operationId: decideApproval
+  summary: Approve or reject an approval
+  description: >-
+    The source's decision (07 §11 step 4; DID · Endpoints), sent from E7, D4, D14, F5 and O7. The API checks
+    the subject type's capability and the item's `allowed_actions`, decides only a pending approval, compares
+    `content_hash` with the waiting version, enqueues the decision job, writes `approval.decided` and an
+    audit event. A rejection stores its reason code and note (0010 · O7-Q3). The key is made once per press
+    and reused on retries. The guard against a changed item is `content_hash` in the body (07 §11 step 4;
+    0010 · E7-Q5), so the decision takes no If-Match; D4 §6 and its AC8 still name one. Approving a
+    `change_draft` records the sign-off only; nothing is changed on the network (D14 §7, V2).
+  tags: [approvals]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/approval-decision.yaml#/ApprovalDecision
+        examples:
+          approve:
+            summary: Approve the note on NR_0412_2
+            value: { decision: approved, content_hash: "sha256:5d41402abc4b2a76b9719d911017c592" }
+          reject:
+            summary: Reject it from O7, the cause being wrong
+            value:
+              decision: rejected
+              content_hash: sha256:5d41402abc4b2a76b9719d911017c592
+              reason_code: cause_wrong
+              note: The transport team confirmed the ring was healthy overnight.
+  responses:
+    "200":
+      description: The decided approval, with `reason_label` on a rejection.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/approval.yaml#/Approval
+          examples:
+            approved:
+              summary: The note on NR_0412_2 approved by the Manager at 08:41
+              value:
+                id: 019a8c42-8c33-7d44-9e55-af66b077c802
+                subject_type: note
+                title: "NR_0412_2 · PSCell change success fell to 51.5%"
+                label: NR_0412_2
+                severity: critical
+                number_check: { matched: 5, total: 5, held_back: 0 }
+                detail: null
+                built_at: null
+                requested_at: "2026-11-18T03:40:00Z"
+                why: "Notes on critical issues: the assigned reviewer approves"
+                approver_label: Muhammad Aziz
+                allowed_actions: []
+                withheld_actions: []
+                target:
+                  nav_id: worklist.issue
+                  params: { workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, issueId: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01 }
+                content_hash: sha256:5d41402abc4b2a76b9719d911017c592
+                status: decided
+                decision: approved
+                decided_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                decided_at: "2026-11-18T05:41:00Z"
+                reason_label: null
+                sent_at: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-writes.yaml#/AlreadyDecided }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The decision path: approve or reject one approval with the hash seen, safe to retry with its key.

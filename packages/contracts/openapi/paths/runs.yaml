@@ -1,0 +1,116 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listRuns
+  summary: List analysis runs, newest first
+  description: >-
+    Inferred (E1 §6; 0010 · E1-Q2): no source lists runs. Every run, whether scheduled, from an email or
+    started by hand, newest first by `started_at`, cursor-paged at 50. `verification` runs are listed only
+    with the flag `changes` on (V1). Needs `analyses.read`.
+  x-cellscribe-label: inferred
+  tags: [analyses]
+  parameters:
+    - name: state
+      in: query
+      required: false
+      description: >-
+        One state, E1's segment; `running` also matches `queued` and `stopping`. Left out for all, which
+        alone lists cancelled and replaced runs.
+      schema:
+        type: string
+        enum: [running, done, failed]
+      example: running
+    - name: trigger
+      in: query
+      required: false
+      description: One or more triggers, comma-separated, E1's chips; left out for all.
+      style: form
+      explode: false
+      schema:
+        type: array
+        uniqueItems: true
+        items:
+          $ref: ../schemas/run-trigger.yaml#/RunTrigger
+      example: [schedule, manual]
+    - name: day
+      in: query
+      required: false
+      description: The day analysed, YYYY-MM-DD in the workspace's zone; left out for any day.
+      schema:
+        type: string
+        format: date
+      example: "2026-11-17"
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of runs, newest first.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/run-page.yaml#/RunPage
+          examples:
+            list:
+              $ref: ../examples/runs-page.yaml#/RunsPage
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+post:
+  operationId: startRuns
+  summary: Start an analysis, one run per day
+  description: >-
+    The source's run start (DID · Endpoints: re-run a day or a scope), from E2 and E4's Continue; the body
+    and answer are inferred (E2 §6). One run per day, at most 31 days (0010 · E2-Q1); only a whole-day run
+    supersedes (0010 · E2-Q2). Every day needs a current load. Needs `analyses.run`. The key is made once per
+    press and reused on retries, so it never starts twice. Writes the audit event `run.started` for each
+    run, in the same transaction (07 §9; the name inferred, in the form of DID · Audit chain).
+  x-cellscribe-label: inferred
+  tags: [analyses]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/run-request.yaml#/RunRequest
+        examples:
+          adHoc:
+            summary: North cluster's three mobility KPIs on 18 Nov (runsFixtures.startRequest)
+            value:
+              first_day: "2026-11-18"
+              last_day: "2026-11-18"
+              cells: { kind: group, group_id: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60 }
+              excluded_cell_ids: []
+              kpi_slots: [4, 5, 6]
+          fromDataHealth:
+            summary: E4's Continue on 17 Nov, two cells left out
+            value:
+              first_day: "2026-11-17"
+              last_day: "2026-11-17"
+              cells: { kind: all }
+              excluded_cell_ids: [4107, 4233]
+              kpi_slots: null
+  responses:
+    "202":
+      description: The runs are made and their job queued; E5 or E1 follows them.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/runs-started.yaml#/RunsStarted
+          examples:
+            started:
+              summary: One run (runsFixtures.started)
+              value:
+                runs: [{ id: 019a8d10-3c4b-7a5e-9f60-1b2c3d4e5f60, day: "2026-11-18" }]
+                job: { id: "1843" }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses-analyses.yaml#/RunRequestRefused }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The runs path: list analysis runs with E1's filters, and start one run per day with its key.

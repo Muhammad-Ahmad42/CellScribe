@@ -1,0 +1,46 @@
+QuarantineReleaseAccepted:
+  type: object
+  description: >-
+    The 202 of a release: who released it and when, and the job that takes the email on to sorting, or to
+    a person when it was held after sorting (F7-Q4). The gate verdict stays as written (07b §2). Inferred.
+  x-cellscribe-label: inferred
+  required: [email_id, released_by, released_at, job]
+  properties:
+    email_id:
+      type: string
+      format: uuid
+      description: The released email, whose run F3 opens.
+      examples: [019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01]
+    released_by: { $ref: ./person-ref.yaml#/PersonRef }
+    released_at:
+      type: string
+      format: date-time
+      description: When it was released, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:31:00Z"]
+    job:
+      $ref: ./job-ref.yaml#/JobRef
+AllowlistEntry:
+  type: object
+  description: >-
+    The allowlist entry for a held email's sender (intake.sender_allowlist, 07b §1). The API adds the
+    address the gate checked; the web sends none. Later mail from it still needs SPF, DKIM and DMARC.
+  required: [id, pattern, added_by, added_at]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The entry's ID.
+      examples: [019a8d27-8b9c-7d0e-9f1a-2b3c4d5e6f01]
+    pattern:
+      type: string
+      minLength: 3
+      maxLength: 320
+      description: The address or domain allowed, untrusted text.
+      examples: [billing@unknown-sender.example]
+    added_by: { $ref: ./person-ref.yaml#/PersonRef }
+    added_at:
+      type: string
+      format: date-time
+      description: When it was added, RFC 3339 in UTC, for "On the allowlist since {time}".
+      examples: ["2026-11-18T05:33:00Z"]
+# The QuarantineReleaseAccepted and AllowlistEntry schemas: the answers of releasing an email and allowing its sender.

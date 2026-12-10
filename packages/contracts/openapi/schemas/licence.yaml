@@ -1,0 +1,110 @@
+LicenceRead:
+  type: object
+  description: >-
+    The signed licence file in force (J19 §6; ARCH · Licence signing), or null for "No licence file" (a
+    SaaS organisation, J19-Q1 (a)). The state is the API's; the web never works it out. Inferred path (the
+    source names `GET /licence`).
+  required: [licence, allowed_actions, withheld_actions]
+  properties:
+    licence:
+      oneOf:
+        - $ref: '#/Licence'
+        - type: "null"
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do; `upload` stays allowed in read-only mode, so the install recovers (J19-Q5).
+      items:
+        type: string
+        enum: [upload]
+      examples:
+        - [upload]
+    withheld_actions:
+      type: array
+      description: "`upload` without `licence.manage`, \"Ask an organisation admin.\""
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+Licence:
+  type: object
+  description: What the Ed25519-signed JSON file holds, as the install verified it at start-up and daily.
+  required: [licensed_to, state, expires_at, read_only_from, limits, grace_days, key_id, features]
+  properties:
+    licensed_to:
+      type: string
+      minLength: 1
+      description: The organisation named in the file.
+      examples: [Sample Telecom]
+    state:
+      type: string
+      enum: [valid, expiring, grace, read_only]
+      description: >-
+        "Valid", "Expires soon" (within 30 days), "Grace period" (expired, within its grace days) or
+        "Read-only"; set by the API.
+      examples: [valid]
+    expires_at:
+      type: string
+      format: date-time
+      description: When it expires, RFC 3339 in UTC.
+      examples: ["2027-06-30T00:00:00Z"]
+    read_only_from:
+      type: [string, "null"]
+      format: date-time
+      description: Expiry plus the grace days, when the install turns read-only; null while valid or expiring.
+      examples: [null]
+    limits: { $ref: '#/LicenceLimits' }
+    grace_days:
+      type: integer
+      minimum: 0
+      description: The grace period after expiry, in days.
+      examples: [30]
+    key_id:
+      type: string
+      minLength: 1
+      description: The signing key's ID, as given.
+      examples: [key-2026-01]
+    features:
+      type: array
+      description: The features the file includes, one RuleRow each, "Included".
+      items: { $ref: '#/LicenceFeature' }
+LicenceLimits:
+  type: object
+  description: The file's limits; null is a dash, "The licence sets no limit."
+  required: [cells, workspaces]
+  properties:
+    cells:
+      type: [integer, "null"]
+      minimum: 0
+      description: The cell limit, in cells.
+      examples: [5000]
+    workspaces:
+      type: [integer, "null"]
+      minimum: 0
+      description: The workspace limit, in workspaces.
+      examples: [10]
+LicenceFeature:
+  type: object
+  description: One feature the licence includes.
+  required: [id, label]
+  properties:
+    id:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The feature's key, as in the file.
+      examples: [ask]
+    label:
+      type: string
+      minLength: 1
+      description: The feature's name, display text.
+      examples: [Ask CellScribe]
+LicenceUpload:
+  type: object
+  description: One licence file, `.json`, up to 1 MB (J19-Q3, proposed). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [file]
+  properties:
+    file:
+      type: string
+      format: binary
+      contentMediaType: application/json
+      description: The signed licence file's bytes, at most 1,048,576 bytes.
+# The LicenceRead schema: J19's licence in force, its state, limits, grace and features, and its upload.

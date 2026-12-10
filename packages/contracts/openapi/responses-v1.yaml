@@ -1,0 +1,114 @@
+ChangeRefused:
+  description: >-
+    The change was not registered (D9 §6, §8): a field fails its bounds, or a cell the workspace does not
+    have, at `/cell_ids/{n}` with the code `unknown_cells`. Nothing was registered. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        unknownCell:
+          summary: A cell the workspace does not have (registerChangeUnknownCell)
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /cell_ids/0
+                detail: No cell called NR_9999_1 in this workspace.
+                code: unknown_cells
+VerificationRunning:
+  description: A comparison already runs for this change (D10 §7); the web reloads the change. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/verification-running
+        title: Already running
+        status: 409
+        detail: A comparison is already running for this change.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+QuestionRefused:
+  description: >-
+    The question was not asked (D11 §8): empty, over 500 characters, or naming what the workspace does not
+    have; the web shows `detail` under the field and keeps the text. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        unknownCell:
+          summary: A cell the workspace does not have (answerUnknownCell; DID · Examples)
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            detail: No cell called LHR_123 in this workspace.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /text
+                detail: No cell called LHR_123 in this workspace.
+                code: unknown_cells
+AiBudgetUsed:
+  description: >-
+    The workspace's AI budget for the day is used up, so questions are held until the next day or a raised
+    budget (07 §10; P126; D11-Q10, proposed). A 503, not the shared 429, so no client retries it soon;
+    Retry-After counts the seconds to the next local midnight. The web branches on the type and shows
+    "Questions are paused." Inferred.
+  headers:
+    Retry-After:
+      description: Seconds until questions can be asked again, in seconds.
+      required: true
+      schema:
+        type: integer
+        minimum: 0
+      example: 53280
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/ai-budget-used
+        title: AI budget used up
+        status: 503
+        detail: This workspace's AI budget for today is used up; your workspace admin has been told.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+PackAlreadyWaiting:
+  description: The pack already waits for approval (G3 §7); the web reads the pack again. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/already-sent-for-approval
+        title: Already sent for approval
+        status: 409
+        detail: This pack already waits for approval.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+KnowledgeFileTooLarge:
+  description: The document is over 20 MB (D12-Q2, proposed); the browser checks first. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/file-too-large
+        title: Too large
+        status: 413
+        detail: This file is too large.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+KnowledgeFileType:
+  description: The document is not PDF, Word or plain text (D12-Q2 (a)); the browser checks first. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/unsupported-file-type
+        title: Wrong type
+        status: 415
+        detail: This file type isn't supported.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+# The V1 problem responses of D9 to D12 and G3: refused changes and questions, a running comparison, budgets, packs, files.

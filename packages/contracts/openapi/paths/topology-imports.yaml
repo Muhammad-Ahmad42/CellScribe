@@ -1,0 +1,98 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listTopologyImports
+  summary: List the site list imports
+  description: >-
+    Inferred (J7 §6): the site and cell list's imports, newest first, with what CellScribe holds now; J7 reads
+    `limit=1` for "Last import" and "In CellScribe". Needs `sources.read`. With `sites_and_cells` (V1) the
+    list moves to J9.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of imports.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/topology-import-page.yaml#/TopologyImportPage
+          examples:
+            lastImport:
+              summary: sites-north.xlsx imported at 07:55 (topologyImportsFixtures.lastImport)
+              value:
+                data:
+                  - id: 019a8d43-4d5e-7f6a-8b7c-8d9e0f1a2b34
+                    file_name: sites-north.xlsx
+                    size_bytes: 1153434
+                    state: imported
+                    started_at: "2026-11-18T04:55:00Z"
+                    finished_at: "2026-11-18T04:55:40Z"
+                    imported_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                    sites: 318
+                    cells: 956
+                    groups: 6
+                    rows_rejected: 0
+                    reason: null
+                next_cursor: null
+                totals: { sites: 318, cells: 956, groups: 6 }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+post:
+  operationId: importTopology
+  summary: Upload the site and cell list
+  description: >-
+    Inferred (DID · Endpoints; J7 §7; approved, P78): one CSV or XLSX file up to 50 MB, scanned before it is
+    parsed (0010 · R17), then checked and imported by its job. Rows are added or updated by site code and cell
+    name; nothing is deleted, so no confirmation is asked. Needs `cells.manage`. Writes the audit event
+    `topology.imported` with its counts (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          $ref: ../schemas/topology-import-page.yaml#/TopologyImportUpload
+        encoding:
+          file:
+            contentType: text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  responses:
+    "202":
+      description: The file is received and its job queued.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/topology-import-page.yaml#/TopologyImportAccepted
+          example:
+            import:
+              id: 019a8d43-4d5e-7f6a-8b7c-8d9e0f1a2b36
+              file_name: sites-north.xlsx
+              size_bytes: 1153434
+              state: checking
+              started_at: "2026-11-18T04:55:00Z"
+              finished_at: null
+              imported_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+              sites: null
+              cells: null
+              groups: null
+              rows_rejected: null
+              reason: null
+            job: { id: "1907" }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "413": { $ref: ../responses-files.yaml#/FileTooLarge }
+    "415": { $ref: ../responses-files.yaml#/UnsupportedFileType }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The topology imports path: list the site list imports with the totals, and upload a new site list.

@@ -1,0 +1,16 @@
+ServiceAlertKind:
+  type: string
+  description: >-
+    The six service alerts that reach O3, named as J21's alert kinds (J21 §6; INV M10): the daily
+    report is late, data health is low, AI spend is over budget, a file could not be read; V1 the
+    licence expires and a phone is silent.
+  enum:
+    - report_late
+    - data_health_low
+    - ai_spend_over
+    - parse_failed
+    - licence_expiring
+    - device_silent
+  examples:
+    - report_late
+# The ServiceAlertKind enum: the service alerts O3 can show.

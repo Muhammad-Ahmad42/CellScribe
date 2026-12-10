@@ -1,0 +1,69 @@
+ReplyMessage:
+  type: object
+  description: >-
+    The incoming email a reply answers, with the gate's checks (intake.mail_message; F5 §6). The API
+    sanitises the body at read and the web shows it in a sandboxed frame, remote images never loaded
+    (0010 · F5-Q5). Inferred.
+  x-cellscribe-label: inferred
+  required: [sender_name, sender_address, received_at, subject, body, gate_checks]
+  properties:
+    sender_name:
+      type: string
+      minLength: 1
+      description: The sender's display name.
+      examples: [Service Quality Desk]
+    sender_address:
+      type: string
+      format: email
+      description: The sender's address.
+      examples: [quality.desk@regulator.example]
+    received_at:
+      type: string
+      format: date-time
+      description: When it arrived, RFC 3339 in UTC.
+      examples: ["2026-11-18T04:05:00Z"]
+    subject:
+      type: string
+      description: The email's subject, as sent.
+      examples: ["North region: service availability for week 46"]
+    body:
+      type: object
+      required: [format, content]
+      properties:
+        format:
+          type: string
+          enum: [html, text]
+          description: Whether `content` is HTML, sanitised at read, or plain text.
+          examples: [text]
+        content:
+          type: string
+          description: The body; the web sanitises HTML again before display (MP 6.9).
+          examples: ["Please send the weekly service availability and dropped-call rate for the North region for week 46."]
+    gate_checks:
+      type: array
+      description: The gate's checks on the email, each a pill.
+      items:
+        type: object
+        required: [label, state, passed_by, released_by_name]
+        properties:
+          label:
+            type: string
+            minLength: 1
+            description: The check, display text.
+            examples: [Sender on the allowlist]
+          state:
+            type: string
+            enum: [passed, failed, not_checked]
+            description: How the check ended.
+            examples: [passed]
+          passed_by:
+            type: [string, "null"]
+            enum: [gate, release, null]
+            description: Whether the gate passed it or a release from quarantine did; null unless passed.
+            examples: [gate]
+          released_by_name:
+            type: [string, "null"]
+            minLength: 1
+            description: Who released it from quarantine, for "Released from quarantine by {name}".
+            examples: [null]
+# The ReplyMessage schema: the email a reply answers, its body and the gate's checks.

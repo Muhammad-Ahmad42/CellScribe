@@ -1,0 +1,148 @@
+WorklistIssueRow:
+  type: object
+  description: >-
+    One issue on D2's ranked list (D2 §6; DID · Examples): its cell, KPI, figures against normal, trend,
+    cause, impact, severity and triage. A missing value is null with its reason, never 0. Inferred.
+  x-cellscribe-label: inferred
+  required: [kind, id, rank, cell, kpi, value, normal, missing_reason, coverage, trend, likely_cause, cause_state,
+    impact_count, impact_unit, severity, triage]
+  properties:
+    kind:
+      type: string
+      enum: [issue]
+      description: Picks the row's form.
+      examples: [issue]
+    id:
+      type: string
+      format: uuid
+      description: The issue's ID, D4's `issueId` and O16's `?issue=`.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    rank:
+      type: integer
+      minimum: 1
+      description: Its place in the day's ranking by users or attempts affected.
+      examples: [2]
+    cell: { $ref: ./issue-cell.yaml#/IssueCell }
+    kpi: { $ref: ./kpi-ref.yaml#/KpiRef }
+    value:
+      type: [number, "null"]
+      description: The day's value, in the KPI's unit; null when missing, never 0.
+      examples: [51.5]
+    normal:
+      type: [number, "null"]
+      description: The cell's normal, in the KPI's unit (`baseline` in the source's example).
+      examples: [74.5]
+    missing_reason:
+      description: Why `value` is missing, such as "/0 in the source"; null when it is present.
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    coverage:
+      description: The hours the day's facts cover, only on a partial day ("21 of 24 h"); null otherwise.
+      oneOf:
+        - type: object
+          required: [hours, of]
+          properties:
+            hours:
+              type: integer
+              minimum: 0
+              description: Hours with data, in hours.
+              examples: [21]
+            of:
+              type: integer
+              minimum: 1
+              description: Hours in the day, in hours.
+              examples: [24]
+        - type: "null"
+    trend: { $ref: ./spark.yaml#/Spark }
+    likely_cause:
+      description: The leading cause, with its feedback actions; null unless `cause_state` is `named`.
+      oneOf:
+        - $ref: ./likely-cause.yaml#/LikelyCause
+        - type: "null"
+    cause_state: { $ref: ./cause-brief.yaml#/CauseState }
+    impact_count:
+      type: [integer, "null"]
+      minimum: 0
+      description: The attempts, users or drops affected on the day, in `impact_unit`; never the score (N14).
+      examples: [4812]
+    impact_unit:
+      description: What `impact_count` counts; null with it.
+      oneOf:
+        - $ref: ./cause-brief.yaml#/ImpactUnit
+        - type: "null"
+    severity: { $ref: ./severity.yaml#/Severity }
+    triage: { $ref: ./issue-triage.yaml#/IssueTriage }
+WorklistEpisodeRow:
+  type: object
+  description: >-
+    A network-wide drop folded into one row (analysis.episode_group; DM4; D2 §6): "Episode", "{cells} cells ·
+    {days} days", ranked among the issues by its impact. Its button opens D3. Inferred.
+  x-cellscribe-label: inferred
+  required: [kind, id, rank, name, cell_count, days, kpi, value, normal, missing_reason, trend, cause, cause_state,
+    impact_count, impact_unit, severity, triage]
+  properties:
+    kind:
+      type: string
+      enum: [episode]
+      description: Picks the row's form.
+      examples: [episode]
+    id:
+      type: string
+      format: uuid
+      description: The episode's ID, D3's `episodeId`.
+      examples: [019a8c37-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    rank:
+      type: integer
+      minimum: 1
+      description: Its place in the day's ranking.
+      examples: [1]
+    name:
+      type: string
+      minLength: 1
+      description: The episode's name, display text, for its accessible name and D3's title.
+      examples: [PSCell change success fell across 214 cells]
+    cell_count:
+      type: integer
+      minimum: 1
+      description: Cells in it, in cells.
+      examples: [214]
+    days:
+      type: integer
+      minimum: 1
+      description: Days it has lasted up to this day, in days.
+      examples: [3]
+    kpi: { $ref: ./kpi-ref.yaml#/KpiRef }
+    value:
+      type: [number, "null"]
+      description: The day's value across its cells, by the KPI's rule, in the KPI's unit; null when missing.
+      examples: [51.5]
+    normal:
+      type: [number, "null"]
+      description: The normal for these cells, in the KPI's unit.
+      examples: [74.5]
+    missing_reason:
+      description: Why `value` is missing; null when it is present.
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    trend: { $ref: ./spark.yaml#/Spark }
+    cause:
+      description: The likely shared cause; null unless `cause_state` is `named`.
+      oneOf:
+        - $ref: ./cause-brief.yaml#/CauseBrief
+        - type: "null"
+    cause_state: { $ref: ./cause-brief.yaml#/CauseState }
+    impact_count:
+      type: [integer, "null"]
+      minimum: 0
+      description: The episode's impact on its leading KPI on the day, in `impact_unit`.
+      examples: [18400]
+    impact_unit:
+      description: What `impact_count` counts; null with it.
+      oneOf:
+        - $ref: ./cause-brief.yaml#/ImpactUnit
+        - type: "null"
+    severity: { $ref: ./severity.yaml#/Severity }
+    triage: { $ref: ./issue-triage.yaml#/EpisodeTriage }
+# The WorklistIssueRow and WorklistEpisodeRow schemas: an issue row and a folded episode row of D2's list.

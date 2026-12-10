@@ -1,0 +1,42 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: runId
+    in: path
+    required: true
+    description: The run's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c3a-4e65-7f76-b087-c19daebfc005
+get:
+  operationId: getRun
+  summary: Get one analysis run with its summary
+  description: >-
+    The source's run read (DID · Endpoints; 04 §4) as E5 and E6 show it, with its links, failure, marks and
+    the four stat cards, which the API composes from analysis and the notes (0010 · R3). Its steps, files,
+    trigger, scope and actions are E5's (inferred, 0010 · E5-Q1). E5 reads it again on each `job.progress`
+    event naming the run, and on `reset`. Needs `analyses.read`.
+  tags: [analyses]
+  responses:
+    "200":
+      description: The run.
+      headers:
+        ETag:
+          description: The run's version, `"<version>"`; a live event with this version needs no refetch.
+          schema: { type: string }
+          example: '"11"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/run.yaml#/Run
+          examples:
+            day17Nov:
+              $ref: ../examples/run-17nov.yaml#/Run17Nov
+            running:
+              $ref: ../examples/run-17nov-running.yaml#/Run17NovRunning
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The run path: one analysis run with its steps, summary and marks, for E5 and E6.

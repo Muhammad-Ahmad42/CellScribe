@@ -1,0 +1,111 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/Source
+get:
+  operationId: getColumnMap
+  summary: Get a source's column map against its last file
+  description: >-
+    Inferred (J8 §6; DID · Endpoints, feeds and mapping): the source's current map version set against the
+    columns of its last file, with the vendor pack it was read as. Needs `sources.read`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  responses:
+    "200":
+      description: The column map.
+      headers:
+        ETag:
+          description: The map's version, `"<version>"`, for If-Match on PATCH.
+          schema: { type: string }
+          example: '"3"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/column-map.yaml#/ColumnMap
+          examples:
+            huaweiNrDaily:
+              summary: Three of the 16 columns of KPI_NR_17Nov.xlsx (columnMapsFixtures.huaweiNrDaily)
+              value:
+                source_id: 019a6f31-3c4d-7e5f-8a6b-7c8d9e0f1a23
+                version: 3
+                saved_at: "2026-11-12T06:45:00Z"
+                saved_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                vendor_pack: { code: huawei_nr_daily, label: Huawei NR daily }
+                last_file:
+                  file_id: 019a8c38-4e65-7f76-8087-c1d2e3f4a5b6
+                  name: KPI_NR_17Nov.xlsx
+                  received_at: "2026-11-18T03:12:00Z"
+                  state: loaded
+                columns:
+                  - { header: Date, example: "2026-11-17", target: { kind: date, slot: null }, state: mapped,
+                      mapped_in_version: null }
+                  - { header: Cell Name, example: NR_0412_2, target: { kind: cell, slot: null }, state: mapped,
+                      mapped_in_version: null }
+                  - { header: PSCell Change Success Rate (%), example: "51.5", target: { kind: kpi_value, slot: 1 },
+                      state: mapped, mapped_in_version: null }
+                allowed_actions: [save, test]
+                withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+patch:
+  operationId: saveColumnMap
+  summary: Save a new version of a source's column map
+  description: >-
+    Inferred (J8 §7; 0010 · J8-Q5, J8-Q7): the whole map, saved as a new version that files loaded from then on
+    use; loads already made keep theirs. J8's mapping rules answer 422 with a pointer per row (P78). Needs
+    `sources.manage`. Writes the audit event `column_map.saved` with both versions (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/column-map-update.yaml#/ColumnMapUpdate
+        example:
+          columns:
+            - { header: Date, target: { kind: date, slot: null } }
+            - { header: Cell Name, target: { kind: cell, slot: null } }
+            - { header: NR DL PRB Usage (%), target: { kind: ignored, slot: null } }
+  responses:
+    "200":
+      description: The map's new version.
+      headers:
+        ETag:
+          description: The map's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"4"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/column-map.yaml#/ColumnMap
+          example:
+            source_id: 019a6f31-3c4d-7e5f-8a6b-7c8d9e0f1a23
+            version: 4
+            saved_at: "2026-11-18T05:35:00Z"
+            saved_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+            vendor_pack: { code: huawei_nr_daily, label: Huawei NR daily }
+            last_file:
+              file_id: 019a8c38-4e65-7f76-8087-c1d2e3f4a5b6
+              name: KPI_NR_17Nov.xlsx
+              received_at: "2026-11-18T03:12:00Z"
+              state: loaded
+            columns:
+              - { header: Date, example: "2026-11-17", target: { kind: date, slot: null }, state: mapped,
+                  mapped_in_version: null }
+            allowed_actions: [save, test]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The column map path: read a source's map against its last file, and save a new version with If-Match.

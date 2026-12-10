@@ -1,0 +1,59 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: jobId
+    in: path
+    required: true
+    description: The job's ID, decimal digits, as in JobRef.
+    schema:
+      type: string
+      pattern: '^[0-9]+$'
+      maxLength: 20
+    example: "1838"
+post:
+  operationId: retryJob
+  summary: Retry a failed job
+  description: >-
+    Inferred (F4 §6; 0010 · F4-Q4): puts a dead-lettered job back in the queue through core.retry_job
+    (07b §3), from `failed` only, its attempts reset; a job no longer failed answers 409. Needs `jobs.retry`
+    and `retry` in the job's `allowed_actions`. No If-Match: the job's state guards it (P190). The key is
+    made once per press and reused on retries. Writes the audit event `job.retried` in the same transaction
+    (07 §9; the name inferred), and raises `job.progress`.
+  x-cellscribe-label: inferred
+  tags: [jobs]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "202":
+      description: The job is waiting again, its attempts reset.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/queue-job-page.yaml#/JobRetryAccepted
+          examples:
+            retried:
+              summary: The failed load queued again (jobsFixtures.retryAccepted)
+              value:
+                queued:
+                  id: "1838"
+                  label: Load a file
+                  step: Read the files
+                  state: waiting
+                  attempts: 0
+                  max_attempts: 3
+                  run_after: "2026-11-18T05:40:00Z"
+                  queued_at: "2026-11-18T05:40:00Z"
+                  started_at: null
+                  failed_at: null
+                  file: { name: KPI_LTE_18Nov.xlsx, load_id: 019a8d25-6f7a-7b8c-9d9e-0f1a2b3c4d01 }
+                  target: { kind: load, id: 019a8d25-6f7a-7b8c-9d9e-0f1a2b3c4d01 }
+                  failure: null
+                  allowed_actions: []
+                  withheld_actions: []
+                job: { id: "1838" }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-email-agent.yaml#/JobNotFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The job retry path: queue a failed job again, safe to retry with its key (inferred).

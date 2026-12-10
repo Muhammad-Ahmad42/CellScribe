@@ -1,0 +1,21 @@
+EmailSender:
+  type: object
+  description: >-
+    Who sent an incoming email, as its headers say (`from_addr`, DID · Mail and the agent; the name
+    inferred). Untrusted: the web shows both as text, never as a link (MP 6.9).
+  required:
+    - name
+    - address
+  properties:
+    name:
+      type: [string, "null"]
+      minLength: 1
+      description: The display name the email gave; null when it gave none. Untrusted text.
+      examples: [NOC shift lead]
+    address:
+      type: string
+      minLength: 3
+      maxLength: 320
+      description: The sender's address as the gate checked it. Untrusted text.
+      examples: [noc.shift@operator.example]
+# The EmailSender schema: an incoming email's sender name and address, untrusted.

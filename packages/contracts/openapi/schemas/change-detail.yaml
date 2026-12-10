@@ -1,0 +1,143 @@
+ChangeDetail:
+  type: object
+  description: >-
+    One change as D10 reads it: D9's row with every cell, the rollback plan, its verdicts and a running
+    comparison (D10 §6; D9-Q6, D10-Q6). The fields beyond the DDL are inferred. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, summary, ticket_ref, status, planned_at, done_at, window_days, after_window_end, cell_count,
+    cells, target_kpi, verdict_state, accepted, origin, email_id, registered_by, registered_at, rollback,
+    verifications, running]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The change's ID.
+      examples: [019a8e10-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    summary:
+      type: string
+      minLength: 1
+      maxLength: 200
+      description: What changed, the title and the crumb.
+      examples: [X2 link repaired on ring R-12]
+    ticket_ref:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 60
+      description: The change request or ticket number; null when none was given ("—", "None given").
+      examples: [CR-2291]
+    status: { $ref: ./change.yaml#/ChangeStatus }
+    planned_at:
+      type: [string, "null"]
+      format: date-time
+      description: When a planned change will be made, RFC 3339 in UTC; null otherwise.
+      examples: [null]
+    done_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was made, RFC 3339 in UTC; null until done.
+      examples: ["2026-11-18T04:00:00Z"]
+    window_days:
+      type: integer
+      minimum: 1
+      maximum: 30
+      description: The after window, in days.
+      examples: [3]
+    after_window_end:
+      type: [string, "null"]
+      format: date-time
+      description: When the after window closes, RFC 3339 in UTC; null until done.
+      examples: ["2026-11-21T04:00:00Z"]
+    cell_count:
+      type: integer
+      minimum: 1
+      description: The cells it touched, in cells.
+      examples: [23]
+    cells:
+      type: array
+      minItems: 1
+      description: Every cell it touched, by name; the card shows ten, then "Show all {count}".
+      items: { $ref: ./change.yaml#/ChangeCell }
+    target_kpi:
+      description: The KPI it should improve, the KPI select's default; null for "None set".
+      oneOf:
+        - $ref: ./kpi-ref.yaml#/KpiRef
+        - type: "null"
+    verdict_state:
+      description: The pill; null for a cancelled change.
+      oneOf:
+        - $ref: ./change.yaml#/ChangeVerdictState
+        - type: "null"
+    accepted:
+      description: Who accepted the latest verdict; null otherwise.
+      oneOf:
+        - $ref: ./change.yaml#/VerdictAcceptance
+        - type: "null"
+    origin:
+      type: string
+      enum: [email, workspace]
+      description: From the change email, or registered on D9.
+      examples: [email]
+    email_id:
+      type: [string, "null"]
+      format: uuid
+      description: The change email, which "Open the change email" opens on F3; null from D9.
+      examples: [019a8e05-3c4d-7e5f-8a6b-7c8d9e0f1a01]
+    registered_by:
+      description: Who registered it on D9; null for the agent.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    registered_at:
+      type: string
+      format: date-time
+      description: When it was registered, RFC 3339 in UTC.
+      examples: ["2026-11-18T04:12:00Z"]
+    rollback:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 2000
+      description: How to undo it, shown in the failed banner; null for "None registered".
+      examples: [null]
+    verifications:
+      type: array
+      description: Its decided verdicts, newest first; the first is the latest, the others "Verdicts for this change".
+      items: { $ref: '#/VerificationRef' }
+    running:
+      description: A comparison in progress, the Checking state; null when none runs.
+      oneOf:
+        - $ref: '#/ChangeRunning'
+        - type: "null"
+VerificationRef:
+  type: object
+  description: One verdict in "Verdicts for this change" (D10 §6). Inferred.
+  required: [id, verdict, decided_at, accepted]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The verification's ID, D10's `?verification=`.
+      examples: [019a8e20-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    verdict: { $ref: ./change.yaml#/ChangeVerdict }
+    decided_at:
+      type: string
+      format: date-time
+      description: When it was judged, RFC 3339 in UTC.
+      examples: ["2026-11-21T04:05:00Z"]
+    accepted:
+      oneOf:
+        - $ref: ./change.yaml#/VerdictAcceptance
+        - type: "null"
+ChangeRunning:
+  type: object
+  description: >-
+    The comparison job of a change (DID · Conventions: long work has a job). It moves on `job.progress` with
+    `resource_type` `change` and the change's ID. Inferred.
+  required: [job, step]
+  properties:
+    job: { $ref: ./job-ref.yaml#/JobRef }
+    step:
+      type: [string, "null"]
+      minLength: 1
+      description: The job's current step, display text for the Mist line; null when the API gives none.
+      examples: [Comparing the after window]
+# The ChangeDetail schema: one change with every cell, its rollback plan, its verdicts and a running comparison.

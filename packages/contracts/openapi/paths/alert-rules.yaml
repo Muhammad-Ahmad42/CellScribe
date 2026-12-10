@@ -1,0 +1,111 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listAlertRules
+  summary: List the workspace's alert rules
+  description: >-
+    Inferred (J12 §6; 07b §1 delivery.alert_rule): active rules first, then paused ones, each by group then
+    KPI, with the count for the tab. Needs `schedules.read`.
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of alert rules.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/alert-rule-page.yaml#/AlertRulePage
+          example:
+            data:
+              - id: 019a7a20-2c3d-7e4f-9a5b-6c7d8e9f0a01
+                group: { id: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60, name: North cluster }
+                kpi: { slot: 5, name: PSCell change success, unit: "%" }
+                operator: below
+                threshold: 70
+                recipient_list: { id: 019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12, name: RAN optimisation }
+                last_fired_at: "2026-11-18T03:45:00Z"
+                paused_at: null
+                paused_by: null
+                version: 1
+                allowed_actions: [edit, pause]
+                withheld_actions: []
+              - id: 019a7a20-2c3d-7e4f-9a5b-6c7d8e9f0a03
+                group: { id: 019a6f41-8d32-7e4f-8a5b-2d3e4f5a6b71, name: Central }
+                kpi: { slot: 7, name: Downlink throughput, unit: Mbps }
+                operator: below
+                threshold: 50
+                recipient_list: { id: 019a6f50-3c4d-7e5f-a061-7c8d9e0f1a23, name: Transport team }
+                last_fired_at: "2026-11-11T03:50:00Z"
+                paused_at: "2026-11-12T06:00:00Z"
+                paused_by: { id: 019a6e8e-74a5-7d9f-9b48-2f6c5e0a7d93, name: Ali Example }
+                version: 2
+                allowed_actions: [edit, resume]
+                withheld_actions: []
+            next_cursor: null
+            total: 3
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+post:
+  operationId: createAlertRule
+  summary: Create an alert rule
+  description: >-
+    Inferred (J12 §6.1): one rule per group, KPI and condition (proposed), else 409. The API checks each
+    group's daily figure once the day's files load (`alert_check`, 07 §7). Needs `schedules.manage`. Writes
+    the audit event `alert_rule.created` (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/alert-rule-page.yaml#/AlertRuleCreate
+        example:
+          group_id: 019a6f42-9e43-7f50-9b6c-3e4f5a6b7c82
+          slot: 3
+          operator: above
+          threshold: 2
+          recipient_list_id: 019a6f50-1a2b-7c3d-8e4f-5a6b7c8d9e01
+  responses:
+    "201":
+      description: The rule.
+      headers:
+        ETag:
+          description: The rule's version, `"<version>"`.
+          schema: { type: string }
+          example: '"1"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/alert-rule.yaml#/AlertRule
+          example:
+            id: 019a7a20-2c3d-7e4f-9a5b-6c7d8e9f0a02
+            group: { id: 019a6f42-9e43-7f50-9b6c-3e4f5a6b7c82, name: South cluster }
+            kpi: { slot: 3, name: Call drop rate, unit: "%" }
+            operator: above
+            threshold: 2
+            recipient_list: { id: 019a6f50-1a2b-7c3d-8e4f-5a6b7c8d9e01, name: Optimisation team }
+            last_fired_at: null
+            paused_at: null
+            paused_by: null
+            version: 1
+            allowed_actions: [edit, pause]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-delivery.yaml#/AlertRuleExists }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The alert rules path: list the alert rules, and create one.

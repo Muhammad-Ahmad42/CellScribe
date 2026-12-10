@@ -1,0 +1,14 @@
+Flags:
+  type: object
+  description: >-
+    A map of FlagName to boolean for one organisation or one workspace. Each flag has exactly one scope
+    (ADR 0009 C12). A flag that is missing is off (inferred: the frame hides an item whose flag is off).
+  propertyNames:
+    $ref: ./flag-name.yaml#/FlagName
+  additionalProperties:
+    type: boolean
+  examples:
+    - web_workspace: false
+      alarms: false
+      changes: false
+# The Flags map: release flag names to on or off, for one scope.

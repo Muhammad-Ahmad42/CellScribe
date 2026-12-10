@@ -1,0 +1,102 @@
+{
+  "title": "Devices",
+  "line": "The phones enrolled to {workspace}, whose they are, and when each last reached CellScribe. Times in {zone}.",
+  "issue": "Issue a code",
+  "error": "Couldn't load the devices",
+  "loading": "Loading the devices",
+  "caption": "Enrolled devices",
+  "count": { "one": "{count} device", "other": "{count} devices" },
+  "columns": {
+    "device": "Device",
+    "owner": "Owner",
+    "lastSeen": "Last seen",
+    "state": "State",
+    "actions": "Actions"
+  },
+  "row": {
+    "owner": "Owner: {name}",
+    "revoke": "Revoke",
+    "revokeName": "Revoke {owner}'s {model}"
+  },
+  "lastSeen": {
+    "never": "Not seen yet",
+    "neverTip": "This phone hasn't reached CellScribe since it enrolled.",
+    "today": "Today {time}",
+    "yesterday": "Yesterday {time}",
+    "other": "{day} · {time}"
+  },
+  "state": {
+    "active": "Active",
+    "silent": {
+      "one": "Silent for {count} day",
+      "other": "Silent for {count} days"
+    }
+  },
+  "banner": {
+    "lead": {
+      "one": "{count} device hasn't reached CellScribe for 3 days or more.",
+      "other": "{count} devices haven't reached CellScribe for 3 days or more."
+    },
+    "body": {
+      "one": "Data on it may be missing.",
+      "other": "Data on them may be missing."
+    }
+  },
+  "empty": {
+    "title": "No devices yet",
+    "line": "Issue a code and give it to a field engineer. They enter it in the field app to enrol their phone."
+  },
+  "foot": {
+    "showing": {
+      "one": "Showing {count} device",
+      "other": "Showing {count} devices"
+    },
+    "more": "Show more",
+    "moreFailed": "Couldn't load more devices.",
+    "retry": "Retry"
+  },
+  "panel": {
+    "title": "Issue a code",
+    "ownerLabel": "Owner",
+    "ownerPlaceholder": "Choose a person",
+    "problem": "Choose a person.",
+    "noPeople": "No one holds the field engineer role in this workspace yet.",
+    "peopleFailed": "Couldn't load the field engineers.",
+    "submit": "Issue code",
+    "cancel": "Cancel"
+  },
+  "code": {
+    "title": "Give this code to {owner}",
+    "line": "It works once and won't be shown again.",
+    "label": "One-time code",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "copyFailed": "Couldn't copy. Select the code and copy it.",
+    "hint": "They enter it in the field app after signing in.",
+    "expires": "Unused, it stops working on {day} · {time}.",
+    "announce": "Code issued. Give it to {owner}. It won't be shown again.",
+    "replayed": "That code was already shown once. Issue a new code.",
+    "done": "I've shared it",
+    "close": "Close",
+    "openFailed": "Couldn't open the code. Try again."
+  },
+  "revokeDialog": {
+    "title": "Revoke this device?",
+    "body": "{owner}'s {model} loses access to CellScribe, and the data on it is wiped. Visits and results that haven't synced from it are lost. This can't be undone. The audit log keeps a record that you revoked it.",
+    "typed": "Type {value} to confirm",
+    "reason": "Type the owner's name to turn on Revoke device.",
+    "mismatch": "That isn't the owner's name.",
+    "keep": "Keep the device",
+    "confirm": "Revoke device",
+    "openFailed": "Couldn't open the confirmation. Try again."
+  },
+  "toasts": {
+    "issued": "Code issued · {owner}",
+    "issueFailed": "Couldn't issue a code",
+    "revoked": "Device revoked · {owner}'s {model}",
+    "revokeFailed": "Couldn't revoke the device",
+    "revokedAlready": "That device was already revoked.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+    "retry": "Retry"
+  }
+}

@@ -1,0 +1,65 @@
+Run17Nov:
+  summary: The daily run for 17 Nov, started 06:12 and finished at 06:38 (runsFixtures.day17Nov, runsFixtures.done)
+  value:
+    id: 019a8c3a-4e65-7f76-b087-c19daebfc005
+    kind: daily
+    trigger: schedule
+    day: "2026-11-17"
+    state: done
+    scope:
+      cells: { kind: all }
+      group_name: null
+      excluded_cell_ids: []
+      cell_count: 956
+      kpi_slots: null
+      kpi_count: null
+    started_at: "2026-11-18T03:12:00Z"
+    finished_at: "2026-11-18T03:38:00Z"
+    file_count: 4
+    cell_count: 956
+    health_score: 92
+    load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+    report_id: 019a8c5a-1b32-7c43-8d54-9e65af7b8c90
+    superseded_by: null
+    superseded_by_started_at: null
+    failure: null
+    steps:
+      - { key: read_files, state: done, started_at: "2026-11-18T03:11:20Z", finished_at: "2026-11-18T03:12:00Z",
+        done_by_load: true, figure: null, warnings: [], reason: null }
+      - { key: check_data_health, state: done, started_at: "2026-11-18T03:12:00Z",
+        finished_at: "2026-11-18T03:12:30Z", done_by_load: true, figure: { value: 92, of: 100, unit: points },
+        warnings: [], reason: null }
+      - { key: compare_baselines, state: done, started_at: "2026-11-18T03:12:40Z",
+        finished_at: "2026-11-18T03:15:00Z", done_by_load: false, figure: null, warnings: [], reason: null }
+      - { key: match_signatures, state: done, started_at: "2026-11-18T03:15:00Z",
+        finished_at: "2026-11-18T03:19:00Z", done_by_load: false, figure: null, warnings: [], reason: null }
+      - { key: rank_impact, state: done, started_at: "2026-11-18T03:19:00Z", finished_at: "2026-11-18T03:21:00Z",
+        done_by_load: false, figure: { value: 31, of: null, unit: issues }, warnings: [], reason: null }
+      - { key: find_causes, state: done, started_at: "2026-11-18T03:21:00Z", finished_at: "2026-11-18T03:27:00Z",
+        done_by_load: false, figure: null, warnings: [], reason: null }
+      - { key: write_notes, state: done, started_at: "2026-11-18T03:27:00Z", finished_at: "2026-11-18T03:35:00Z",
+        done_by_load: false, figure: null, warnings: [], reason: null }
+      - key: check_numbers
+        state: done
+        started_at: "2026-11-18T03:35:00Z"
+        finished_at: "2026-11-18T03:38:00Z"
+        done_by_load: false
+        figure: { value: 147, of: 148, unit: figures }
+        warnings: [{ code: figures_held_back, count: 1, text: 1 figure held back }]
+        reason: null
+    files:
+      - { load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7, file_name: KPI_NR_17Nov.xlsx, health_score: 94 }
+      - { load_id: 019a8c39-6a87-7198-a2a9-e3b4c5d6e7f8, file_name: kpi_daily_17nov.csv, health_score: 91 }
+      - { load_id: 019a8c39-7b98-72a9-b3ba-f4c5d6e7f809, file_name: KPI_NR_17Nov_mobility.xlsx, health_score: 93 }
+      - { load_id: 019a8c39-8ca9-73ba-84cb-05d6e7f8091a, file_name: KPI_NR_17Nov_throughput.csv, health_score: 90 }
+    summary:
+      issues: { all: 31, critical: 4, major: 11, minor: 16 }
+      episodes: { count: 2, cells: 32 }
+      notes: { waiting: 6, for_you: 1, for_others: 5, approved: 9 }
+      figures: { matched: 147, total: 148, held: 1 }
+    allowed_actions: []
+    withheld_actions: []
+    partial: null
+    stale: null
+    checked_at: "2026-11-18T05:40:00Z"
+# The run example: the 17 Nov daily run with its eight steps, four files and E6's four stat cards.

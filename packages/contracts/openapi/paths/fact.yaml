@@ -1,0 +1,42 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: factId
+    in: path
+    required: true
+    description: >-
+      The opaque fact ID with its kind's prefix, from a figure's or a source's `fact_id` (0010 · O5-Q3); O5
+      names it a UUID, which it is not.
+    schema:
+      type: string
+      pattern: '^[a-z_]+\.[A-Za-z0-9_-]+$'
+      maxLength: 64
+    example: kpi_value.Q2hYv7Lk
+get:
+  operationId: getFact
+  summary: Get the computed fact behind a figure, with its chain
+  description: >-
+    Inferred (O5 §6): no source reads one fact, while the API exposes the chain on each note (DID · Lineage).
+    The fact, its KPI and formula, calculation, scope, period, coverage, the loads and files with their
+    hashes, the first 25 source rows and the facts packet. The API applies the owner's read check to the
+    fact itself (`issues.read`, `reports.read`, `replies.read` or `questions.ask`) and answers 404 for an
+    unknown ID or another workspace's (0010 · O5-Q3). While parts remain it answers 200 with their
+    `removed_at`; once the fact is removed, 410 (0010 · O5-Q4). A fact does not change, so no event follows it.
+  x-cellscribe-label: inferred
+  tags: [facts]
+  responses:
+    "200":
+      description: The fact.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/fact.yaml#/Fact
+          examples:
+            pscell17Nov:
+              $ref: ../examples/fact-pscell-17nov.yaml#/FactPscell17Nov
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "410": { $ref: ../responses-analyses.yaml#/FactGone }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The fact path: the computed fact behind one figure with its chain down to rows, loads and files, for O5.

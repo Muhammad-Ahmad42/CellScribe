@@ -1,0 +1,78 @@
+Load17Nov:
+  summary: The 17 Nov load, data health 92 over its 4 files, one duplicate refused (loadsFixtures.day17Nov)
+  value:
+    id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+    state: loaded
+    superseded_by: null
+    period: { first_day: "2026-11-17", last_day: "2026-11-17" }
+    health_score: 92
+    health_missing: null
+    health_threshold: 80
+    cells: { expected: 956, reported: 944 }
+    figures:
+      slash_zero_share: 0.004
+      nil_share: 0.002
+      outage_share: 0.181
+      missing_cell_days: 12
+      late_files: 0
+      duplicates_refused: 1
+    partial: null
+    files:
+      - load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+        file_id: 019a8c38-4e65-7f76-8087-c1d2e3f4a5b6
+        file_name: KPI_NR_17Nov.xlsx
+        via: upload
+        received_at: "2026-11-18T03:12:00Z"
+        usual_at: "06:00"
+        expected_by: null
+        rows_read: 12082
+        rows_rejected: 0
+        slash_zero: 38
+        nil: 19
+        health_score: 94
+        state: loaded
+        step: null
+        replaced_at: null
+        replaced_by_name: null
+        duplicate_of: null
+      - { load_id: 019a8c39-6a87-7198-a2a9-e3b4c5d6e7f8, file_id: 019a8c38-5f76-7087-9198-d2e3f4a5b6c7,
+        file_name: kpi_daily_17nov.csv, via: mailbox, received_at: "2026-11-18T03:10:00Z", usual_at: "06:00",
+        expected_by: null, rows_read: 22941, rows_rejected: 0, slash_zero: 61, nil: 27, health_score: 91,
+        state: loaded, step: null, replaced_at: null, replaced_by_name: null, duplicate_of: null }
+      - { load_id: 019a8c39-7b98-72a9-b3ba-f4c5d6e7f809, file_id: 019a8c38-6a87-7198-a2a9-e3f4a5b6c7d8,
+        file_name: KPI_NR_17Nov_mobility.xlsx, via: mailbox, received_at: "2026-11-18T03:11:00Z",
+        usual_at: "06:00", expected_by: null, rows_read: 11470, rows_rejected: 0, slash_zero: 22, nil: 9,
+        health_score: 93, state: loaded, step: null, replaced_at: null, replaced_by_name: null,
+        duplicate_of: null }
+      - { load_id: 019a8c39-8ca9-73ba-84cb-05d6e7f8091a, file_id: 019a8c38-7b98-72a9-b3ba-f4a5b6c7d8e9,
+        file_name: KPI_NR_17Nov_throughput.csv, via: mailbox, received_at: "2026-11-18T03:12:00Z",
+        usual_at: "06:00", expected_by: null, rows_read: 11470, rows_rejected: 0, slash_zero: 44, nil: 15,
+        health_score: 90, state: loaded, step: null, replaced_at: null, replaced_by_name: null,
+        duplicate_of: null }
+      - load_id: null
+        file_id: null
+        file_name: KPI_NR_16Nov.xlsx
+        via: upload
+        received_at: "2026-11-18T03:20:00Z"
+        usual_at: null
+        expected_by: null
+        rows_read: null
+        rows_rejected: null
+        slash_zero: null
+        nil: null
+        health_score: null
+        state: duplicate
+        step: null
+        replaced_at: null
+        replaced_by_name: null
+        duplicate_of: { load_id: 019a8779-3b4c-7d5e-9f60-7b8c9d0e1f2a, loaded_at: "2026-11-17T03:12:00Z" }
+    rejects: null
+    run:
+      id: 019a8c3a-4e65-7f76-b087-c19daebfc005
+      state: done
+      finished_at: "2026-11-18T03:38:00Z"
+      issue_counts: { all: 31, critical: 4, major: 11, minor: 16 }
+    allowed_actions: [start, replace]
+    withheld_actions: []
+    checked_at: "2026-11-18T05:40:00Z"
+# The load example: the 17 Nov load with its six figures, four current files and a refused duplicate.

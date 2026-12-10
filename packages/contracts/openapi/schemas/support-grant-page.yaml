@@ -1,0 +1,58 @@
+SupportGrantPage:
+  type: object
+  description: >-
+    One page of support grants, active or past, newest first (J21 §6). Past grants come 10 a page. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, withheld_actions]
+  properties:
+    data:
+      type: array
+      description: The grants on this page.
+      items:
+        $ref: ./support-grant.yaml#/SupportGrant
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page, "Show more past access"; null on the last page.
+      examples: [null]
+    withheld_actions:
+      type: array
+      description: '`grant` withheld without `support_grants.manage`, with the roles that would allow it.'
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+SupportGrantCreate:
+  type: object
+  description: >-
+    A new grant (J21 §6). The API sets the start and end; it refuses a grantee not marked as support (422) and
+    a second active grant for the same person (409). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [grantee_id, reason, duration_hours]
+  properties:
+    grantee_id:
+      type: string
+      format: uuid
+      description: One of GET /support-staff's people.
+      examples: [019a6e90-85b6-7eaf-8c59-3a7d6f1b8e04]
+    reason:
+      type: string
+      minLength: 10
+      maxLength: 500
+      description: What support should look at, 10 to 500 characters (P85).
+      examples: [Check why the 17 Nov file shows 12 missing cell-days]
+    duration_hours:
+      $ref: '#/GrantDuration'
+SupportGrantExtend:
+  type: object
+  description: An extension, counted from now (P85; 0010 · J21-Q6). An end before the current one answers 422. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [duration_hours]
+  properties:
+    duration_hours:
+      $ref: '#/GrantDuration'
+GrantDuration:
+  type: integer
+  description: How long access lasts, in hours, "24 hours", "3 days" or "7 days" (P85; at most P32's 7 days).
+  enum: [24, 72, 168]
+  examples: [24]
+# The SupportGrantPage, SupportGrantCreate, SupportGrantExtend and GrantDuration schemas: support grants and their writes.

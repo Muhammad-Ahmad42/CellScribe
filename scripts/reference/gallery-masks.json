@@ -1,0 +1,89 @@
+{
+  "glass--midnight.png": [
+    {
+      "decision": "P138",
+      "why": "The export's Daylight stages inherit Midnight's pale text on white; the gallery draws it readable.",
+      "boxes": [
+        [71, 294, 376, 323],
+        [86, 332, 250, 356],
+        [86, 497, 163, 522],
+        [86, 541, 161, 566],
+        [86, 585, 162, 610],
+        [86, 630, 160, 654],
+        [536, 330, 701, 366],
+        [738, 330, 904, 366],
+        [536, 598, 678, 622]
+      ]
+    },
+    {
+      "decision": "P143",
+      "why": "Status pills carry their icon; the export's sketch draws them without.",
+      "boxes": [
+        [373, 495, 453, 524],
+        [381, 539, 453, 568],
+        [381, 583, 453, 612],
+        [381, 628, 453, 656],
+        [835, 419, 904, 448],
+        [835, 463, 904, 492],
+        [835, 507, 904, 536],
+        [819, 551, 904, 580],
+        [823, 596, 904, 624]
+      ]
+    },
+    {
+      "decision": "P138, P143",
+      "why": "The glass user menu and dialog blur the text and pills those decisions changed, so their fill moves by a few levels; compared with a tolerance of 4.",
+      "tolerance": 4,
+      "boxes": [
+        [239, 341, 472, 591],
+        [531, 385, 909, 581]
+      ]
+    }
+  ],
+  "glass--daylight.png": [
+    {
+      "decision": "P143",
+      "why": "Status pills carry their icon; the export's sketch draws them without.",
+      "boxes": [
+        [373, 495, 453, 524],
+        [381, 539, 453, 568],
+        [381, 583, 453, 612],
+        [381, 628, 453, 656],
+        [835, 419, 904, 448],
+        [835, 463, 904, 492],
+        [835, 507, 904, 536],
+        [819, 551, 904, 580],
+        [823, 596, 904, 624]
+      ]
+    },
+    {
+      "decision": "P143",
+      "why": "The glass user menu and dialog blur the pills that gained their icons, so their fill moves by a level or two; compared with a tolerance of 4.",
+      "tolerance": 4,
+      "boxes": [
+        [239, 341, 472, 591],
+        [531, 385, 909, 581]
+      ]
+    }
+  ],
+  "tables--midnight.png": [
+    {
+      "decision": "P139",
+      "why": "A pill in a selected row keeps the panel colour under its soft tint, so it reaches 4.5:1.",
+      "boxes": [
+        [1072, 392, 1152, 421],
+        [1072, 440, 1144, 469]
+      ]
+    }
+  ],
+  "tables--daylight.png": [
+    {
+      "decision": "P139",
+      "why": "A pill in a selected row keeps the panel colour under its soft tint, so it reaches 4.5:1.",
+      "boxes": [
+        [1072, 392, 1152, 421],
+        [1072, 440, 1144, 469]
+      ]
+    }
+  ]
+}

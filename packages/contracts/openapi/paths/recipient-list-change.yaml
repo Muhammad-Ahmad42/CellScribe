@@ -1,0 +1,47 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/RecipientListChange
+get:
+  operationId: getRecipientListChange
+  summary: Read one recipient list change
+  description: >-
+    Inferred (J11 §6): a change in any state, for `?change=` from M8 or E7, with its decision once decided.
+    Needs `recipient_lists.read`.
+  x-cellscribe-label: inferred
+  tags: [reports]
+  responses:
+    "200":
+      description: The change.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/recipient-list-change.yaml#/RecipientListChange
+          example:
+            id: 019a8d60-3d4e-7f5a-8b6c-7d8e9f0a1b03
+            list_id: 019a6f50-3c4d-7e5f-a061-7c8d9e0f1a23
+            list_name: Transport team
+            state: rejected
+            base_version: 1
+            rename: null
+            adds:
+              - { address: transport.night@operator.example, name: Transport night shift }
+            removes: []
+            proposed_by: { id: 019a6e8e-74a5-7d9f-9b48-2f6c5e0a7d93, name: Ali Example }
+            requested_at: "2026-11-16T06:00:00Z"
+            closed_at: "2026-11-16T07:10:00Z"
+            content_hash: sha256:fcde2b2edba56bf408601fb721fe9b5c
+            approval:
+              id: 019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c03
+              status: decided
+              decided_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+              decided_at: "2026-11-16T07:10:00Z"
+              reason_label: The address is wrong
+              approver_count: 1
+            allowed_actions: []
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The recipient list change path: one proposed change in any state, for links from M8 and E7.

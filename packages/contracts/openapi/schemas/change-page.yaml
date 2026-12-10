@@ -1,0 +1,70 @@
+ChangePage:
+  type: object
+  description: >-
+    One page of registered changes for D9, by `done_at` (or `planned_at`) newest first, 50 a page, with the
+    verdict chips' counts. The page's `withheld_actions` carry `register` without `changes.register`, so the
+    header button gives "Engineers register changes" from `required_roles`. Inferred (D9-Q6).
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total, counts, allowed_actions, withheld_actions]
+  properties:
+    data:
+      type: array
+      description: The changes on this page.
+      items: { $ref: ./change.yaml#/ChangeRow }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJkb25lIjoiMjAyNi0xMS0xMiJ9]
+    total:
+      type: integer
+      minimum: 0
+      description: Changes matching `verdict`, in changes, for "Showing {shown} of {total} changes".
+      examples: [60]
+    counts: { $ref: '#/ChangeCounts' }
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do on the page.
+      items:
+        type: string
+        enum: [register]
+      examples:
+        - [register]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+ChangeCounts:
+  type: object
+  description: >-
+    The verdict chips' counts over every change, whatever `verdict` is set (D9-Q3, proposed). `waiting`
+    counts planned changes and those waiting for the window or being checked.
+  required: [all, waiting, pass, fail, not_enough_data]
+  properties:
+    all:
+      type: integer
+      minimum: 0
+      description: Every change, in changes, "All 60".
+      examples: [60]
+    waiting:
+      type: integer
+      minimum: 0
+      description: Changes with no verdict yet, in changes.
+      examples: [9]
+    pass:
+      type: integer
+      minimum: 0
+      description: Passed, in changes.
+      examples: [21]
+    fail:
+      type: integer
+      minimum: 0
+      description: Failed, in changes.
+      examples: [17]
+    not_enough_data:
+      type: integer
+      minimum: 0
+      description: Not enough data, in changes.
+      examples: [13]
+# The ChangePage and ChangeCounts schemas: D9's page of changes with the verdict chips' counts.

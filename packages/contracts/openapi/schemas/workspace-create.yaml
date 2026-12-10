@@ -1,0 +1,47 @@
+WorkspaceCreate:
+  type: object
+  description: >-
+    A new workspace for one operator's network, with its region, time zone and hosted mailbox (INV · B3).
+    Its lengths are approved (P52); the sender trims each text. The body is inferred (B3 §6).
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [name, operator_name, region, time_zone, mailbox_local_part]
+  properties:
+    name:
+      type: string
+      minLength: 2
+      maxLength: 80
+      pattern: '^\S.*\S$'
+      description: The workspace's name, 2 to 80 characters (P52; B3-Q3, inferred).
+      examples: [North region]
+    operator_name:
+      type: string
+      minLength: 2
+      maxLength: 120
+      pattern: '^\S.*\S$'
+      description: The operator whose KPI files the workspace reads, 2 to 120 characters (P52).
+      examples: [Sample Telecom]
+    region:
+      type: string
+      minLength: 2
+      maxLength: 80
+      pattern: '^\S.*\S$'
+      description: >-
+        The part of the network the workspace covers, open text, 2 to 80 characters (P48, P52). Not the
+        data region, which the deployment and the customer's contract set.
+      examples: [North]
+    time_zone:
+      type: string
+      minLength: 1
+      description: The IANA time zone its days are counted in; an unknown zone gets 422 on `/time_zone`.
+      examples: [Asia/Riyadh]
+    mailbox_local_part:
+      type: string
+      minLength: 3
+      maxLength: 40
+      pattern: '^[a-z0-9][a-z0-9.-]*[a-z0-9]$'
+      description: >-
+        The part of the mailbox address before the @, 3 to 40 lowercase letters, digits, dots or hyphens,
+        starting and ending with a letter or digit (P47). An address in use gets 409.
+      examples: [kpi-reports]
+# The WorkspaceCreate schema: the body that creates a workspace and its hosted mailbox.

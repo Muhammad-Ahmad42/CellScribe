@@ -1,0 +1,32 @@
+ReportPage:
+  type: object
+  description: One page of reports, newest first (D1 §6, order inferred), cursor-paged (DID · Conventions), with the list's stale mark (G1 §6, inferred).
+  required:
+    - data
+    - next_cursor
+    - checked_at
+    - stale
+  properties:
+    checked_at:
+      type: string
+      format: date-time
+      description: When the server read this answer, RFC 3339 in UTC; a card shows its stale state from it.
+      examples: ["2026-11-18T05:40:00Z"]
+    data:
+      type: array
+      description: The reports on this page.
+      items:
+        $ref: ./report.yaml#/Report
+    stale:
+      description: Set when no file arrived within the stale limit, for G1's banner (06 §6.4; 02 · N17).
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+    next_cursor:
+      type:
+        - string
+        - "null"
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJidWlsdF9hdCI6IjIwMjYtMTEtMThUMDM6NDU6MDBaIn0]
+# The ReportPage schema: a cursor page of reports with the list's stale mark.

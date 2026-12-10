@@ -1,0 +1,122 @@
+Schedule:
+  type: object
+  description: >-
+    A report schedule (07b §1 delivery.schedule; J12 §6): when it runs in the workspace's zone, what it
+    covers, where it goes and in which files. A daily report covers the day before, a weekly one the seven
+    days before it goes out, a monthly one the previous calendar month (P81). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, name, cadence, at_local, weekday, month_day, scope, recipient_list, formats, pdf_theme,
+    wait_sources, wait_minutes, next_due_at, paused_at, paused_by, last_report, version, allowed_actions,
+    withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The schedule's ID, the same as POST /reports answers in `schedule.id`.
+      examples: [019a7a10-1b2c-7d3e-8f4a-5b6c7d8e9f01]
+    name:
+      type: string
+      minLength: 1
+      maxLength: 80
+      description: The schedule's name, the card's title.
+      examples: [Daily KPI report]
+    cadence:
+      $ref: ./schedule-parts.yaml#/ScheduleCadence
+    at_local:
+      type: string
+      pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$'
+      description: When it runs, HH:MM in the workspace's zone, 24-hour.
+      examples: ["07:00"]
+    weekday:
+      type: [integer, "null"]
+      minimum: 1
+      maximum: 7
+      description: The day of a weekly schedule, 1 for Monday to 7 for Sunday (ISO 8601); null otherwise.
+      examples: [null]
+    month_day:
+      type: [integer, "null"]
+      minimum: 1
+      maximum: 28
+      description: The day of a monthly schedule, 1 to 28 (P81); null otherwise.
+      examples: [null]
+    scope:
+      $ref: ./schedule-parts.yaml#/ScheduleScope
+    recipient_list:
+      $ref: ./agent-settings.yaml#/RecipientListOption
+    formats:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      description: The files it sends, "Excel and PDF" (02 · S9).
+      items:
+        $ref: ./schedule-parts.yaml#/ReportFormat
+      examples:
+        - [xlsx, pdf]
+    pdf_theme:
+      $ref: ./schedule-parts.yaml#/PdfTheme
+    wait_sources:
+      type: array
+      description: The sources whose daily file it waits for (0010 · E4-Q3); empty to wait for none.
+      items:
+        $ref: ./schedule-parts.yaml#/ScheduleSource
+    wait_minutes:
+      type: integer
+      minimum: 0
+      maximum: 360
+      description: How long it waits for a late file, in minutes, 90 by default; then it goes out marked partial.
+      examples: [90]
+    next_due_at:
+      type: [string, "null"]
+      format: date-time
+      description: Its next send, RFC 3339 in UTC; null while paused.
+      examples: ["2026-11-19T04:00:00Z"]
+    paused_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was paused, RFC 3339 in UTC; null while active.
+      examples: [null]
+    paused_by:
+      description: Who paused it; null while active.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    last_report:
+      description: The last report it sent, a link to G2; null for "Not sent yet".
+      oneOf:
+        - $ref: ./schedule-parts.yaml#/ScheduleLastReport
+        - type: "null"
+    version:
+      type: integer
+      minimum: 1
+      description: The schedule's version, sent as the ETag and checked by If-Match on edit, pause and resume.
+      examples: [3]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`edit`, and `pause` or `resume` as it stands, over `schedules.manage`.'
+      items:
+        type: string
+        enum: [edit, pause, resume]
+      examples:
+        - [edit, pause]
+    withheld_actions:
+      type: array
+      description: The same actions withheld with their reason, such as "Workspace admins change schedules".
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+ScheduleRef:
+  type: object
+  description: A schedule made with a report, as POST /reports answers it (O10 §6); GET /schedules lists it in full. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, next_due_at]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The schedule's ID, as J12 lists it.
+      examples: [019a9210-5e6f-7071-9283-a4b5c6d7e8f9]
+    next_due_at:
+      type: [string, "null"]
+      format: date-time
+      description: Its next send, RFC 3339 in UTC; null with none.
+      examples: ["2026-11-22T04:00:00Z"]
+# The Schedule and ScheduleRef schemas: a report schedule in full, and the reference POST /reports answers.

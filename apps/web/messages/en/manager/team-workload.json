@@ -1,0 +1,117 @@
+{
+  "title": "Team workload",
+  "crumbs": "Breadcrumb",
+  "overview": "Manager",
+  "line": "{date} · {workspace}",
+  "dash": "—",
+  "loadFailed": "Couldn't load team workload",
+  "unassigned": "Not assigned",
+  "zone": {
+    "tip": "Times in {zone} ({offset})",
+    "hidden": ", times in {zone}"
+  },
+  "cards": {
+    "openIssues": "Open issues",
+    "notAssigned": "{count} not assigned",
+    "waiting": "Waiting for approval",
+    "oldest": "Oldest {time}",
+    "nothingWaiting": "Nothing waiting",
+    "turnaround": "Approval turnaround",
+    "median": "Median, last {days} days",
+    "notEnough": "Not enough data"
+  },
+  "people": {
+    "title": "People",
+    "hint": "Waiting times to {time} · {zone}",
+    "openWorklist": "Open worklist",
+    "caption": "People, open work and waiting time",
+    "region": "People table",
+    "cards": "People list"
+  },
+  "columns": {
+    "person": "Person",
+    "openIssues": "Open issues",
+    "notes": "Notes",
+    "approvals": "Approvals",
+    "longestWait": "Longest wait",
+    "turnaround": "Approval turnaround",
+    "action": "Actions"
+  },
+  "wait": {
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "days": "{count} d",
+    "issue": "issue",
+    "approval": "approval",
+    "none": "Nothing waiting",
+    "noDecisions": "No approvals decided in the last {days} days"
+  },
+  "sort": {
+    "label": "Sort by",
+    "live": "Sorted by {column}",
+    "options": {
+      "-longest_wait": "Longest wait, longest first",
+      "longest_wait": "Longest wait, shortest first",
+      "person": "Person, A to Z",
+      "-person": "Person, Z to A",
+      "-open_issues": "Open issues, most first",
+      "open_issues": "Open issues, fewest first",
+      "-notes": "Notes, most first",
+      "notes": "Notes, fewest first",
+      "-approvals": "Approvals, most first",
+      "approvals": "Approvals, fewest first",
+      "-turnaround": "Approval turnaround, slowest first",
+      "turnaround": "Approval turnaround, fastest first"
+    }
+  },
+  "summary": {
+    "issues": {
+      "one": "{count} open issue",
+      "other": "{count} open issues"
+    },
+    "notes": { "one": "{count} note", "other": "{count} notes" },
+    "approvals": { "one": "{count} approval", "other": "{count} approvals" },
+    "longest": "Longest wait {wait} · {kind}",
+    "turnaround": "Turnaround {value}"
+  },
+  "queue": {
+    "head": "Open issues · {name} · {total}",
+    "headUnassigned": "Open issues · Not assigned · {total}",
+    "region": "Open issues for {name}",
+    "caption": "Open issues of {name}",
+    "showing": "Showing {shown} of {total}",
+    "openAll": "Open all in worklist",
+    "loadFailed": "Couldn't load this queue",
+    "empty": "Nothing is waiting for this person.",
+    "cell": "Cell",
+    "afterCell": "· {kpi}",
+    "severity": "Severity",
+    "waiting": "Waiting",
+    "reassign": "Reassign",
+    "reassignCell": "Reassign {cell}",
+    "reassignPerson": "Reassign issues of {name}",
+    "assignTo": "Assign to",
+    "severities": { "critical": "Critical", "major": "Major", "minor": "Minor" }
+  },
+  "toasts": {
+    "reassigned": "Reassigned {cell} to {name}",
+    "failed": "Couldn't reassign {cell}. {cause}",
+    "conflict": "Someone changed {cell}. The list has been refreshed."
+  },
+  "banners": {
+    "partialLead": "Partial data.",
+    "partialBody": "{loaded} of {expected} files loaded for {day}; issue counts may change.",
+    "partialAction": "Open data health",
+    "staleLead": "Stale data.",
+    "staleBody": "The last file arrived {time}.",
+    "staleAction": "Check data sources"
+  },
+  "empty": {
+    "title": "No open work",
+    "line": "Issues and approvals appear here as they are assigned."
+  },
+  "viewOnly": {
+    "lead": "View only.",
+    "body": "Reassigning needs permission to triage issues."
+  }
+}

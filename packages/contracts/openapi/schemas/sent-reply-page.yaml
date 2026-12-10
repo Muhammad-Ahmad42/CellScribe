@@ -1,0 +1,27 @@
+SentReplyPage:
+  type: object
+  description: >-
+    One page of sent replies, newest first by `sent_at`, cursor-paged at 50 (DID · Conventions; F6 §6),
+    with the list's stale mark. Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - data
+    - next_cursor
+    - stale
+  properties:
+    data:
+      type: array
+      description: The replies on this page.
+      items:
+        $ref: ./sent-reply.yaml#/SentReply
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJzZW50X2F0IjoiMjAyNi0xMS0xOFQwMzo0MTowMFoifQ]
+    stale:
+      description: Set when no file arrived within the stale limit, for F6's banner (02 · N17).
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+# The SentReplyPage schema: a cursor page of sent replies with the stale mark.

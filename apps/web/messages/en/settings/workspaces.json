@@ -1,0 +1,87 @@
+{
+  "title": "Workspaces",
+  "lineOperator": "Each workspace holds one network or business unit, with its own data, people and reports.",
+  "lineMsp": "Each operator you serve has its own workspace, with its own data, people and reports.",
+  "create": "Create a workspace",
+  "createReason": "Creating a workspace needs the Organisation admin role.",
+  "caption": "Workspaces in {organisation}",
+  "region": "Workspaces",
+  "columns": {
+    "workspace": "Workspace",
+    "region": "Region",
+    "people": "People",
+    "load": "Today's load",
+    "actions": "Actions"
+  },
+  "people": { "one": "{count} person", "other": "{count} people" },
+  "notMember": "Not a member",
+  "noAdmin": "No workspace admin",
+  "dash": "—",
+  "notMemberReason": "Only members see a workspace's load. Add yourself to see it.",
+  "loadErrorReason": "Couldn't read today's load for {workspace}.",
+  "load": {
+    "analysed": "Analysed {time}",
+    "analysedName": "Analysed at {time}, {zone} time",
+    "analysing": "Analysing",
+    "analysisFailed": "Analysis failed",
+    "loadFailed": "Load failed",
+    "partial": "{loaded} of {expected} files",
+    "notArrived": "No data yet today",
+    "stale": "Last data {day}",
+    "tip": "Data for {day} · times in {zone}",
+    "tipNoDay": "Times in {zone}"
+  },
+  "actions": {
+    "open": "Open settings",
+    "openName": "Open settings for {workspace}",
+    "openNotMember": "Add yourself to {workspace} to open its settings.",
+    "openNoAccess": "Opening the settings of {workspace} needs the Workspace admin role.",
+    "access": "Manage access",
+    "accessName": "Manage access to {workspace}",
+    "accessReason": "Managing access needs the Organisation admin role.",
+    "assign": "Add me as its admin",
+    "assignName": "Add me as its admin: {workspace}"
+  },
+  "assign": {
+    "done": "You're now the admin of {workspace}",
+    "timeout": "Couldn't make you the admin of {workspace}. The request timed out.",
+    "failed": "Couldn't make you the admin of {workspace}.",
+    "forbidden": "You don't have access to change who runs {workspace}.",
+    "conflict": "You're already the admin of {workspace}. The list is up to date.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+    "retry": "Retry",
+    "open": "Open settings",
+    "mfaLead": "Confirm it's you first.",
+    "mfa": "Changing someone's access needs a two-step check from the last 10 minutes.",
+    "verify": "Verify again"
+  },
+  "partial": {
+    "lead": {
+      "one": "Today's load is missing for {count} workspace.",
+      "other": "Today's load is missing for {count} workspaces."
+    },
+    "body": "CellScribe couldn't read it; the rest of the list is up to date.",
+    "retry": "Retry"
+  },
+  "noAdminBanner": {
+    "lead": {
+      "one": "{count} workspace has no workspace admin.",
+      "other": "{count} workspaces have no workspace admin."
+    },
+    "body": {
+      "one": "Nobody can change its settings. Add yourself, or make someone its admin in Workspace access.",
+      "other": "Nobody can change their settings. Add yourself, or make someone its admin in Workspace access."
+    }
+  },
+  "empty": {
+    "title": "No workspaces yet",
+    "line": "Create the first workspace for {organisation}."
+  },
+  "error": "Couldn't load the workspaces",
+  "more": "Show more",
+  "moreFailed": "Couldn't load more workspaces.",
+  "moreLoaded": {
+    "one": "{count} more workspace loaded",
+    "other": "{count} more workspaces loaded"
+  }
+}

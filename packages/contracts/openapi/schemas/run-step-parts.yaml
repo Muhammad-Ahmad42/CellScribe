@@ -1,0 +1,92 @@
+StepFigure:
+  type: object
+  description: >-
+    A done step's figure: "Data health 92 of 100", "147 of 148 figures match the source rows", "31 issues
+    found" (E5 §8). Inferred.
+  x-cellscribe-label: inferred
+  required: [value, of, unit]
+  properties:
+    value:
+      type: number
+      minimum: 0
+      description: The figure, in `unit`.
+      examples: [147]
+    of:
+      type: [number, "null"]
+      minimum: 0
+      description: What it is out of, in `unit`; null when it stands alone, as an issue count.
+      examples: [148]
+    unit:
+      type: string
+      enum: [points, figures, issues]
+      description: Points of 100 for data health, figures for the number check, issues for the ranking.
+      examples: [figures]
+StepWarning:
+  type: object
+  description: >-
+    A warning on a done step, while the run goes on (E5 §6; ARCH · When things go wrong): the code to
+    branch on and the analysis module's text beside it (0010 · R4). Inferred.
+  x-cellscribe-label: inferred
+  required: [code, count, text]
+  properties:
+    code:
+      type: string
+      enum: [baseline_days, template_notes, figures_held_back]
+      description: >-
+        Cells with too few days for a baseline; notes on the fixed template because the model did not
+        answer; figures held back by the number check.
+      examples: [figures_held_back]
+    count:
+      type: integer
+      minimum: 1
+      description: How many, in cells, notes or figures by the code.
+      examples: [1]
+    text:
+      type: string
+      minLength: 1
+      description: The warning, display text in the request's locale.
+      examples: [1 figure held back]
+StepFailure:
+  type: object
+  description: >-
+    Why a step failed (E5 §6; 0010 · E5-Q1: `failed` names its step). A file that could not be read gets no
+    retry: its fix is the file or its mapping. Inferred.
+  x-cellscribe-label: inferred
+  required: [code, text, file_name, load_id, rows_rejected, attempts, trace_id]
+  properties:
+    code:
+      type: string
+      enum: [file_unreadable, attempts_exhausted, unexpected]
+      description: A file that could not be read; a job that failed after its attempts; anything else.
+      examples: [attempts_exhausted]
+    text:
+      type: string
+      minLength: 1
+      description: The reason, display text in the request's locale.
+      examples: [This step stopped after 3 attempts.]
+    file_name:
+      type: [string, "null"]
+      minLength: 1
+      description: The file that could not be read; null for other codes.
+      examples: [KPI_NR_17Nov.xlsx]
+    load_id:
+      type: [string, "null"]
+      format: uuid
+      description: That file's load, which "Open data health" opens (E4); null for other codes.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    rows_rejected:
+      type: [integer, "null"]
+      minimum: 0
+      description: Rows the file's parse rejected, in rows; null for other codes.
+      examples: [214]
+    attempts:
+      type: [integer, "null"]
+      minimum: 1
+      description: Attempts made before it stopped, in attempts; null for other codes.
+      examples: [3]
+    trace_id:
+      type: [string, "null"]
+      minLength: 1
+      description: The trace ID shown as "Reference {traceId}"; null for a file that could not be read.
+      examples: [4bf92f3577b34da6a3ce929d0e0e4736]
+# The StepFigure, StepWarning and StepFailure schemas: a step's figure, its warnings and why it failed.

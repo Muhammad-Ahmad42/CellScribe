@@ -1,0 +1,82 @@
+CellCorrection:
+  type: object
+  description: >-
+    The fields of one cell J9 corrects, changed fields only, at least one (J9 §6.2; J9-Q4 (a), proposed). The
+    name and technology are the OSS's own and stay read only. A site code moves the cell to that site, made
+    if new; `latitude` and `longitude` set its site's place, for every cell on it. Groups are assigned, not
+    made here. Neighbours are not edited by hand.
+  x-cellscribe-label: proposed
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    site_code:
+      type: string
+      minLength: 1
+      maxLength: 32
+      description: The site's code, "Enter a site code."
+      examples: ["0412"]
+    latitude:
+      type: number
+      minimum: -90
+      maximum: 90
+      description: The site's latitude, in degrees.
+      examples: [24.7136]
+    longitude:
+      type: number
+      minimum: -180
+      maximum: 180
+      description: The site's longitude, in degrees.
+      examples: [46.6753]
+    band:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 16
+      description: The band; null clears it.
+      examples: [n78]
+    pci:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 1007
+      description: The physical cell identity; null clears it.
+      examples: [226]
+    eci:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 268435455
+      description: The LTE cell identity; null clears it.
+      examples: [null]
+    nci:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 68719476735
+      description: The NR cell identity; null clears it.
+      examples: [4404285442]
+    arfcn:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 3279165
+      description: The ARFCN; null clears it.
+      examples: [632628]
+    azimuth_deg:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 359
+      description: The azimuth, in degrees, a whole number; null clears it.
+      examples: [120]
+    sector:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 99
+      description: The sector; null clears it.
+      examples: [2]
+    region_id:
+      type: [string, "null"]
+      format: uuid
+      description: A region group of GET /groups; null takes the cell out of its region.
+      examples: [019a6f41-8d32-7e4f-8a5b-2d3e4f5a6b71]
+    cluster_id:
+      type: [string, "null"]
+      format: uuid
+      description: A cluster group of GET /groups; null takes the cell out of its cluster.
+      examples: [019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60]
+# The CellCorrection schema: the changed fields of one cell's correction from J9.

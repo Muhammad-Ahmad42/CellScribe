@@ -1,0 +1,58 @@
+Evidence:
+  type: object
+  description: >-
+    One line of evidence for or against the leading cause, each source opening its rows in O5 ("evidence
+    for and against", PLAN · Functionality map; D4 §6). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - side
+    - text
+    - sources
+  properties:
+    side:
+      type: string
+      enum:
+        - for
+        - against
+      description: Whether the line supports the leading cause or speaks against it.
+      examples: [for]
+    text:
+      type: string
+      minLength: 1
+      description: The line, display text, shown as given.
+      examples: ["X2 setup success on the cell fell to 90.2% from a normal 99.7%, in the same hours"]
+    sources:
+      type: array
+      minItems: 1
+      description: >-
+        Where the line comes from, each a SourceLink: "kpi_daily_17nov.csv · row 14,220" for one row,
+        "· 22 rows" for several.
+      items:
+        type: object
+        required:
+          - fact_id
+          - file
+          - first_row
+          - row_count
+        properties:
+          fact_id:
+            type: string
+            pattern: '^[a-z_]+\.[A-Za-z0-9_-]+$'
+            description: The opaque fact ID that O5 opens (0010 · O5-Q3).
+            examples: [kpi_value.Rx8nT4Wd]
+          file:
+            type: string
+            minLength: 1
+            description: The file the rows are in.
+            examples: [kpi_daily_17nov.csv]
+          first_row:
+            type: integer
+            minimum: 1
+            description: The first row, shown alone when `row_count` is 1.
+            examples: [14220]
+          row_count:
+            type: integer
+            minimum: 1
+            description: How many rows, in rows.
+            examples: [1]
+# The Evidence schema: a line for or against the leading cause with its source rows.

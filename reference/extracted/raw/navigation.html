@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Navigation</title>
+<script>window.__resources = {"https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js":"runtime/react.production.min.js","https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js":"runtime/react-dom.production.min.js"};</script>
+<script src="runtime/dc-runtime.js"></script>
+<style>/* CellScribe · Design foundation (Phase 2) · Midnight glass
+   Tokens and shared components for every board and screen on this canvas.
+   Midnight (data-theme="dark") is the default; Daylight (data-theme="light") is the white option.
+   Pages with the background image add .cs-on-image so their cards and rail turn to glass panels. */
+
+:root, [data-theme="light"] {
+  color-scheme: light;
+
+  /* Midnight glass palette */
+  --night: #070E0C;
+  --graphite: #0E1815;
+  --pearl: #EAF2EE;
+  --mist: #9DB2A9;
+  --emerald: #10B981;
+  --mint: #34D399;
+
+  /* Aliases kept for the spec boards' diagrams */
+  --ink: #0B1712;
+  --sage: #4E6159;
+  --forest: #10B981;
+  --deep-moss: #0E1815;
+  --jade: #059669;
+  --mint-glass: #E6F7EE;
+
+  /* Daylight: full white */
+  --bg: #FFFFFF;
+  --surface-1: #FFFFFF;
+  --surface-2: #F6F9F8;
+  --surface-3: #ECF1EE;
+  --tint: #E6F7EE;
+  --border: #E3EAE6;
+  --border-strong: #CFD9D4;
+  --border-control: #7A8C84;
+  --text: #0B1712;
+  --text-muted: #4E6159;
+  --text-disabled: #9BAAA3;
+  --inverse: #0B1712;
+  --on-inverse: #F6F9F8;
+
+  --primary: var(--emerald);
+  --primary-hover: var(--mint);
+  --primary-pressed: #0DAA76;
+  --primary-soft: rgba(16, 185, 129, 0.10);
+  --primary-soft-strong: rgba(16, 185, 129, 0.18);
+  --primary-text: #047857;
+  --on-primary: #052E1F;
+  --focus-ring: #047857;
+  --danger: #B42318;
+  --danger-hover: #9A1C13;
+  --danger-pressed: #7F1710;
+
+  --nav-active: var(--graphite);
+  --on-nav-active: #6EE7B7;
+  --rail-bg: #FFFFFF;
+  --rail-border: #E3EAE6;
+  --rail-text: #4E6159;
+  --rail-text-strong: #0B1712;
+  --rail-hover: #F2F7F4;
+  --rail-count: #ECF1EE;
+
+  --accent: #059669;
+  --accent-soft: rgba(16, 185, 129, 0.16);
+  --series-2: #7F918A;
+  --band: rgba(78, 97, 89, 0.10);
+  --episode: rgba(180, 35, 24, 0.07);
+  --grid: #EDF2EF;
+
+  --glass: rgba(255, 255, 255, 0.86);
+  --glass-panel: rgba(255, 255, 255, 0.86);
+  --glass-edge: rgba(255, 255, 255, 0.9);
+  --glass-line: rgba(11, 23, 18, 0.08);
+  --scrim: rgba(7, 14, 12, 0.36);
+  --blur-glass: 16px;
+  --blur-panel: 24px;
+
+  /* Status: always with an icon and a word */
+  --critical: #B42318;
+  --critical-soft: #FEF1EF;
+  --warning: #A94A06;
+  --warning-soft: #FEF5E7;
+  --success: #067A50;
+  --success-soft: #E9F7EF;
+  --neutral: #4B5A50;
+  --neutral-soft: #EEF1EC;
+
+  --shadow-card: 0 1px 2px rgba(7, 14, 12, 0.05), 0 8px 24px rgba(7, 14, 12, 0.07);
+  --shadow-raised: 0 1px 2px rgba(7, 14, 12, 0.06), 0 2px 6px rgba(7, 14, 12, 0.06);
+  --shadow-overlay: 0 18px 48px rgba(7, 14, 12, 0.18), 0 0 0 1px rgba(7, 14, 12, 0.04);
+
+  --font-sans: Inter, "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+  --dur-fast: 120ms;
+  --dur-menu: 160ms;
+  --dur-panel: 200ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ink: #EAF2EE;
+  --sage: #9DB2A9;
+  --forest: #10B981;
+  --deep-moss: rgba(52, 211, 153, 0.16);
+  --jade: #34D399;
+  --mint-glass: #0E2A20;
+
+  /* Midnight: the default */
+  --bg: var(--night);
+  --surface-1: var(--graphite);
+  --surface-2: #13201C;
+  --surface-3: #1A2A25;
+  --tint: #0E2A20;
+  --border: #1E2E28;
+  --border-strong: #2A3D36;
+  --border-control: #5C7369;
+  --text: var(--pearl);
+  --text-muted: var(--mist);
+  --text-disabled: #566A62;
+  --inverse: var(--pearl);
+  --on-inverse: var(--night);
+
+  --primary: var(--emerald);
+  --primary-hover: var(--mint);
+  --primary-pressed: #0DAA76;
+  --primary-soft: rgba(52, 211, 153, 0.12);
+  --primary-soft-strong: rgba(52, 211, 153, 0.2);
+  --primary-text: var(--mint);
+  --on-primary: #052E1F;
+  --focus-ring: #6EE7B7;
+
+  --nav-active: rgba(52, 211, 153, 0.16);
+  --on-nav-active: #6EE7B7;
+  --rail-bg: #0A1311;
+  --rail-border: #1A2A25;
+  --rail-text: var(--mist);
+  --rail-text-strong: var(--pearl);
+  --rail-hover: rgba(255, 255, 255, 0.04);
+  --rail-count: rgba(255, 255, 255, 0.08);
+
+  --accent: var(--mint);
+  --accent-soft: rgba(52, 211, 153, 0.20);
+  --series-2: #7C948A;
+  --band: rgba(157, 178, 169, 0.10);
+  --episode: rgba(249, 112, 102, 0.10);
+  --grid: #1A2A25;
+
+  --glass: rgba(16, 30, 25, 0.86);
+  --glass-panel: rgba(14, 24, 21, 0.70);
+  --glass-edge: rgba(234, 242, 238, 0.10);
+  --glass-line: rgba(52, 211, 153, 0.14);
+  --scrim: rgba(0, 0, 0, 0.6);
+
+  --critical: #F97066;
+  --critical-soft: rgba(249, 112, 102, 0.14);
+  --warning: #F5B041;
+  --warning-soft: rgba(245, 176, 65, 0.14);
+  --success: #47CD89;
+  --success-soft: rgba(71, 205, 137, 0.14);
+  --neutral: #AEB9B1;
+  --neutral-soft: rgba(174, 185, 177, 0.12);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(234, 242, 238, 0.04);
+  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(234, 242, 238, 0.05);
+  --shadow-overlay: 0 18px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(234, 242, 238, 0.08);
+}
+
+/* ---------- Base ---------- */
+.cs { font-family: var(--font-sans); color: var(--text); font-size: 14px; line-height: 20px; -webkit-font-smoothing: antialiased; }
+.cs *, .cs *::before, .cs *::after { box-sizing: border-box; }
+.cs h1, .cs h2, .cs h3, .cs h4, .cs p { margin: 0; }
+.cs button, .cs input, .cs select, .cs textarea { font-family: inherit; }
+.cs-num { font-variant-numeric: tabular-nums; }
+.cs-mono { font-family: var(--font-mono); font-size: 12px; line-height: 16px; }
+.cs-muted { color: var(--text-muted); }
+.cs-ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.cs-ic--14 { width: 14px; height: 14px; }
+.cs-ic--20 { width: 20px; height: 20px; }
+.cs-ic--24 { width: 24px; height: 24px; }
+.cs-link { color: var(--primary-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.cs-kbd { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; font: 500 11px/16px var(--font-sans); color: var(--text-muted); background: var(--surface-1); }
+
+/* ---------- Spec boards ---------- */
+.doc { background: var(--bg); color: var(--text); font-family: var(--font-sans); display: flex; flex-direction: column; gap: 40px; padding: 56px; box-sizing: border-box; overflow: hidden; }
+.doc-head { display: flex; flex-direction: column; gap: 8px; }
+.doc-eyebrow { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-muted); }
+.doc-title { margin: 0; font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; }
+.doc-lead { margin: 0; font-size: 16px; line-height: 24px; color: var(--text-muted); max-width: 820px; }
+.doc-section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.doc-h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.doc-h3 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+.doc-note { font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.doc-spec { font-family: var(--font-mono); font-size: 12px; line-height: 16px; color: var(--text-muted); }
+.doc-rule { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 20px; }
+.doc-rule .cs-ic { margin-top: 2px; }
+.doc-stage { position: relative; overflow: hidden; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--bg); }
+.doc-swatch { width: 16px; height: 16px; border-radius: 4px; flex: none; box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.3); }
+
+/* ---------- Buttons ---------- */
+.cs-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: var(--radius-md); border: 1px solid transparent; font: 500 14px/20px var(--font-sans); white-space: nowrap; cursor: pointer; text-decoration: none; transition: background-color var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out, color var(--dur-fast) ease-out; }
+.cs-btn:focus-visible, .cs-btn.is-focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cs-btn--primary { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+.cs-btn--primary:hover, .cs-btn--primary.is-hover { background: var(--primary-hover); }
+.cs-btn--primary:active, .cs-btn--primary.is-pressed { background: var(--primary-pressed); }
+.cs-btn--secondary { background: var(--surface-1); color: var(--text); border-color: var(--border-strong); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04); }
+.cs-btn--secondary:hover, .cs-btn--secondary.is-hover { background: var(--surface-2); }
+.cs-btn--secondary:active, .cs-btn--secondary.is-pressed { background: var(--surface-3); }
+.cs-btn--tertiary { background: transparent; color: var(--primary-text); padding: 0 12px; }
+.cs-btn--tertiary:hover, .cs-btn--tertiary.is-hover { background: var(--primary-soft); }
+.cs-btn--tertiary:active, .cs-btn--tertiary.is-pressed { background: var(--primary-soft-strong); }
+.cs-btn--danger { background: var(--danger); color: #FFFFFF; }
+.cs-btn--danger:hover, .cs-btn--danger.is-hover { background: var(--danger-hover); }
+.cs-btn--danger:active, .cs-btn--danger.is-pressed { background: var(--danger-pressed); }
+.cs-btn--danger-quiet { background: transparent; color: var(--critical); padding: 0 12px; }
+.cs-btn--danger-quiet:hover, .cs-btn--danger-quiet.is-hover { background: var(--critical-soft); }
+.cs-btn[disabled], .cs-btn.is-disabled { background: var(--surface-3); color: var(--text-disabled); border-color: transparent; box-shadow: none; cursor: not-allowed; }
+.cs-btn--tertiary[disabled], .cs-btn--tertiary.is-disabled { background: transparent; }
+.cs-btn.is-loading { cursor: progress; }
+.cs-btn.is-loading .cs-ic { animation: cs-spin 0.9s linear infinite; }
+.cs-btn--sm { height: 32px; padding: 0 12px; border-radius: 8px; }
+.cs-btn--lg { height: 48px; padding: 0 20px; font-size: 16px; line-height: 24px; border-radius: 12px; }
+.cs-btn--block { width: 100%; }
+.cs-iconbtn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md); border: 1px solid transparent; background: transparent; color: var(--text-muted); cursor: pointer; position: relative; }
+.cs-iconbtn:hover, .cs-iconbtn.is-hover { background: var(--surface-2); color: var(--text); }
+.cs-iconbtn:focus-visible, .cs-iconbtn.is-focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cs-iconbtn--sm { width: 32px; height: 32px; border-radius: 8px; }
+.cs-iconbtn--outline { border-color: var(--border-strong); background: var(--surface-1); color: var(--text); }
+.cs-dot { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 999px; background: var(--critical); box-shadow: 0 0 0 2px var(--surface-1); }
+
+/* ---------- Inputs ---------- */
+.cs-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cs-label { font: 500 12px/16px var(--font-sans); color: var(--text); letter-spacing: 0.01em; }
+.cs-help { font: 400 12px/16px var(--font-sans); color: var(--text-muted); }
+.cs-error { display: flex; gap: 6px; align-items: flex-start; font: 400 12px/16px var(--font-sans); color: var(--critical); }
+.cs-input, .cs-select { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--border-control); border-radius: var(--radius-sm); background: var(--surface-1); color: var(--text); font: 400 14px/20px var(--font-sans); transition: border-color var(--dur-fast) ease-out; }
+.cs-input::placeholder { color: var(--text-muted); }
+.cs-input:focus, .cs-input.is-focus, .cs-select:focus, .cs-select.is-focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-color: var(--primary); }
+.cs-input.is-error { border-color: var(--critical); }
+.cs-input[disabled] { background: var(--surface-2); color: var(--text-disabled); border-color: var(--border); }
+.cs-input[readonly] { background: var(--surface-2); border-color: var(--border); }
+.cs-select { appearance: none; -webkit-appearance: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer; }
+.cs-select .cs-ic { color: var(--text-muted); }
+.cs-textarea { width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid var(--border-control); border-radius: var(--radius-sm); background: var(--surface-1); color: var(--text); font: 400 14px/20px var(--font-sans); resize: vertical; }
+.cs-inputwrap { position: relative; display: flex; align-items: center; }
+.cs-inputwrap > .cs-ic { position: absolute; left: 12px; color: var(--text-muted); pointer-events: none; }
+.cs-inputwrap > .cs-input { padding-left: 36px; }
+.cs-inputwrap > .cs-kbd { position: absolute; right: 10px; }
+.cs-check { display: flex; align-items: center; gap: 10px; min-height: 24px; font-size: 14px; line-height: 20px; cursor: pointer; }
+.cs-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); flex: none; }
+.cs-switch { position: relative; width: 40px; height: 24px; flex: none; border: 0; border-radius: 999px; background: var(--border-control); cursor: pointer; transition: background-color var(--dur-fast) ease-out; }
+.cs-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform var(--dur-fast) ease-out; }
+.cs-switch[aria-checked="true"] { background: var(--primary); }
+.cs-switch[aria-checked="true"]::after { transform: translateX(16px); }
+.cs-switch:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.cs-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-md); background: var(--surface-3); }
+.cs-seg button { height: 30px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--text-muted); font: 500 13px/20px var(--font-sans); cursor: pointer; }
+.cs-seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text); box-shadow: var(--shadow-raised); }
+.cs-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-1); color: var(--text); font: 500 12px/16px var(--font-sans); white-space: nowrap; cursor: pointer; }
+.cs-chip.is-active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-text); }
+.cs-chip .cs-chip-x { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: -6px; border: 0; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+.cs-chip .cs-chip-x:hover { background: var(--primary-soft-strong); }
+.cs-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; border: 1.5px dashed var(--border-control); border-radius: var(--radius-lg); background: var(--surface-2); text-align: center; }
+.cs-progress { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.cs-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+
+/* ---------- Status, confidence, meters ---------- */
+.cs-pill { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 999px; font: 500 12px/16px var(--font-sans); white-space: nowrap; }
+.cs-pill .cs-ic { width: 14px; height: 14px; }
+.cs-pill--critical { background: var(--critical-soft); color: var(--critical); }
+.cs-pill--warning { background: var(--warning-soft); color: var(--warning); }
+.cs-pill--success { background: var(--success-soft); color: var(--success); }
+.cs-pill--neutral { background: var(--neutral-soft); color: var(--neutral); }
+.cs-pill--primary { background: var(--primary-soft); color: var(--primary-text); }
+.cs-pill--outline { background: transparent; color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.cs-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--surface-3); color: var(--text-muted); font: 500 11px/16px var(--font-sans); }
+.cs-conf { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; line-height: 20px; white-space: nowrap; }
+.cs-conf-bar { width: 44px; height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; flex: none; }
+.cs-conf-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.cs-spark { display: block; overflow: visible; }
+.cs-spark .s-line { fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
+.cs-spark .s-area { fill: var(--accent-soft); stroke: none; }
+.cs-spark .s-band { fill: var(--band); }
+.cs-spark .s-cmp { fill: none; stroke: var(--series-2); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.cs-spark .s-grid { stroke: var(--grid); stroke-width: 1; }
+.cs-spark .s-episode { fill: var(--episode); }
+.cs-spark .s-dot { fill: var(--accent); stroke: var(--surface-1); stroke-width: 2; }
+.cs-spark .s-axis { font: 400 11px/14px var(--font-sans); fill: var(--text-muted); }
+
+/* ---------- Cards ---------- */
+.cs-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 16px; min-width: 0; }
+.cs-card--tint { background: var(--tint); border-color: transparent; box-shadow: none; }
+.cs-card--flat { box-shadow: none; }
+.cs-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cs-card-title { font: 600 14px/20px var(--font-sans); }
+.cs-divider { height: 1px; background: var(--border); border: 0; margin: 0; }
+.cs-figure-lg { font: 600 24px/32px var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.cs-skel { display: block; border-radius: var(--radius-sm); background: var(--surface-3); animation: cs-pulse 1.6s ease-in-out infinite; }
+.cs-banner { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: var(--radius-md); font-size: 13px; line-height: 20px; color: var(--text); }
+.cs-banner--warning { background: var(--warning-soft); }
+.cs-banner--warning > .cs-ic { color: var(--warning); margin-top: 2px; }
+.cs-banner--critical { background: var(--critical-soft); }
+.cs-banner--critical > .cs-ic { color: var(--critical); margin-top: 2px; }
+.cs-banner--info { background: var(--tint); }
+.cs-banner--info > .cs-ic { color: var(--primary-text); margin-top: 2px; }
+.cs-fig { color: inherit; text-decoration: underline; text-decoration-style: dotted; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Tables ---------- */
+.cs-tablewrap { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; }
+.cs-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 20px; }
+.cs-table th { background: var(--surface-2); color: var(--text-muted); font: 500 12px/16px var(--font-sans); text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.cs-table td { padding: 0 12px; height: 48px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+.cs-table tbody tr:last-child td { border-bottom: 0; }
+.cs-table tbody tr:hover, .cs-table tr.is-hover { background: var(--surface-2); }
+.cs-table tr.is-selected, .cs-table tr[aria-selected="true"] { background: var(--primary-soft); }
+.cs-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.cs-table .sel { width: 44px; padding-right: 0; }
+.cs-table--compact td { height: 32px; }
+.cs-table--compact th { padding-top: 6px; padding-bottom: 6px; }
+.cs-sort { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cs-table th[aria-sort] .cs-sort { color: var(--text); }
+.cs-bulkbar { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 8px 0 16px; border-radius: 12px; background: var(--inverse); color: var(--on-inverse); box-shadow: var(--shadow-overlay); }
+.cs-bulkbar .cs-btn--tertiary { color: var(--on-inverse); }
+.cs-bulkbar .cs-btn--tertiary:hover { background: color-mix(in srgb, var(--on-inverse) 12%, transparent); }
+
+/* ---------- Navigation ---------- */
+.cs-rail { display: flex; flex-direction: column; gap: 2px; padding: 16px 12px; background: var(--rail-bg); border-right: 1px solid var(--rail-border); color: var(--rail-text-strong); }
+.cs-rail .cs-divider { background: var(--rail-border); }
+.cs-rail .cs-iconbtn { color: var(--rail-text); }
+.cs-rail .cs-iconbtn:hover, .cs-rail .cs-iconbtn.is-hover { background: var(--rail-hover); color: var(--rail-text-strong); }
+.cs-nav-group { padding: 16px 12px 6px; font: 500 12px/16px var(--font-sans); color: var(--rail-text); }
+.cs-nav-item { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border-radius: 999px; color: var(--rail-text); font: 500 14px/20px var(--font-sans); text-decoration: none; white-space: nowrap; }
+.cs-nav-item:hover, .cs-nav-item.is-hover { background: var(--rail-hover); color: var(--rail-text-strong); }
+.cs-nav-item[aria-current="page"] { background: var(--nav-active); color: var(--on-nav-active); }
+.cs-nav-count { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--rail-count); color: var(--rail-text-strong); font: 600 11px/20px var(--font-sans); text-align: center; }
+.cs-nav-item[aria-current="page"] .cs-nav-count { background: color-mix(in srgb, var(--on-nav-active) 16%, transparent); color: var(--on-nav-active); }
+.cs-topbar { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 24px; border-bottom: 1px solid var(--border); background: var(--bg); }
+.cs-ws { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 4px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-1); color: var(--text); font: 500 14px/20px var(--font-sans); cursor: pointer; }
+.cs-ws-mark { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: var(--tint); color: var(--primary-text); font: 600 12px/16px var(--font-sans); }
+.cs-crumbs { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; color: var(--text-muted); }
+.cs-crumbs a { color: var(--text-muted); text-decoration: none; }
+.cs-crumbs [aria-current="page"] { color: var(--text); font-weight: 500; }
+.cs-avatar { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font: 600 12px/16px var(--font-sans); flex: none; }
+.cs-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+.cs-tab { height: 40px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-muted); font: 500 14px/20px var(--font-sans); cursor: pointer; white-space: nowrap; }
+.cs-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--primary); }
+.cs-bottombar { display: flex; align-items: stretch; justify-content: space-around; height: 64px; padding: 4px 8px; border-top: 1px solid var(--border); background: var(--surface-1); }
+.cs-bottom-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 56px; border-radius: 12px; color: var(--text-muted); font: 500 11px/14px var(--font-sans); text-decoration: none; }
+.cs-bottom-item[aria-current="page"] { color: var(--primary-text); }
+.cs-bottom-item[aria-current="page"] .cs-bottom-ic { background: var(--primary-soft-strong); }
+.cs-bottom-ic { display: grid; place-items: center; width: 48px; height: 28px; border-radius: 999px; }
+
+/* ---------- Glass, dialogs, menus, feedback ---------- */
+.cs-glass { background: var(--glass); -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(140%); backdrop-filter: blur(var(--blur-glass)) saturate(140%); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow-overlay); }
+.cs-scrim { position: absolute; inset: 0; background: var(--scrim); }
+.cs-dialog { display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: var(--radius-lg); color: var(--text); }
+.cs-dialog-title { font: 600 16px/24px var(--font-sans); }
+.cs-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.cs-menu { display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: var(--radius-md); min-width: 220px; color: var(--text); }
+.cs-menu-item { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text); font: 400 14px/20px var(--font-sans); text-align: left; text-decoration: none; cursor: pointer; width: 100%; }
+.cs-menu-item:hover, .cs-menu-item.is-hover { background: var(--primary-soft); }
+.cs-menu-item .cs-ic { color: var(--text-muted); }
+.cs-menu-label { padding: 8px 10px 4px; font: 500 12px/16px var(--font-sans); color: var(--text-muted); }
+.cs-menu-sep { height: 1px; margin: 4px 6px; background: var(--glass-line); }
+.cs-drawer { display: flex; flex-direction: column; border-left: 1px solid var(--glass-line); }
+.cs-toast { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--inverse); color: var(--on-inverse); box-shadow: var(--shadow-overlay); font-size: 14px; line-height: 20px; }
+.cs-toast .cs-btn--tertiary { color: var(--on-inverse); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- Pages with the background image ---------- */
+.cs-on-image { background-color: var(--night); background-size: cover; background-position: center top; background-repeat: no-repeat;
+  --border: var(--glass-line); --surface-2: rgba(234, 242, 238, 0.05); --surface-3: rgba(234, 242, 238, 0.09); }
+.cs-on-image .cs-card, .cs-on-image .cs-tablewrap, .cs-on-image .cs-rail { background: var(--glass-panel); -webkit-backdrop-filter: blur(var(--blur-panel)) saturate(140%); backdrop-filter: blur(var(--blur-panel)) saturate(140%); border-color: var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-edge), 0 12px 32px rgba(0, 0, 0, 0.28); }
+.cs-on-image .cs-card--tint { background: rgba(16, 185, 129, 0.16); }
+.cs-on-image .cs-rail { box-shadow: none; border-width: 0 1px 0 0; }
+.cs-on-image .cs-topbar { background: transparent; border-bottom-color: var(--glass-line); }
+.cs-on-image .cs-table th { background: rgba(255, 255, 255, 0.03); border-bottom-color: var(--glass-line); }
+.cs-on-image .cs-table td { border-bottom-color: var(--glass-line); }
+.cs-on-image .cs-table tbody tr:hover, .cs-on-image .cs-table tr.is-hover { background: rgba(255, 255, 255, 0.04); }
+.cs-on-image .cs-ws, .cs-on-image .cs-btn--secondary { background: rgba(255, 255, 255, 0.06); border-color: rgba(234, 242, 238, 0.16); }
+.cs-on-image .cs-btn--secondary:hover, .cs-on-image .cs-btn--secondary.is-hover { background: rgba(255, 255, 255, 0.10); }
+.cs-on-image .cs-dot { box-shadow: 0 0 0 2px var(--night); }
+
+@keyframes cs-spin { to { transform: rotate(360deg); } }
+@keyframes cs-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+  .cs *, .cs-btn, .cs-switch, .cs-switch::after, .cs-skel { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic-ext.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek-ext.woff2") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek.woff2") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-vietnamese.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic-ext.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek-ext.woff2") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek.woff2") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-vietnamese.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic-ext.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-cyrillic.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek-ext.woff2") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-greek.woff2") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-vietnamese.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/inter-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-cyrillic-ext.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-cyrillic.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-greek.woff2") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-vietnamese.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-cyrillic-ext.woff2") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-cyrillic.woff2") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-greek.woff2") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-vietnamese.woff2") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-latin-ext.woff2") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono-latin.woff2") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+body{margin:0}
+a{color:#1F5A40}a:hover{color:#0F2A1E}
+</style>
+</helmet>
+<div class="cs doc" data-theme="{{theme}}" style="width: 1440px; height: 1740px;">
+
+<header class="doc-head">
+<p class="doc-eyebrow">CellScribe · Design foundation · Phase 2</p>
+<h1 class="doc-title">Navigation</h1>
+<p class="doc-lead">The rail shows only the areas a role may use; the top bar always names the workspace.</p>
+</header>
+
+<section class="doc-section">
+<h2 class="doc-h2">App frame · desktop</h2>
+<div class="doc-stage" style="height: 660px; display: flex; background: var(--bg);">
+
+<nav class="cs-rail" aria-label="Main" style="width: 240px; flex: none; padding: 12px;">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 4px 0 12px; margin-bottom: 8px;"><span style="font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em;">CellScribe</span><button class="cs-iconbtn cs-iconbtn--sm" type="button" aria-label="Collapse the menu"><svg class="cs-ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18"></path></svg></button></div>
+<a class="cs-nav-item" href="#"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path></svg>Home</a>
+<a class="cs-nav-item" href="#"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M8 6h13"></path><path d="M8 12h13"></path><path d="M8 18h13"></path><path d="M3 6h.01"></path><path d="M3 12h.01"></path><path d="M3 18h.01"></path></svg>Worklist</a>
+<a class="cs-nav-item" href="#"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>Network health</a>
+<hr class="cs-divider" style="margin: 7px 12px;">
+<a class="cs-nav-item" href="#"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>Analyses</a>
+<a class="cs-nav-item" href="#" aria-current="page"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m9 11 3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>Approvals<span class="cs-nav-count">3</span></a>
+<a class="cs-nav-item" href="#"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg>Email agent</a>
+<a class="cs-nav-item" href="#"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>Reports</a>
+<a class="cs-nav-item" href="#"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>Changes</a>
+<hr class="cs-divider" style="margin: 7px 12px;">
+<a class="cs-nav-item" href="#"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Ask CellScribe</a>
+<a class="cs-nav-item" href="#"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Knowledge base</a>
+<hr class="cs-divider" style="margin: 7px 12px;">
+<a class="cs-nav-item" href="#"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0"></path><circle cx="12" cy="10" r="3"></circle></svg>Field visits</a>
+<a class="cs-nav-item" href="#"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.9"></path><path d="M16 3.1a4 4 0 0 1 0 7.8"></path></svg>Manager</a>
+<span style="flex: 1;"></span>
+<a class="cs-nav-item" href="#"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M21 4h-7"></path><path d="M10 4H3"></path><path d="M21 12h-9"></path><path d="M8 12H3"></path><path d="M21 20h-5"></path><path d="M12 20H3"></path><path d="M14 2v4"></path><path d="M8 10v4"></path><path d="M16 18v4"></path></svg>Settings</a>
+</nav>
+
+<div style="position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column;">
+<div class="cs-topbar" style="padding: 0 16px 0 24px;">
+<button class="cs-ws" type="button" aria-haspopup="menu"><span class="cs-ws-mark">N</span>North region<svg class="cs-ic" sc-camel-view-box="0 0 24 24" aria-hidden="true" style="color: var(--text-muted);"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></button>
+<nav class="cs-crumbs" aria-label="Breadcrumb"><span aria-hidden="true">/</span><span aria-current="page">Approvals</span></nav>
+<span style="flex: 1;"></span>
+<button class="cs-iconbtn" type="button" aria-label="Help"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg></button>
+<button class="cs-iconbtn is-hover" type="button" aria-label="Notifications, 2 unread" aria-expanded="true"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span class="cs-dot"></span></button>
+<button class="cs-iconbtn" type="button" aria-label="Your account" style="width: 44px;"><span class="cs-avatar">MA</span></button>
+</div>
+
+<main style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px;">
+<h3 style="font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em;">Approvals</h3>
+<div class="cs-tabs" role="tablist" aria-label="Approvals">
+<button class="cs-tab" role="tab" type="button" aria-selected="true">Waiting for you · 3</button>
+<button class="cs-tab" role="tab" type="button" aria-selected="false">Waiting for others · 5</button>
+<button class="cs-tab" role="tab" type="button" aria-selected="false">Decided</button>
+</div>
+<div class="cs-tablewrap">
+<div style="display: grid; grid-template-columns: 160px minmax(0, 1fr) 200px 120px 100px; align-items: center; gap: 16px; height: 64px; padding: 0 16px; border-bottom: 1px solid var(--border);">
+<span><span class="cs-pill cs-pill--neutral">Note</span></span>
+<span style="display: flex; flex-direction: column;"><span style="font-weight: 500;">NR_0412_2 · PSCell change success</span><span class="doc-note">Number check passed · 4 of 4</span></span>
+<span class="cs-muted" style="font-size: 13px;">You approve as reviewer</span>
+<span class="cs-num cs-muted" style="font-size: 13px;">Waiting 2 h</span>
+<a class="cs-btn cs-btn--secondary cs-btn--sm" href="#">Review</a>
+</div>
+<div style="display: grid; grid-template-columns: 160px minmax(0, 1fr) 200px 120px 100px; align-items: center; gap: 16px; height: 64px; padding: 0 16px; border-bottom: 1px solid var(--border);">
+<span><span class="cs-pill cs-pill--warning"><svg class="cs-ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>External reply</span></span>
+<span style="display: flex; flex-direction: column;"><span style="font-weight: 500;">Re: Weekly availability, North region</span><span class="doc-note">To the regulator desk · 1 attachment</span></span>
+<span class="cs-muted" style="font-size: 13px;">You approve as manager</span>
+<span class="cs-num cs-muted" style="font-size: 13px;">Waiting 40 min</span>
+<a class="cs-btn cs-btn--secondary cs-btn--sm" href="#">Review</a>
+</div>
+<div style="display: grid; grid-template-columns: 160px minmax(0, 1fr) 200px 120px 100px; align-items: center; gap: 16px; height: 64px; padding: 0 16px;">
+<span><span class="cs-pill cs-pill--neutral">Compliance pack</span></span>
+<span style="display: flex; flex-direction: column;"><span style="font-weight: 500;">Week 46 · availability against 99.0%</span><span class="doc-note">3 cells below target</span></span>
+<span class="cs-muted" style="font-size: 13px;">You approve as manager</span>
+<span class="cs-num cs-muted" style="font-size: 13px;">Waiting 15 min</span>
+<a class="cs-btn cs-btn--secondary cs-btn--sm" href="#">Review</a>
+</div>
+</div>
+</main>
+
+<div class="cs-glass cs-menu" role="menu" aria-label="Notifications" style="position: absolute; right: 56px; top: 52px; width: 360px; padding: 8px;">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 8px 10px;"><span style="font-weight: 600;">Notifications</span><button class="cs-btn cs-btn--tertiary cs-btn--sm" type="button">Mark all read</button></div>
+<a class="cs-menu-item is-hover" href="#" role="menuitem" style="height: auto; align-items: flex-start; padding: 10px;"><span style="width: 8px; height: 8px; margin-top: 6px; border-radius: 999px; background: var(--forest); flex: none;"></span><span style="display: flex; flex-direction: column;"><span style="font-weight: 500;">A note waits for you</span><span class="doc-note">NR_0412_2 · 06:41</span></span></a>
+<a class="cs-menu-item" href="#" role="menuitem" style="height: auto; align-items: flex-start; padding: 10px;"><span style="width: 8px; height: 8px; margin-top: 6px; border-radius: 999px; background: var(--forest); flex: none;"></span><span style="display: flex; flex-direction: column;"><span style="font-weight: 500;">An email was held in quarantine</span><span class="doc-note">Sender not on the allowlist · 06:12</span></span></a>
+<a class="cs-menu-item" href="#" role="menuitem" style="height: auto; align-items: flex-start; padding: 10px;"><span style="width: 8px; height: 8px; margin-top: 6px; flex: none;"></span><span style="display: flex; flex-direction: column;"><span>Daily report sent</span><span class="doc-note">Optimisation team · 07:00</span></span></a>
+<a class="cs-menu-item" href="#" role="menuitem" style="height: auto; align-items: flex-start; padding: 10px;"><span style="width: 8px; height: 8px; margin-top: 6px; flex: none;"></span><span style="display: flex; flex-direction: column;"><span>Analysis finished</span><span class="doc-note">17 Nov · 31 issues · 06:38</span></span></a>
+<div class="cs-menu-sep"></div>
+<a class="cs-menu-item" href="#" role="menuitem"><svg class="cs-ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M21 4h-7"></path><path d="M10 4H3"></path><path d="M21 12h-9"></path><path d="M8 12H3"></path><path d="M21 20h-5"></path><path d="M12 20H3"></path><path d="M14 2v4"></path><path d="M8 10v4"></path><path d="M16 18v4"></path></svg>Notification preferences</a>
+</div>
+</div>
+
+</div>
+<p class="doc-note">Shown for a manager in V1. The MVP rail holds Home, Analyses, Approvals, Email agent, Reports and Settings; each role sees only the areas it may use.</p>
+</section>
+
+<section class="doc-section">
+<h2 class="doc-h2">Smaller screens</h2>
+<div style="display: grid; grid-template-columns: 470px 370px 220px 220px; gap: 16px; align-items: end;">
+
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<div class="doc-stage" style="height: 340px; display: flex;">
+<nav class="cs-rail" aria-label="Main, icons only" style="width: 64px; flex: none; align-items: center; padding: 12px 0; gap: 6px;">
+<span style="display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: 8px; border-radius: 10px; background: var(--deep-moss); color: var(--pearl); font-weight: 600;">C</span>
+<a class="cs-iconbtn" href="#" aria-label="Home"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path></svg></a>
+<a class="cs-iconbtn" href="#" aria-label="Analyses"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg></a>
+<a class="cs-iconbtn" href="#" aria-label="Approvals" aria-current="page" style="background: var(--nav-active); color: var(--on-nav-active); border-radius: 999px;"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m9 11 3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></a>
+<a class="cs-iconbtn" href="#" aria-label="Email agent"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg></a>
+<a class="cs-iconbtn" href="#" aria-label="Reports"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg></a>
+<a class="cs-iconbtn" href="#" aria-label="Settings" style="margin-top: auto;"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M21 4h-7"></path><path d="M10 4H3"></path><path d="M21 12h-9"></path><path d="M8 12H3"></path><path d="M21 20h-5"></path><path d="M12 20H3"></path><path d="M14 2v4"></path><path d="M8 10v4"></path><path d="M16 18v4"></path></svg></a>
+</nav>
+<div style="position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0;">
+<div class="cs-topbar" style="height: 48px; padding: 0 12px;"><span class="cs-ws" style="height: 32px;"><span class="cs-ws-mark" style="width: 24px; height: 24px;">N</span>North region</span></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px;" aria-hidden="true">
+<span style="height: 20px; width: 120px; border-radius: 6px; background: var(--surface-3);"></span>
+<span style="height: 56px; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--border);"></span>
+<span style="height: 56px; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--border);"></span>
+<span style="height: 56px; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--border);"></span>
+</div>
+<span role="tooltip" style="position: absolute; left: 6px; top: 140px; padding: 6px 10px; border-radius: 8px; background: var(--inverse); color: var(--on-inverse); font-size: 12px; line-height: 16px; font-weight: 500; box-shadow: var(--shadow-raised);">Approvals · 3</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px;"><span class="doc-h3">Laptop · icon rail</span><span class="doc-note">Each icon names itself in a tooltip and to screen readers.</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<div class="doc-stage" style="height: 340px;">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column;" aria-hidden="true">
+<div class="cs-topbar" style="height: 48px; padding: 0 8px;"><span class="cs-iconbtn"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></svg></span><span style="font-weight: 600;">Approvals</span></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px;">
+<span style="height: 56px; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--border);"></span>
+<span style="height: 56px; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--border);"></span>
+<span style="height: 56px; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--border);"></span>
+</div>
+</div>
+<div class="cs-scrim"></div>
+<nav class="cs-glass" aria-label="Main" style="position: absolute; left: 0; top: 0; bottom: 0; width: 240px; border-radius: 0 16px 16px 0; border-width: 0 1px 0 0; display: flex; flex-direction: column; gap: 2px; padding: 12px;">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 40px; padding-left: 12px; margin-bottom: 6px;"><span style="font-weight: 600; font-size: 16px;">CellScribe</span><button class="cs-iconbtn cs-iconbtn--sm" type="button" aria-label="Close the menu"><svg class="cs-ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
+<a class="cs-nav-item" href="#" style="height: 44px;">Home</a>
+<a class="cs-nav-item" href="#" style="height: 44px;">Analyses</a>
+<a class="cs-nav-item" href="#" aria-current="page" style="height: 44px;">Approvals<span class="cs-nav-count">3</span></a>
+<a class="cs-nav-item" href="#" style="height: 44px;">Email agent</a>
+<a class="cs-nav-item" href="#" style="height: 44px;">Reports</a>
+<a class="cs-nav-item" href="#" style="height: 44px;">Settings</a>
+</nav>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px;"><span class="doc-h3">Tablet · menu sheet</span><span class="doc-note">44 px rows for touch; the sheet closes on choice.</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<div style="position: relative; height: 340px; border-radius: 24px; border: 1px solid var(--border-strong); background: var(--bg); overflow: hidden; display: flex; flex-direction: column;">
+<div style="display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; border-bottom: 1px solid var(--border);"><span class="cs-ws-mark" style="width: 24px; height: 24px;">N</span><span style="font-weight: 600;">Approvals</span></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 10px;" aria-hidden="true">
+<span style="height: 64px; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--border);"></span>
+<span style="height: 64px; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--border);"></span>
+<span style="height: 64px; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--border);"></span>
+</div>
+<nav class="cs-bottombar" aria-label="Main" style="padding: 4px 2px;">
+<a class="cs-bottom-item" href="#" style="min-width: 40px;"><span class="cs-bottom-ic" style="width: 40px;"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path></svg></span>Home</a>
+<a class="cs-bottom-item" href="#" aria-current="page" style="min-width: 40px;"><span class="cs-bottom-ic" style="width: 40px;"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="m9 11 3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>Approvals</a>
+<a class="cs-bottom-item" href="#" style="min-width: 40px;"><span class="cs-bottom-ic" style="width: 40px;"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg></span>Reports</a>
+<a class="cs-bottom-item" href="#" style="min-width: 40px;"><span class="cs-bottom-ic" style="width: 40px;"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></span>More</a>
+</nav>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px;"><span class="doc-h3">Phone · web</span><span class="doc-note">Bottom bar; More opens the sheet.</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<div style="position: relative; height: 340px; border-radius: 24px; border: 1px solid var(--border-strong); background: var(--bg); overflow: hidden; display: flex; flex-direction: column;">
+<div style="display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 14px; border-bottom: 1px solid var(--border);"><span style="font-weight: 600; font-size: 16px;">Today</span><span class="doc-note" style="display: flex; align-items: center; gap: 4px;"><svg class="cs-ic cs-ic--14" sc-camel-view-box="0 0 24 24" aria-hidden="true" style="color: var(--success);"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>Synced 07:10</span></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 10px;">
+<div class="cs-card" style="padding: 12px; display: flex; flex-direction: column; gap: 2px;"><span class="cs-num" style="font-size: 20px; line-height: 28px; font-weight: 600;">09:30</span><span style="font-weight: 500;">Site 0412</span><span class="doc-note">After a change · 3 points</span></div>
+<div class="cs-card" style="padding: 12px; display: flex; flex-direction: column; gap: 2px;"><span class="cs-num" style="font-size: 20px; line-height: 28px; font-weight: 600;">13:00</span><span style="font-weight: 500;">Site 0388</span><span class="doc-note">Complaint · route</span></div>
+</div>
+<nav class="cs-bottombar" aria-label="Field app">
+<a class="cs-bottom-item" href="#" aria-current="page"><span class="cs-bottom-ic"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg></span>Today</a>
+<a class="cs-bottom-item" href="#"><span class="cs-bottom-ic" style="position: relative;"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8"></path><path d="M21 3v5h-5"></path></svg><span class="cs-dot" style="top: 2px; right: 10px; background: var(--warning);"></span></span>Sync</a>
+<a class="cs-bottom-item" href="#"><span class="cs-bottom-ic"><svg class="cs-ic cs-ic--20" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M21 4h-7"></path><path d="M10 4H3"></path><path d="M21 12h-9"></path><path d="M8 12H3"></path><path d="M21 20h-5"></path><path d="M12 20H3"></path><path d="M14 2v4"></path><path d="M8 10v4"></path><path d="M16 18v4"></path></svg></span>Settings</a>
+</nav>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px;"><span class="doc-h3">Field app</span><span class="doc-note">Three places, 48 px targets, works offline.</span></div>
+</div>
+
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px;">
+
+<section class="doc-section">
+<h2 class="doc-h2">Tabs inside a page</h2>
+<div class="cs-card" style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 0; height: 184px;">
+<div style="display: flex; align-items: center; justify-content: space-between;">
+<span style="display: flex; flex-direction: column;"><span style="font-size: 20px; line-height: 28px; font-weight: 600;">NR_0412_2</span><span class="doc-note">Site 0412 · sector 2 · n78 · North cluster</span></span>
+<span class="cs-pill cs-pill--critical"><svg class="cs-ic" sc-camel-view-box="0 0 24 24" aria-hidden="true"><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>1 critical issue</span>
+</div>
+<div class="cs-tabs" role="tablist" aria-label="Cell" style="margin-top: auto;">
+<button class="cs-tab" role="tab" type="button" aria-selected="false">Overview</button>
+<button class="cs-tab" role="tab" type="button" aria-selected="true">KPIs and baseline</button>
+<button class="cs-tab" role="tab" type="button" aria-selected="false">Issues and causes</button>
+<button class="cs-tab" role="tab" type="button" aria-selected="false">Neighbours and handover</button>
+<button class="cs-tab" role="tab" type="button" aria-selected="false">What changed</button>
+<button class="cs-tab" role="tab" type="button" aria-selected="false">Capacity</button>
+</div>
+</div>
+</section>
+
+<section class="doc-section">
+<h2 class="doc-h2">Workspace switcher</h2>
+<div class="doc-stage" style="height: 184px;">
+<div style="position: absolute; left: 16px; top: 14px;"><button class="cs-ws" type="button" aria-expanded="true"><span class="cs-ws-mark">N</span>North region<svg class="cs-ic" sc-camel-view-box="0 0 24 24" aria-hidden="true" style="color: var(--text-muted);"><path d="m7 15 5 5 5-5"></path><path d="m7 9 5-5 5 5"></path></svg></button></div>
+<div class="cs-glass cs-menu" role="menu" aria-label="Workspaces" style="position: absolute; left: 16px; right: 16px; top: 56px;">
+<a class="cs-menu-item" href="#" role="menuitemradio" aria-checked="true" style="justify-content: space-between;"><span>North region <span class="cs-muted">· Manager</span></span><svg class="cs-ic" sc-camel-view-box="0 0 24 24" aria-hidden="true" style="color: var(--primary-text);"><path d="M20 6 9 17l-5-5"></path></svg></a>
+<a class="cs-menu-item" href="#" role="menuitemradio" aria-checked="false"><span>South region <span class="cs-muted">· Viewer</span></span></a>
+<span class="doc-note" style="padding: 4px 10px 6px;">Switching reloads the page; nothing carries over.</span>
+</div>
+</div>
+</section>
+
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;default&quot;:&quot;dark&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1740}}">
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: this.props.theme ?? 'dark' };
+  }
+}
+</script>
+
+
+</body></html>

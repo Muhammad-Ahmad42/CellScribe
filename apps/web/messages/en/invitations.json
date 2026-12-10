@@ -1,0 +1,101 @@
+{
+  "page": {
+    "title": "Invite your team",
+    "crumbs": "Breadcrumb",
+    "crumbSetup": "Setup checklist",
+    "line": "People you invite join {workspace} with the role you choose.",
+    "back": "Back to setup",
+    "invite": "Invite people",
+    "caption": "Invitations for {workspace}",
+    "list": "Invitations",
+    "loading": "Loading the invitations",
+    "errorTitle": "Couldn't load the invitations",
+    "columns": {
+      "email": "Email",
+      "role": "Role",
+      "workspace": "Workspace",
+      "state": "State",
+      "date": "Date"
+    },
+    "states": {
+      "waiting": "Waiting to join",
+      "joined": "Joined",
+      "expired": "Expired",
+      "withdrawn": "Withdrawn"
+    },
+    "dates": {
+      "expires": "Expires {date}",
+      "expired": "Expired {date}",
+      "joined": "Joined {date} · {time}",
+      "withdrawn": "Withdrawn {date}"
+    },
+    "rowLine": "{role} · {workspace}",
+    "empty": {
+      "title": "No one invited yet",
+      "line": "Invite the engineers, reviewers and managers who will use {workspace}.",
+      "action": "Invite people"
+    },
+    "more": {
+      "show": "Show more",
+      "failed": "Couldn't load more invitations.",
+      "loaded": "{count} more invitations loaded"
+    },
+    "side": {
+      "title": "How joining works",
+      "send": "Each person gets an email from CellScribe with a link to join.",
+      "join": "They choose a name and password, then join with the role you picked.",
+      "resend": "Resend an invitation from Users.",
+      "zone": "Times in {zone}.",
+      "users": "Open users"
+    }
+  },
+  "invite": {
+    "title": "Invite people",
+    "line": "Each person gets an email with a link to join.",
+    "close": "Close",
+    "person": "Person {n}",
+    "email": "Work email",
+    "emailPlaceholder": "name@example.com",
+    "remove": "Remove {name}",
+    "removePerson": "Remove person {n}",
+    "role": "Role",
+    "rolePlaceholder": "Choose a role",
+    "workspaces": "Workspaces",
+    "add": "Add a person",
+    "addLimit": "Invite up to 20 people at a time.",
+    "people": { "one": "{count} person", "other": "{count} people" },
+    "invitations": {
+      "one": "{count} invitation",
+      "other": "{count} invitations"
+    },
+    "help": "An invitation is for one workspace and lasts 7 days, so a person invited to two workspaces gets two emails.",
+    "cancel": "Cancel",
+    "send": "Send invitations",
+    "sendOne": "Send {count} invitation",
+    "sendMany": "Send {count} invitations",
+    "sending": "Sending the invitations",
+    "added": "Person {n} added",
+    "removed": "{name} removed",
+    "removedPerson": "Person {n} removed",
+    "sent": { "one": "Invitation sent", "other": "{count} invitations sent" },
+    "loading": "Loading the workspaces and roles",
+    "optionsFailed": "Couldn't load the workspaces and roles.",
+    "retry": "Retry",
+    "sendFailed": "Couldn't send the invitations. Nothing was sent, and your list is kept. Try again.",
+    "timeout": "The request timed out. Try again; nobody gets the email twice.",
+    "forbidden": "You don't have access to invite people. Your list is kept.",
+    "chunkFailed": "Couldn't open the form. Try again.",
+    "problems": {
+      "emailMissing": "Enter an email address, or remove this person",
+      "emailFormat": "Enter a full address, like name@example.com",
+      "emailLength": "Use 254 characters or fewer",
+      "duplicate": "This address is already in the form for {workspace}.",
+      "alreadyMember": "This person already works in {workspace}. Change their role in Workspace access.",
+      "waiting": "An invitation to {workspace} is already waiting for this address. Resend it from Users.",
+      "roleMissing": "Choose a role",
+      "roleNotOffered": "{role} isn't available in {workspace}. Choose another role or workspace.",
+      "roleListed": "Choose one of the roles listed.",
+      "workspaceMissing": "Choose at least one workspace"
+    }
+  }
+}

@@ -1,0 +1,127 @@
+AgentRunDailyReport:
+  summary: The daily KPI report's run, sent on its own at 06:41 (agentRunsFixtures.dailyReport)
+  value:
+    id: 019a8d21-2b3c-7d4e-9f5a-6b7c8d9e0f01
+    email_id: 019a8d20-1a2b-7c3d-8e4f-5a6b7c8d9e01
+    attempt: 1
+    state: done
+    waiting_on: null
+    status: sent
+    state_detail:
+      code: on_its_own
+      step: null
+      hold_reason: null
+      at: "2026-11-18T03:41:00Z"
+      approver_label: null
+      waiting_since: null
+      waiting_for_you: false
+      released_by_name: null
+    autonomy: advise
+    classification:
+      email_type: kpi_report
+      confidence: { word: High, pct: 99 }
+      floor_pct: 70
+    fields:
+      cells: { label: All 956 cells, count: 956 }
+      dates: { label: 17 Nov 2026 }
+      kpis: [Every KPI in the files]
+      places: [North region]
+    tool_calls:
+      - tool: ingest_attachment
+        access: internal_write
+        input_summary: 4 xlsx files · 31.2 MB
+        output_summary: Daily load · 17 Nov
+        duration_ms: 41200
+        state: done
+      - tool: data_health
+        access: read
+        input_summary: Daily load · 17 Nov
+        output_summary: 92 of 100 · 956 cells
+        duration_ms: 400
+        state: done
+      - tool: rank_worst_cells
+        access: read
+        input_summary: North region · 17 Nov
+        output_summary: 31 issues · 4 critical
+        duration_ms: 1100
+        state: done
+    draft:
+      subject: "Re: Daily KPI report, North region | 4 critical cells, 2 network-wide episodes"
+      attachments: []
+      body:
+        - kind: paragraph
+          segments:
+            - text: "Data health for 17 Nov is "
+            - figure: { text: "92 of 100", fact_id: aggregate.Ld17Nov92, check: match }
+            - text: ". "
+            - figure: { text: "4", fact_id: count.Crit17Nov, check: match }
+            - text: " cells are critical; the worst is NR_0412_2, PSCell change success "
+            - figure: { text: "51.5%", fact_id: kpi_value.Q2hYv7Lk, check: match }
+            - text: "."
+      written_by: { kind: model, name: CellScribe, user_id: null }
+      written_at: "2026-11-18T03:40:00Z"
+      number_check: { matched: 18, total: 18, mismatches: [] }
+      fallback: null
+      reply_id: 019a8d22-3c4d-7e5f-8a6b-7c8d9e0f1a01
+      kind: reply
+      data_used: Daily KPI files, 17 Nov · each cell's normal
+      not_checked: ["Busy hour: no hourly data in these files"]
+      not_enough_data: []
+    release:
+      rule_label: "Routine internal reply: sent on its own"
+      approval: null
+    delivery:
+      status: sent
+      sent_at: "2026-11-18T03:41:00Z"
+      attempts: 1
+      kind: reply
+      to: [{ label: Optimisation team, external: false }]
+      cc: []
+    steps:
+      - { key: received, state: done, started_at: "2026-11-18T03:12:00Z", finished_at: "2026-11-18T03:12:01Z", line_params: {} }
+      - { key: gating, state: done, started_at: "2026-11-18T03:12:01Z", finished_at: "2026-11-18T03:12:20Z", line_params: {} }
+      - key: classifying
+        state: done
+        started_at: "2026-11-18T03:12:20Z"
+        finished_at: "2026-11-18T03:12:24Z"
+        line_params: { type: kpi_report, word: High, pct: 99 }
+      - { key: extracting, state: done, started_at: "2026-11-18T03:12:24Z", finished_at: "2026-11-18T03:12:27Z", line_params: { count: 4 } }
+      - key: planning
+        state: done
+        started_at: "2026-11-18T03:12:27Z"
+        finished_at: "2026-11-18T03:12:29Z"
+        line_params: { count: 3, limit: 12 }
+      - key: running_tools
+        state: done
+        started_at: "2026-11-18T03:12:29Z"
+        finished_at: "2026-11-18T03:38:40Z"
+        line_params: { count: 3, analysis: Daily load · 17 Nov }
+      - { key: drafting, state: done, started_at: "2026-11-18T03:38:40Z", finished_at: "2026-11-18T03:40:00Z", line_params: {} }
+      - key: checking
+        state: done
+        started_at: "2026-11-18T03:40:00Z"
+        finished_at: "2026-11-18T03:40:30Z"
+        line_params: { matched: 18, total: 18 }
+      - key: releasing
+        state: done
+        started_at: "2026-11-18T03:40:30Z"
+        finished_at: "2026-11-18T03:40:31Z"
+        line_params: { rule: "Routine internal reply: sent on its own" }
+      - key: sending
+        state: done
+        started_at: "2026-11-18T03:40:31Z"
+        finished_at: "2026-11-18T03:41:00Z"
+        line_params: { recipients: Optimisation team }
+      - { key: closed, state: done, started_at: "2026-11-18T03:41:00Z", finished_at: "2026-11-18T03:41:00Z", line_params: {} }
+    analysis_run: { id: 019a8c3a-4e65-7f76-b087-c19daebfc005, kind: daily, day: "2026-11-17", state: done }
+    budgets:
+      tool_calls: { used: 3, limit: 12 }
+      tokens_in: { used: 11820, limit: 30000 }
+      tokens_out: { used: 1240, limit: 4000 }
+    versions: { prompt: reply-3, tools: "14", model: Gemini Flash-Lite }
+    started_at: "2026-11-18T03:12:20Z"
+    finished_at: "2026-11-18T03:41:00Z"
+    partial: null
+    allowed_actions: []
+    withheld_actions: []
+# Example of an email run: the daily KPI report of 18 Nov, from its steps to the reply sent on its own.

@@ -1,0 +1,109 @@
+ReportSheetPage:
+  description: >-
+    One page of a report's sheet (G2 §6; G2-Q5): a table's columns and rows, or the notes sheet's notes.
+    Both name their items `data`, as every cursor page does (DID · Conventions); G2 calls them `rows` and
+    `notes`. Inferred.
+  x-cellscribe-label: inferred
+  oneOf:
+    - $ref: '#/ReportSheetTablePage'
+    - $ref: '#/ReportSheetNotesPage'
+ReportSheetTablePage:
+  type: object
+  description: A page of a `kpi`, `episodes` or `data_health` sheet.
+  required: [kind, columns, data, total, next_cursor]
+  properties:
+    kind:
+      type: string
+      const: table
+      description: A table of rows.
+      examples: [table]
+    columns:
+      type: array
+      minItems: 1
+      description: The columns, in order.
+      items:
+        $ref: '#/ReportSheetColumn'
+    data:
+      type: array
+      description: The rows on this page.
+      items:
+        $ref: '#/ReportSheetRow'
+    total:
+      type: integer
+      minimum: 0
+      description: Rows in the sheet, in rows, for "Showing {n} of {total} rows".
+      examples: [117]
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJyb3ciOjUwfQ]
+ReportSheetNotesPage:
+  type: object
+  description: A page of the `notes` sheet.
+  required: [kind, data, total, next_cursor]
+  properties:
+    kind:
+      type: string
+      const: notes
+      description: The report's notes.
+      examples: [notes]
+    data:
+      type: array
+      description: The notes on this page.
+      items:
+        $ref: ./report-sheet-note.yaml#/ReportSheetNote
+    total:
+      type: integer
+      minimum: 0
+      description: Notes in the sheet, in notes.
+      examples: [15]
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [null]
+ReportSheetColumn:
+  type: object
+  description: One column of a sheet; `type` says which cell form its values take.
+  required: [key, label, type, align]
+  properties:
+    key:
+      type: string
+      pattern: '^[a-z0-9_]+$'
+      maxLength: 64
+      description: The key of the column's values in each row's `cells`.
+      examples: [value_vs_normal]
+    label:
+      type: string
+      minLength: 1
+      description: The column's heading, display text.
+      examples: [Value vs normal]
+    type: { $ref: ./report-sheet-cell.yaml#/ReportSheetCellType }
+    align:
+      type: string
+      enum: [start, end]
+      description: Where the column's values sit; figures at the end.
+      examples: [end]
+ReportSheetRow:
+  type: object
+  description: One row of a sheet, its values by column key.
+  required: [id, issue_id, cells]
+  properties:
+    id:
+      type: string
+      minLength: 1
+      maxLength: 64
+      description: The row's ID within the sheet.
+      examples: [r1]
+    issue_id:
+      type: [string, "null"]
+      format: uuid
+      description: The issue the row is about, which D4 opens; null for none.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    cells:
+      type: object
+      description: The row's values by column key; a missing value carries its reason, never 0.
+      additionalProperties:
+        $ref: ./report-sheet-cell.yaml#/ReportSheetCell
+# The ReportSheetPage schemas: a cursor page of a sheet's columns and rows, or of its notes.

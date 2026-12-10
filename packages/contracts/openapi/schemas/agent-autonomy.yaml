@@ -1,0 +1,12 @@
+AgentAutonomy:
+  type: string
+  description: >-
+    The agent's level, `autonomy` on agent.setting and agent.agent_run (07b §1; DID · Mail and the agent):
+    Observe and Advise in the MVP, Act with approval in V1. The source's `act` is left out: no spec shows it.
+  enum:
+    - observe
+    - advise
+    - act_with_approval
+  examples:
+    - advise
+# The AgentAutonomy enum: the email agent's level.

@@ -1,0 +1,94 @@
+SessionSamplePage:
+  type: object
+  description: One page of a route's radio readings for K14's table view, by time, 50 a page. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total]
+  properties:
+    data:
+      type: array
+      description: The readings on this page.
+      items: { $ref: '#/SessionSample' }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJhdCI6IjIwMjYtMTEtMTdUMDc6MTAifQ]
+    total:
+      type: integer
+      minimum: 0
+      description: Readings received, in samples, "Showing {shown} of {total} readings".
+      examples: [612]
+SessionSample:
+  type: object
+  description: One radio reading along a route.
+  required: [at, lat, lon, serving]
+  properties:
+    at:
+      type: string
+      format: date-time
+      description: When it was taken, RFC 3339 in UTC.
+      examples: ["2026-11-17T07:06:00Z"]
+    lat:
+      type: [number, "null"]
+      minimum: -90
+      maximum: 90
+      description: Latitude, in degrees; null is "No location fix".
+      examples: [24.7104]
+    lon:
+      type: [number, "null"]
+      minimum: -180
+      maximum: 180
+      description: Longitude, in degrees; null is "No location fix".
+      examples: [46.6751]
+    serving: { $ref: ./session-reading.yaml#/RadioReading }
+SessionTrack:
+  type: object
+  description: >-
+    A route's line for the map, simplified by the API to 10 m and at most 2,000 points (0010 · K13-Q9), as
+    a GeoJSON LineString with a time per point. Inferred.
+  x-cellscribe-label: inferred
+  required: [session_id, distance_m, sample_count, line, times]
+  properties:
+    session_id:
+      type: string
+      format: uuid
+      description: The session's ID.
+      examples: [019a9a70-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    distance_m:
+      type: integer
+      minimum: 0
+      description: The route's length, in metres.
+      examples: [3400]
+    sample_count:
+      type: integer
+      minimum: 0
+      description: Radio samples received, in samples.
+      examples: [612]
+    line:
+      type: object
+      description: The GeoJSON LineString (RFC 7946), coordinates as longitude then latitude, in degrees.
+      required: [type, coordinates]
+      properties:
+        type:
+          type: string
+          const: LineString
+          description: The GeoJSON geometry type.
+          examples: [LineString]
+        coordinates:
+          type: array
+          maxItems: 2000
+          description: The points, in order.
+          items:
+            type: array
+            minItems: 2
+            maxItems: 2
+            items: { type: number }
+    times:
+      type: array
+      maxItems: 2000
+      description: When each point was passed, RFC 3339 in UTC, one per coordinate.
+      items:
+        type: string
+        format: date-time
+        examples: ["2026-11-17T07:05:00Z"]
+# The SessionSamplePage and SessionTrack schemas: a route's readings for the table view and its line for the map.

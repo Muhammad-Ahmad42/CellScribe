@@ -1,0 +1,73 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listIssues
+  summary: List ranked issues for a day or a run
+  description: >-
+    The source's ranked issues (DID · Endpoints, Examples; 04 §4), ranked by impact. Home reads the latest
+    day's top five, one per episode (P163); E6 reads a run's, by severity and group. `run_id`, `group` and
+    the page's day, run, counts and group are inferred (D1 §6; E6 §6). With neither `day` nor `run_id`, the latest day's
+    current run. Needs `issues.read`.
+  tags: [worklist]
+  parameters:
+    - name: day
+      in: query
+      required: false
+      description: The day, YYYY-MM-DD in the workspace's zone.
+      schema:
+        type: string
+        format: date
+      example: "2026-11-17"
+    - name: run_id
+      in: query
+      required: false
+      description: The run whose issues to list (inferred).
+      schema:
+        type: string
+        format: uuid
+      example: 019a8c3a-4e65-7f76-b087-c19daebfc005
+    - name: severity
+      in: query
+      required: false
+      description: One severity, E6's segment; left out for all.
+      schema:
+        $ref: ../schemas/severity.yaml#/Severity
+      example: critical
+    - name: group
+      in: query
+      required: false
+      description: One group, from M5's link (06 Q16; inferred); the counts follow it.
+      schema:
+        type: string
+        format: uuid
+      example: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60
+    - name: one_per_episode
+      in: query
+      required: false
+      description: >-
+        True lists only the highest-ranked issue of each episode, with its own rank, so one fault does not
+        fill Home's five rows (P163; inferred). An issue in no episode is always listed. The counts are the
+        same with it and without it.
+      schema:
+        type: boolean
+        default: false
+      example: true
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of issues, by rank.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/issue-page.yaml#/IssuePage
+          examples:
+            topFive:
+              $ref: ../examples/issues-top-five.yaml#/IssuesTopFive
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The issues list path: ranked issues for a day or a run, by severity and group.

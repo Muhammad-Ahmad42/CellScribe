@@ -1,0 +1,64 @@
+Approvers:
+  type: object
+  description: >-
+    J10's Approvers tab: named approvers per item type and the care agents who take complaints in turn
+    (07b §1 workflow.approver_assignment, workflow.complaint_rota; P67; 0010 · J10-Q4, J10-Q5). A type's
+    approvers are a pool; with nobody named, M8 goes to the fallback approvers. Inferred.
+  x-cellscribe-label: inferred
+  required: [groups, complaint_assignees, version, allowed_actions, withheld_actions]
+  properties:
+    groups:
+      type: array
+      description: One group per approval type, in the API's order, those of releases that are off left out.
+      items:
+        $ref: '#/ApproverGroup'
+    complaint_assignees:
+      type: array
+      description: The care agents who take new complaints, in turn order.
+      items:
+        $ref: ./person-ref.yaml#/PersonRef
+    version:
+      type: integer
+      minimum: 1
+      description: The approvers' version, sent as the strong ETag and checked by If-Match on PUT.
+      examples: [3]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`edit` over `approvers.manage`.'
+      items:
+        type: string
+        enum: [edit]
+      examples:
+        - [edit]
+    withheld_actions:
+      type: array
+      description: '`edit` withheld without `approvers.manage`, with the roles that would allow it.'
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+ApproverGroup:
+  type: object
+  description: The people named for one approval type (J10 §8).
+  required: [subject_type, label, default_label, people, editable]
+  properties:
+    subject_type:
+      $ref: ./approval-subject-type.yaml#/ApprovalSubjectType
+    label:
+      type: string
+      minLength: 1
+      description: The type, display text.
+      examples: [Notes on critical and major issues]
+    default_label:
+      type: string
+      minLength: 1
+      description: Who approves with nobody named, display text.
+      examples: ["With nobody named, reviewers and managers approve."]
+    people:
+      type: array
+      description: The people named, in order.
+      items:
+        $ref: ./person-ref.yaml#/PersonRef
+    editable:
+      type: boolean
+      description: False for recipient list changes, which another workspace admin decides (P33).
+      examples: [true]
+# The Approvers and ApproverGroup schemas: named approvers per item type and the complaint rota, for J10.

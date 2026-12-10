@@ -1,0 +1,63 @@
+FieldResult:
+  type: object
+  description: >-
+    Field results at the same test points before and after the change, when taken (DID · Workflow
+    `field_result`; V1, flag `field`); the session links are inferred. Site 0174's four points (K7 §6).
+  required: [before_session, after_session, points]
+  properties:
+    before_session: { $ref: '#/FieldSessionRef' }
+    after_session: { $ref: '#/FieldSessionRef' }
+    points:
+      type: array
+      minItems: 1
+      description: One row per point and test, in the points' order.
+      items: { $ref: '#/FieldPointResult' }
+FieldSessionRef:
+  type: object
+  description: A field session behind the results, which "Open session" opens on K14.
+  required: [id, at, by]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The session's ID, K14's `sessionId`.
+      examples: [019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    at:
+      type: string
+      format: date-time
+      description: When it was recorded, RFC 3339 in UTC.
+      examples: ["2026-11-18T11:00:00Z"]
+    by: { $ref: ./person-ref.yaml#/PersonRef }
+FieldPointResult:
+  type: object
+  description: One test at one point, before and after (PLAN · Functionality map, Field app).
+  required: [point, test, before, after, difference, unit]
+  properties:
+    point:
+      type: string
+      minLength: 1
+      description: The test point's label, display text.
+      examples: [Site 0174 · sector 1]
+    test:
+      type: string
+      enum: [download, upload, latency, web]
+      description: The standard test, "Download", "Upload", "Latency" or "Web page load".
+      examples: [download]
+    before:
+      type: [number, "null"]
+      description: The before session's result, in `unit`; null when the point was not measured.
+      examples: [38.2]
+    after:
+      type: [number, "null"]
+      description: The after session's result, in `unit`; null when the point was not measured.
+      examples: [61.7]
+    difference:
+      type: [number, "null"]
+      description: After less before, in `unit`; null when either is missing.
+      examples: [23.5]
+    unit:
+      type: string
+      enum: [Mbps, ms, s]
+      description: Mbps for download and upload, ms for latency, s for the web page load.
+      examples: [Mbps]
+# The FieldResult schema: a verdict's field results, its two sessions and each point's before and after.

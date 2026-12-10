@@ -1,0 +1,37 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getApprovalsSummary
+  summary: Count approvals by tab and by type
+  description: >-
+    Inferred (E7 §6, E7-Q7): the counts of E7's three tabs and of its chips, and D1's "Waiting for you".
+    Its `waiting_for_you` is the number GET /approvals/count answers for C1. Needs `approvals.read`.
+  x-cellscribe-label: inferred
+  tags: [approvals]
+  responses:
+    "200":
+      description: The counts.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/approvals-summary.yaml#/ApprovalsSummary
+          examples:
+            summary:
+              summary: The board's counts at V1 (approvalsFixtures.summary)
+              value:
+                waiting_for_you: 3
+                waiting_for_others: 5
+                decided_today: 4
+                by_type:
+                  - { subject_type: note, count: 1 }
+                  - { subject_type: reply, count: 0 }
+                  - { subject_type: complaint_reply, count: 0 }
+                  - { subject_type: external_reply, count: 1 }
+                  - { subject_type: compliance_pack, count: 1 }
+                checked_at: "2026-11-18T05:40:00Z"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The approvals summary path: the tab counts and the waiting count by type (inferred).

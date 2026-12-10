@@ -1,0 +1,91 @@
+Fact:
+  type: object
+  description: >-
+    The computed fact behind one figure, with its chain down to the rows, loads and files (DID · Lineage;
+    O5 §6): the API checks the owner's read on the fact itself and answers 404 on failure (0010 · O5-Q3). The
+    first 25 rows are inside; more come from GET /facts/{factId}/rows. Inferred: no source reads one fact.
+  x-cellscribe-label: inferred
+  required: [id, kind, value, unit, missing_reason, kpi, calculation, scope, period, coverage, baseline,
+    alarm, change, loads, rows, packet]
+  properties:
+    id:
+      type: string
+      pattern: '^[a-z_]+\.[A-Za-z0-9_-]+$'
+      maxLength: 64
+      description: The opaque fact ID with its kind's prefix, the `?figure=` that O5 opens (0010 · O5-Q3).
+      examples: [kpi_value.Q2hYv7Lk]
+    kind: { $ref: '#/FactKind' }
+    value:
+      type: [number, "null"]
+      description: The figure, in `unit`; null when missing, with `missing_reason`, and for an alarm or a change.
+      examples: [51.5]
+    unit:
+      type: [string, "null"]
+      minLength: 1
+      description: The figure's unit, such as "%", "Mbps" or "cells"; null for an alarm or a change.
+      examples: ["%"]
+    missing_reason:
+      description: Why the value is missing, a value code such as `zero_division`; null with a value.
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    kpi:
+      description: The KPI and its formula; null for a change.
+      oneOf:
+        - $ref: ./fact-kpi.yaml#/FactKpi
+        - type: "null"
+    calculation:
+      description: The terms the figure was computed from, "5,118 ÷ 9,930 = 51.5%"; null without counters.
+      oneOf:
+        - $ref: ./fact-kpi.yaml#/FactCalculation
+        - type: "null"
+    scope: { $ref: ./fact-scope.yaml#/FactScope }
+    period: { $ref: ./fact-scope.yaml#/FactPeriod }
+    coverage:
+      description: The hours the fact covers; null for a change.
+      oneOf:
+        - $ref: ./fact-scope.yaml#/FactCoverage
+        - type: "null"
+    baseline:
+      description: The baseline a `baseline` fact is; null for other kinds.
+      oneOf:
+        - $ref: ./fact-scope.yaml#/FactBaseline
+        - type: "null"
+    alarm:
+      description: The alarm an `alarm` fact is (V1, flag `alarms`); null for other kinds.
+      oneOf:
+        - $ref: ./fact-event.yaml#/FactAlarm
+        - type: "null"
+    change:
+      description: The registered change a `change` fact is (V1, the change register); null for other kinds.
+      oneOf:
+        - $ref: ./fact-event.yaml#/FactChange
+        - type: "null"
+    loads:
+      type: array
+      description: The loads the rows came from; a corrected file shows both, the old one `superseded`.
+      items: { $ref: ./fact-load.yaml#/FactLoad }
+    rows:
+      description: The first page of source rows; null for a change, which has none.
+      oneOf:
+        - $ref: ./fact-row-page.yaml#/FactRowPage
+        - type: "null"
+    packet:
+      description: The facts packet a note, reply or answer was written from; null for a fact in no packet.
+      oneOf:
+        - $ref: ./fact-load.yaml#/FactPacket
+        - type: "null"
+FactKind:
+  type: string
+  description: What kind of fact it is (O5 §4.1); a client shows a kind it does not know by its value alone.
+  enum: [kpi_value, baseline, aggregate, count, alarm, change]
+  x-enum-descriptions:
+    - One cell, one KPI, one day (an hour in V1).
+    - A cell's normal for a KPI.
+    - A group or several days.
+    - Cells that meet a condition.
+    - V1, flag `alarms`, an alarm row.
+    - V1, the change register, a change record.
+  examples:
+    - kpi_value
+# The Fact schema and FactKind enum: one computed fact with its KPI, calculation, scope, loads, rows and packet.

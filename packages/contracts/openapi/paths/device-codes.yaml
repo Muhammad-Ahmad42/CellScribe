@@ -1,0 +1,46 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+post:
+  operationId: issueDeviceCode
+  summary: Issue a one-time code for a field engineer's phone (V1)
+  description: >-
+    Inferred (J16 §6, §7; J16-Q1, the architect's): one single-use code for the person named, kept as a
+    hash, shown in this answer only; a replay of the key answers with `code` null (proposed). A pending code
+    is never listed. The owner must hold the field engineer role here, else 422 at `/owner_id`. Needs
+    `devices.manage`. Writes the audit event `device.code_issued`, without the code (07 §9; the name
+    inferred).
+  x-cellscribe-label: inferred
+  tags: [field]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/device-code.yaml#/DeviceCodeCreate
+        example:
+          owner_id: 019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01
+  responses:
+    "201":
+      description: The code, this once.
+      headers:
+        Cache-Control:
+          description: The answer holds a secret, so nothing keeps it.
+          schema: { type: string, const: no-store }
+          example: no-store
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/device-code.yaml#/DeviceCodeIssued
+          example:
+            code: K7Q2-M9XD
+            owner: { id: 019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01, name: Hamza Qureshi }
+            expires_at: "2026-11-19T05:40:00Z"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The device codes path: issue a one-time enrolment code for a field engineer, returned once (V1).

@@ -1,0 +1,78 @@
+AgentRunNotRerunnable:
+  description: >-
+    The run cannot run again now: it sent its reply, or it is still under way (0010 · F3-Q2). The web says
+    the run changed and reads it again. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/agent-run-not-rerunnable
+        title: This run can't run again
+        status: 409
+        detail: This run already sent its reply.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+JobNotFailed:
+  description: The job is no longer failed, so it cannot be retried (0010 · F4-Q4); the web reads the list again. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/job-not-failed
+        title: Nothing to retry
+        status: 409
+        detail: This job is no longer failed.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+QuarantineConflict:
+  description: >-
+    The held email's state does not allow it: someone already released or deleted it (F7 §6.1), or it has
+    an infected file, so it is never released (P66). Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        alreadyHandled:
+          summary: Released elsewhere first (problemFixtures.quarantineAlreadyHandled)
+          value:
+            type: /problems/quarantine-already-handled
+            title: Already handled
+            status: 409
+            detail: Ali Example already released this email.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        infected:
+          summary: An infected file, never released (quarantineFixtures.detail, the week 46 export)
+          value:
+            type: /problems/quarantine-infected
+            title: Can't release an infected email
+            status: 409
+            detail: The virus scan found an infected attachment. Delete this email and ask the sender for a clean copy.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+AlreadySentForApproval:
+  description: The complaint's reply was already sent for approval (F8 §6.1); the web reads the complaint again. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/already-sent-for-approval
+        title: Already sent for approval
+        status: 409
+        detail: This reply is already waiting for Care lead.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+ReplyExportTooLarge:
+  description: >-
+    More than 10,000 replies match the filters, the export's limit (0010 · F6-Q3); nothing is sent.
+    Inferred; the copy is J14's, proposed.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/export-too-large
+        title: Too large to export at once
+        status: 422
+        detail: Too many replies to export at once. Choose a shorter period.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+# The problem+json responses of the email agent: run again, job retry, quarantine, send for approval and export conflicts.

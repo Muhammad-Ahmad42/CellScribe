@@ -1,0 +1,46 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+  - name: membershipId
+    in: path
+    required: true
+    description: A current membership in one of the organisation's workspaces; an ended one answers 404.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e03
+post:
+  operationId: endMembership
+  summary: Remove a person's access to a workspace
+  description: >-
+    Inferred (I2 §6.1): ends the membership (`ended_at`), never deletes it (0009 · C5), through
+    `core.change_membership` after `core.is_org_admin`; in the same transaction the person's phones in
+    this workspace are revoked (FA-10). The workspace's last admin answers 409, checked inside the function
+    with a lock on the workspace row (0010 · I2-Q4); an already ended one answers 404. Needs
+    `members.manage` (org), `end` in the row's `allowed_actions` and, as for a role change, a two-step check
+    from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Values;
+    S1). No If-Match: ending is not undone by a
+    stale view, and adding again gives access back. The key is made once per click and reused on retries.
+    Writes the audit event `membership.ended` on the workspace's chain with a reference from the
+    organisation's (0009 · C7; 07 §9; the name inferred), and an outbox `membership.changed` (07 §8).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "200":
+      description: The ended membership.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/membership-ended.yaml#/MembershipEnded
+          example:
+            id: 019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e03
+            ended_at: "2026-11-18T05:52:00Z"
+            devices_revoked: 0
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/MfaRequired }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-access.yaml#/LastWorkspaceAdmin }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The membership end path: remove a person's access to a workspace, keeping the record (inferred).

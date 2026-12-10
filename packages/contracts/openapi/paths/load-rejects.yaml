@@ -1,0 +1,50 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: loadId
+    in: path
+    required: true
+    description: The file's load, a row's `load_id` in E4's Files table.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c64-3f40-7b52-8c63-d7e8f9a0b124
+get:
+  operationId: listLoadRejects
+  summary: List a file's rejected rows
+  description: >-
+    Inferred (E4 §6, §7): the load read holds the first page of rejected rows, and "Show more rows" pages on
+    here with its `next_cursor`, or opens another file's rows. In row order. Needs `loads.read`.
+  x-cellscribe-label: inferred
+  tags: [loads]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of rejected rows.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/reject-page.yaml#/RejectPage
+          examples:
+            failed:
+              summary: The second page of 214 rejected rows (loadsFixtures.failed)
+              value:
+                load_id: 019a8c64-3f40-7b52-8c63-d7e8f9a0b124
+                file_name: KPI_NR_17Nov-bad-rows.xlsx
+                total: 214
+                data:
+                  - row: 418
+                    column: DL throughput
+                    reason: { code: unknown_cell, text: "The cell isn't in this workspace's cell list" }
+                  - row: 419
+                    column: Date
+                    reason: { code: bad_date, text: "The date can't be read" }
+                next_cursor: eyJyb3ciOjQxOX0
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The load rejects path: a cursor page of one file's rejected rows with their reasons.

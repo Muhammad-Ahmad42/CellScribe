@@ -1,0 +1,11 @@
+RoleScope:
+  type: string
+  description: >-
+    Where a role is held: the organisation (`core.org_admin`) or a workspace (`core.membership`)
+    (04 §5; J4 §6). Inferred.
+  enum:
+    - organisation
+    - workspace
+  examples:
+    - workspace
+# The RoleScope enum: organisation or workspace.

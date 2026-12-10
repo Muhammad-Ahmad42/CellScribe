@@ -1,0 +1,60 @@
+RunCells:
+  description: >-
+    Which cells a run covers, as E2 chooses them: every cell, one group, or cell names typed or pasted
+    (E2 §6; 0010 · E2-Q4: typed names in the MVP). Inferred.
+  x-cellscribe-label: inferred
+  oneOf:
+    - $ref: '#/RunCellsAll'
+    - $ref: '#/RunCellsGroup'
+    - $ref: '#/RunCellsList'
+RunCellsAll:
+  type: object
+  description: Every cell of the workspace, "All cells".
+  additionalProperties: false
+  required: [kind]
+  properties:
+    kind:
+      type: string
+      const: all
+      description: All cells.
+      examples: [all]
+RunCellsGroup:
+  type: object
+  description: The cells of one group, "A group".
+  additionalProperties: false
+  required: [kind, group_id]
+  properties:
+    kind:
+      type: string
+      const: group
+      description: One group's cells.
+      examples: [group]
+    group_id:
+      type: string
+      format: uuid
+      description: The group, one of GET /groups.
+      examples: [019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60]
+RunCellsList:
+  type: object
+  description: Cells by name, "Chosen cells"; the web splits on commas, spaces and new lines and drops repeats.
+  additionalProperties: false
+  required: [kind, names]
+  properties:
+    kind:
+      type: string
+      const: list
+      description: The cells named.
+      examples: [list]
+    names:
+      type: array
+      minItems: 1
+      maxItems: 5000
+      uniqueItems: true
+      description: The cells' names as the OSS spells them, at most 5,000 (DID · about 5,000 cells; proposed).
+      items:
+        type: string
+        minLength: 1
+        maxLength: 100
+      examples:
+        - [NR_0412_2, NR_0415_1]
+# The RunCells schema: all cells, a group or named cells, as E2 sends them and a run reads them back.

@@ -1,0 +1,73 @@
+VisitPage:
+  type: object
+  description: >-
+    One day's visits for K13 (0010 · K13-Q9: one read with filters, paging and counts): "Not assigned"
+    first, then by engineer's name, each by due time, 50 a page; a card's "Show more" pages with its
+    `person`. A field engineer gets their own visits only (rule 10). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total, day, counts, allowed_actions, withheld_actions]
+  properties:
+    data:
+      type: array
+      description: The visits on this page.
+      items: { $ref: ./visit.yaml#/Visit }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJkdWUiOiIyMDI2LTExLTE4VDA4OjAwIn0]
+    total:
+      type: integer
+      minimum: 0
+      description: Visits matching the filters that day, in visits.
+      examples: [5]
+    day:
+      type: string
+      format: date
+      description: The day shown, YYYY-MM-DD in the workspace's zone; today when `day` was left out.
+      examples: ["2026-11-18"]
+    counts: { $ref: '#/VisitCounts' }
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do on the page.
+      items:
+        type: string
+        enum: [plan]
+      examples:
+        - [plan]
+    withheld_actions:
+      type: array
+      description: "`plan` without `visits.plan`, \"Engineers plan and assign visits\"."
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+VisitCounts:
+  type: object
+  description: The state chips' counts that day, over the engineer filter but not the state filter, in visits.
+  required: [all, not_assigned, assigned, in_progress, done]
+  properties:
+    all:
+      type: integer
+      minimum: 0
+      description: Every visit, "All {n}".
+      examples: [5]
+    not_assigned:
+      type: integer
+      minimum: 0
+      description: "\"Not assigned {n}\"."
+      examples: [1]
+    assigned:
+      type: integer
+      minimum: 0
+      description: "\"Assigned {n}\"."
+      examples: [3]
+    in_progress:
+      type: integer
+      minimum: 0
+      description: "\"In progress {n}\"."
+      examples: [1]
+    done:
+      type: integer
+      minimum: 0
+      description: "\"Done {n}\"."
+      examples: [0]
+# The VisitPage schema: K13's day of visits by engineer, with the state chips' counts.

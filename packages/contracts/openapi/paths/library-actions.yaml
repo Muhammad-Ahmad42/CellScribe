@@ -1,0 +1,128 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listLibraryActions
+  summary: Read the whole action library
+  description: >-
+    Inferred (J13 §6; 07b §1 ai.action; 0010 · J13-Q5): every action in one answer, by cause then title, up to
+    500 with `truncated` past them; retired actions only with `retired=true`. The web groups them under GET
+    /causes and filters by family itself. Needs `library_actions.read`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - name: retired
+      in: query
+      required: false
+      description: True adds the retired actions, J13's "Show retired actions".
+      schema:
+        type: boolean
+        default: false
+      example: true
+  responses:
+    "200":
+      description: The action library.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/library-action.yaml#/LibraryActionList
+          example:
+            data:
+              - id: 019a7b30-5f6a-7b7c-8d8e-9f0a1b2c3d01
+                cause_code: x2_link_fault
+                title: Check the X2 transport link on ring R-12
+                owner: Transport team
+                reference: procedure TR-07
+                hints: []
+                written_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                created_at: "2026-11-12T07:30:00Z"
+                updated_by: null
+                updated_at: null
+                retired_at: null
+                retired_by: null
+                version: 1
+                allowed_actions: [edit, retire]
+                withheld_actions: []
+              - id: 019a7b30-5f6a-7b7c-8d8e-9f0a1b2c3d02
+                cause_code: x2_link_fault
+                title: Hold parameter changes on the ring until the link is cleared
+                owner: RAN optimisation
+                reference: null
+                hints: []
+                written_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                created_at: "2026-11-12T07:32:00Z"
+                updated_by: null
+                updated_at: null
+                retired_at: null
+                retired_by: null
+                version: 1
+                allowed_actions: [edit, retire]
+                withheld_actions: []
+            truncated: false
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+post:
+  operationId: addLibraryAction
+  summary: Add an action to the library
+  description: >-
+    Inferred (J13 §6): the action joins its cause and D4 offers it on new notes. Needs
+    `library_actions.manage`. Writes the audit event `library_action.added`, an admin action J14 lists (07 §9;
+    the name inferred).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/library-action-create.yaml#/LibraryActionCreate
+        example:
+          cause_code: missing_neighbour
+          title: Add the missing neighbour relation
+          owner: RAN optimisation
+          reference: null
+          hints:
+            - { parameter: handover_offset, text: Check the offset after the relation is added; change it only if handovers still fail }
+  responses:
+    "201":
+      description: The action.
+      headers:
+        ETag:
+          description: The action's version, `"<version>"`.
+          schema: { type: string }
+          example: '"1"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/library-action.yaml#/LibraryAction
+          example:
+            id: 019a7b30-5f6a-7b7c-8d8e-9f0a1b2c3d03
+            cause_code: missing_neighbour
+            title: Add the missing neighbour relation
+            owner: RAN optimisation
+            reference: null
+            hints:
+              - { parameter: handover_offset, text: Check the offset after the relation is added; change it only if handovers still fail }
+            written_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+            created_at: "2026-11-18T05:40:00Z"
+            updated_by: null
+            updated_at: null
+            retired_at: null
+            retired_by: null
+            version: 1
+            allowed_actions: [edit, retire]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-settings.yaml#/ActionTitleTaken }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The library actions path: read the whole action library, and add an action.

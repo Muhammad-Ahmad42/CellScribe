@@ -1,0 +1,57 @@
+RunsPage:
+  summary: The first runs of North region's list, newest first (runsFixtures.list)
+  value:
+    data:
+      - id: 019a8d10-3c4b-7a5e-9f60-1b2c3d4e5f60
+        kind: ad_hoc
+        day: "2026-11-18"
+        trigger: manual
+        scope: { cells: group, group_name: North cluster, cell_count: 214, kpi_count: 3 }
+        started_at: "2026-11-18T05:20:00Z"
+        finished_at: null
+        state: running
+        file_count: 4
+        health_score: null
+        health_missing: { code: not_scored_yet, text: Not scored yet }
+        issue_counts: null
+        issues_missing: { code: not_ranked_yet, text: Not ranked yet }
+        superseded_by: null
+        superseded_by_started_at: null
+        partial: null
+      - id: 019a8c3a-4e65-7f76-b087-c19daebfc005
+        kind: daily
+        day: "2026-11-17"
+        trigger: schedule
+        scope: { cells: all, group_name: null, cell_count: 956, kpi_count: null }
+        started_at: "2026-11-18T03:12:00Z"
+        finished_at: "2026-11-18T03:38:00Z"
+        state: done
+        file_count: 4
+        health_score: 92
+        health_missing: null
+        issue_counts: { all: 31, critical: 4, major: 11, minor: 16 }
+        issues_missing: null
+        superseded_by: null
+        superseded_by_started_at: null
+        partial: null
+      - id: 019a6c10-2b3c-7d4e-8f50-6a7b8c9d0e1f
+        kind: daily
+        day: "2026-11-09"
+        trigger: schedule
+        scope: { cells: all, group_name: null, cell_count: 956, kpi_count: null }
+        started_at: "2026-11-10T03:12:00Z"
+        finished_at: "2026-11-10T03:13:10Z"
+        state: failed
+        file_count: 4
+        health_score: null
+        health_missing: { code: file_unreadable, text: "Not scored: a file couldn't be read" }
+        issue_counts: null
+        issues_missing: { code: stopped_before_ranking, text: Stopped before ranking }
+        superseded_by: null
+        superseded_by_started_at: null
+        partial: null
+    next_cursor: eyJzdGFydGVkX2F0IjoiMjAyNi0xMS0xMFQwMzoxMjowMFoifQ
+    stale: null
+    allowed_actions: [start]
+    withheld_actions: []
+# The runs page example: an ad hoc run in progress, the 17 Nov daily run and a failed 9 Nov run.

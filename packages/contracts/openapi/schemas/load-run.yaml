@@ -1,0 +1,32 @@
+LoadRun:
+  type: object
+  description: >-
+    The analysis run of a day's load, in short: its state, when it finished and the issues it found
+    (D1 §6 `run`, `run.issue_counts`). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - id
+    - state
+    - finished_at
+    - issue_counts
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The run's ID, the `runId` that E5 and E6 open.
+      examples: [019a8c3a-4e65-7f76-b087-c19daebfc005]
+    state:
+      $ref: ./run-state.yaml#/RunState
+    finished_at:
+      type:
+        - string
+        - "null"
+      format: date-time
+      description: When the run finished, RFC 3339 in UTC; null while it runs.
+      examples: ["2026-11-18T03:38:00Z"]
+    issue_counts:
+      description: The issues the run found; null until it is done.
+      oneOf:
+        - $ref: ./severity-counts.yaml#/SeverityCounts
+        - type: "null"
+# The LoadRun schema: a load's analysis run, its state, finish time and issue counts.

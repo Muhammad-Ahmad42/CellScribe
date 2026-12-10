@@ -1,0 +1,89 @@
+FileRules:
+  type: object
+  description: >-
+    The attachment types the gate lets through, their largest size and CellScribe's fixed archive limits
+    (07b §1 intake.file_rule, with its version from 0010 · J10-Q4; P79). Inferred.
+  x-cellscribe-label: inferred
+  required: [rules, archive_limits, version, allowed_actions, withheld_actions]
+  properties:
+    rules:
+      type: array
+      description: One row per type, XLSX, CSV and ZIP in the MVP.
+      items:
+        $ref: '#/FileRule'
+    archive_limits:
+      type: object
+      description: The archive limits, fixed by CellScribe and shown read only (P79).
+      required: [max_depth, max_files, max_ratio]
+      properties:
+        max_depth:
+          type: integer
+          minimum: 1
+          description: How deep archives may nest, in levels.
+          examples: [2]
+        max_files:
+          type: integer
+          minimum: 1
+          description: The most files an archive may hold, in files.
+          examples: [50]
+        max_ratio:
+          type: integer
+          minimum: 1
+          description: The most an archive may unpack to, in times its size.
+          examples: [100]
+    version:
+      type: integer
+      minimum: 1
+      description: The rules' version, sent as the strong ETag and checked by If-Match on PUT.
+      examples: [2]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`edit` over `agent_settings.manage`.'
+      items:
+        type: string
+        enum: [edit]
+      examples:
+        - [edit]
+    withheld_actions:
+      type: array
+      description: '`edit` withheld without `agent_settings.manage`, with the roles that would allow it.'
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+FileRule:
+  type: object
+  description: One attachment type, "Excel workbook · .xlsx", its Switch and its largest size.
+  required: [media_type, label, extension, allowed, max_bytes]
+  properties:
+    media_type:
+      $ref: '#/AttachmentMediaType'
+    label:
+      type: string
+      minLength: 1
+      description: The type's name, display text.
+      examples: [Excel workbook]
+    extension:
+      type: string
+      pattern: '^\.[a-z0-9]+$'
+      description: The file extension, shown in Mist.
+      examples: [.xlsx]
+    allowed:
+      type: boolean
+      description: Whether the gate lets this type through.
+      examples: [true]
+    max_bytes:
+      $ref: '#/AttachmentSize'
+AttachmentMediaType:
+  type: string
+  description: An attachment type the gate knows (J10 §8).
+  enum:
+    - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    - text/csv
+    - application/zip
+  examples:
+    - text/csv
+AttachmentSize:
+  type: integer
+  description: The largest attachment, in bytes, one of 5, 10, 25 and 50 MB in decimal MB (P63, P79; default 25 MB).
+  enum: [5000000, 10000000, 25000000, 50000000]
+  examples: [25000000]
+# The FileRules, FileRule, AttachmentMediaType and AttachmentSize schemas: the gate's attachment rules for J10.

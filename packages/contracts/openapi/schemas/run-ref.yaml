@@ -1,0 +1,35 @@
+RunRef:
+  type: object
+  description: >-
+    The analysis run an item came from, for the middle crumb "Daily load · 17 Nov" and the superseded state
+    (D4 §6). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - id
+    - kind
+    - day
+    - state
+    - superseded_by
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The run's ID, the `runId` that E6 opens.
+      examples: [019a8c3a-4e65-7f76-b087-c19daebfc005]
+    kind:
+      $ref: ./run-kind.yaml#/RunKind
+    day:
+      type: string
+      format: date
+      description: The run's day, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-17"]
+    state:
+      $ref: ./run-state.yaml#/RunState
+    superseded_by:
+      type:
+        - string
+        - "null"
+      format: uuid
+      description: The newer run that replaced it; null unless `state` is `superseded`.
+      examples: [019a8c50-2d3e-7f40-8a51-b6c7d8e9f001]
+# The RunRef schema: a run's ID, kind, day, state and successor.

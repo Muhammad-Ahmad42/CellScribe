@@ -1,0 +1,54 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: getRoleTable
+  summary: Get what each role can do
+  description: >-
+    Inferred (J4 §6; 0010 · J4-Q2, J4-Q5): the capability registry as display text in the request's locale,
+    read only. Open to everyone in the organisation through `core.shares_org_with` (P76 (b)); anyone else
+    answers 404. The organisation's release tier decides the rows. It changes only with a release, so no
+    event refreshes it.
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  responses:
+    "200":
+      description: The roles and their permission table.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/role-table.yaml#/RoleTable
+          examples:
+            trimmed:
+              summary: Two of the eight roles and one row of each kind of cell (rolesFixtures.mvp, trimmed)
+              value:
+                roles:
+                  - key: manager
+                    label: Manager
+                    scope: workspace
+                    can: Approve external replies and compliance packs; see everything in the workspace
+                    cannot: Change data sources
+                  - key: care_agent
+                    label: Care agent
+                    scope: workspace
+                    can: Reply to complaints assigned to them
+                    cannot: See the rest of the workspace
+                groups:
+                  - label: Approvals
+                    rows:
+                      - capability: approvals.decide.complaint_reply
+                        label: Decide a complaint reply
+                        cells:
+                          - { access: allowed, limit_label: null }
+                          - { access: limited, limit_label: when named in Email agent settings }
+                      - capability: approvals.decide.report
+                        label: Approve a report
+                        cells:
+                          - { access: allowed, limit_label: null }
+                          - { access: none, limit_label: null }
+                integration_keys: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The roles path: the read-only table of what each role can do, for J4 (inferred).

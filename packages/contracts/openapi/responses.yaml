@@ -1,0 +1,141 @@
+Unauthorized:
+  description: No session, or it ended; the web shows Session expired (A6).
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/unauthenticated
+        title: Not signed in
+        status: 401
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+Forbidden:
+  description: >-
+    A member without the capability; the body names the roles that would allow it (ADR 0010 R6). The
+    forwarder also answers 403 to a state-changing call that fails its same-origin checks.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/forbidden
+        title: Not allowed
+        status: 403
+        detail: Opening approvals needs the Reviewer or Manager role in North region.
+        instance: /v1/workspaces/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/approvals/count
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        required_roles: [Reviewer, Manager]
+MfaRequired:
+  description: >-
+    The 403 of a write that needs a fresh two-step check (0010 · Values, Security; S1 to S3 of the batch 3.6
+    security review): `/problems/mfa-required` when the caller's check is older than `max_age_minutes`, the
+    window each operation states, so the web shows "Confirm it's you first." and keeps the input; or
+    `/problems/forbidden` with `required_roles`, as Forbidden. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/mfa-required-problem.yaml#/MfaRequiredProblem
+      examples:
+        mfaRequired:
+          summary: The two-step check is older than 10 minutes (agentSettingsProblems.mfaRequired)
+          value:
+            type: /problems/mfa-required
+            title: A fresh two-step check is needed
+            status: 403
+            detail: This change needs a two-step check from the last 10 minutes. Verify again to go on.
+            trace_id: 6f8b0d2e4a6c4b8d0f2a4c6e8b0d2f3a
+            max_age_minutes: 10
+        mfaRequiredSupport:
+          summary: The two-step check is older than 5 minutes (supportGrantsProblemFixtures.mfaRequired)
+          value:
+            type: /problems/mfa-required
+            title: A fresh two-step check is needed
+            status: 403
+            detail: Support access needs a two-step check from the last 5 minutes. Verify again to go on.
+            trace_id: 3c5e7a9b1d2f4a6c8e0b1d3f5a7c9e2b
+            max_age_minutes: 5
+        forbidden:
+          summary: Without the capability (agentSettingsProblems.forbidden)
+          value:
+            type: /problems/forbidden
+            title: Not allowed
+            status: 403
+            detail: Changing email agent settings needs the Workspace admin role.
+            trace_id: 0d2f4a6c8e1b3d5f7a9c0e2b4d6f8a1c
+            required_roles: [Workspace admin]
+NotFound:
+  description: >-
+    Nothing the caller may know of: another workspace, another tenant's resource, a guessed ID or a
+    release that is off (ADR 0010 R6).
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/not-found
+        title: Not found
+        status: 404
+        instance: /v1/workspaces/019a6f21-0000-7000-8000-000000000000/events
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+ValidationFailed:
+  description: >-
+    The request is not valid: a missing header or a body that fails its schema; `errors[]` names each
+    bad input (DID Conventions; 06 §6.2).
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/validation
+        title: The request is not valid
+        status: 422
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        errors:
+          - pointer: /up_to
+            detail: must be an RFC 3339 time
+TooManyRequests:
+  description: Too many requests from this person or key; try again after Retry-After.
+  headers:
+    Retry-After:
+      description: How long to wait before trying again, in seconds.
+      required: true
+      schema:
+        type: integer
+        minimum: 0
+      example: 30
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/rate-limited
+        title: Too many requests
+        status: 429
+        detail: Try again in 30 seconds.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+ServerError:
+  description: >-
+    The API, or the web tier's forwarder, failed or timed out (P279). `/problems/internal`, 500, when the API
+    meets an error it did not expect; it gives no detail, only the trace ID. `/problems/unavailable`, 503, when
+    the API or the forwarder cannot answer. The web shows both as the same server problem, by status.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        internal:
+          summary: An error the API did not expect, with no detail
+          value:
+            type: /problems/internal
+            title: Something went wrong
+            status: 500
+            instance: /v1/workspaces/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/approvals/count
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        unavailable:
+          summary: The API or the forwarder cannot answer (problemFixtures.unavailable)
+          value:
+            type: /problems/unavailable
+            title: Service unavailable
+            status: 503
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+# The shared problem+json error responses, with the fresh two-step check's 403, the Retry-After header on 429 and the two 5xx types.

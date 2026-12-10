@@ -1,0 +1,52 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-network.yaml#/Cell
+get:
+  operationId: listCellEvents
+  summary: List what changed on a cell over a period (V1)
+  description: >-
+    Inferred (D5 §6; DID · Endpoints): the changes and alarms the source puts on the cell read, with
+    registered changes (flag `changes`) and the cell's KPI drops, as a cursor page so "Show more" works
+    (proposed). Needs `cells.read`.
+  x-cellscribe-label: inferred
+  tags: [network]
+  parameters:
+    - name: from
+      in: query
+      required: true
+      description: The first day, YYYY-MM-DD in the workspace's zone.
+      schema: { type: string, format: date }
+      example: "2026-11-04"
+    - name: to
+      in: query
+      required: true
+      description: The last day, YYYY-MM-DD in the workspace's zone; at most 90 days after `from`, else 422.
+      schema: { type: string, format: date }
+      example: "2026-11-17"
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of events, newest first.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cell-event-page.yaml#/CellEventPage
+          example:
+            data:
+              - id: alarm-88213
+                at: "2026-11-16T23:10:00Z"
+                kind: alarm
+                title: X2 link down
+                detail: Major alarm on the transport port
+                source: OSS alarm feed
+                cleared_at: null
+                ref: null
+            next_cursor: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The cell events path: a cursor page of one cell's changes, alarms and KPI drops over a period (V1, inferred).

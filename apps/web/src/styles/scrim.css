@@ -1,0 +1,12 @@
+@utility page-scrim {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-bg) var(--page-scrim-alpha), transparent)
+      var(--page-scrim-hold),
+    transparent
+  );
+  background-repeat: no-repeat;
+  background-size: 100% var(--spacing-page-scrim);
+}
+
+/* The page scrim: a blur-free fade of the ground colour behind the page head and filters, so text over the globe stays readable. */

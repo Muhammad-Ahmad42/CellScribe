@@ -1,0 +1,41 @@
+NotificationCommon:
+  type: object
+  description: The fields every notification has, whatever its kind (O3 §6). Inferred.
+  required:
+    - id
+    - kind
+    - created_at
+    - read_at
+    - target
+    - subject_state
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The notification's ID.
+      examples:
+        - 019a8c3f-1a20-7d3b-9e4c-5f6a7b8c9d01
+    kind:
+      $ref: ./notification-kind.yaml#/NotificationKind
+    created_at:
+      type: string
+      format: date-time
+      description: When the notification was written, RFC 3339 in UTC.
+      examples:
+        - "2026-11-18T03:41:00Z"
+    read_at:
+      type:
+        - string
+        - "null"
+      format: date-time
+      description: When the person read it, RFC 3339 in UTC; null while it is unread.
+      examples:
+        - "2026-11-18T04:30:00Z"
+    target:
+      description: Where the item leads; null when what it is about is gone.
+      oneOf:
+        - $ref: ./notification-target.yaml#/NotificationTarget
+        - type: "null"
+    subject_state:
+      $ref: ./notification-subject-state.yaml#/NotificationSubjectState
+# The NotificationCommon schema: the fields shared by every kind of notification.

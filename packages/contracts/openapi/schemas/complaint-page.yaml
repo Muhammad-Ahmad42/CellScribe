@@ -1,0 +1,43 @@
+ComplaintPage:
+  type: object
+  description: >-
+    One page of complaints in F8's order, cursor-paged at 50, with whose they are, how many, and the
+    approval rule that applies to complaint replies (F8 §6). Inferred (F8-Q6).
+  x-cellscribe-label: inferred
+  required: [scope, total, approver_label, rule_label, data, next_cursor, stale]
+  properties:
+    scope:
+      type: string
+      enum: [assigned, all]
+      description: The caller's assigned complaints (care agents), or all of them (Readers).
+      examples: [assigned]
+    total:
+      type: integer
+      minimum: 0
+      description: How many complaints the scope holds, in complaints.
+      examples: [4]
+    approver_label:
+      type: string
+      minLength: 1
+      description: Who approves complaint replies, a person or a named group, display text (0010 · E7-Q2).
+      examples: [Care lead]
+    rule_label:
+      type: string
+      minLength: 1
+      description: The release rule for complaint replies, display text.
+      examples: ["Complaint replies: the care lead approves"]
+    data:
+      type: array
+      description: The complaints on this page.
+      items: { $ref: ./complaint-list-item.yaml#/ComplaintListItem }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [null]
+    stale:
+      description: Set when no KPI file arrived within the stale limit (02 · N17).
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+# The ComplaintPage schema: a cursor page of complaints with their scope, count and approval rule.

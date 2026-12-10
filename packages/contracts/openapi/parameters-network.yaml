@@ -1,0 +1,83 @@
+Cell:
+  name: cellId
+  in: path
+  required: true
+  description: The cell's compact key (net.cell), `cell.id` on an issue (D5's route; 04 §1).
+  schema:
+    type: integer
+    minimum: 1
+  example: 4182
+Episode:
+  name: episodeId
+  in: path
+  required: true
+  description: A network-wide episode (analysis.episode_group, 07b §1), D3's route and an episode row's `id`.
+  schema:
+    type: string
+    format: uuid
+  example: 019a8c37-1a2b-7c3d-8e4f-5a6b7c8d9e01
+FilterGroup:
+  name: group
+  in: query
+  required: false
+  description: >-
+    One cell group (O15's "Group", D6's and D8's select); left out for all. An ID the workspace does not hold
+    is ignored and named in the page's `ignored_filters` (proposed, O15-Q7).
+  schema:
+    type: string
+    format: uuid
+  example: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60
+FilterBands:
+  name: band
+  in: query
+  required: false
+  description: Bands, comma-separated (O15; O15-Q6), as GET /bands names them; left out for all.
+  style: form
+  explode: false
+  schema:
+    type: array
+    uniqueItems: true
+    maxItems: 20
+    items:
+      type: string
+      minLength: 1
+      maxLength: 16
+  example: [n78, n41]
+FilterSeverities:
+  name: severity
+  in: query
+  required: false
+  description: Severities, comma-separated (O15); left out for all.
+  style: form
+  explode: false
+  schema:
+    type: array
+    uniqueItems: true
+    items:
+      $ref: ./schemas/severity.yaml#/Severity
+  example: [critical, major]
+FilterKpi:
+  name: kpi
+  in: query
+  required: false
+  description: One KPI's code (O15's "KPI"; O15-Q9); left out for any KPI.
+  schema:
+    type: string
+    pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+  example: pscell_change_sr
+FilterCauses:
+  name: cause
+  in: query
+  required: false
+  description: Likely causes' codes, comma-separated (O15; GET /causes); left out for any cause.
+  style: form
+  explode: false
+  schema:
+    type: array
+    uniqueItems: true
+    maxItems: 50
+    items:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+  example: [x2_link_fault]
+# The network and worklist parameters: the cell and episode IDs, and O15's shared filters.

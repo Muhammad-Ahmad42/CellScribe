@@ -1,0 +1,61 @@
+WithheldAction:
+  type: object
+  description: >-
+    An action an item offers that the caller may not take now, with why: the place E7 §7 and B5 leave to
+    the contract for a disabled action's reason. The code is for the web to branch on; the text comes from
+    the owning module in the request's locale (0010 · R4; 06 §8). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - action
+    - code
+    - reason
+    - required_roles
+  properties:
+    action:
+      type: string
+      pattern: '^[a-z]+(?:_[a-z]+)*$'
+      description: One of the item's own action codes, such as `approve` or `edit`.
+      examples: [approve]
+    code:
+      type: string
+      enum:
+        - missing_capability
+        - assigned_elsewhere
+        - superseded
+        - figure_held
+        - author_cannot_approve
+        - already_sent
+        - infected_attachment
+        - last_workspace_admin
+        - own_account
+        - organisation_admin
+        - change_waiting
+        - waiting_for_approval
+        - has_sessions
+        - nothing_arrived
+      description: >-
+        Why: a capability the caller lacks; the item waits for another approver; a newer analysis replaced
+        it; a figure is held back (P61); an author may not approve their own list change (P33); a complaint
+        reply was already sent for approval (F8 §7); a held email has an infected file, so it is never
+        released (P66); a workspace keeps its last admin (0010 · I2-Q4); nobody deactivates their own
+        account; the CellScribe team manages organisation admins in the MVP (P75); a recipient list has a
+        change waiting, one at a time (0010 · J11-Q4), or a plan change waits (J18); a compliance pack waits
+        for approval, so its cover note is not edited until it is decided (G3 §7, V1); a field visit has
+        sessions, so it keeps its engineer (K13); nothing of a field session has arrived yet (K14).
+      examples: [figure_held]
+    reason:
+      type: string
+      minLength: 1
+      description: The reason shown on hover and focus, display text in the request's locale.
+      examples: ["A figure doesn't match its source rows."]
+    required_roles:
+      type: array
+      description: >-
+        For `missing_capability`, the roles that would allow it, display text, never compared (0009 · C13);
+        empty otherwise.
+      items:
+        type: string
+        minLength: 1
+      examples:
+        - [Reviewer, Manager]
+# The WithheldAction schema: an action the caller may not take, with its code, reason and roles.

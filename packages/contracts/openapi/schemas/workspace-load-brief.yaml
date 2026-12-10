@@ -1,0 +1,38 @@
+WorkspaceLoadBrief:
+  type: object
+  description: >-
+    A workspace's latest load, as I1's Pill reads it: composed per workspace for the workspaces the caller
+    is a member of only (0009 · C6; I1 §6). Days are in the workspace's own time zone. Inferred.
+  x-cellscribe-label: inferred
+  required: [state, day, finished_at, files_loaded, files_expected, last_day]
+  properties:
+    state:
+      $ref: ./workspace-load-state.yaml#/WorkspaceLoadState
+    day:
+      type: [string, "null"]
+      format: date
+      description: The day the latest load covers, YYYY-MM-DD in the workspace's time zone; null when none arrived today.
+      examples: ["2026-11-17"]
+    finished_at:
+      type: [string, "null"]
+      format: date-time
+      description: When its analysis finished, RFC 3339 in UTC; null until it finishes.
+      examples: ["2026-11-18T03:38:00Z"]
+    files_loaded:
+      type: [integer, "null"]
+      minimum: 0
+      description: Files loaded for the day, in files; null when none arrived.
+      examples: [4]
+    files_expected:
+      type: [integer, "null"]
+      minimum: 0
+      description: Files expected for the day, in files; null when the workspace sets no expected count.
+      examples: [4]
+    last_day:
+      type: [string, "null"]
+      format: date
+      description: >-
+        The latest day with data, YYYY-MM-DD in the workspace's time zone, for "Last data {day}" when
+        `stale`; null when no data ever arrived.
+      examples: ["2026-11-17"]
+# The WorkspaceLoadBrief schema: a workspace's latest load state, day, finish time and file counts.

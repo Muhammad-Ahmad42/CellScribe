@@ -1,0 +1,14 @@
+MembershipUpdate:
+  type: object
+  description: A membership's new role (I2 §6.1), sent with `If-Match` of its `version`. Inferred.
+  x-cellscribe-label: inferred
+  required: [role]
+  additionalProperties: false
+  properties:
+    role:
+      type: string
+      pattern: '^[a-z]+(?:_[a-z]+)*$'
+      maxLength: 40
+      description: A role key from the workspace's `role_options`; one not offered gets 422 on `/role`.
+      examples: [manager]
+# The MembershipUpdate schema: a membership's new role key.

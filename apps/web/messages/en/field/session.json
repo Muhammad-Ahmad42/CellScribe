@@ -1,0 +1,192 @@
+{
+  "page": "Field session",
+  "documentTitle": "Site {code} · {day} · CellScribe",
+  "loading": "Loading the session",
+  "error": "Couldn't load this session",
+  "crumbs": "Breadcrumb",
+  "fieldVisits": "Field visits",
+  "crumbSession": "Site {code} · {day}",
+  "title": "Site {code} · {plan}",
+  "dash": "—",
+  "metaClosed": "{day} · {from} to {to} {zone} · {name} · {where}",
+  "metaOpen": "{day} · from {from} {zone} · {name} · {where}",
+  "wherePoints": { "one": "{count} point", "other": "{count} points" },
+  "whereRoute": "{km} km route",
+  "upload": { "complete": "Uploaded", "receiving": "Arriving" },
+  "actions": {
+    "openChange": "Open the change",
+    "download": "Download the results",
+    "openSession": "Open session",
+    "noChange": "Your role in {workspace} can't open changes.",
+    "noSession": "Your role in {workspace} can't open field sessions."
+  },
+  "arriving": {
+    "lead": "This session is still uploading from the phone.",
+    "body": "{samples} and {results} so far, last data {time}. The map and the results fill in as the rest arrives.",
+    "bodyNone": "Nothing has arrived yet. The map and the results fill in as the rest arrives.",
+    "finished": "This session has finished uploading.",
+    "samples": { "one": "{count} sample", "other": "{count} samples" },
+    "results": { "one": "{count} result", "other": "{count} results" }
+  },
+  "nsa": {
+    "lead": "This phone reports only the LTE anchor in NSA mode.",
+    "body": "NR readings show a dash where it gave none."
+  },
+  "map": {
+    "title": "Where it was measured",
+    "points": { "one": "{count} point", "other": "{count} points" },
+    "route": "Route, {km} km · {samples}",
+    "samples": { "one": "{count} sample", "other": "{count} samples" },
+    "view": "View",
+    "mapTab": "Map",
+    "tableTab": "Table",
+    "showingTable": "Showing the table",
+    "showingMap": "Showing the map",
+    "attribution": "© OpenStreetMap contributors",
+    "attributionHref": "https://www.openstreetmap.org/copyright",
+    "routeFailed": "Couldn't load the route.",
+    "retry": "Retry",
+    "nothingTitle": "Nothing from this session has arrived yet",
+    "nothingLine": "The phone uploads it when it has signal. It keeps 7 days of sessions.",
+    "noPlace": "Nothing to draw: no point has a location fix.",
+    "labels": {
+      "mapPoints": {
+        "one": "Map of the session at Site {code}: {count} point",
+        "other": "Map of the session at Site {code}: {count} points"
+      },
+      "mapRoute": "Map of the session at Site {code}: a route of {km} km",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "panNorth": "Pan north",
+      "panSouth": "Pan south",
+      "panWest": "Pan west",
+      "panEast": "Pan east",
+      "fit": "Fit to session",
+      "start": "Start",
+      "end": "End",
+      "gesture": "Use two fingers to move the map",
+      "tilesFailed": "Couldn't load the map. The table shows every place.",
+      "noWebgl": "This browser can't draw the map. The table shows every place.",
+      "unavailable": "Couldn't load the map code. The table shows every place.",
+      "retry": "Retry"
+    }
+  },
+  "places": {
+    "caption": "Places and radio readings",
+    "captionRoute": "Radio readings along the route",
+    "columns": {
+      "point": "Point",
+      "time": "Time",
+      "place": "Place",
+      "accuracy": "Accuracy",
+      "serving": "Serving cell",
+      "rsrp": "RSRP",
+      "rsrq": "RSRQ",
+      "sinr": "SINR"
+    },
+    "point": "Point {n}",
+    "accuracy": "±{metres} m",
+    "serving": "{cell} · PCI {pci} · {band}",
+    "showing": "Showing {shown} of {total} readings",
+    "more": "Show more",
+    "moreFailed": "Couldn't load more readings.",
+    "loadFailed": "Couldn't load the readings.",
+    "retry": "Retry",
+    "moreLoaded": "{count} more readings loaded"
+  },
+  "results": {
+    "title": "Results",
+    "mist": "Against the workspace's speed-test server.",
+    "caption": "Test results by point",
+    "captionRoute": "Tests along the route",
+    "columns": {
+      "point": "Point",
+      "download": "Download",
+      "upload": "Upload",
+      "latency": "Latency",
+      "jitter": "Jitter",
+      "web": "Web page load",
+      "test": "Test",
+      "time": "Time",
+      "place": "Place",
+      "result": "Result"
+    },
+    "tests": {
+      "download": "Download",
+      "upload": "Upload",
+      "latency": "Latency",
+      "web": "Web page load"
+    },
+    "cardTitle": "Point {n} · {time}",
+    "cardServing": "{cell} · RSRP {rsrp}",
+    "empty": "No test results have arrived yet."
+  },
+  "reasons": {
+    "notReported": "Not reported by this phone",
+    "didNotFinish": "The test didn't finish",
+    "noFix": "No location fix",
+    "notUploaded": "Not uploaded yet"
+  },
+  "validation": {
+    "title": "Change validation",
+    "pills": {
+      "waiting_for_window": "Waiting for the window",
+      "checking": "Checking",
+      "pass": "Passed",
+      "fail": "Failed",
+      "not_enough_data": "Not enough data"
+    },
+    "labels": {
+      "change": "Change",
+      "this": "This session",
+      "before": "Before the change",
+      "after": "After the change",
+      "judged": "Judged"
+    },
+    "changeLine": "{ref} · {summary}",
+    "noSession": "No session yet",
+    "sessionLine": "{day}, {name}",
+    "judgedLine": "{day} · {time} {zone}",
+    "mistWaiting": "CellScribe judges this change on {day} · {time} {zone}.",
+    "checking": "Comparing before and after. The verdict shows here when it is ready.",
+    "caption": "These points before and after",
+    "columns": {
+      "point": "Point",
+      "test": "Test",
+      "before": "Before",
+      "after": "After",
+      "change": "Change"
+    },
+    "failedLead": "This change failed.",
+    "failedBody": "Its rollback plan is on the change.",
+    "notEnoughTitle": "Not enough data",
+    "notEnoughBody": "The reasons are on the change. CellScribe does not guess."
+  },
+  "facts": {
+    "title": "About this session",
+    "visit": "Visit",
+    "recordedBy": "Field engineer",
+    "phone": "Phone",
+    "appVersion": "App version",
+    "plan": "Test plan",
+    "recorded": "Recorded",
+    "uploaded": "Uploaded",
+    "visitValue": "Site {code} · {reason}",
+    "phoneValue": "{model} · {os}",
+    "recordedValue": "{day} · {from} to {to} {zone}",
+    "recordedOpen": "{day} · from {from} {zone}",
+    "uploadedValue": "{day} · {time} {zone}"
+  },
+  "live": {
+    "point": "Point {n}: download {download}, RSRP {rsrp}",
+    "pointBare": "Point {n}"
+  },
+  "toasts": {
+    "downloaded": "Results downloaded · Site {code}, {day}",
+    "downloadedPartial": "Results downloaded · what has arrived so far",
+    "failed": "Couldn't download the results",
+    "retry": "Retry",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds."
+  },
+  "help": "A field session is one recording run from a phone. The map shows where it measured, and the tables give every reading. For a change, the verdict joins these results with the KPIs before and after."
+}

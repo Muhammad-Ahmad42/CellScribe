@@ -1,0 +1,69 @@
+CauseBrief:
+  type: object
+  description: >-
+    A likely cause as a line, with no feedback actions: D2's episode row, D3's shared cause and D5's issue
+    history (D3 §6; D5 §6). The confidence word comes from the API (02 · I9). Inferred.
+  x-cellscribe-label: inferred
+  required: [code, family, name, confidence_pct, confidence_word]
+  properties:
+    code:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The cause's code, as GET /causes names it.
+      examples: [x2_link_fault]
+    family:
+      type: string
+      minLength: 1
+      description: The cause's family, display text, as D2's column shows it.
+      examples: [Transport]
+    name:
+      type: string
+      minLength: 1
+      description: The cause itself, display text.
+      examples: [X2 link degraded]
+    confidence_pct:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: How likely it is, in per cent.
+      examples: [82]
+    confidence_word:
+      type: string
+      minLength: 1
+      description: The confidence as a word, display text from the API.
+      examples: [High]
+CauseState:
+  type: string
+  description: >-
+    Whether a cause is named: `named`, `not_enough_data` (the outline pill "Not enough data"), or `none`
+    (a dash, no value to explain) (D2 §6; D3 §6). Inferred.
+  enum: [named, not_enough_data, none]
+  examples: [named]
+ImpactUnit:
+  type: string
+  description: >-
+    What an impact count counts, E6's units, which D2 and D3 share (1C, overlays; 02 · N14). Never the
+    impact score.
+  enum: [failed, users, drops]
+  examples: [failed]
+GroupRef:
+  type: object
+  description: A cell group named on an item, "North cluster", under its kind (net.cell_group).
+  required: [id, name, kind]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The group's ID, D6's and D8's `?group=`.
+      examples: [019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60]
+    name:
+      type: string
+      minLength: 1
+      description: The group's name, display text.
+      examples: [North cluster]
+    kind:
+      type: string
+      enum: [region, cluster, vendor, custom]
+      description: The group's kind, as GET /groups gives it.
+      examples: [cluster]
+# The CauseBrief, CauseState, ImpactUnit and GroupRef schemas: a cause line, its state, an impact's unit and a group.

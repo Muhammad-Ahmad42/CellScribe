@@ -1,0 +1,20 @@
+ReportPeriod:
+  type: object
+  description: >-
+    The days a report covers, both inclusive, YYYY-MM-DD in the workspace's zone (07b §2; G1 §6). The shape
+    is inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [from, to]
+  properties:
+    from:
+      type: string
+      format: date
+      description: The first day.
+      examples: ["2026-11-17"]
+    to:
+      type: string
+      format: date
+      description: The last day, on or after `from`.
+      examples: ["2026-11-17"]
+# The ReportPeriod schema: a report's first and last day.

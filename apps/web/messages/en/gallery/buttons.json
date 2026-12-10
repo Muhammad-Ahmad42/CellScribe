@@ -1,0 +1,109 @@
+{
+  "eyebrow": "CellScribe · Design foundation · Phase 2",
+  "title": "Buttons",
+  "lead": "Four kinds and three sizes. One primary action per view, named with a verb.",
+  "states": {
+    "title": "Kinds and states",
+    "columns": {
+      "default": "Default",
+      "hover": "Hover",
+      "focus": "Focus",
+      "pressed": "Pressed",
+      "disabled": "Disabled",
+      "loading": "Loading"
+    },
+    "kinds": {
+      "primary": {
+        "name": "Primary",
+        "note": "Emerald, dark label",
+        "label": "Approve",
+        "busy": "Sending"
+      },
+      "secondary": {
+        "name": "Secondary",
+        "note": "White with a soft outline",
+        "label": "Edit draft",
+        "busy": "Saving"
+      },
+      "tertiary": {
+        "name": "Tertiary",
+        "note": "Text only, for the quieter step",
+        "label": "View cell",
+        "busy": "Loading"
+      },
+      "danger": {
+        "name": "Destructive",
+        "note": "Red, only after a confirm",
+        "label": "Revoke key",
+        "busy": "Revoking"
+      }
+    }
+  },
+  "sizes": {
+    "title": "Sizes",
+    "small": {
+      "name": "Small · 32",
+      "note": "Inside tables and cards",
+      "label": "Assign"
+    },
+    "medium": {
+      "name": "Medium · 40",
+      "note": "The default on the web",
+      "label": "Re-run day"
+    },
+    "large": {
+      "name": "Large · 48",
+      "note": "Touch and the field app",
+      "label": "Start the tests"
+    },
+    "icon": {
+      "name": "Icon only",
+      "note": "Labelled for screen readers",
+      "more": "More actions",
+      "download": "Download",
+      "close": "Close"
+    }
+  },
+  "icons": {
+    "title": "With icons",
+    "approve": "Approve and send",
+    "download": "Download Excel",
+    "rerun": "Re-run day",
+    "filter": "Add filter",
+    "open": "Open the analysis",
+    "note": "Icons are 16 px with a 1.75 stroke and lead the label. A chevron trails a label that moves you to another page."
+  },
+  "field": {
+    "title": "Field app",
+    "start": "Start the tests",
+    "mark": "Mark a point",
+    "sync": "Sync now",
+    "note": "Full width, 48 px, reachable with one thumb."
+  },
+  "decision": {
+    "title": "Decision bar",
+    "reject": "Reject",
+    "edit": "Edit",
+    "external": {
+      "pill": "External",
+      "title": "A manager approves",
+      "note": "Nothing leaves the company until it is approved.",
+      "approve": "Approve and send"
+    },
+    "internal": {
+      "pill": "Note",
+      "title": "You approve as reviewer",
+      "note": "Routine internal replies skip this bar and go out at once.",
+      "approve": "Approve note"
+    }
+  },
+  "rules": {
+    "title": "Rules",
+    "items": {
+      "one": "One primary button per view; the rest are secondary or tertiary.",
+      "verb": "Verb first, two or three words, naming the result. Never OK or Submit.",
+      "destructive": "Destructive actions confirm first and say what will be lost.",
+      "disabled": "A disabled button explains itself on hover, such as \"Reviewers approve replies\"."
+    }
+  }
+}

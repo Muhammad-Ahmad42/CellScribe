@@ -1,0 +1,43 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: runId
+    in: path
+    required: true
+    description: The run's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c3a-4e65-7f76-b087-c19daebfc005
+post:
+  operationId: retryRun
+  summary: Retry a run's failed step
+  description: >-
+    Inferred (E5 §6; 0010 · E5-Q1): puts the failed step's job back in the queue, as core.retry_job does
+    (07b §3), and the run resumes from that step, which returns to `waiting`. A file that could not be read
+    is not retried: its fix is the file or its mapping. Needs `analyses.run` and `retry` in the run's
+    `allowed_actions` (0010 · E5-Q4); a run with no failed step answers 409. No If-Match, as for a cancel.
+    The key is made once per press and reused on retries. Writes the audit event `run.step_retried` in the
+    change's transaction (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [analyses]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "202":
+      description: The step is queued again; the run is `running` (runsFixtures.retryAccepted).
+      headers:
+        ETag:
+          description: The run's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"9"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/runs-started.yaml#/RunCommandAccepted
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-analyses.yaml#/RunStateConflict }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The run retry path: queue a run's failed step again, safe to retry with its key (inferred).

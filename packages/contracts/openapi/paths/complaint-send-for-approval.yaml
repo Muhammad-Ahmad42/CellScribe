@@ -1,0 +1,64 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: complaintId
+    in: path
+    required: true
+    description: The complaint's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d28-9c0d-7e1f-8a2b-3c4d5e6f7a01
+post:
+  operationId: sendComplaintForApproval
+  summary: Send a complaint's reply for approval
+  description: >-
+    Inferred (F8 §6.1; 0010 · F8-Q6 (a)): the agent module requests the `complaint_reply` approval in one
+    transaction and M8 goes to the approver (07 §11 steps 1 and 2); nothing is sent until they approve. The
+    body carries the hash of the draft the person saw; a stale one answers 412, and one already sent 409.
+    The API withholds `send_for_approval` while a figure is held (P61, carried to replies). Needs
+    `complaints.reply` and `send_for_approval` in `allowed_actions`. The key is made once per press and
+    reused on retries. Writes the audit event `complaint.sent_for_approval` and raises `approval.requested`
+    (07 §8; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [complaints]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/complaint-draft.yaml#/ComplaintApprovalRequest
+        examples:
+          harbourRoad:
+            summary: Harbour Road's first draft (complaintsFixtures.detail)
+            value: { content_hash: "sha256:3c59dc048e8850243be8079a5c74d079" }
+  responses:
+    "201":
+      description: The approval, pending with the care lead.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/complaint-draft.yaml#/ComplaintApproval
+          examples:
+            sent:
+              summary: Waiting for the care lead since 08:12 (complaintsFixtures.sentForApproval)
+              value:
+                id: 019a8d2a-1e2f-7a3b-8c4d-5e6f7a8b9c01
+                status: pending
+                requested_at: "2026-11-18T05:12:00Z"
+                requested_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                decided_by: null
+                decided_at: null
+                decision: null
+                reason_label: null
+                allowed_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-email-agent.yaml#/AlreadySentForApproval }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The send-for-approval path: ask for a complaint reply's approval with the hash seen (inferred).

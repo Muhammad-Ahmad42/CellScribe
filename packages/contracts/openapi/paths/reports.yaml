@@ -1,0 +1,102 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listReports
+  summary: List the workspace's reports, newest first
+  description: >-
+    The source's list of reports (04 §4); newest first by `created_at` and the filters are inferred (D1 §6;
+    G1 §6). Home reads the latest with `limit=1`; G1 pages at 50. Needs `reports.read`.
+  tags: [reports]
+  parameters:
+    - name: kind
+      in: query
+      required: false
+      description: One or more kinds, comma-separated, G1's chips; left out for all.
+      style: form
+      explode: false
+      schema:
+        type: array
+        uniqueItems: true
+        items:
+          $ref: ../schemas/report-kind.yaml#/ReportKind
+      example: [daily, weekly]
+    - name: state
+      in: query
+      required: false
+      description: >-
+        One state, G1's segment (inferred): `ready` matches built, waiting for approval and sent; `failed` a
+        failed build or delivery; `generating` itself. Left out for all.
+      schema:
+        type: string
+        enum: [ready, generating, failed]
+      example: ready
+    - name: day
+      in: query
+      required: false
+      description: Reports whose period holds this day, YYYY-MM-DD in the workspace's zone; left out for any day.
+      schema:
+        type: string
+        format: date
+      example: "2026-11-17"
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of reports, newest first.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/report-page.yaml#/ReportPage
+          examples:
+            latestDaily:
+              $ref: ../examples/reports-list.yaml#/ReportsLatestDaily
+            failedDelivery:
+              $ref: ../examples/reports-list.yaml#/ReportsFailedDelivery
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+post:
+  operationId: createReport
+  summary: Create a report, and optionally its schedule
+  description: >-
+    Inferred (O10 §6): no source names the create. Builds a report for a period, its cells and KPIs, sent to
+    an internal, approved list or to no one; with `schedule`, also sets a schedule. Needs `reports.create`,
+    and `schedules.manage` with a schedule (P103); 403 names the roles. The key is made once per click and
+    reused on retries, so it never creates twice. Writes the audit event `report.created`, and
+    `schedule.created` with a schedule, in the same transaction (07 §9; the names inferred, in the form of
+    DID · Audit chain).
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/report-create.yaml#/ReportCreate
+        examples:
+          createRequest:
+            $ref: ../examples/report-create.yaml#/ReportCreateRequest
+  responses:
+    "202":
+      description: The report is made, `generating`, and its build queued; `report.ready` follows (07 §8).
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/report-created.yaml#/ReportCreated
+          examples:
+            createdOnDemand:
+              $ref: ../examples/report-create.yaml#/ReportCreatedOnDemand
+            createdWithSchedule:
+              $ref: ../examples/report-create.yaml#/ReportCreatedWithSchedule
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses-reports.yaml#/ReportRequestRefused }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The reports path: list reports with G1's filters, and create one with O10's key, 202 and audit events.

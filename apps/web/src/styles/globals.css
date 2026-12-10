@@ -1,0 +1,194 @@
+@import "tailwindcss";
+@import "@cellscribe/tokens/tokens.css";
+@import "./scrim.css";
+
+@custom-variant solid-ground {
+  &:where([data-theme$="-solid"] *) {
+    @slot;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    @slot;
+  }
+}
+
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-demo~="hover"] {
+    @slot;
+  }
+}
+
+@custom-variant active {
+  &:active {
+    @slot;
+  }
+  &[data-demo~="pressed"] {
+    @slot;
+  }
+}
+
+@custom-variant focus-visible {
+  &:focus-visible {
+    @slot;
+  }
+  &[data-demo~="focus"] {
+    @slot;
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+  }
+
+  html:has(main#main) {
+    scroll-padding-block: calc(var(--spacing-topbar-app) + var(--spacing-2))
+      var(--spacing-2);
+    @variant max-tablet {
+      scroll-padding-block: calc(var(--spacing-topbar-phone) + var(--spacing-2))
+        calc(
+          var(--spacing-bottombar) + env(safe-area-inset-bottom) +
+            var(--spacing-2)
+        );
+    }
+  }
+
+  body {
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@utility focus-ring {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@utility glass {
+  border-width: var(--spacing-hairline);
+  border-style: solid;
+  border-color: var(--color-glass-line);
+  background-color: var(--color-glass);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--shadow-glass);
+}
+
+@utility grid-fit-* {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(--value(--container-*), 100%), 1fr)
+  );
+}
+
+@utility ground-text {
+  text-shadow: var(--shadow-ground-text);
+}
+
+@utility plain-text {
+  text-shadow: none;
+}
+
+@utility pill-ground {
+  background-color: var(--color-panel);
+  background-image: linear-gradient(var(--pill-tint), var(--pill-tint));
+}
+
+@utility panel-backdrop {
+  backdrop-filter: var(--panel-backdrop);
+}
+
+@utility panel-backdrop-none {
+  backdrop-filter: none;
+}
+
+@utility figure-link {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: var(--figure-link-underline);
+  text-underline-offset: var(--figure-underline-offset);
+}
+
+@utility figure-note {
+  font-weight: var(--font-weight-semibold);
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: var(--color-primary-text);
+  text-decoration-thickness: var(--figure-note-underline);
+  text-underline-offset: var(--figure-underline-offset);
+}
+
+@keyframes page-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--page-rise));
+  }
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility page-rise-in {
+  animation: page-rise var(--dur-panel) var(--ease-enter) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation-name: page-fade;
+    animation-duration: var(--dur-fade);
+  }
+}
+
+@keyframes line-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes ring-reveal {
+  from {
+    stroke-dasharray: 0 300%;
+  }
+}
+
+@utility line-reveal {
+  animation: line-reveal var(--dur-panel) var(--ease-enter);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility ring-reveal {
+  animation: ring-reveal var(--dur-panel) var(--ease-enter);
+  transition: stroke-dasharray var(--dur-panel) var(--ease-enter);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    transition: none;
+  }
+}
+
+@utility figure-ref {
+  border-radius: var(--radius-figure-ref);
+  background-color: var(--color-figure-ref);
+  box-shadow: var(--shadow-figure-ref);
+  &:hover {
+    background-color: var(--color-figure-ref-hover);
+  }
+}
+
+/* The Tailwind entry: the token theme, solid-ground and demo-state variants, base layer, 05 §2.4 recipes, page rise, chart reveals. */

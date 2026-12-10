@@ -1,0 +1,70 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: exportReplies
+  summary: Export the sent replies that match the filters as CSV
+  description: >-
+    Inferred route (F6 §6; P68; 0010 · F6-Q3 (a)): every sent reply the filters match, not only the pages
+    loaded, streamed up to 10,000 rows, else 422. Recipients are masked as on screen. Columns Subject, Kind,
+    To, Released, Approved by, Sent (ISO 8601 with the zone's offset) and Thread; a cell starting with `=`,
+    `+`, `-`, `@`, a tab or a carriage return is prefixed with an apostrophe, and a cell holding a quote, a
+    comma, a line feed or a carriage return is quoted. Needs `replies.read` only (P68). Each export writes the
+    audit event `replies.exported` with its filters and row count, never the rows (P68; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [replies]
+  parameters:
+    - name: release
+      in: query
+      required: false
+      description: As the list's `release`.
+      schema:
+        type: string
+        enum: [on_its_own, after_approval]
+      example: after_approval
+    - name: kind
+      in: query
+      required: false
+      description: As the list's `kind`, comma-separated.
+      style: form
+      explode: false
+      schema:
+        type: array
+        uniqueItems: true
+        items:
+          $ref: ../schemas/reply-kind.yaml#/ReplyKind
+      example: [complaint_reply]
+    - name: day
+      in: query
+      required: false
+      description: As the list's `day`.
+      schema:
+        type: string
+        format: date
+      example: "2026-11-18"
+  responses:
+    "200":
+      description: The CSV file, UTF-8, with its name in Content-Disposition.
+      headers:
+        Content-Disposition:
+          description: An attachment named for the day in the workspace's zone.
+          schema:
+            type: string
+          example: attachment; filename="sent-replies-2026-11-18.csv"
+      content:
+        text/csv:
+          schema:
+            type: string
+          examples:
+            exportCsv:
+              summary: Two rows of 18 Nov (sentRepliesFixtures.exportCsv)
+              value: |
+                Subject,Kind,To,Released,Approved by,Sent,Thread
+                "Re: South region analysis request",Reply,noc.shift@operator.example,Approved,Muhammad Aziz,2026-11-18T07:41:00+03:00,South region analysis request
+                "Re: Daily KPI report, North region",Reply,Optimisation team,On its own,,2026-11-18T06:41:00+03:00,"Daily KPI report, North region"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses-email-agent.yaml#/ReplyExportTooLarge }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The replies export path: a CSV of every sent reply the filters match, masked and audited (inferred).

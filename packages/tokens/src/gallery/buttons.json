@@ -1,0 +1,12 @@
+{
+  "--doc-buttons-col-label": "160px",
+  "--doc-buttons-row-height": "64px",
+  "--doc-buttons-size-col": "120px",
+  "--doc-buttons-card-height": "240px",
+  "--doc-buttons-card-padding": "20px",
+  "--doc-buttons-icons-gap": "14px",
+  "--doc-buttons-wrap-gap": "10px",
+  "--doc-buttons-field-width": "300px",
+  "--doc-buttons-decision-block": "14px",
+  "--doc-buttons-rules-block": "16px"
+}

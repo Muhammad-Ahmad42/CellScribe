@@ -1,0 +1,691 @@
+{
+  "art": {
+    "gen-bot": {
+      "w": 270,
+      "h": 284,
+      "layers": {
+        "all": {
+          "file": "png/gen-bot--all.png",
+          "x": 13,
+          "y": 0,
+          "w": 257,
+          "h": 284
+        }
+      }
+    },
+    "disc-bot": {
+      "w": 270,
+      "h": 284,
+      "layers": {
+        "all": {
+          "file": "png/disc-bot--all.png",
+          "x": 13,
+          "y": 0,
+          "w": 255,
+          "h": 284
+        }
+      }
+    },
+    "gen-head": {
+      "w": 160,
+      "h": 140,
+      "layers": {
+        "all": {
+          "file": "png/gen-head--all.png",
+          "x": 0,
+          "y": 0,
+          "w": 160,
+          "h": 140
+        }
+      }
+    },
+    "disc-head": {
+      "w": 160,
+      "h": 140,
+      "layers": {
+        "all": {
+          "file": "png/disc-head--all.png",
+          "x": 0,
+          "y": 0,
+          "w": 160,
+          "h": 140
+        }
+      }
+    },
+    "scene-1": {
+      "w": 1333,
+      "h": 750,
+      "layers": {
+        "bg": {
+          "file": "png/scene-1--bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1333,
+          "h": 750
+        },
+        "vault": {
+          "file": "png/scene-1--vault.png",
+          "x": 1000,
+          "y": 302,
+          "w": 278,
+          "h": 331
+        },
+        "gen": {
+          "file": "png/scene-1--gen.png",
+          "x": 573,
+          "y": 325,
+          "w": 266,
+          "h": 301
+        },
+        "disc": {
+          "file": "png/scene-1--disc.png",
+          "x": 811,
+          "y": 354,
+          "w": 237,
+          "h": 274
+        },
+        "fly": {
+          "file": "png/scene-1--fly.png",
+          "x": 642,
+          "y": 28,
+          "w": 483,
+          "h": 270
+        }
+      }
+    },
+    "scene-2": {
+      "w": 1333,
+      "h": 750,
+      "layers": {
+        "bg": {
+          "file": "png/scene-2--bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1333,
+          "h": 750
+        },
+        "vault": {
+          "file": "png/scene-2--vault.png",
+          "x": 50,
+          "y": 219,
+          "w": 325,
+          "h": 436
+        },
+        "person": {
+          "file": "png/scene-2--person.png",
+          "x": 408,
+          "y": 349,
+          "w": 314,
+          "h": 341
+        },
+        "question": {
+          "file": "png/scene-2--question.png",
+          "x": 642,
+          "y": 105,
+          "w": 691,
+          "h": 360
+        },
+        "criteria": {
+          "file": "png/scene-2--criteria.png",
+          "x": 759,
+          "y": 449,
+          "w": 530,
+          "h": 58
+        },
+        "data": {
+          "file": "png/scene-2--data.png",
+          "x": 758,
+          "y": 543,
+          "w": 548,
+          "h": 114
+        }
+      }
+    },
+    "scene-3": {
+      "w": 1333,
+      "h": 750,
+      "layers": {
+        "bg": {
+          "file": "png/scene-3--bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1333,
+          "h": 750
+        },
+        "trav": {
+          "file": "png/scene-3--trav.png",
+          "x": 73,
+          "y": 290,
+          "w": 44,
+          "h": 44
+        },
+        "noise": {
+          "file": "png/scene-3--noise.png",
+          "x": 1,
+          "y": 258,
+          "w": 232,
+          "h": 210
+        },
+        "gen": {
+          "file": "png/scene-3--gen.png",
+          "x": 227,
+          "y": 148,
+          "w": 266,
+          "h": 378
+        },
+        "fake": {
+          "file": "png/scene-3--fake.png",
+          "x": 460,
+          "y": 267,
+          "w": 258,
+          "h": 210
+        },
+        "real": {
+          "file": "png/scene-3--real.png",
+          "x": 958,
+          "y": 82,
+          "w": 279,
+          "h": 215
+        },
+        "disc": {
+          "file": "png/scene-3--disc.png",
+          "x": 702,
+          "y": 148,
+          "w": 326,
+          "h": 378
+        },
+        "verdict": {
+          "file": "png/scene-3--verdict.png",
+          "x": 1084,
+          "y": 347,
+          "w": 208,
+          "h": 148
+        },
+        "fb": {
+          "file": "png/scene-3--fb.png",
+          "x": 362,
+          "y": 498,
+          "w": 798,
+          "h": 199
+        }
+      }
+    },
+    "scene-4": {
+      "w": 1333,
+      "h": 750,
+      "layers": {
+        "bg": {
+          "file": "png/scene-4--bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1333,
+          "h": 750
+        },
+        "cast": {
+          "file": "png/scene-4--cast.png",
+          "x": 48,
+          "y": 294,
+          "w": 578,
+          "h": 393
+        },
+        "board": {
+          "file": "png/scene-4--board.png",
+          "x": 680,
+          "y": 290,
+          "w": 620,
+          "h": 420
+        },
+        "r1": {
+          "file": "png/scene-4--r1.png",
+          "x": 714,
+          "y": 433,
+          "w": 558,
+          "h": 56
+        },
+        "r2": {
+          "file": "png/scene-4--r2.png",
+          "x": 714,
+          "y": 485,
+          "w": 558,
+          "h": 56
+        },
+        "r3": {
+          "file": "png/scene-4--r3.png",
+          "x": 714,
+          "y": 538,
+          "w": 558,
+          "h": 73
+        },
+        "r4": {
+          "file": "png/scene-4--r4.png",
+          "x": 714,
+          "y": 603,
+          "w": 558,
+          "h": 56
+        },
+        "r5": {
+          "file": "png/scene-4--r5.png",
+          "x": 714,
+          "y": 654,
+          "w": 559,
+          "h": 47
+        }
+      }
+    },
+    "scene-5": {
+      "w": 1333,
+      "h": 750,
+      "layers": {
+        "bg": {
+          "file": "png/scene-5--bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1333,
+          "h": 750
+        },
+        "gmind": {
+          "file": "png/scene-5--gmind.png",
+          "x": 160,
+          "y": 109,
+          "w": 560,
+          "h": 502
+        },
+        "dmind": {
+          "file": "png/scene-5--dmind.png",
+          "x": 612,
+          "y": 109,
+          "w": 560,
+          "h": 502
+        },
+        "gen": {
+          "file": "png/scene-5--gen.png",
+          "x": 11,
+          "y": 426,
+          "w": 249,
+          "h": 282
+        },
+        "disc": {
+          "file": "png/scene-5--disc.png",
+          "x": 1091,
+          "y": 426,
+          "w": 242,
+          "h": 282
+        },
+        "hand": {
+          "file": "png/scene-5--hand.png",
+          "x": 543,
+          "y": 627,
+          "w": 303,
+          "h": 74
+        },
+        "goals": {
+          "file": "png/scene-5--goals.png",
+          "x": 319,
+          "y": 54,
+          "w": 954,
+          "h": 577
+        }
+      }
+    },
+    "scene-6": {
+      "w": 1333,
+      "h": 750,
+      "layers": {
+        "bg": {
+          "file": "png/scene-6--bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1333,
+          "h": 750
+        },
+        "prep": {
+          "file": "png/scene-6--prep.png",
+          "x": 32,
+          "y": 159,
+          "w": 396,
+          "h": 391
+        },
+        "stop-0": {
+          "file": "png/scene-6--stop-0.png",
+          "x": 422,
+          "y": 266,
+          "w": 250,
+          "h": 113
+        },
+        "stop-1": {
+          "file": "png/scene-6--stop-1.png",
+          "x": 733,
+          "y": 167,
+          "w": 113,
+          "h": 160
+        },
+        "stop-2": {
+          "file": "png/scene-6--stop-2.png",
+          "x": 940,
+          "y": 269,
+          "w": 218,
+          "h": 101
+        },
+        "stop-3": {
+          "file": "png/scene-6--stop-3.png",
+          "x": 898,
+          "y": 473,
+          "w": 258,
+          "h": 109
+        },
+        "stop-4": {
+          "file": "png/scene-6--stop-4.png",
+          "x": 736,
+          "y": 532,
+          "w": 108,
+          "h": 152
+        },
+        "stop-5": {
+          "file": "png/scene-6--stop-5.png",
+          "x": 424,
+          "y": 473,
+          "w": 237,
+          "h": 109
+        },
+        "counter": {
+          "file": "png/scene-6--counter.png",
+          "x": 672,
+          "y": 347,
+          "w": 331,
+          "h": 163
+        },
+        "finish": {
+          "file": "png/scene-6--finish.png",
+          "x": 1110,
+          "y": 492,
+          "w": 220,
+          "h": 202
+        }
+      }
+    },
+    "scene-7": {
+      "w": 1333,
+      "h": 750,
+      "layers": {
+        "bg": {
+          "file": "png/scene-7--bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1333,
+          "h": 750
+        },
+        "front": {
+          "file": "png/scene-7--front.png",
+          "x": 26,
+          "y": 252,
+          "w": 364,
+          "h": 318
+        },
+        "back": {
+          "file": "png/scene-7--back.png",
+          "x": 850,
+          "y": 352,
+          "w": 312,
+          "h": 218
+        },
+        "factory": {
+          "file": "png/scene-7--factory.png",
+          "x": 390,
+          "y": 218,
+          "w": 440,
+          "h": 352
+        },
+        "deliver": {
+          "file": "png/scene-7--deliver.png",
+          "x": 820,
+          "y": 280,
+          "w": 513,
+          "h": 375
+        },
+        "stamps": {
+          "file": "png/scene-7--stamps.png",
+          "x": 1000,
+          "y": 209,
+          "w": 313,
+          "h": 512
+        }
+      }
+    },
+    "scene-8": {
+      "w": 1333,
+      "h": 750,
+      "layers": {
+        "bg": {
+          "file": "png/scene-8--bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1333,
+          "h": 750
+        },
+        "laptop": {
+          "file": "png/scene-8--laptop.png",
+          "x": 0,
+          "y": 138,
+          "w": 750,
+          "h": 612
+        },
+        "note-0": {
+          "file": "png/scene-8--note-0.png",
+          "x": 67,
+          "y": 106,
+          "w": 901,
+          "h": 209
+        },
+        "note-1": {
+          "file": "png/scene-8--note-1.png",
+          "x": 499,
+          "y": 232,
+          "w": 473,
+          "h": 128
+        },
+        "note-2": {
+          "file": "png/scene-8--note-2.png",
+          "x": 499,
+          "y": 339,
+          "w": 459,
+          "h": 147
+        },
+        "note-3": {
+          "file": "png/scene-8--note-3.png",
+          "x": 499,
+          "y": 445,
+          "w": 473,
+          "h": 167
+        },
+        "flow": {
+          "file": "png/scene-8--flow.png",
+          "x": 986,
+          "y": 135,
+          "w": 346,
+          "h": 461
+        },
+        "status": {
+          "file": "png/scene-8--status.png",
+          "x": 1058,
+          "y": 607,
+          "w": 204,
+          "h": 97
+        }
+      }
+    },
+    "scene-9": {
+      "w": 1333,
+      "h": 750,
+      "layers": {
+        "bg": {
+          "file": "png/scene-9--bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1333,
+          "h": 750
+        },
+        "e1": {
+          "file": "png/scene-9--e1.png",
+          "x": 55,
+          "y": 136,
+          "w": 271,
+          "h": 320
+        },
+        "e2": {
+          "file": "png/scene-9--e2.png",
+          "x": 375,
+          "y": 136,
+          "w": 271,
+          "h": 320
+        },
+        "e3": {
+          "file": "png/scene-9--e3.png",
+          "x": 695,
+          "y": 136,
+          "w": 271,
+          "h": 320
+        },
+        "e4": {
+          "file": "png/scene-9--e4.png",
+          "x": 1015,
+          "y": 136,
+          "w": 271,
+          "h": 321
+        },
+        "evidence": {
+          "file": "png/scene-9--evidence.png",
+          "x": 50,
+          "y": 498,
+          "w": 1178,
+          "h": 205
+        }
+      }
+    },
+    "scene-10": {
+      "w": 1333,
+      "h": 750,
+      "layers": {
+        "bg": {
+          "file": "png/scene-10--bg.png",
+          "x": 0,
+          "y": 0,
+          "w": 1333,
+          "h": 750
+        },
+        "m1": {
+          "file": "png/scene-10--m1.png",
+          "x": 123,
+          "y": 476,
+          "w": 145,
+          "h": 214
+        },
+        "m2": {
+          "file": "png/scene-10--m2.png",
+          "x": 393,
+          "y": 334,
+          "w": 145,
+          "h": 214
+        },
+        "m3": {
+          "file": "png/scene-10--m3.png",
+          "x": 613,
+          "y": 256,
+          "w": 162,
+          "h": 214
+        },
+        "m4": {
+          "file": "png/scene-10--m4.png",
+          "x": 833,
+          "y": 146,
+          "w": 145,
+          "h": 214
+        },
+        "holes": {
+          "file": "png/scene-10--holes.png",
+          "x": 214,
+          "y": 272,
+          "w": 764,
+          "h": 394
+        },
+        "team": {
+          "file": "png/scene-10--team.png",
+          "x": 1013,
+          "y": 154,
+          "w": 317,
+          "h": 324
+        }
+      }
+    },
+    "equation": {
+      "w": 1210,
+      "h": 150,
+      "layers": {
+        "lhs": {
+          "file": "png/equation--lhs.png",
+          "x": 24,
+          "y": 14,
+          "w": 321,
+          "h": 70
+        },
+        "t1": {
+          "file": "png/equation--t1.png",
+          "x": 362,
+          "y": 14,
+          "w": 295,
+          "h": 121
+        },
+        "plus": {
+          "file": "png/equation--plus.png",
+          "x": 674,
+          "y": 14,
+          "w": 23,
+          "h": 70
+        },
+        "t2": {
+          "file": "png/equation--t2.png",
+          "x": 715,
+          "y": 14,
+          "w": 415,
+          "h": 121
+        }
+      }
+    }
+  },
+  "shots": {
+    "d4-focus": {
+      "file": "screenshots/d4-focus.png",
+      "w": 1200,
+      "h": 740
+    },
+    "a1": {
+      "file": "screenshots/a1.png",
+      "w": 1440,
+      "h": 900
+    },
+    "d1": {
+      "file": "screenshots/d1.png",
+      "w": 1440,
+      "h": 900
+    },
+    "e6": {
+      "file": "screenshots/e6.png",
+      "w": 1440,
+      "h": 900
+    },
+    "d4": {
+      "file": "screenshots/d4.png",
+      "w": 1440,
+      "h": 900
+    },
+    "e7": {
+      "file": "screenshots/e7.png",
+      "w": 1440,
+      "h": 900
+    },
+    "f5": {
+      "file": "screenshots/f5.png",
+      "w": 1440,
+      "h": 900
+    }
+  }
+}

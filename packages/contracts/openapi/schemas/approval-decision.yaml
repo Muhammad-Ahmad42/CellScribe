@@ -1,0 +1,49 @@
+ApprovalDecision:
+  description: >-
+    The body of a decision (07 §11 step 4): approve, or reject with a reason code and a note. Both carry the
+    content hash the person saw; a hash that no longer matches the waiting version answers 412
+    (0010 · R11, E7-Q5).
+  oneOf:
+    - type: object
+      additionalProperties: false
+      required:
+        - decision
+        - content_hash
+      properties:
+        decision:
+          type: string
+          const: approved
+          description: Approve the item; for a reply of any kind its decision job sends it (M6).
+          examples: [approved]
+        content_hash:
+          type: string
+          minLength: 1
+          description: The `content_hash` of the item as read.
+          examples: [sha256:5d41402abc4b2a76b9719d911017c592]
+    - type: object
+      additionalProperties: false
+      required:
+        - decision
+        - content_hash
+        - reason_code
+      properties:
+        decision:
+          type: string
+          const: rejected
+          description: Reject the item; nothing is sent (O7 §9).
+          examples: [rejected]
+        content_hash:
+          type: string
+          minLength: 1
+          description: The `content_hash` of the item as read.
+          examples: [sha256:5d41402abc4b2a76b9719d911017c592]
+        reason_code:
+          $ref: ./approval-reason-code.yaml#/ApprovalReasonCode
+        note:
+          type: string
+          maxLength: 500
+          description: >-
+            What the person adds, 0 to 500 characters, stored as the approval's comment; required with
+            `other`, else 422 with `errors[]` on `/note` (P100).
+          examples: [The transport team confirmed the ring was healthy overnight.]
+# The ApprovalDecision schema: approve or reject, with the hash seen and a reason on rejection.

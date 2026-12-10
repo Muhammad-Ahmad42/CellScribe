@@ -1,0 +1,38 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: approvalId
+    in: path
+    required: true
+    description: The approval whose message is about to be sent.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d13-5b6c-7d7e-8f80-a1b2c3d4e5f5
+get:
+  operationId: getApprovalOutgoing
+  summary: Get an approval's message exactly as it will be sent
+  description: >-
+    Inferred (O6 §6; 0010 · O6-Q1 (a)): no source returns a message as it will be sent. Rendered by the code
+    the send job uses, with any footer M6 adds; keyed by the approval, it serves an external reply and a
+    compliance pack alike. O6 then posts the decision with this `content_hash`; the send job renders again
+    and refuses a changed hash. The body is untrusted for display and goes only through `safe-email-body`.
+    V1 (`external_sends`); with the flag off it answers 404. Needs `approve` in the approval's
+    `allowed_actions`, over the subject type's capability.
+  x-cellscribe-label: inferred
+  tags: [approvals]
+  responses:
+    "200":
+      description: The outgoing message.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/outgoing-message.yaml#/OutgoingMessage
+          examples:
+            regulatorDesk:
+              $ref: ../examples/outgoing-regulator-desk.yaml#/OutgoingRegulatorDesk
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The outgoing message path: an approval's message as it will be sent, for O6 to confirm (inferred).

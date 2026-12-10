@@ -1,0 +1,63 @@
+NetworkHealth:
+  type: object
+  description: >-
+    "Cells below their own normal, by group and day", for Home's Heatmap (V1, flag `web_workspace`) and
+    D6 (D1 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [from, to, groups, checked_at]
+  properties:
+    checked_at:
+      type: string
+      format: date-time
+      description: When the server read this answer, RFC 3339 in UTC; a card shows its stale state from it.
+      examples: ["2026-11-18T05:40:00Z"]
+    from:
+      type: string
+      format: date
+      description: The first day, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-04"]
+    to:
+      type: string
+      format: date
+      description: The last day, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-17"]
+    groups:
+      type: array
+      description: One row per group, in the API's order.
+      items:
+        type: object
+        required: [id, name, days]
+        properties:
+          id:
+            type: string
+            format: uuid
+            description: The group's ID.
+            examples: [019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60]
+          name:
+            type: string
+            minLength: 1
+            description: The group's name, display text.
+            examples: [North]
+          days:
+            type: array
+            description: One entry per day from `from` to `to`.
+            items:
+              type: object
+              required: [day, level, critical]
+              properties:
+                day:
+                  type: string
+                  format: date
+                  description: The day, YYYY-MM-DD.
+                  examples: ["2026-11-17"]
+                level:
+                  type: [integer, "null"]
+                  minimum: 0
+                  maximum: 3
+                  description: How far below normal its cells were, 0 normal to 3 far below; null without data.
+                  examples: [3]
+                critical:
+                  type: boolean
+                  description: Whether the day holds a critical issue in the group ("Critical day").
+                  examples: [true]
+# The NetworkHealth schema: groups by day, how far below normal their cells were (V1).

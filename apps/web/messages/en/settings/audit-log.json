@@ -1,0 +1,158 @@
+{
+  "title": "Audit log",
+  "line": "Every file, rule and model version, prompt, output, approval and admin action in this workspace, in an unbroken chain",
+  "export": {
+    "label": "Export the list",
+    "busy": "Exporting…",
+    "none": "No events match these filters.",
+    "ready": "Export ready · {count} events",
+    "heard": "Export ready, {count} events.",
+    "failed": "Couldn't export the events. {cause}",
+    "tooLarge": "Too many events to export at once. Choose a shorter period.",
+    "retry": "Retry"
+  },
+  "chain": {
+    "title": "Chain check",
+    "lastCheck": "Last check",
+    "lastCheckValue": "{day} · {time} by {name} · {count} events",
+    "you": "you",
+    "nightly": "CellScribe",
+    "notChecked": "Not checked yet",
+    "keptFor": "Kept for",
+    "keptForValue": "{years} years. Older years are archived as signed files.",
+    "promptText": "Prompt and output text",
+    "promptTextValue": "{days} days. Versions and hashes stay for the full period.",
+    "archived": "Archived years",
+    "noneArchived": "None yet",
+    "line": "Each event stores the hash of the one before it, so a changed or missing event shows when the chain is checked. CellScribe also checks it every night.",
+    "check": "Check the chain",
+    "checkAgain": "Check again",
+    "checking": "Checking the chain. You can leave this page; the result stays here.",
+    "unbroken": "Unbroken",
+    "broken": "Broken",
+    "running": "Checking",
+    "failedTitle": "Couldn't finish the check",
+    "errorTitle": "Couldn't load the chain check",
+    "done": "Chain checked: unbroken, {count} events.",
+    "startFailed": "Couldn't start the check. {cause}",
+    "alreadyRunning": "A check is already running. Its result appears here.",
+    "tooSoon": "A check ran a moment ago. You can check again in {minutes} min.",
+    "forbidden": "You don't have access to check the chain.",
+    "retry": "Retry"
+  },
+  "banner": {
+    "lead": "The chain is broken at event {seq}.",
+    "body": "Its stored hash doesn't match the event before it, so an event may have been changed or removed. Nothing has been repaired. Export the list and tell CellScribe support.",
+    "show": "Show event {seq}"
+  },
+  "events": {
+    "heading": "Events",
+    "hint": "Times in {zone} · {offset}",
+    "refresh": "Refresh",
+    "caption": "Audit events, newest first",
+    "tableName": "Audit events, times in {zone}",
+    "kindGroup": "Kind",
+    "all": "All",
+    "who": "Who",
+    "from": "From",
+    "to": "To",
+    "clear": "Clear the filters",
+    "only": "Only {label}",
+    "onlyFallback": "the chosen person or run",
+    "removeOnly": "Remove the filter: only {label}",
+    "errorTitle": "Couldn't load the audit log"
+  },
+  "kinds": {
+    "input_file": "Input files",
+    "step": "Steps and tool calls",
+    "rules_and_models": "Rules and models",
+    "prompt_and_output": "Prompts and outputs",
+    "approval": "Approvals",
+    "admin": "Admin actions",
+    "support": "Support access"
+  },
+  "whoOptions": {
+    "anyone": "Anyone",
+    "people": "People",
+    "agent": "Email agent",
+    "system": "CellScribe",
+    "support": "Support"
+  },
+  "columns": {
+    "when": "When",
+    "who": "Who",
+    "what": "What",
+    "target": "Target",
+    "event": "Event"
+  },
+  "actor": {
+    "you": "You",
+    "agent": "Email agent",
+    "system": "CellScribe",
+    "support": "Support · {team}",
+    "supportNoTeam": "Support"
+  },
+  "row": {
+    "open": "{label}, open details",
+    "event": "Event {seq}",
+    "whoTarget": "{who} · {target}",
+    "dash": "—",
+    "noTarget": "No target: this event is about the whole workspace"
+  },
+  "foot": {
+    "showing": {
+      "one": "Showing {count} event",
+      "other": "Showing {count} events"
+    },
+    "more": "Show more events",
+    "moreFailed": "Couldn't load more events",
+    "retry": "Retry"
+  },
+  "empty": {
+    "title": "No events yet",
+    "line": "Events appear here as files arrive, notes are written and settings change.",
+    "filteredTitle": "No events match these filters",
+    "filteredLine": "Try another kind, person or period."
+  },
+  "drawer": {
+    "title": "Event {seq}",
+    "close": "Close",
+    "when": "When",
+    "who": "Who",
+    "kind": "Kind",
+    "target": "Target",
+    "details": "Details",
+    "versions": "Versions",
+    "rules": "Rules",
+    "model": "Model",
+    "prompt": "Prompt",
+    "toolSchemas": "Tool schemas",
+    "hashes": "Hashes",
+    "inputFile": "Input file",
+    "email": "Email",
+    "output": "Output",
+    "previousSpoken": "previous event's",
+    "hashSpoken": "event's",
+    "copy": "Copy the {name} hash",
+    "copied": "Hash copied",
+    "copyFailed": "Couldn't copy. Select the hash and copy it.",
+    "text": "Prompt and output",
+    "keptUntil": "Kept until {day}",
+    "removed": "Prompt and output text was removed on {day}, after {days} days, as this workspace keeps it. The version and hash stay.",
+    "chain": "Chain",
+    "position": "Position",
+    "previousHash": "Previous hash",
+    "hash": "Hash",
+    "orgRef": "Also referenced on the organisation's chain.",
+    "showOnly": "Show only {actor}",
+    "errorTitle": "Couldn't load this event",
+    "missing": "No event {seq} in this workspace's log.",
+    "loading": "Loading the event"
+  },
+  "cause": {
+    "timeout": "The request timed out.",
+    "network": "The connection dropped.",
+    "server": "The server ran into a problem.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds."
+  }
+}

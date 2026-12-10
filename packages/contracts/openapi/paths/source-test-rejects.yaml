@@ -1,0 +1,45 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/Source
+  - name: testId
+    in: path
+    required: true
+    description: A finished test of this source.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d40-1a2b-7c3d-8e4f-5a6b7c8d9e02
+get:
+  operationId: listSourceTestRejects
+  summary: List the rows a test would reject
+  description: >-
+    Inferred (J8 §8): the rows the test would reject, in row order, with E4's reason codes, for "Rows the test
+    rejected" and "Show more rows". Needs `sources.read`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of rejected rows.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/test-reject-page.yaml#/TestRejectPage
+          example:
+            test_id: 019a8d40-1a2b-7c3d-8e4f-5a6b7c8d9e02
+            file_name: KPI_NR_18Nov_new.xlsx
+            total: 214
+            data:
+              - row: 418
+                column: Cell Name
+                reason: { code: unknown_cell, text: The cell isn't in this workspace's cell list }
+            next_cursor: eyJyb3ciOjQxOH0
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The source test rejects path: a cursor page of the rows a mapping test would reject.

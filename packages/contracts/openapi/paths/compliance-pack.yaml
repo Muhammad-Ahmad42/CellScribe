@@ -1,0 +1,29 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-v1.yaml#/CompliancePack
+get:
+  operationId: getCompliancePack
+  summary: Get one compliance pack (V1)
+  description: >-
+    Inferred (G3 §6; G3-Q3, G3-Q9): the pack's KPIs, cover note, recipients and approval. A decision goes
+    through the existing POST /approvals/{approvalId}/decision with `content_hash`. Behind
+    `compliance_packs`; with it off, or a pack of another workspace, 404 ("That pack no longer exists").
+    Needs `compliance_packs.read`.
+  x-cellscribe-label: inferred
+  tags: [reports]
+  responses:
+    "200":
+      description: The pack.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/compliance-pack.yaml#/CompliancePack
+          examples:
+            waiting:
+              $ref: ../examples/compliance-pack-week46.yaml#/CompliancePackWeek46
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The compliance pack path: one pack with its KPIs, cover note, recipients and approval for G3 (V1, inferred).

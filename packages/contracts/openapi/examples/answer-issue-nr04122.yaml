@@ -1,0 +1,109 @@
+AnswerIssueNr0412:
+  summary: Why NR_0412_2 dropped on 17 Nov, answered from D4's facts (answerIssueNr0412)
+  value:
+    id: 019a8e30-1a2b-7c3d-8e4f-5a6b7c8d9e01
+    text: Why did NR_0412_2 drop on 17 Nov?
+    issue_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+    status: answered
+    asked_at: "2026-11-18T06:12:00Z"
+    understood:
+      cells: [{ id: 4182, name: NR_0412_2 }]
+      kpis: [{ code: pscell_change_sr, name: PSCell change success, unit: "%", better: higher }]
+      days: ["2026-11-17"]
+    steps:
+      - { kind: understood, tool: null, detail: null, rows: null, state: done }
+      - { kind: tool, tool: explain_cell, detail: NR_0412_2, rows: 1, state: done }
+      - { kind: tool, tool: kpi_trend, detail: 4 to 17 Nov, rows: 14, state: done }
+      - { kind: tool, tool: neighbour_check, detail: ring R-12, rows: 23, state: done }
+      - { kind: tool, tool: what_changed, detail: the alarm log, rows: 3, state: done }
+      - { kind: writing, tool: null, detail: null, rows: null, state: done }
+      - { kind: checking, tool: null, detail: null, rows: null, state: done }
+    segments:
+      - text: "PSCell change success on NR_0412_2 fell to "
+      - fact_id: kpi_value.Q2hYv7Lk
+      - text: " on 17 Nov, well below its normal "
+      - fact_id: baseline.Lm3Rt8Wq
+      - text: ". X2 setup success fell to "
+      - fact_id: kpi_value.Rx8nT4Wd
+      - text: " in the same hours, and an X2 link alarm has been active on the site since "
+      - fact_id: alarm.Ht6Bd2Ka
+      - text: ". "
+      - fact_id: count.Np5Xc1Ve
+      - text: " other cells on ring R-12 show the same drop, so the shared transport link is the likely cause."
+    facts:
+      - id: kpi_value.Q2hYv7Lk
+        kind: kpi_value
+        label: PSCell change success, 17 Nov
+        value: 51.5
+        unit: "%"
+        at: null
+        missing_reason: null
+        cell: { id: 4182, name: NR_0412_2 }
+        period: { grain: day, from: "2026-11-16T21:00:00Z", to: "2026-11-17T21:00:00Z" }
+        sources: [{ file: KPI_NR_17Nov.xlsx, row: null, rows: null, load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7 }]
+      - id: baseline.Lm3Rt8Wq
+        kind: baseline
+        label: PSCell change success, normal over 28 days
+        value: 74.5
+        unit: "%"
+        at: null
+        missing_reason: null
+        cell: { id: 4182, name: NR_0412_2 }
+        period: { grain: range, from: "2026-10-19T21:00:00Z", to: "2026-11-16T21:00:00Z" }
+        sources: []
+      - id: kpi_value.Rx8nT4Wd
+        kind: kpi_value
+        label: X2 setup success, 17 Nov
+        value: 90.2
+        unit: "%"
+        at: null
+        missing_reason: null
+        cell: { id: 4182, name: NR_0412_2 }
+        period: { grain: day, from: "2026-11-16T21:00:00Z", to: "2026-11-17T21:00:00Z" }
+        sources: [{ file: kpi_daily_17nov.csv, row: 14220, rows: null, load_id: null }]
+      - id: alarm.Ht6Bd2Ka
+        kind: alarm
+        label: X2 link alarm raised on site 0412
+        value: null
+        unit: null
+        at: "2026-11-16T22:14:00Z"
+        missing_reason: null
+        cell: null
+        period: { grain: day, from: "2026-11-16T21:00:00Z", to: "2026-11-17T21:00:00Z" }
+        sources: [{ file: alarms_17nov.csv, row: 233, rows: null, load_id: null }]
+      - id: count.Np5Xc1Ve
+        kind: count
+        label: Other cells on ring R-12 with the same drop
+        value: 22
+        unit: cells
+        at: null
+        missing_reason: null
+        cell: null
+        period: { grain: day, from: "2026-11-16T21:00:00Z", to: "2026-11-17T21:00:00Z" }
+        sources: [{ file: kpi_daily_17nov.csv, row: null, rows: 22, load_id: null }]
+    number_check: { matched: 5, total: 5, mismatches: [] }
+    data_used:
+      - Daily KPI file, 17 Nov
+      - alarm log, 17 Nov
+      - this cell's 8-week normal
+    not_checked:
+      - Transport counters from the backhaul team; they were not in today's files
+    confidence: { pct: 82, word: High, basis: "The leading cause, Transport, at 82%" }
+    not_enough_data: null
+    facts_only: null
+    citations:
+      - kind: issue
+        id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+        cell_name: NR_0412_2
+        kpi_name: PSCell change success
+        day: "2026-11-17"
+        note:
+          id: 019a8c41-7b22-7c33-8d44-9e55af66b701
+          version: 3
+          allowed_actions: [edit]
+          withheld_actions: []
+      - { kind: cell, id: 4182, name: NR_0412_2 }
+    stale: null
+    partial: null
+    trace_id: null
+# The answer example: D11's default answer about NR_0412_2, its steps, checked text, five facts and citations.

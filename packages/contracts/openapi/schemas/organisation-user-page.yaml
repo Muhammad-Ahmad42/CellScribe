@@ -1,0 +1,22 @@
+OrganisationUserPage:
+  type: object
+  description: One page of the organisation's people, by name (J3 §4, proposed order), 50 a page. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total]
+  properties:
+    data:
+      type: array
+      description: The people on this page.
+      items:
+        $ref: ./organisation-user.yaml#/OrganisationUser
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJuYW1lIjoiTXVoYW1tYWQgQXppeiJ9]
+    total:
+      type: integer
+      minimum: 0
+      description: Everyone listed across all pages, in people, for the tab's count.
+      examples: [4]
+# The OrganisationUserPage schema: a cursor page of the organisation's people with their total.

@@ -1,0 +1,111 @@
+Approval:
+  type: object
+  description: >-
+    One approval, as E7, D1 and M8 show it: one composed read in which each owning module gives its display
+    text beside the codes (07 §11 step 3; 0010 · E7-Q2). Fields beyond the table's are inferred (E7 §6).
+  required: [id, subject_type, title, label, severity, number_check, detail, built_at, requested_at, why,
+    approver_label, allowed_actions, withheld_actions, target, content_hash, status, decision, decided_by,
+    decided_at, reason_label, sent_at]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The approval's ID, the `approvalId` of the decision.
+      examples: [019a8c42-8c33-7d44-9e55-af66b077c802]
+    subject_type:
+      $ref: ./approval-subject-type.yaml#/ApprovalSubjectType
+    title:
+      type: string
+      minLength: 1
+      description: The card's title, display text from the owning module.
+      examples: ["NR_0412_2 · PSCell change success fell to 51.5%"]
+    label:
+      type: string
+      minLength: 1
+      description: The short name in "{Type} · {label}", in tables, on D1 and in O7's title.
+      examples: [NR_0412_2]
+    severity:
+      description: The issue's severity, for a note only; null otherwise.
+      oneOf:
+        - $ref: ./severity.yaml#/Severity
+        - type: "null"
+    number_check:
+      description: The number check, for a note or a reply; null otherwise (03 §9).
+      oneOf:
+        - $ref: ./number-check-summary.yaml#/NumberCheckSummary
+        - type: "null"
+    detail:
+      type: [string, "null"]
+      minLength: 1
+      description: A short fact for the meta line or the table's sub-line, display text, such as "12 tables".
+      examples: [Episode R-12]
+    built_at:
+      type: [string, "null"]
+      format: date-time
+      description: When a pack or report was built, RFC 3339 in UTC; null otherwise.
+      examples: ["2026-11-18T03:45:00Z"]
+    requested_at:
+      type: string
+      format: date-time
+      description: When the approval was asked for, RFC 3339 in UTC; the web shows the time waiting.
+      examples: ["2026-11-18T03:40:00Z"]
+    why:
+      type: string
+      minLength: 1
+      description: The rule that holds the item, display text from workflow (02 · N3, S4; 0010 · R4).
+      examples: ["Notes on critical issues: the assigned reviewer approves"]
+    approver_label:
+      type: string
+      minLength: 1
+      description: Who it waits for, a person or a named approver group (0010 · E7-Q3).
+      examples: [Transport team]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do with it now (07b §4, per item); the web never works it out.
+      items:
+        type: string
+        enum: [approve, reject]
+      examples:
+        - [approve, reject]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason (inferred).
+      items:
+        $ref: ./withheld-action.yaml#/WithheldAction
+    target:
+      $ref: ./notification-target.yaml#/NotificationTarget
+      description: The item's page, which Review and the title open, as M8's link (E7 §4.2).
+    content_hash:
+      type: string
+      minLength: 1
+      description: The hash of the version waiting, sent back with the decision (07b §2; 0010 · E7-Q5).
+      examples: [sha256:5d41402abc4b2a76b9719d911017c592]
+    status:
+      $ref: ./approval-state.yaml#/ApprovalState
+    decision:
+      description: How it was decided; null while pending or once expired.
+      oneOf:
+        - $ref: ./approval-outcome.yaml#/ApprovalOutcome
+        - type: "null"
+    decided_by:
+      description: Who decided; null while pending or once expired.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    decided_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was decided or expired, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:02:00Z"]
+    reason_label:
+      type: [string, "null"]
+      minLength: 1
+      description: The rejection's short label from its reason code, such as "cause is wrong" (0010 · O7-Q3).
+      examples: [cause is wrong]
+    sent_at:
+      type: [string, "null"]
+      format: date-time
+      description: When an approved reply or report went out, RFC 3339 in UTC (inferred, E7 §6).
+      examples: ["2026-11-18T04:41:00Z"]
+# The Approval schema: one item waiting for or past a decision, with its rule text and allowed actions.

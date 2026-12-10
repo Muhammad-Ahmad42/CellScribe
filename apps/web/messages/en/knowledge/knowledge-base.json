@@ -1,0 +1,113 @@
+{
+  "title": "Knowledge base",
+  "line": "The procedures, vendor guides and past resolutions CellScribe cites in notes.",
+  "add": "Add a document",
+  "addReason": "Needs the Workspace admin role.",
+  "search": {
+    "label": "Search the knowledge base",
+    "placeholder": "Search by topic or parameter",
+    "region": "Search documents",
+    "kindLabel": "Kind",
+    "all": "All",
+    "count": { "one": "{count} document", "other": "{count} documents" },
+    "match": {
+      "one": "{count} document matches",
+      "other": "{count} documents match"
+    },
+    "failed": "Couldn't search.",
+    "clear": "Clear search"
+  },
+  "kinds": {
+    "procedure": "Procedure",
+    "vendor_guide": "Vendor guide",
+    "past_resolution": "Past resolution"
+  },
+  "filters": {
+    "procedure": "Procedures",
+    "vendor_guide": "Vendor guides",
+    "past_resolution": "Past resolutions"
+  },
+  "caption": "Documents in the knowledge base",
+  "columns": {
+    "document": "Document",
+    "added": "Added",
+    "cited": "Cited in",
+    "actions": "Actions"
+  },
+  "added": {
+    "by": "Added by {name} on {day}",
+    "noName": "Added on {day}",
+    "noNameTip": "The person who added it is no longer in this workspace."
+  },
+  "cited": {
+    "count": {
+      "one": "Cited in {count} note",
+      "other": "Cited in {count} notes"
+    },
+    "none": "Not cited yet"
+  },
+  "index": {
+    "indexing": "Indexing",
+    "failed": "Couldn't read it",
+    "failedTip": "Add the document again, or check its format."
+  },
+  "banner": {
+    "lead": "Some documents are still being read.",
+    "body": "They appear in search results when ready."
+  },
+  "row": {
+    "open": "See where it was cited",
+    "close": "Hide where it was cited",
+    "loading": "Loading where it was cited",
+    "error": "Couldn't load where it was cited",
+    "none": "Not cited in any note yet.",
+    "day": "{cell} · {day}",
+    "openNote": "Open note",
+    "openNoteReason": "Needs a role that can read issues."
+  },
+  "foot": {
+    "showing": {
+      "one": "Showing {count} document",
+      "other": "Showing {count} documents"
+    },
+    "more": "Show more",
+    "moreFailed": "Couldn't load more documents.",
+    "retry": "Retry"
+  },
+  "empty": {
+    "title": "No documents yet",
+    "line": "Add your procedures and vendor guides so notes can cite them.",
+    "noMatchTitle": "Nothing matches “{q}”",
+    "noMatchLine": "Try other words, or add a document that covers it."
+  },
+  "error": "Couldn't load the documents",
+  "form": {
+    "title": "Add a document",
+    "titleLabel": "Title",
+    "titleHelp": "As people will look for it, up to 200 characters.",
+    "kindLabel": "Kind",
+    "kindPlaceholder": "Choose a kind",
+    "fileLabel": "File",
+    "filePrompt": "Drop a file here, or",
+    "fileButton": "Choose a file",
+    "fileHelp": "PDF, Word (.docx) or plain text, up to 20 MB.",
+    "fileChosen": "{name} · {size}",
+    "uploading": "Uploading {name}",
+    "submit": "Add document",
+    "cancel": "Cancel"
+  },
+  "problems": {
+    "title": "Enter a title.",
+    "titleLong": "Keep the title to 200 characters.",
+    "kind": "Choose a kind.",
+    "file": "Choose a file.",
+    "fileType": "This file type isn't supported.",
+    "fileSize": "This file is too large."
+  },
+  "toast": {
+    "added": "Document added · {title}",
+    "failed": "Couldn't add the document",
+    "retry": "Retry",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds."
+  }
+}

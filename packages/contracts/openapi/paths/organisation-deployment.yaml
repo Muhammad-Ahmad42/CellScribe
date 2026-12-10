@@ -1,0 +1,42 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: getDeployment
+  summary: Get the self-hosted install's version and model (V1)
+  description: >-
+    Inferred (J17 §6; 04 §9.3 names none): read only; nothing is installed from the web. Needs
+    `deployments.read` (org). Flag `self_hosted`, on only for a self-hosted install; with it off, 404.
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  responses:
+    "200":
+      description: The install.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/deployment.yaml#/Deployment
+          examples:
+            connected:
+              summary: 1.4.2 on Gemma 4, one update (deploymentConnected)
+              value:
+                version: 1.4.2
+                mode: connected
+                model: { name: Gemma 4, runtime: ollama }
+                updates: [{ version: 1.5.0, released_at: "2026-11-10T00:00:00Z" }]
+                checked_at: "2026-11-18T03:00:00Z"
+                stale: false
+            airGapped:
+              summary: Air-gapped, no update check (deploymentAirGapped)
+              value:
+                version: 1.4.2
+                mode: air_gapped
+                model: { name: Qwen3, runtime: vllm }
+                updates: []
+                checked_at: null
+                stale: false
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The deployment path: J17's self-hosted install, its version, mode, model and updates (V1).

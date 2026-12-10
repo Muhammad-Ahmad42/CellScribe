@@ -1,0 +1,55 @@
+AgentToolCall:
+  type: object
+  description: >-
+    One tool the run called, with its redacted input and output in short (agent.tool_call; DID · Mail and
+    the agent; 07b §2). The summaries are display text from the agent module. Inferred.
+  x-cellscribe-label: inferred
+  required: [tool, access, input_summary, output_summary, duration_ms, state]
+  properties:
+    tool: { $ref: '#/AgentTool' }
+    access:
+      type: string
+      enum: [read, internal_write, external_write]
+      description: The tool's access, as the catalogue gives it; the web words it "Read", "Internal write".
+      examples: [read]
+    input_summary:
+      type: string
+      minLength: 1
+      description: What it ran on, redacted, display text.
+      examples: [Daily load · 17 Nov]
+    output_summary:
+      type: [string, "null"]
+      minLength: 1
+      description: What it returned, redacted, display text; null until it ends.
+      examples: [92 of 100 · 956 cells]
+    duration_ms:
+      type: [integer, "null"]
+      minimum: 0
+      description: How long it took, in milliseconds; null until it ends.
+      examples: [400]
+    state:
+      type: string
+      enum: [waiting, running, done, failed]
+      description: Where the call stands.
+      examples: [done]
+AgentTool:
+  type: string
+  description: The agent's tools, the architecture's catalogue (ARCH · Tool catalogue); the web words each one.
+  enum:
+    - ingest_attachment
+    - data_health
+    - rank_worst_cells
+    - explain_cell
+    - kpi_trend
+    - neighbour_check
+    - what_changed
+    - cells_near
+    - outage_status
+    - compliance_pack
+    - register_change
+    - upsert_ticket
+    - send_reply
+    - draft_parameter_change
+  examples:
+    - data_health
+# The AgentToolCall schema and AgentTool enum: one tool call of an agent run, with its redacted summaries.

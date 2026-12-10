@@ -1,0 +1,50 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+  - name: userId
+    in: path
+    required: true
+    description: A person J3 lists in this organisation; anyone else answers 404.
+    schema:
+      type: string
+      format: uuid
+    example: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60
+post:
+  operationId: reactivateUser
+  summary: Turn a person's account back on in the organisation
+  description: >-
+    Inferred (J3 §6.3; P74; 0010 · J3-Q5): clears the mark and restores only what deactivation turned off in
+    Keycloak, as a retried job. Ended memberships and revoked phones do not come back; access is given again
+    on I2. Needs `users.manage` (org) and `reactivate` in the row's `allowed_actions`. The key is made once
+    per click and reused on retries. Writes the audit event `user.reactivated` on the organisation's chain
+    (0009 · C7; 07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "200":
+      description: The person, now active, with no workspace.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organisation-user.yaml#/OrganisationUser
+          example:
+            id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60
+            display_name: Muhammad Aziz
+            email: muhammad.aziz@example.com
+            is_org_admin: false
+            memberships: []
+            state: active
+            deactivated_at: null
+            deactivated_by: null
+            devices: []
+            approver_duties: []
+            allowed_actions: [deactivate]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-access.yaml#/AlreadyActive }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The reactivate path: turn a person's account back on, without their old access (inferred).

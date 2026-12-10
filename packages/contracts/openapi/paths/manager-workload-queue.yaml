@@ -1,0 +1,52 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-v1.yaml#/WorkloadPerson
+get:
+  operationId: listWorkloadQueue
+  summary: List one person's open issues (V1)
+  description: >-
+    Inferred (H2 §6; H2-Q2 (a)): the queue panel, longest waiting first, 10 a page, `unassigned` for the
+    issues no one holds. Each row's triage gives "Reassign" its version and allowed actions. Behind
+    `manager_pages`; with it off, or a person of another workspace, 404. Needs `manager_views.read` and
+    `issues.read`.
+  x-cellscribe-label: inferred
+  tags: [manager]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of the person's open issues.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/workload-queue-page.yaml#/WorkloadQueuePage
+          example:
+            data:
+              - issue_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+                cell: { id: 4182, name: NR_0412_2 }
+                kpi: { code: pscell_change_sr, name: PSCell change success, unit: "%", better: higher }
+                severity: critical
+                waiting_since: "2026-11-16T05:40:00Z"
+                triage:
+                  issue_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+                  state: assigned
+                  assignee: { id: 019a6e8c-52e3-7b7d-9f26-0d4a3c8e5b71, name: Omer Farooq }
+                  dismiss_reason: null
+                  version: 4
+                  allowed_actions: []
+                  withheld_actions:
+                    - action: assign
+                      code: missing_capability
+                      reason: Needs the Engineer role.
+                      required_roles: [Engineer]
+            next_cursor: null
+            total: 6
+            person: { id: 019a6e8c-52e3-7b7d-9f26-0d4a3c8e5b71, name: Omer Farooq }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The workload queue path: one person's open issues for H2's panel, each with its triage (V1, inferred).

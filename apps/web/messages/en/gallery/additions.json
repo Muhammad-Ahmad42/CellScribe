@@ -1,0 +1,289 @@
+{
+  "eyebrow": "CellScribe · Design foundation · Phase 2",
+  "title": "Kit additions",
+  "lead": "Kit parts that appear on no foundation board, each with its variants and states, and one live overlay of each kind to try with the keyboard.",
+  "evidence": {
+    "title": "Evidence and sources",
+    "states": {
+      "hover": "Hover",
+      "focus": "Focus",
+      "pressed": "Pressed"
+    },
+    "figure": {
+      "title": "FigureLink",
+      "before": "PSCell change success fell to ",
+      "default": "51.5%",
+      "middle": " and the open one reads ",
+      "open": "51.5%",
+      "note": "74.1%",
+      "noteAfter": " is the note figure.",
+      "replyBefore": "A reply names ",
+      "reply": "63.8%",
+      "replyAfter": " and the open reply ",
+      "replyOpen": "51.5%"
+    },
+    "source": {
+      "title": "SourceLink",
+      "md": "pscell_change_sr.csv · row 412",
+      "sm": "kpi.csv · row 8"
+    },
+    "rows": {
+      "title": "EvidenceRow and FigureSourceRow",
+      "for": "For",
+      "against": "Against",
+      "forText": "Transport alarms started within the hour before the drop.",
+      "againstText": "Neighbouring cells on other transport links stayed normal.",
+      "figureLabel": "PSCell change success",
+      "figure": "51.5%",
+      "figureLabelTwo": "Baseline",
+      "figureTwo": "74.6%"
+    }
+  },
+  "list": {
+    "title": "Lists and steps",
+    "rank": {
+      "title": "RankBadge"
+    },
+    "tile": {
+      "title": "IconTile",
+      "report": "Report",
+      "mail": "Email"
+    },
+    "rules": {
+      "title": "RuleRow",
+      "one": "Daily report to a team",
+      "oneBy": "Manager",
+      "two": "Email to a customer",
+      "twoBy": "Manager and reviewer",
+      "three": "Change to a threshold",
+      "threeBy": "Workspace admin"
+    },
+    "timeline": {
+      "title": "Timeline",
+      "label": "Release steps",
+      "states": {
+        "done": "Done",
+        "current": "Current",
+        "waiting": "Waiting",
+        "failed": "Failed"
+      },
+      "steps": {
+        "done": "Draft checked against the facts",
+        "current": "Waiting for the reviewer",
+        "waiting": "Send to the team",
+        "failed": "Delivery to the old address"
+      }
+    }
+  },
+  "choice": {
+    "title": "Choices and identity",
+    "chips": {
+      "title": "ChipChoiceGroup",
+      "label": "Technology",
+      "one": "5G",
+      "two": "LTE",
+      "three": "Both"
+    },
+    "tabs": {
+      "title": "Tabs",
+      "label": "Report parts",
+      "pinnedLabel": "Pinned tab states",
+      "one": "Summary",
+      "two": "Issues",
+      "three": "Cells",
+      "off": "Disabled",
+      "oneBody": "The summary panel.",
+      "twoBody": "The issues panel.",
+      "threeBody": "The cells panel.",
+      "hover": "Hover",
+      "focus": "Focus",
+      "pressed": "Pressed"
+    },
+    "divider": {
+      "title": "LabelledDivider",
+      "or": "or"
+    },
+    "logo": {
+      "title": "Logo",
+      "sm": "CellScribe small",
+      "lg": "CellScribe large"
+    }
+  },
+  "menus": {
+    "title": "Search menu and menu switches",
+    "note": "Both menus open from a button and close with Escape.",
+    "search": "Choose a technology",
+    "list": "Technologies",
+    "box": "Search technologies",
+    "placeholder": "Search",
+    "shown": "Matches shown",
+    "none": "No match",
+    "chosen": "Chosen:",
+    "switchTrigger": "Notifications",
+    "switchMenu": "Notification settings",
+    "group": "Send me",
+    "alerts": "Alerts",
+    "digest": "Daily digest",
+    "options": {
+      "nr": {
+        "label": "5G NR",
+        "detail": "Band n78"
+      },
+      "lte": {
+        "label": "LTE",
+        "detail": "Band 3"
+      },
+      "wcdma": {
+        "label": "WCDMA",
+        "detail": "Band 1"
+      }
+    }
+  },
+  "dock": {
+    "title": "Docked panel",
+    "openTitle": "Expanded",
+    "collapsedTitle": "Collapsed",
+    "summary": "3 of 5 steps done",
+    "expand": "Expand the panel",
+    "collapse": "Collapse the panel",
+    "close": "Close the panel",
+    "body": "The panel stays docked at the bottom corner while the page behind it keeps working.",
+    "action": "Open report"
+  },
+  "auth": {
+    "title": "Sign in",
+    "description": "Use your work account.",
+    "banner": "Your session ended. Sign in again.",
+    "primary": "Continue",
+    "secondary": "Use a different account",
+    "or": "or",
+    "footer": "Privacy · Terms",
+    "skipNote": "The skip link is the first tab stop. Press Tab from the top of this page to see it.",
+    "skip": "Skip to content"
+  },
+  "data": {
+    "title": "Charts",
+    "trend": {
+      "title": "TrendChart",
+      "label": "Daily PSCell change success for NR_0412_2 from 4 to 17 November.",
+      "line": "PSCell change success",
+      "comparison": "Same cell, last period",
+      "band": "Normal for this cell",
+      "episode": "Network-wide episode",
+      "caption": "PSCell change success on NR_0412_2, by day",
+      "day": "Day",
+      "value": "Value"
+    },
+    "ring": {
+      "high": "Data health 92 of 100",
+      "mid": "Data health 58 of 100",
+      "zero": "Data health 0 of 100"
+    },
+    "heatmap": {
+      "title": "Heatmap",
+      "label": "Cells by day over two weeks, critical days ringed.",
+      "start": "4 Nov",
+      "end": "17 Nov",
+      "normal": "Normal",
+      "far": "Far from normal",
+      "critical": "Critical",
+      "caption": "Days away from normal, by cell",
+      "cell": "Cell",
+      "days": "Days"
+    }
+  },
+  "feedback": {
+    "title": "Feedback states",
+    "loading": "Loading the issue",
+    "loadingHeading": "Loading",
+    "emptyLabel": "Empty",
+    "emptyTitle": "No issues today",
+    "emptyText": "Every checked KPI is inside its normal range.",
+    "emptyAction": "Open yesterday",
+    "errorLabel": "Error",
+    "errorTitle": "The issue did not load",
+    "errorText": "The server did not answer. Nothing was lost.",
+    "errorRetry": "Try again",
+    "trace": "trace 7f3a9c",
+    "thinLabel": "Not enough data",
+    "thinTitle": "Not enough data",
+    "thinText": "Two more days of history are needed to learn what is normal.",
+    "thinAction": "See what is missing",
+    "staleLead": "Data is late.",
+    "staleText": "The last file arrived 6 hours ago.",
+    "viewLead": "View only.",
+    "viewText": "You need the reviewer role to change this."
+  },
+  "live": {
+    "title": "Live overlays",
+    "note": "Each overlay opens from its button. Escape closes it and focus returns to the button.",
+    "dialog": "Open dialog",
+    "dialogTitle": "Rename the report",
+    "dialogBody": "The new name shows in every list.",
+    "close": "Close",
+    "done": "Done",
+    "confirm": "Open confirm dialog",
+    "confirmTitle": "Delete this draft?",
+    "confirmBody": "The draft and its notes are lost.",
+    "keep": "Keep it",
+    "delete": "Delete",
+    "drawer": "Open drawer",
+    "drawerTitle": "Cell details",
+    "drawerBody": "The details of the selected cell.",
+    "menu": "Open menu",
+    "menuLabel": "Report actions",
+    "first": "Open report",
+    "second": "Send by email",
+    "third": "Download"
+  },
+  "variants": {
+    "title": "Kit variants",
+    "touchTitle": "Touch height and show password",
+    "password": "Password",
+    "show": "Show password",
+    "hide": "Hide password",
+    "signIn": "Sign in",
+    "company": "Continue with your company account",
+    "cardTitle": "Clickable card",
+    "cardBody": "It lifts to the overlay shadow on hover.",
+    "stoppedTitle": "Stopped steps",
+    "stoppedLabel": "Release steps",
+    "stopped": "Stopped",
+    "rejected": "Rejected by Sara",
+    "expired": "Expired",
+    "dropTitle": "Dropzone over a drag",
+    "choose": "Choose files",
+    "dropHint": "Drop files here",
+    "trendTitle": "Trend chart with a period switch",
+    "trendLabel": "Daily PSCell change success from 4 to 17 November.",
+    "line": "PSCell change success",
+    "band": "Normal for this cell",
+    "caption": "PSCell change success, by day",
+    "day": "Day",
+    "value": "Value",
+    "period": "Chart period",
+    "days": "14 days",
+    "hours": "17 Nov by hour"
+  },
+  "frame": {
+    "title": "Frame parts (B43)",
+    "buttonsTitle": "IconButton: rail tone, current, account, 24 size and disabled",
+    "previous": "Previous page",
+    "home": "Home",
+    "approvals": "Approvals",
+    "account": "Your account",
+    "initials": "MA",
+    "show": "Show the cells",
+    "barTitle": "Top bar once content is under it",
+    "workspace": "North region",
+    "bell": "Notifications, 2 unread",
+    "dividerTitle": "Divider on glass",
+    "menuTitle": "Settings menu",
+    "settings": "Settings",
+    "workspaceGroup": "Workspace",
+    "accountGroup": "Your account",
+    "general": "Workspace settings",
+    "sources": "Data sources",
+    "profile": "Profile"
+  }
+}

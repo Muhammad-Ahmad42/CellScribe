@@ -1,0 +1,59 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listNetworkSites
+  summary: List sites with their cells' states on a day (V1)
+  description: >-
+    Inferred (D6 §6; D6-Q6): the map's sites and sectors and the list beside it, worst first. The state rule
+    is D6-Q2's. Behind `web_workspace`; with it off, 404. Needs `cells.read`; a field engineer sees
+    assigned cells only.
+  x-cellscribe-label: inferred
+  tags: [network]
+  parameters:
+    - name: day
+      in: query
+      required: false
+      description: The day, YYYY-MM-DD in the workspace's zone; left out for the latest analysed day.
+      schema: { type: string, format: date }
+      example: "2026-11-17"
+    - $ref: ../parameters-network.yaml#/FilterGroup
+    - $ref: ../parameters-network.yaml#/FilterBands
+    - $ref: ../parameters-network.yaml#/FilterSeverities
+    - $ref: ../parameters-network.yaml#/FilterKpi
+    - $ref: ../parameters-network.yaml#/FilterCauses
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of sites, worst first.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/site-page.yaml#/SitePage
+          example:
+            data:
+              - id: 019a6f45-1b2c-7d3e-8f4a-5b6c7d8e9f12
+                code: "0412"
+                lat: 24.7136
+                lon: 46.6753
+                state: critical
+                cell_count: 3
+                cells:
+                  - { id: 4182, name: NR_0412_2, band: n78, azimuth_deg: 120, state: critical, top_issue_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01 }
+                  - { id: 4181, name: NR_0412_1, band: n78, azimuth_deg: 0, state: critical, top_issue_id: null }
+                  - { id: 4183, name: NR_0412_3, band: n78, azimuth_deg: 240, state: normal, top_issue_id: null }
+            next_cursor: eyJzaXRlIjoiMDQ1MCJ9
+            total: 318
+            day: "2026-11-17"
+            without_coordinates: 3
+            group: null
+            ignored_filters: []
+            partial: null
+            stale: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The network sites path: D6's sites with their cells' states on a day, for the map and its list (V1, inferred).

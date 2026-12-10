@@ -1,0 +1,24 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getUnreadNotificationsCount
+  summary: Count the caller's unread notifications
+  description: >-
+    Inferred (C1 §6): no source has a notifications endpoint; it counts the caller's unread rows of
+    delivery.notification (07b §1), in notifications.
+  x-cellscribe-label: inferred
+  tags: [notifications]
+  responses:
+    "200":
+      description: The number of unread notifications for the caller.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/count.yaml#/Count
+          example: { count: 2 }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The unread notifications count path: the bell's number (inferred).

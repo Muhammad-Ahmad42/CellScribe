@@ -1,0 +1,115 @@
+{
+  "eyebrow": "CellScribe · Design foundation · Phase 2",
+  "title": "Cards",
+  "lead": "One idea per card. Facts checked by code and sentences written by the model always look different.",
+  "figures": {
+    "title": "Figures",
+    "cells": {
+      "label": "Cells checked",
+      "value": "956",
+      "note": "Loaded 06:12 · data health 92"
+    },
+    "issues": {
+      "label": "Issues on 17 Nov",
+      "value": "31",
+      "critical": "4 critical",
+      "major": "11 major"
+    },
+    "pscell": {
+      "label": "PSCell change success",
+      "value": "51.5%",
+      "versus": "vs 74.5% normal",
+      "note": "NR_0412_2 · lowest in 14 days"
+    },
+    "waiting": {
+      "label": "Waiting for you",
+      "value": "3",
+      "note": "2 notes · 1 external reply",
+      "action": "Open approvals"
+    }
+  },
+  "issue": {
+    "title": "Issue",
+    "heading": "NR_0412_2 · PSCell change success",
+    "meta": "17 Nov · 51.5% vs 74.5% normal · 2,140 attempts affected",
+    "severity": "Critical",
+    "chartLabel": "PSCell change success for NR_0412_2 over 14 days, inside its normal range until 16 Nov, then 51.5% on 17 Nov",
+    "chartValue": "51.5%",
+    "chartStart": "4 Nov",
+    "chartEnd": "17 Nov",
+    "causes": "Likely causes",
+    "causeItems": {
+      "transport": { "name": "Transport · X2 link", "level": "High · 82%" },
+      "interference": { "name": "Interference", "level": "Low · 11%" },
+      "capacity": { "name": "Capacity", "level": "Low · 7%" }
+    },
+    "accept": "Accept cause",
+    "other": "Choose another",
+    "open": "Open issue analysis"
+  },
+  "note": {
+    "title": "Note",
+    "heading": "Note",
+    "tag": "Written by the model",
+    "status": "Waiting for approval",
+    "body": "PSCell change success on NR_0412_2 fell to <open>51.5%</open> on 17 Nov, against a normal of <fig>74.5%</fig>. The drop began at <fig>02:10</fig>, when X2 setup failures rose to <fig>38</fig> an hour. The transport signature fired; interference counters stayed normal.",
+    "facts": {
+      "figure": "Figure",
+      "figureValue": "51.5% · computed by code",
+      "kpi": "KPI",
+      "kpiValue": "PSCell change success = successes ÷ attempts",
+      "day": "Cell and day",
+      "dayValue": "NR_0412_2 · 17 Nov 2026, 00:00–23:59",
+      "source": "Source",
+      "sourceValue": "KPI_NR_17Nov.xlsx · <mono>load 019a8c3e</mono>"
+    },
+    "check": "Number check",
+    "checkResult": "4 of 4 figures match the data",
+    "used": "<muted>Data used:</muted> 14 days of KPI files for NR_0412_2 and its 6 neighbours",
+    "missing": "<muted>Not checked:</muted> alarms, because no alarm file arrived for 17 Nov",
+    "reject": "Reject",
+    "edit": "Edit",
+    "approve": "Approve note"
+  },
+  "health": {
+    "title": "Data health",
+    "ring": "Data health score 92 out of 100",
+    "items": {
+      "zero": { "label": "/0 values", "value": "0.4% of cells" },
+      "missing": { "label": "Missing cell-days", "value": "12" },
+      "outages": { "label": "Outages", "value": "18.1% of cell-days" },
+      "late": { "label": "Late files", "value": "0" },
+      "duplicates": { "label": "Duplicates refused", "value": "1" }
+    },
+    "alarm": { "label": "Alarm data", "value": "Missing" }
+  },
+  "highlight": {
+    "title": "Highlight",
+    "label": "Episode · 3 days",
+    "heading": "PSCell change success fell across 214 cells",
+    "note": "Likely shared cause: transport",
+    "action": "Open the episode"
+  },
+  "states": {
+    "title": "States",
+    "loading": { "label": "Loading", "status": "Loading" },
+    "empty": {
+      "label": "Empty",
+      "heading": "No issues on 17 Nov",
+      "note": "All 956 cells stayed within their normal range.",
+      "action": "Open the report"
+    },
+    "error": {
+      "label": "Error",
+      "heading": "Couldn't load issues",
+      "note": "The request timed out. Nothing was lost.",
+      "action": "Retry"
+    },
+    "short": {
+      "label": "Not enough data",
+      "heading": "No likely cause",
+      "note": "The files for NR_0107_2 cover 3 of the 14 days needed, so CellScribe does not guess.",
+      "action": "See what is missing"
+    }
+  }
+}

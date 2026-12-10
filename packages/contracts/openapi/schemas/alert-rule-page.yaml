@@ -1,0 +1,69 @@
+AlertRulePage:
+  type: object
+  description: One page of alert rules (J12 §6), active ones first, with the count for the tab. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total, withheld_actions]
+  properties:
+    data:
+      type: array
+      description: The rules on this page.
+      items:
+        $ref: ./alert-rule.yaml#/AlertRule
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [null]
+    total:
+      type: integer
+      minimum: 0
+      description: How many rules the workspace has, in rules, "Alert rules · 3".
+      examples: [3]
+    withheld_actions:
+      type: array
+      description: '`create` withheld without `schedules.manage`, with the roles that would allow it.'
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+AlertRuleCreate:
+  type: object
+  description: >-
+    A new alert rule (J12 §6.1). A group or KPI that no longer exists, or a list that may not receive
+    reports, answers 422 on its field; a second rule for the same group, KPI and condition answers 409.
+    Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [group_id, slot, operator, threshold, recipient_list_id]
+  properties:
+    group_id: { $ref: '#/AlertRuleGroupId' }
+    slot: { $ref: '#/AlertRuleSlot' }
+    operator: { $ref: ./alert-direction.yaml#/AlertDirection }
+    threshold: { $ref: '#/AlertRuleThreshold' }
+    recipient_list_id: { $ref: ./schedule-create.yaml#/ScheduleListId }
+AlertRuleUpdate:
+  type: object
+  description: The fields that changed, at least one, with the same rules as a new rule. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    group_id: { $ref: '#/AlertRuleGroupId' }
+    slot: { $ref: '#/AlertRuleSlot' }
+    operator: { $ref: ./alert-direction.yaml#/AlertDirection }
+    threshold: { $ref: '#/AlertRuleThreshold' }
+    recipient_list_id: { $ref: ./schedule-create.yaml#/ScheduleListId }
+AlertRuleGroupId:
+  type: string
+  format: uuid
+  description: The group it watches, one of GET /groups.
+  examples: [019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60]
+AlertRuleSlot:
+  type: integer
+  minimum: 1
+  description: The KPI it watches, by catalogue slot (GET /kpis).
+  examples: [5]
+AlertRuleThreshold:
+  type: number
+  minimum: 0
+  description: >-
+    The limit in the KPI's unit, at most two decimals; 0 to 100 for a KPI in %, else 422 on `/threshold`.
+  examples: [70]
+# The AlertRulePage, AlertRuleCreate and AlertRuleUpdate schemas: a page of rules and J12's rule writes.

@@ -1,0 +1,107 @@
+{
+  "page": {
+    "title": "Workspace access",
+    "line": "Who holds which role in each workspace of {organisation}.",
+    "add": "Add a person",
+    "zone": "Times in {zone} · {offset}",
+    "loading": "Loading workspace access",
+    "errorTitle": "Couldn't load workspace access",
+    "changed": "This access changed since you opened the page.",
+    "changedLine": "The list shows the latest; check it before you change it.",
+    "mfaLead": "Confirm it's you first.",
+    "mfa": "Changing someone's access needs a two-step check from the last 10 minutes.",
+    "verify": "Verify again",
+    "count": {
+      "one": "{count} person with access",
+      "other": "{count} people with access"
+    }
+  },
+  "filter": {
+    "label": "Workspace",
+    "all": "All workspaces"
+  },
+  "table": {
+    "caption": "Roles in {organisation}'s workspaces",
+    "captionOne": "Roles in {workspace}",
+    "list": "People with access",
+    "person": "Person",
+    "workspace": "Workspace",
+    "role": "Role",
+    "since": "Since",
+    "actions": "Actions",
+    "you": " · you",
+    "phoneLine": "{role} in {workspace} · since {date}",
+    "change": "Change role",
+    "changeFor": "Change role for {name} in {workspace}",
+    "remove": "Remove access",
+    "removeFor": "Remove access for {name} from {workspace}",
+    "roleFor": "Role for {name} in {workspace}",
+    "save": "Save role",
+    "cancel": "Cancel"
+  },
+  "empty": {
+    "title": "No one has access yet",
+    "titleOne": "No one has access to {workspace}",
+    "line": "Add a person who is already in {organisation}, or invite someone new from Users.",
+    "add": "Add a person",
+    "all": "Show all workspaces"
+  },
+  "more": {
+    "show": "Show more",
+    "failed": "Couldn't load more people.",
+    "loaded": "{count} more people loaded"
+  },
+  "form": {
+    "label": "Add a person",
+    "person": "Person",
+    "workspace": "Workspace",
+    "role": "Role",
+    "personPlaceholder": "Find a person",
+    "workspacePlaceholder": "Choose a workspace",
+    "rolePlaceholder": "Choose a role",
+    "noOne": "Everyone in {organisation} already has a role in {workspace}.",
+    "someone": "Someone new?",
+    "invite": "Invite them from Users",
+    "inviteEnd": ".",
+    "submit": "Add to workspace",
+    "cancel": "Cancel",
+    "choicesFailed": "Couldn't load the choices.",
+    "addFailed": "Couldn't add {name}. Your choices are kept. Try again.",
+    "errors": {
+      "person": "Choose a person.",
+      "workspace": "Choose a workspace.",
+      "role": "Choose a role.",
+      "exists": "{name} already has a role in {workspace}. Change it in the list instead.",
+      "roleNotOffered": "Choose one of the roles listed."
+    }
+  },
+  "working": {
+    "adding": "Adding {name}",
+    "changing": "Changing the role",
+    "removing": "Removing access"
+  },
+  "toasts": {
+    "added": "{name} added to {workspace} as {role}",
+    "changed": "{name} is now {role} in {workspace}",
+    "removed": "Access removed · {name} from {workspace}",
+    "changeFailed": "Couldn't change the role.",
+    "removeFailed": "Couldn't remove access.",
+    "forbidden": "You don't have access to change workspace roles.",
+    "ended": "That access had already ended. The list is up to date.",
+    "retry": "Retry"
+  },
+  "remove": {
+    "title": "Remove {name} from {workspace}?",
+    "body": "{name} loses access to {workspace} at once: its data, approvals and reports. Their name stays on notes, approvals and the audit log. To give access back, add them again.",
+    "bodyOwn": "You lose access to {workspace} at once. As an organisation admin you can add yourself again from Workspaces.",
+    "phones": {
+      "one": "{count} phone is removed from the field app now. The data on it is deleted the next time it connects.",
+      "other": "{count} phones are removed from the field app now. The data on them is deleted the next time they connect."
+    },
+    "synced": "{model} · last synced {date} · {time}",
+    "neverSynced": "{model} · never synced",
+    "openFailed": "Couldn't open the confirmation. Nothing was lost.",
+    "keep": "Keep access",
+    "confirm": "Remove access"
+  }
+}

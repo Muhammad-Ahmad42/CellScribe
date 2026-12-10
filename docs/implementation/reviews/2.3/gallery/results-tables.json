@@ -1,0 +1,28 @@
+[
+  {
+    "file": "tables--midnight.png",
+    "sameSize": true,
+    "different": 177,
+    "share": 0.00010596264367816092,
+    "box": {
+      "left": 118,
+      "top": 248,
+      "right": 1364,
+      "bottom": 649
+    },
+    "pass": true
+  },
+  {
+    "file": "tables--daylight.png",
+    "sameSize": true,
+    "different": 238,
+    "share": 0.0001424808429118774,
+    "box": {
+      "left": 56,
+      "top": 232,
+      "right": 1364,
+      "bottom": 701
+    },
+    "pass": true
+  }
+]

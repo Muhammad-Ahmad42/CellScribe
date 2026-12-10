@@ -1,0 +1,590 @@
+[
+  {
+    "file": "a1-sign-in--midnight.png",
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x900",
+    "referenceSize": "1440x900",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.242 %",
+    "badge": [
+      1359,
+      880,
+      1428,
+      900
+    ]
+  },
+  {
+    "file": "a1-sign-in--daylight.png",
+    "sameSize": true,
+    "share": 0.00005337004780099934,
+    "box": {
+      "left": 543,
+      "top": 362,
+      "right": 896,
+      "bottom": 487
+    },
+    "builtSize": "1440x900",
+    "referenceSize": "1440x900",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.242 %",
+    "badge": [
+      1359,
+      880,
+      1428,
+      900
+    ]
+  },
+  {
+    "file": "a1-sign-in--midnight--wrong-password.png",
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x900",
+    "referenceSize": "1440x900",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.242 %",
+    "badge": [
+      1359,
+      880,
+      1428,
+      900
+    ]
+  },
+  {
+    "file": "a1-sign-in--daylight--wrong-password.png",
+    "sameSize": true,
+    "share": 0.00003558003186733289,
+    "box": {
+      "left": 543,
+      "top": 405,
+      "right": 896,
+      "bottom": 492
+    },
+    "builtSize": "1440x900",
+    "referenceSize": "1440x900",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.242 %",
+    "badge": [
+      1359,
+      880,
+      1428,
+      900
+    ]
+  },
+  {
+    "file": "d1-home--midnight.png",
+    "sameSize": true,
+    "share": 0.0006619491611443818,
+    "box": {
+      "left": 429,
+      "top": 32,
+      "right": 1275,
+      "bottom": 844
+    },
+    "builtSize": "1440x960",
+    "referenceSize": "1440x960",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.227 %",
+    "badge": [
+      1359,
+      940,
+      1428,
+      960
+    ]
+  },
+  {
+    "file": "d1-home--daylight.png",
+    "sameSize": true,
+    "share": 0.0006387483143134725,
+    "box": {
+      "left": 392,
+      "top": 32,
+      "right": 1174,
+      "bottom": 844
+    },
+    "builtSize": "1440x960",
+    "referenceSize": "1440x960",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.227 %",
+    "badge": [
+      1359,
+      940,
+      1428,
+      960
+    ]
+  },
+  {
+    "file": "e6-analysis-results--midnight.png",
+    "sameSize": true,
+    "share": 0.0005664463086362156,
+    "box": {
+      "left": 299,
+      "top": 32,
+      "right": 1275,
+      "bottom": 1456
+    },
+    "builtSize": "1440x1580",
+    "referenceSize": "1440x1580",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.138 %",
+    "badge": [
+      1359,
+      1560,
+      1428,
+      1580
+    ]
+  },
+  {
+    "file": "e6-analysis-results--daylight.png",
+    "sameSize": true,
+    "share": 0.0006474300854730949,
+    "box": {
+      "left": 279,
+      "top": 14,
+      "right": 1155,
+      "bottom": 1457
+    },
+    "builtSize": "1440x1580",
+    "referenceSize": "1440x1580",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.138 %",
+    "badge": [
+      1359,
+      1560,
+      1428,
+      1580
+    ]
+  },
+  {
+    "file": "d4-issue-analysis--midnight.png",
+    "sameSize": true,
+    "share": 0.0006704573706201731,
+    "box": {
+      "left": 306,
+      "top": 131,
+      "right": 1264,
+      "bottom": 1094
+    },
+    "builtSize": "1440x1734",
+    "referenceSize": "1440x1734",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.126 %",
+    "badge": [
+      1359,
+      1714,
+      1428,
+      1734
+    ]
+  },
+  {
+    "file": "d4-issue-analysis--daylight.png",
+    "sameSize": true,
+    "share": 0.00042745667289539744,
+    "box": {
+      "left": 218,
+      "top": 32,
+      "right": 1389,
+      "bottom": 1094
+    },
+    "builtSize": "1440x1734",
+    "referenceSize": "1440x1734",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.126 %",
+    "badge": [
+      1359,
+      1714,
+      1428,
+      1734
+    ]
+  },
+  {
+    "file": "d4-issue-analysis--midnight--reject-the-note.png",
+    "sameSize": true,
+    "share": 0.0006215364380749212,
+    "box": {
+      "left": 308,
+      "top": 26,
+      "right": 1264,
+      "bottom": 1075
+    },
+    "builtSize": "1440x1734",
+    "referenceSize": "1440x1734",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.126 %",
+    "badge": [
+      1359,
+      1714,
+      1428,
+      1734
+    ]
+  },
+  {
+    "file": "d4-issue-analysis--daylight--reject-the-note.png",
+    "sameSize": true,
+    "share": 0.0005802343392867168,
+    "box": {
+      "left": 278,
+      "top": 147,
+      "right": 964,
+      "bottom": 1094
+    },
+    "builtSize": "1440x1734",
+    "referenceSize": "1440x1734",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.126 %",
+    "badge": [
+      1359,
+      1714,
+      1428,
+      1734
+    ]
+  },
+  {
+    "file": "e7-approvals--midnight.png",
+    "sameSize": true,
+    "share": 0.0001585857098885216,
+    "box": {
+      "left": 288,
+      "top": 124,
+      "right": 1401,
+      "bottom": 246
+    },
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.210 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--daylight.png",
+    "sameSize": true,
+    "share": 0.000015390174377367075,
+    "box": {
+      "left": 279,
+      "top": 14,
+      "right": 415,
+      "bottom": 36
+    },
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.210 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--midnight--waiting-for-others.png",
+    "sameSize": true,
+    "share": 0.00028505279498949453,
+    "box": {
+      "left": 310,
+      "top": 26,
+      "right": 1401,
+      "bottom": 183
+    },
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.210 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--daylight--waiting-for-others.png",
+    "sameSize": true,
+    "share": 0.000015390174377367075,
+    "box": {
+      "left": 279,
+      "top": 14,
+      "right": 415,
+      "bottom": 36
+    },
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.210 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--midnight--decided-today.png",
+    "sameSize": true,
+    "share": 0.00028505279498949453,
+    "box": {
+      "left": 310,
+      "top": 26,
+      "right": 1401,
+      "bottom": 183
+    },
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.210 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--daylight--decided-today.png",
+    "sameSize": true,
+    "share": 0.000015390174377367075,
+    "box": {
+      "left": 279,
+      "top": 14,
+      "right": 415,
+      "bottom": 36
+    },
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.210 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--midnight--reject-dialog.png",
+    "sameSize": true,
+    "share": 0.0004744188536327503,
+    "box": {
+      "left": 288,
+      "top": 26,
+      "right": 1398,
+      "bottom": 718
+    },
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.210 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--daylight--reject-dialog.png",
+    "sameSize": true,
+    "share": 0.0002495884801199095,
+    "box": {
+      "left": 491,
+      "top": 321,
+      "right": 847,
+      "bottom": 718
+    },
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.210 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "f5-reply-review--midnight.png",
+    "sameSize": true,
+    "share": 0.000001710707890925265,
+    "box": {
+      "left": 387,
+      "top": 156,
+      "right": 390,
+      "bottom": 167
+    },
+    "builtSize": "1440x1220",
+    "referenceSize": "1440x1220",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.179 %",
+    "badge": [
+      1359,
+      1200,
+      1428,
+      1220
+    ]
+  },
+  {
+    "file": "f5-reply-review--daylight.png",
+    "sameSize": true,
+    "share": 0.000013115427163760365,
+    "box": {
+      "left": 279,
+      "top": 14,
+      "right": 415,
+      "bottom": 36
+    },
+    "builtSize": "1440x1220",
+    "referenceSize": "1440x1220",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.179 %",
+    "badge": [
+      1359,
+      1200,
+      1428,
+      1220
+    ]
+  },
+  {
+    "file": "f5-reply-review--midnight--approved-and-sent.png",
+    "sameSize": true,
+    "share": 0.00018076480047443633,
+    "box": {
+      "left": 310,
+      "top": 26,
+      "right": 411,
+      "bottom": 167
+    },
+    "builtSize": "1440x1220",
+    "referenceSize": "1440x1220",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.179 %",
+    "badge": [
+      1359,
+      1200,
+      1428,
+      1220
+    ]
+  },
+  {
+    "file": "f5-reply-review--daylight--approved-and-sent.png",
+    "sameSize": true,
+    "share": 0.000013115427163760365,
+    "box": {
+      "left": 279,
+      "top": 14,
+      "right": 415,
+      "bottom": 36
+    },
+    "builtSize": "1440x1220",
+    "referenceSize": "1440x1220",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.179 %",
+    "badge": [
+      1359,
+      1200,
+      1428,
+      1220
+    ]
+  },
+  {
+    "file": "f5-reply-review--midnight--reject-dialog.png",
+    "sameSize": true,
+    "share": 0.00036438078076708144,
+    "box": {
+      "left": 310,
+      "top": 26,
+      "right": 818,
+      "bottom": 818
+    },
+    "builtSize": "1440x1220",
+    "referenceSize": "1440x1220",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.179 %",
+    "badge": [
+      1359,
+      1200,
+      1428,
+      1220
+    ]
+  },
+  {
+    "file": "f5-reply-review--daylight--reject-dialog.png",
+    "sameSize": true,
+    "share": 0.00024063957665682059,
+    "box": {
+      "left": 491,
+      "top": 401,
+      "right": 818,
+      "bottom": 818
+    },
+    "builtSize": "1440x1220",
+    "referenceSize": "1440x1220",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0.179 %",
+    "badge": [
+      1359,
+      1200,
+      1428,
+      1220
+    ]
+  }
+]

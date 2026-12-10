@@ -1,0 +1,24 @@
+AgentRunState:
+  type: string
+  description: >-
+    Where an agent run stands, `state` on agent.agent_run: the architecture's states from classifying on,
+    since received and gating stay on the message; one `waiting` with `waiting_on` for the source's
+    awaiting_approval; and `failed` and `needs_attention` (ARCH · Agent design, States; 0009 · C10; 07b §2).
+  enum:
+    - classifying
+    - clarifying
+    - extracting
+    - planning
+    - running_tools
+    - drafting
+    - checking
+    - releasing
+    - waiting
+    - sending
+    - done
+    - closed
+    - failed
+    - needs_attention
+  examples:
+    - done
+# The AgentRunState enum: the states of an email's agent run.

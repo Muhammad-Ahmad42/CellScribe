@@ -1,0 +1,18 @@
+ReportCreated:
+  type: object
+  description: >-
+    The 202 of POST /reports: the report, `generating`, with `approval` when it will wait; the schedule set
+    with it, or null; and the job that builds it (O10 §6; DID · Conventions). Inferred.
+  x-cellscribe-label: inferred
+  required: [report, schedule, job]
+  properties:
+    report:
+      $ref: ./report.yaml#/Report
+    schedule:
+      description: The schedule made with it; null when none was asked for.
+      oneOf:
+        - $ref: ./schedule.yaml#/ScheduleRef
+        - type: "null"
+    job:
+      $ref: ./job-ref.yaml#/JobRef
+# The ReportCreated schema: the new report, its schedule and the job that builds it.

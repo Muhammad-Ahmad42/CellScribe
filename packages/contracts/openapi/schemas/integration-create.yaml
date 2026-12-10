@@ -1,0 +1,52 @@
+IntegrationCreate:
+  type: object
+  description: >-
+    J15's Connect: the kind, a name and the fields that kind lists in `kind_options` (J15-Q2, proposed);
+    the others stay null. The API checks them per kind, with a pointer per field. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [kind, name, address, account, client_id, channel, secret]
+  properties:
+    kind: { $ref: ./integration.yaml#/IntegrationKind }
+    name:
+      type: string
+      minLength: 1
+      maxLength: 120
+      description: The connection's name.
+      examples: [ServiceNow · Operations]
+    address:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 2048
+      description: >-
+        An instance or site address, an email-to-ticket address or a webhook address. The API calls only
+        `https` addresses (an email-to-ticket address is mailed, never fetched) and refuses private, loopback,
+        link-local and metadata addresses after DNS resolution and on every redirect: on connect with 422 at
+        `/address`, on a test or a later call as a failure (batch 3.8 security review S4).
+      examples: [https://sampletelecom.service-now.example]
+    account:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 255
+      description: A Jira account's email, or the Entra ID tenant.
+      examples: [null]
+    client_id:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 255
+      description: An OAuth or Entra ID app's client ID.
+      examples: [cellscribe-ops]
+    channel:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 255
+      description: A chat channel's name, for Teams and Slack (J15-Q2).
+      examples: [null]
+    secret:
+      type: [string, "null"]
+      writeOnly: true
+      minLength: 1
+      maxLength: 4096
+      description: The client secret, API token, bot token or signing secret; never returned and never logged.
+      examples: [example-secret-not-real]
+# The IntegrationCreate schema: J15's connect form, a kind's fields and its write-only secret.

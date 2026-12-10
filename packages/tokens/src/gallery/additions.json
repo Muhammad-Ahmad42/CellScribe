@@ -1,0 +1,9 @@
+{
+  "--doc-additions-sample-max": "640px",
+  "--doc-additions-stage-padding": "24px",
+  "--doc-additions-stage-height": "360px",
+  "--doc-additions-dock-height": "300px",
+  "--doc-additions-auth-height": "620px",
+  "--doc-additions-columns": "320px",
+  "--doc-additions-menu-height": "360px"
+}

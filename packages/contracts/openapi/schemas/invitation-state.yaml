@@ -1,0 +1,13 @@
+InvitationState:
+  type: string
+  description: >-
+    Where an invitation stands, computed by the API from its dates (B6 §6; 07b §1): waiting to join, joined,
+    expired after 7 days (P45), or withdrawn (P74).
+  enum:
+    - waiting
+    - joined
+    - expired
+    - withdrawn
+  examples:
+    - waiting
+# The InvitationState enum: waiting, joined, expired or withdrawn.

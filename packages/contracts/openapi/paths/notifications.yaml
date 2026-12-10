@@ -1,0 +1,49 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listNotifications
+  summary: List the caller's notifications
+  description: >-
+    Inferred (O3 §6; ADR 0010 O3-Q4 to Q6): no source has the endpoint. The caller's own items in this
+    workspace from delivery.notification (07b §1), kept 30 days; unread first, then newest first by
+    `created_at` (O3 §4; P96). Each item is checked against its owner's read rules when it is read, so
+    one whose check fails comes back with `subject_state` `gone` and no target.
+  x-cellscribe-label: inferred
+  tags: [notifications]
+  parameters:
+    - name: limit
+      in: query
+      required: false
+      description: How many items a page holds, 1 to 50.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+      example: 20
+    - name: cursor
+      in: query
+      required: false
+      description: >-
+        The `next_cursor` of the page before; left out for the first page. The cursor is opaque and
+        unsigned: the server applies the caller and workspace filters again whatever it holds.
+      schema:
+        type: string
+        minLength: 1
+      example: eyJyZWFkIjp0cnVlLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xOFQwMzozODowMFoifQ
+  responses:
+    "200":
+      description: One page of the caller's notifications.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/notification-page.yaml#/NotificationPage
+          examples:
+            board:
+              $ref: ../examples/notifications-board.yaml#/NotificationsBoard
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The notifications list path: the caller's items, cursor-paged (inferred).

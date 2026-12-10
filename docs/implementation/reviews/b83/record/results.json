@@ -1,0 +1,496 @@
+[
+  {
+    "file": "a1-sign-in--midnight.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x900",
+    "referenceSize": "1440x900",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      880,
+      1428,
+      900
+    ]
+  },
+  {
+    "file": "a1-sign-in--daylight.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x900",
+    "referenceSize": "1440x900",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      880,
+      1428,
+      900
+    ]
+  },
+  {
+    "file": "a1-sign-in--midnight--wrong-password.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x900",
+    "referenceSize": "1440x900",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      880,
+      1428,
+      900
+    ]
+  },
+  {
+    "file": "a1-sign-in--daylight--wrong-password.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x900",
+    "referenceSize": "1440x900",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      880,
+      1428,
+      900
+    ]
+  },
+  {
+    "file": "d1-home--midnight.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x960",
+    "referenceSize": "1440x960",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      940,
+      1428,
+      960
+    ]
+  },
+  {
+    "file": "d1-home--daylight.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x960",
+    "referenceSize": "1440x960",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      940,
+      1428,
+      960
+    ]
+  },
+  {
+    "file": "e6-analysis-results--midnight.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1580",
+    "referenceSize": "1440x1580",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1560,
+      1428,
+      1580
+    ]
+  },
+  {
+    "file": "e6-analysis-results--daylight.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1580",
+    "referenceSize": "1440x1580",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1560,
+      1428,
+      1580
+    ]
+  },
+  {
+    "file": "d4-issue-analysis--midnight.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1776",
+    "referenceSize": "1440x1776",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1756,
+      1428,
+      1776
+    ]
+  },
+  {
+    "file": "d4-issue-analysis--daylight.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1776",
+    "referenceSize": "1440x1776",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1756,
+      1428,
+      1776
+    ]
+  },
+  {
+    "file": "d4-issue-analysis--midnight--reject-the-note.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1776",
+    "referenceSize": "1440x1776",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1756,
+      1428,
+      1776
+    ]
+  },
+  {
+    "file": "d4-issue-analysis--daylight--reject-the-note.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1776",
+    "referenceSize": "1440x1776",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1756,
+      1428,
+      1776
+    ]
+  },
+  {
+    "file": "e7-approvals--midnight.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--daylight.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--midnight--waiting-for-others.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--daylight--waiting-for-others.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--midnight--decided-today.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--daylight--decided-today.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--midnight--reject-dialog.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "e7-approvals--daylight--reject-dialog.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1040",
+    "referenceSize": "1440x1040",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ]
+  },
+  {
+    "file": "f5-reply-review--midnight.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1234",
+    "referenceSize": "1440x1234",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1214,
+      1428,
+      1234
+    ]
+  },
+  {
+    "file": "f5-reply-review--daylight.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1234",
+    "referenceSize": "1440x1234",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1214,
+      1428,
+      1234
+    ]
+  },
+  {
+    "file": "f5-reply-review--midnight--approved-and-sent.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1220",
+    "referenceSize": "1440x1220",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1200,
+      1428,
+      1220
+    ]
+  },
+  {
+    "file": "f5-reply-review--daylight--approved-and-sent.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1220",
+    "referenceSize": "1440x1220",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1200,
+      1428,
+      1220
+    ]
+  },
+  {
+    "file": "f5-reply-review--midnight--reject-dialog.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1234",
+    "referenceSize": "1440x1234",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1214,
+      1428,
+      1234
+    ]
+  },
+  {
+    "file": "f5-reply-review--daylight--reject-dialog.png",
+    "recorded": true,
+    "sameSize": true,
+    "share": 0,
+    "box": null,
+    "builtSize": "1440x1234",
+    "referenceSize": "1440x1234",
+    "overlap": null,
+    "failedStep": null,
+    "pass": true,
+    "maskedShare": "0 %",
+    "badge": [
+      1359,
+      1214,
+      1428,
+      1234
+    ]
+  }
+]

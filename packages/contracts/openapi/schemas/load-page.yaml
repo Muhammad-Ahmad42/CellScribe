@@ -1,0 +1,26 @@
+LoadPage:
+  type: object
+  description: One page of day-level loads, newest day first, cursor-paged (DID · Conventions).
+  required:
+    - data
+    - next_cursor
+    - checked_at
+  properties:
+    checked_at:
+      type: string
+      format: date-time
+      description: When the server read this answer, RFC 3339 in UTC; a card shows its stale state from it.
+      examples: ["2026-11-18T05:40:00Z"]
+    data:
+      type: array
+      description: The loads on this page.
+      items:
+        $ref: ./load-summary.yaml#/LoadSummary
+    next_cursor:
+      type:
+        - string
+        - "null"
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJkYXkiOiIyMDI2LTExLTE3In0]
+# The LoadPage schema: a cursor page of day-level loads.

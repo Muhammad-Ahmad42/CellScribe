@@ -1,0 +1,23 @@
+NotificationPage:
+  type: object
+  description: >-
+    One page of the person's notifications, cursor-paged as every list is, with `data` and
+    `next_cursor` (DID Conventions; 06 §6.1). Inferred.
+  required:
+    - data
+    - next_cursor
+  properties:
+    data:
+      type: array
+      description: The notifications on this page, unread first, then newest first.
+      items:
+        $ref: ./notification.yaml#/Notification
+    next_cursor:
+      type:
+        - string
+        - "null"
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples:
+        - eyJyZWFkIjp0cnVlLCJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xOFQwMzozODowMFoifQ
+# The NotificationPage schema: a cursor page of notifications.

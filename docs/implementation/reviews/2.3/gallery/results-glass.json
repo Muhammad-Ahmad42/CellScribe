@@ -1,0 +1,38 @@
+[
+  {
+    "file": "glass--midnight.png",
+    "sameSize": true,
+    "different": 343,
+    "masked": 54829,
+    "decisions": [
+      "P138",
+      "P143",
+      "P138, P143"
+    ],
+    "share": 0.00022430454148031841,
+    "box": {
+      "left": 436,
+      "top": 293,
+      "right": 468,
+      "bottom": 324
+    },
+    "pass": true
+  },
+  {
+    "file": "glass--daylight.png",
+    "sameSize": true,
+    "different": 343,
+    "masked": 19248,
+    "decisions": [
+      "P143"
+    ],
+    "share": 0.00021920406556438337,
+    "box": {
+      "left": 436,
+      "top": 293,
+      "right": 468,
+      "bottom": 324
+    },
+    "pass": true
+  }
+]

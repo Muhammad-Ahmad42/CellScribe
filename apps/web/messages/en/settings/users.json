@@ -1,0 +1,129 @@
+{
+  "title": "Users",
+  "line": "Everyone in {organisation}, the workspaces they work in and their role in each.",
+  "invite": "Invite people",
+  "hint": "Times in {zone} · {offset}",
+  "loading": "Loading the users",
+  "errorTitle": "Couldn't show the users",
+  "tabs": {
+    "label": "Users",
+    "people": "People",
+    "invitations": "Invitations",
+    "loading": "Loading the count",
+    "count": "{label} · {count}",
+    "countSpoken": "{label}, {count}"
+  },
+  "people": {
+    "caption": "People in {organisation}",
+    "list": "People",
+    "loading": "Loading the people",
+    "errorTitle": "Couldn't load the people",
+    "person": "Person",
+    "memberships": "Workspaces and roles",
+    "state": "State",
+    "actions": "Actions",
+    "you": " · you",
+    "noWorkspace": "No workspace",
+    "orgAdmin": "Organisation admin",
+    "active": "Active",
+    "deactivated": "Deactivated",
+    "deactivatedBy": "Deactivated {date} by {name}",
+    "membership": "{workspace} · {role}",
+    "membershipSpoken": "{workspace}, {role}",
+    "loaded": "{count} more people loaded",
+    "moreFailed": "Couldn't load more people."
+  },
+  "invitations": {
+    "caption": "Invitations in {organisation}",
+    "list": "Invitations",
+    "loading": "Loading the invitations",
+    "errorTitle": "Couldn't load the invitations",
+    "email": "Email",
+    "workspace": "Workspace",
+    "role": "Role",
+    "invitedBy": "Invited by",
+    "state": "State",
+    "date": "Date",
+    "actions": "Actions",
+    "rowLine": "{role} · {workspace} · invited by {name}",
+    "loaded": "{count} more invitations loaded",
+    "moreFailed": "Couldn't load more invitations.",
+    "states": {
+      "waiting": "Waiting to join",
+      "joined": "Joined",
+      "expired": "Expired",
+      "withdrawn": "Withdrawn"
+    },
+    "dates": {
+      "waiting": "Sent {sent} · expires {expires}",
+      "expired": "Expired {date}",
+      "joined": "Joined {date} · {time}",
+      "withdrawn": "Withdrawn {date}"
+    },
+    "empty": {
+      "title": "No invitations yet",
+      "line": "Invite the people who will use your workspaces. Each one gets an email with a link to join.",
+      "action": "Invite people"
+    }
+  },
+  "showMore": "Show more",
+  "actions": {
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "resend": "Resend",
+    "withdraw": "Withdraw"
+  },
+  "names": {
+    "deactivate": "Deactivate {name}",
+    "reactivate": "Reactivate {name}",
+    "resend": "Resend the invitation to {email}",
+    "withdraw": "Withdraw the invitation for {email}"
+  },
+  "toasts": {
+    "resend": "Invitation sent again · {email}",
+    "withdraw": "Invitation withdrawn · {email}",
+    "deactivate": "Account deactivated · {name}",
+    "reactivate": "Account turned on · {name}. Give them access in Workspace access.",
+    "openAccess": "Open Workspace access",
+    "retry": "Retry",
+    "openFailed": "Couldn't open the confirmation. Try again."
+  },
+  "failed": {
+    "resend": "Couldn't resend the invitation. {cause}",
+    "withdraw": "Couldn't withdraw the invitation. {cause}",
+    "deactivate": "Couldn't deactivate {name}. {cause}",
+    "reactivate": "Couldn't turn on {name}'s account. {cause}",
+    "forbidden": "You don't have access to manage users."
+  },
+  "changed": {
+    "resend": "This invitation is no longer open. The list is up to date.",
+    "withdraw": "This invitation is no longer open. The list is up to date.",
+    "deactivate": "{name} is already deactivated. The list is up to date.",
+    "reactivate": "{name} is already active. The list is up to date."
+  },
+  "cause": {
+    "timeout": "The request timed out.",
+    "network": "The connection dropped.",
+    "server": "The server ran into a problem.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds."
+  },
+  "deactivateDialog": {
+    "title": "Deactivate {name}?",
+    "body": "{name} loses access to every workspace in {organisation} at once. Invitations waiting for {email} are withdrawn. Their name stays on notes, approvals and the audit log. You can turn the account back on later, but their access must be given again.",
+    "duty": "{name} approves {types} in {workspace}. Until a workspace admin names someone else, those items wait for the fallback approver.",
+    "devices": {
+      "one": "{count} phone is removed from the field app now. The data on it is deleted the next time it connects.",
+      "other": "{count} phones are removed from the field app now. The data on them is deleted the next time they connect."
+    },
+    "synced": "{model} · last synced {date} · {time}",
+    "neverSynced": "{model} · never synced",
+    "keep": "Keep the account",
+    "confirm": "Deactivate account"
+  },
+  "withdrawDialog": {
+    "title": "Withdraw the invitation for {email}?",
+    "body": "The link in their email stops working. You can invite them again later.",
+    "keep": "Keep the invitation",
+    "confirm": "Withdraw invitation"
+  }
+}

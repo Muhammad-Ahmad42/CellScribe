@@ -1,0 +1,562 @@
+[
+  {
+    "file": "a1-sign-in--midnight.png",
+    "size": "1440x900",
+    "corrections": [
+      {
+        "id": "ground-contrast",
+        "count": 1
+      },
+      {
+        "id": "ground-layer",
+        "count": 1
+      },
+      {
+        "id": "a1-sso-note",
+        "count": 1
+      },
+      {
+        "id": "ground-text",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "file": "a1-sign-in--daylight.png",
+    "size": "1440x900",
+    "corrections": [
+      {
+        "id": "a1-sso-note",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "file": "a1-sign-in--midnight--wrong-password.png",
+    "size": "1440x900",
+    "corrections": [
+      {
+        "id": "ground-contrast",
+        "count": 1
+      },
+      {
+        "id": "ground-layer",
+        "count": 1
+      },
+      {
+        "id": "a1-sso-note",
+        "count": 1
+      },
+      {
+        "id": "ground-text",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "file": "a1-sign-in--daylight--wrong-password.png",
+    "size": "1440x900",
+    "corrections": [
+      {
+        "id": "a1-sso-note",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "file": "d1-home--midnight.png",
+    "size": "1440x960",
+    "corrections": [
+      {
+        "id": "ground-contrast",
+        "count": 1
+      },
+      {
+        "id": "ground-layer",
+        "count": 1
+      },
+      {
+        "id": "release-tags",
+        "count": 3
+      },
+      {
+        "id": "d1-issue-links",
+        "count": 4
+      },
+      {
+        "id": "d1-rank-order",
+        "count": 2
+      },
+      {
+        "id": "d1-upload-disabled",
+        "count": 1
+      },
+      {
+        "id": "ground-text",
+        "count": 3
+      }
+    ]
+  },
+  {
+    "file": "d1-home--daylight.png",
+    "size": "1440x960",
+    "corrections": [
+      {
+        "id": "release-tags",
+        "count": 3
+      },
+      {
+        "id": "d1-issue-links",
+        "count": 4
+      },
+      {
+        "id": "d1-rank-order",
+        "count": 2
+      },
+      {
+        "id": "d1-upload-disabled",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "file": "e6-analysis-results--midnight.png",
+    "size": "1440x1580",
+    "corrections": [
+      {
+        "id": "ground-contrast",
+        "count": 1
+      },
+      {
+        "id": "ground-layer",
+        "count": 1
+      },
+      {
+        "id": "release-tags",
+        "count": 2
+      },
+      {
+        "id": "e6-issue-links",
+        "count": 7
+      },
+      {
+        "id": "ground-text",
+        "count": 7
+      }
+    ]
+  },
+  {
+    "file": "e6-analysis-results--daylight.png",
+    "size": "1440x1580",
+    "corrections": [
+      {
+        "id": "release-tags",
+        "count": 2
+      },
+      {
+        "id": "e6-issue-links",
+        "count": 7
+      }
+    ]
+  },
+  {
+    "file": "d4-issue-analysis--midnight.png",
+    "size": "1440x1734",
+    "corrections": [
+      {
+        "id": "ground-contrast",
+        "count": 1
+      },
+      {
+        "id": "d4-header-pill",
+        "count": 1
+      },
+      {
+        "id": "ground-layer",
+        "count": 1
+      },
+      {
+        "id": "release-tags",
+        "count": 2
+      },
+      {
+        "id": "ground-text",
+        "count": 9
+      }
+    ]
+  },
+  {
+    "file": "d4-issue-analysis--daylight.png",
+    "size": "1440x1734",
+    "corrections": [
+      {
+        "id": "release-tags",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "file": "d4-issue-analysis--midnight--reject-the-note.png",
+    "size": "1440x1734",
+    "corrections": [
+      {
+        "id": "ground-contrast",
+        "count": 1
+      },
+      {
+        "id": "d4-header-pill",
+        "count": 1
+      },
+      {
+        "id": "ground-layer",
+        "count": 1
+      },
+      {
+        "id": "release-tags",
+        "count": 2
+      },
+      {
+        "id": "d4-reject-reasons",
+        "count": 5
+      },
+      {
+        "id": "ground-text",
+        "count": 9
+      }
+    ]
+  },
+  {
+    "file": "d4-issue-analysis--daylight--reject-the-note.png",
+    "size": "1440x1734",
+    "corrections": [
+      {
+        "id": "release-tags",
+        "count": 2
+      },
+      {
+        "id": "d4-reject-reasons",
+        "count": 5
+      }
+    ]
+  },
+  {
+    "file": "e7-approvals--midnight.png",
+    "size": "1440x1040",
+    "corrections": [
+      {
+        "id": "ground-contrast",
+        "count": 1
+      },
+      {
+        "id": "ground-layer",
+        "count": 1
+      },
+      {
+        "id": "release-tags",
+        "count": 6
+      },
+      {
+        "id": "e7-why-critical",
+        "count": 1
+      },
+      {
+        "id": "e7-rule-reviewer",
+        "count": 1
+      },
+      {
+        "id": "e7-advise-banner",
+        "count": 1
+      },
+      {
+        "id": "ground-text",
+        "count": 5
+      }
+    ]
+  },
+  {
+    "file": "e7-approvals--daylight.png",
+    "size": "1440x1040",
+    "corrections": [
+      {
+        "id": "release-tags",
+        "count": 6
+      },
+      {
+        "id": "e7-why-critical",
+        "count": 1
+      },
+      {
+        "id": "e7-rule-reviewer",
+        "count": 1
+      },
+      {
+        "id": "e7-advise-banner",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "file": "e7-approvals--midnight--waiting-for-others.png",
+    "size": "1440x1040",
+    "corrections": [
+      {
+        "id": "ground-contrast",
+        "count": 1
+      },
+      {
+        "id": "ground-layer",
+        "count": 1
+      },
+      {
+        "id": "release-tags",
+        "count": 6
+      },
+      {
+        "id": "e7-assigned-reviewer",
+        "count": 2
+      },
+      {
+        "id": "e7-rule-reviewer",
+        "count": 1
+      },
+      {
+        "id": "e7-advise-banner",
+        "count": 1
+      },
+      {
+        "id": "ground-text",
+        "count": 5
+      }
+    ]
+  },
+  {
+    "file": "e7-approvals--daylight--waiting-for-others.png",
+    "size": "1440x1040",
+    "corrections": [
+      {
+        "id": "release-tags",
+        "count": 6
+      },
+      {
+        "id": "e7-assigned-reviewer",
+        "count": 2
+      },
+      {
+        "id": "e7-rule-reviewer",
+        "count": 1
+      },
+      {
+        "id": "e7-advise-banner",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "file": "e7-approvals--midnight--decided-today.png",
+    "size": "1440x1040",
+    "corrections": [
+      {
+        "id": "ground-contrast",
+        "count": 1
+      },
+      {
+        "id": "ground-layer",
+        "count": 1
+      },
+      {
+        "id": "release-tags",
+        "count": 4
+      },
+      {
+        "id": "e7-rule-reviewer",
+        "count": 1
+      },
+      {
+        "id": "e7-advise-banner",
+        "count": 1
+      },
+      {
+        "id": "ground-text",
+        "count": 5
+      }
+    ]
+  },
+  {
+    "file": "e7-approvals--daylight--decided-today.png",
+    "size": "1440x1040",
+    "corrections": [
+      {
+        "id": "release-tags",
+        "count": 4
+      },
+      {
+        "id": "e7-rule-reviewer",
+        "count": 1
+      },
+      {
+        "id": "e7-advise-banner",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "file": "e7-approvals--midnight--reject-dialog.png",
+    "size": "1440x1040",
+    "corrections": [
+      {
+        "id": "ground-contrast",
+        "count": 1
+      },
+      {
+        "id": "ground-layer",
+        "count": 1
+      },
+      {
+        "id": "release-tags",
+        "count": 6
+      },
+      {
+        "id": "e7-why-critical",
+        "count": 1
+      },
+      {
+        "id": "e7-rule-reviewer",
+        "count": 1
+      },
+      {
+        "id": "e7-advise-banner",
+        "count": 1
+      },
+      {
+        "id": "e7-reject-reasons",
+        "count": 5
+      },
+      {
+        "id": "ground-text",
+        "count": 5
+      }
+    ]
+  },
+  {
+    "file": "e7-approvals--daylight--reject-dialog.png",
+    "size": "1440x1040",
+    "corrections": [
+      {
+        "id": "release-tags",
+        "count": 6
+      },
+      {
+        "id": "e7-why-critical",
+        "count": 1
+      },
+      {
+        "id": "e7-rule-reviewer",
+        "count": 1
+      },
+      {
+        "id": "e7-advise-banner",
+        "count": 1
+      },
+      {
+        "id": "e7-reject-reasons",
+        "count": 5
+      }
+    ]
+  },
+  {
+    "file": "f5-reply-review--midnight.png",
+    "size": "1440x1220",
+    "corrections": [
+      {
+        "id": "ground-contrast",
+        "count": 1
+      },
+      {
+        "id": "ground-layer",
+        "count": 1
+      },
+      {
+        "id": "release-tags",
+        "count": 1
+      },
+      {
+        "id": "ground-text",
+        "count": 8
+      }
+    ]
+  },
+  {
+    "file": "f5-reply-review--daylight.png",
+    "size": "1440x1220",
+    "corrections": [
+      {
+        "id": "release-tags",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "file": "f5-reply-review--midnight--approved-and-sent.png",
+    "size": "1440x1220",
+    "corrections": [
+      {
+        "id": "ground-contrast",
+        "count": 1
+      },
+      {
+        "id": "ground-layer",
+        "count": 1
+      },
+      {
+        "id": "release-tags",
+        "count": 1
+      },
+      {
+        "id": "ground-text",
+        "count": 8
+      }
+    ]
+  },
+  {
+    "file": "f5-reply-review--daylight--approved-and-sent.png",
+    "size": "1440x1220",
+    "corrections": [
+      {
+        "id": "release-tags",
+        "count": 1
+      }
+    ]
+  },
+  {
+    "file": "f5-reply-review--midnight--reject-dialog.png",
+    "size": "1440x1220",
+    "corrections": [
+      {
+        "id": "ground-contrast",
+        "count": 1
+      },
+      {
+        "id": "ground-layer",
+        "count": 1
+      },
+      {
+        "id": "release-tags",
+        "count": 1
+      },
+      {
+        "id": "ground-text",
+        "count": 8
+      }
+    ]
+  },
+  {
+    "file": "f5-reply-review--daylight--reject-dialog.png",
+    "size": "1440x1220",
+    "corrections": [
+      {
+        "id": "release-tags",
+        "count": 1
+      }
+    ]
+  }
+]

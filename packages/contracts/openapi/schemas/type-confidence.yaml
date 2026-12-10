@@ -1,0 +1,22 @@
+TypeConfidence:
+  type: object
+  description: >-
+    The classifier's confidence in an email's type, "High · 96%": the word from the API, whose cut-offs are
+    open (02 · I9; F5-Q1), and the percentage. Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - word
+    - pct
+  properties:
+    word:
+      type: string
+      minLength: 1
+      description: The confidence word, display text in the request's locale.
+      examples: [High]
+    pct:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: The confidence, in per cent.
+      examples: [96]
+# The TypeConfidence schema: the classifier's word and percentage for an email's type.

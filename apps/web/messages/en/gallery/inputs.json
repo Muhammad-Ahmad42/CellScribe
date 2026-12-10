@@ -1,0 +1,97 @@
+{
+  "eyebrow": "CellScribe · Design foundation · Phase 2",
+  "title": "Inputs",
+  "lead": "Labels sit above fields; help and errors sit below. Nothing typed is lost when a check fails.",
+  "text": {
+    "title": "Text fields",
+    "workspace": {
+      "label": "Workspace name",
+      "placeholder": "For example, North region",
+      "help": "Shown in the top bar and on every report."
+    },
+    "search": {
+      "label": "Find a cell",
+      "value": "NR_04",
+      "help": "Focus: a 2 px mint ring, 2 px out."
+    },
+    "mail": {
+      "label": "Mailbox address",
+      "value": "kpi-reports@example.com",
+      "help": "CellScribe reads the reports sent here."
+    },
+    "invite": {
+      "label": "Invite by email",
+      "value": "omer@",
+      "error": "Enter a full address, like name@example.com"
+    },
+    "zone": {
+      "label": "Time zone",
+      "value": "Asia/Riyadh · UTC+03:00",
+      "help": "Set by your organisation admin."
+    },
+    "id": {
+      "label": "Workspace ID",
+      "value": "ws_019a8c3e",
+      "help": "Read-only. Quote it when you contact support."
+    }
+  },
+  "select": {
+    "title": "Select and menu",
+    "kpi": "KPI",
+    "pscell": "PSCell change success",
+    "group": "Group",
+    "all": "All groups",
+    "north": "North cluster",
+    "south": "South cluster"
+  },
+  "choices": {
+    "title": "Choices",
+    "severity": "Severity",
+    "critical": "Critical",
+    "major": "Major",
+    "minor": "Minor",
+    "daily": "Daily report",
+    "everyDay": "Every day at 07:00",
+    "weekdays": "Weekdays only",
+    "wait": "Email me when a reply waits for me"
+  },
+  "filters": {
+    "title": "Filters",
+    "day": "Day",
+    "previous": "Previous day",
+    "next": "Next day",
+    "nextReason": "Today is the latest day you can choose",
+    "date": "17 Nov 2026",
+    "view": "View",
+    "byDay": "By day",
+    "byHour": "By hour",
+    "table": "Table",
+    "active": "Active filters",
+    "severity": "Severity: Critical, Major",
+    "band": "Band: n78",
+    "add": "Add filter",
+    "removeSeverity": "Remove the severity filter",
+    "removeBand": "Remove the band filter"
+  },
+  "upload": {
+    "title": "Upload",
+    "drop": "Drop CSV or XLSX files here, or",
+    "choose": "Choose files",
+    "note": "Each file is checked for type, size and duplicates.",
+    "file": "KPI_NR_17Nov.xlsx",
+    "size": "4.2 MB",
+    "progress": "Upload progress",
+    "checking": "Checking columns · 64%",
+    "file2": "KPI_NR_16Nov.xlsx",
+    "refused": "Already loaded on 16 Nov at 06:12, so it was refused",
+    "duplicate": "Duplicate"
+  },
+  "long": {
+    "title": "Long text",
+    "label": "Why is the cause wrong?",
+    "value": "The X2 link to the anchor cell dropped at 02:10; this is not interference.",
+    "help": "Saved with your decision and used to retrain the cause model.",
+    "count": "72 of 500 characters",
+    "save": "Save feedback"
+  }
+}

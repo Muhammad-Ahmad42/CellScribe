@@ -1,0 +1,57 @@
+LibraryActionCreate:
+  type: object
+  description: >-
+    A new action (J13 §6). An unknown cause answers 422 on `/cause_code`; a title the cause already has
+    answers 409; a parameter given twice answers 422 on its hint. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [cause_code, title, owner, reference, hints]
+  properties:
+    cause_code: { $ref: '#/LibraryActionCause' }
+    title: { $ref: '#/LibraryActionTitle' }
+    owner: { $ref: '#/LibraryActionOwner' }
+    reference: { $ref: '#/LibraryActionReference' }
+    hints: { $ref: '#/LibraryActionHints' }
+LibraryActionUpdate:
+  type: object
+  description: The fields that changed, at least one, with the same rules; the API writes a new version. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    cause_code: { $ref: '#/LibraryActionCause' }
+    title: { $ref: '#/LibraryActionTitle' }
+    owner: { $ref: '#/LibraryActionOwner' }
+    reference: { $ref: '#/LibraryActionReference' }
+    hints: { $ref: '#/LibraryActionHints' }
+LibraryActionCause:
+  type: string
+  pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+  maxLength: 64
+  description: The likely cause, a cause code of GET /causes.
+  examples: [missing_neighbour]
+LibraryActionTitle:
+  type: string
+  minLength: 3
+  maxLength: 120
+  description: What to do, starting with a verb, 3 to 120 characters (J13 §6, proposed).
+  examples: [Add the missing neighbour relation]
+LibraryActionOwner:
+  type: string
+  minLength: 2
+  maxLength: 80
+  description: The team or person who does it, 2 to 80 characters.
+  examples: [RAN optimisation]
+LibraryActionReference:
+  type: [string, "null"]
+  minLength: 1
+  maxLength: 80
+  description: A procedure or document, up to 80 characters; null for none.
+  examples: [null]
+LibraryActionHints:
+  type: array
+  maxItems: 5
+  description: Up to five hints, one per parameter.
+  items:
+    $ref: ./library-action.yaml#/LibraryActionHint
+# The LibraryActionCreate and LibraryActionUpdate schemas and their field rules: J13's add and edit.

@@ -1,0 +1,24 @@
+ChangeProposalCreate:
+  type: object
+  description: The body of D13's "Send for approval", one candidate a proposal (D13 §6; D13-Q5). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [candidate_id]
+  properties:
+    candidate_id:
+      type: string
+      format: uuid
+      description: One of the candidates of `GET /energy-savings`.
+      examples: [019a9100-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+ChangeProposalCreated:
+  type: object
+  description: The new proposal's ID, which D14 opens (D13 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [id]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The proposal's ID, D14's `proposalId`.
+      examples: [019a9110-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+# The ChangeProposalCreate and ChangeProposalCreated schemas: the candidate sent and the new proposal's ID.

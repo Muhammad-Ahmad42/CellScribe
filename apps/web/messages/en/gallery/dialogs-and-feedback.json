@@ -1,0 +1,101 @@
+{
+  "eyebrow": "CellScribe · Design foundation · Phase 2",
+  "title": "Dialogs and feedback",
+  "lead": "Anything that leaves the company or can't be undone is confirmed in a dialog first.",
+  "dialogs": {
+    "title": "Dialogs",
+    "send": {
+      "caption": "Confirm an external send",
+      "note": "Shows the reply exactly as it will arrive, with its attachments.",
+      "title": "Send this reply outside the company?",
+      "close": "Close",
+      "warning": "This leaves the company and can't be recalled once sent.",
+      "to": "To",
+      "toValue": "Regulator desk · 2 people",
+      "cc": "Cc",
+      "ccValue": "Optimisation team",
+      "subject": "Subject",
+      "subjectValue": "Re: Weekly availability, North region",
+      "body": "Availability for the North region was <fig>99.3%</fig> in week 46, above the <fig>99.0%</fig> target. Three cells pulled the average down; the attached pack lists them with their outage hours.",
+      "file": "Compliance_pack_wk46.pdf",
+      "fileSize": "1.1 MB",
+      "check": "Number check",
+      "checkResult": "3 of 3 figures match the data",
+      "back": "Back to edit",
+      "approve": "Approve and send"
+    },
+    "reject": {
+      "caption": "Reject with a reason",
+      "note": "A short list first; the note is optional.",
+      "title": "Reject this note?",
+      "line": "NR_0412_2 · PSCell change success · 17 Nov",
+      "reason": "Reason",
+      "cause": "The cause is wrong",
+      "figure": "A figure is wrong",
+      "needless": "The note isn't needed",
+      "other": "Something else",
+      "noteLabel": "Note (optional)",
+      "notePlaceholder": "What should it have said?",
+      "noteHelp": "Your reason is stored and retrains the models.",
+      "cancel": "Cancel",
+      "confirm": "Reject note"
+    },
+    "revoke": {
+      "caption": "Confirm what can't be undone",
+      "note": "The red button wakes only when the name is typed.",
+      "title": "Revoke the key \"Ticketing sync\"?",
+      "line": "Ticket updates stop at once. Requests already made stay in the audit log. This can't be undone.",
+      "label": "Type Ticketing sync to confirm",
+      "typed": "Ticketing sy",
+      "cancel": "Cancel",
+      "confirm": "Revoke key"
+    }
+  },
+  "drawer": {
+    "title": "Drawer",
+    "rows": {
+      "first": { "cell": "NR_0412_2", "kpi": "PSCell change success" },
+      "second": { "cell": "NR_0388_1", "kpi": "RRC setup success" },
+      "third": { "cell": "NR_0291_3", "kpi": "Downlink throughput" },
+      "fourth": { "cell": "NR_0107_2", "kpi": "Call drop rate" },
+      "fifth": { "cell": "NR_0614_3", "kpi": "Handover success" },
+      "sixth": { "cell": "NR_0533_1", "kpi": "Availability" }
+    },
+    "panel": {
+      "title": "NR_0412_2",
+      "line": "PSCell change success · 17 Nov",
+      "close": "Close the preview",
+      "figure": "51.5%",
+      "normal": "vs 74.5% normal",
+      "status": "Critical",
+      "cause": "Likely cause",
+      "causeValue": "Transport",
+      "confidence": "High · 82%",
+      "impact": "Impact",
+      "impactValue": "2,140 attempts",
+      "for": "<b>For:</b> X2 setup failures rose to 38 an hour from 02:10",
+      "against": "<b>Against:</b> none found; interference counters stayed normal",
+      "open": "Open issue analysis",
+      "assign": "Assign"
+    }
+  },
+  "feedback": {
+    "title": "Toasts and banners",
+    "sent": "Reply sent · Optimisation team",
+    "view": "View thread",
+    "viewAlt": "View the thread with the Optimisation team",
+    "failed": "Couldn't send the report",
+    "retry": "Retry",
+    "retryAlt": "Retry sending the report",
+    "stale": "<b>Stale data.</b> Last file 08:52, usual time 07:00; the report will be late.",
+    "mailbox": "<b>Mailbox disconnected at 05:40.</b> A workspace admin must reconnect it.",
+    "viewOnly": "<b>View only.</b> Ask an admin for the reviewer role to approve."
+  },
+  "session": {
+    "title": "Session ending",
+    "heading": "Your session ends in 2:00",
+    "line": "Unsaved edits are kept.",
+    "signOut": "Sign out",
+    "stay": "Stay signed in"
+  }
+}

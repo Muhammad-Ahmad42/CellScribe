@@ -1,0 +1,200 @@
+{
+  "title": "Approvals",
+  "line": "Nothing here leaves CellScribe until the named person approves it",
+  "level": {
+    "pill": "Email agent level: {level}",
+    "observe": "Observe",
+    "advise": "Advise",
+    "act_with_approval": "Act with approval",
+    "bannerLead": "The email agent is on ",
+    "bannerObserve": ": it sorts and logs each email and sends no replies.",
+    "bannerAdvise": ": routine internal replies go out on their own; the rest wait for the named approver.",
+    "bannerActWithApproval": ": it opens tickets and sends external replies once the named approver agrees."
+  },
+  "tabs": {
+    "label": "Approvals",
+    "waitingForYou": "Waiting for you",
+    "waitingForOthers": "Waiting for others",
+    "decidedToday": "Decided today"
+  },
+  "chips": {
+    "label": "Filter by type",
+    "all": "All types"
+  },
+  "types": {
+    "note": {
+      "one": "Note",
+      "many": "Notes",
+      "object": "the note on {label}",
+      "view": "View note"
+    },
+    "reply": {
+      "one": "Reply",
+      "many": "Replies",
+      "object": "the reply to {label}",
+      "view": "View reply"
+    },
+    "complaint_reply": {
+      "one": "Complaint reply",
+      "many": "Complaint replies",
+      "object": "the complaint reply for {label}",
+      "view": "View reply"
+    },
+    "external_reply": {
+      "one": "External reply",
+      "many": "External replies",
+      "object": "the external reply to {label}",
+      "view": "View reply"
+    },
+    "report": {
+      "one": "Report",
+      "many": "Reports",
+      "object": "the report for {label}",
+      "view": "View report"
+    },
+    "compliance_pack": {
+      "one": "Compliance pack",
+      "many": "Compliance packs",
+      "object": "the compliance pack for {label}",
+      "view": "View pack"
+    },
+    "ticket": {
+      "one": "P1 ticket",
+      "many": "P1 tickets",
+      "object": "the P1 ticket for {label}",
+      "view": "View ticket"
+    },
+    "change_draft": {
+      "one": "Change draft",
+      "many": "Change drafts",
+      "object": "the change draft for {label}",
+      "view": "View draft"
+    },
+    "recipient_list_change": {
+      "one": "List change",
+      "many": "List changes",
+      "object": "the change to {label}",
+      "view": "View list"
+    }
+  },
+  "severity": {
+    "critical": "Critical",
+    "major": "Major",
+    "minor": "Minor"
+  },
+  "card": {
+    "numberCheck": "Number check {matched} of {total}",
+    "heldBackOne": "{count} figure held back",
+    "heldBackOther": "{count} figures held back",
+    "built": "built {time}",
+    "builtName": "built {time}, {zone} time",
+    "waiting": "waiting {time}",
+    "whyItWaits": "Why it waits",
+    "review": "Review",
+    "reviewName": "Review {object}",
+    "reviewHeld": "Your role can't open this page.",
+    "sendHeld": "External replies can't be sent from here yet.",
+    "approve": "Approve",
+    "approveName": "Approve {object}",
+    "approveAndSend": "Approve and send",
+    "approveAndSendName": "Approve and send {object}",
+    "reject": "Reject",
+    "rejectName": "Reject {object}",
+    "showMore": "Show more",
+    "moreFailed": "Couldn't load more approvals",
+    "needsRole": "Needs the {roles} role."
+  },
+  "time": {
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "days": "{count} d",
+    "minutesLong": {
+      "one": "{count} minute",
+      "other": "{count} minutes"
+    },
+    "hoursLong": {
+      "one": "{count} hour",
+      "other": "{count} hours"
+    },
+    "daysLong": {
+      "one": "{count} day",
+      "other": "{count} days"
+    },
+    "zone": "Times in {zone} ({offset})"
+  },
+  "others": {
+    "item": "Item",
+    "waitingFor": "Waiting for",
+    "why": "Why",
+    "waiting": "Waiting",
+    "waitingForName": "Waiting for {approver}"
+  },
+  "decided": {
+    "item": "Item",
+    "decision": "Decision",
+    "by": "By",
+    "at": "At",
+    "you": "You",
+    "byName": "By {name}",
+    "approved": "Approved",
+    "approvedAndSent": "Approved and sent",
+    "editedAndApproved": "Edited and approved",
+    "editedAndSent": "Edited and sent",
+    "rejected": "Rejected · {reason}",
+    "expired": "Expired",
+    "expiredBy": "No one decided before it expired"
+  },
+  "rules": {
+    "title": "Who approves what",
+    "line": "Set by your workspace admin",
+    "onTheirOwn": "Sent on their own",
+    "errorTitle": "Couldn't load who approves what"
+  },
+  "states": {
+    "loading": "Loading approvals",
+    "errorTitle": "Couldn't load approvals",
+    "emptyTitle": "Nothing waits for you",
+    "emptyLine": "When a note, reply or pack needs your approval, it appears here.",
+    "emptyAction": "Show waiting for others",
+    "filteredTitle": "No {type} wait for you",
+    "filteredLine": "Choose All types to see everything waiting.",
+    "filteredAction": "Show all types",
+    "othersEmptyTitle": "Nothing waits for anyone else",
+    "othersEmptyLine": "Items waiting for other approvers appear here.",
+    "decidedEmptyTitle": "Nothing decided today",
+    "decidedEmptyLine": "Approvals and rejections from today appear here.",
+    "viewOnlyLead": "View only.",
+    "viewOnly": "Ask your admin for a role that can approve.",
+    "changedLead": "This item changed since you opened it.",
+    "changed": "The list shows the latest; review it before you decide."
+  },
+  "toasts": {
+    "approved": "{Type} approved · {label}",
+    "rejected": "{Type} rejected · {label}",
+    "failed": "Couldn't approve {object}. {cause}",
+    "forbidden": "You don't have access to decide {object}.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+    "alreadyDecided": "Already decided: {object}. The list is up to date.",
+    "gone": "{Object} no longer exists. The list is up to date.",
+    "retry": "Retry",
+    "causes": {
+      "timeout": "The request timed out.",
+      "network": "The connection dropped.",
+      "server": "The server ran into a problem."
+    },
+    "rejectForbidden": "You don't have access to reject {object}."
+  },
+  "home": {
+    "title": "Waiting for you",
+    "countName": {
+      "one": "Waiting for you, {count} item",
+      "other": "Waiting for you, {count} items"
+    },
+    "open": "Open approvals",
+    "errorTitle": "Couldn't load your approvals",
+    "emptyTitle": "Nothing waits for you",
+    "emptyLine": "Items that need your approval appear here.",
+    "loading": "Loading what waits for you",
+    "checkedAt": "Couldn't refresh. Last checked at {time}."
+  }
+}

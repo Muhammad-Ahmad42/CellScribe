@@ -1,0 +1,72 @@
+Episode:
+  type: object
+  description: >-
+    A network-wide episode found by a run: cell episodes folded into one card (analysis.episode_group,
+    07b §1; E6 §6). Inferred: no source endpoint lists episodes.
+  x-cellscribe-label: inferred
+  required: [id, name, severity, start, end, cell_count, site_count, kpi_short_names, cause, spark]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The episode's ID, which "Open episode" opens (D3, V1).
+      examples: [019a8c37-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    name:
+      type: string
+      minLength: 1
+      description: The card's title, display text.
+      examples: [Transport drop · ring R-12]
+    severity: { $ref: ./severity.yaml#/Severity }
+    start:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+      description: >-
+        When it started: a day, YYYY-MM-DD, or once hourly facts exist (V1), an RFC 3339 instant in UTC.
+      examples: ["2026-11-15T22:00:00Z"]
+    end:
+      type: [string, "null"]
+      pattern: '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$'
+      description: When it ended, in the same form as `start`; null while it lasts ("still open").
+      examples: [null]
+    cell_count:
+      type: integer
+      minimum: 1
+      description: Cells in it, in cells.
+      examples: [23]
+    site_count:
+      type: integer
+      minimum: 1
+      description: Sites they sit on, in sites.
+      examples: [8]
+    kpi_short_names:
+      type: array
+      minItems: 1
+      description: The KPIs that dropped, short names, joined with ", ".
+      items: { type: string, minLength: 1 }
+      examples:
+        - [PSCell change, SgNB addition, DL throughput]
+    cause:
+      description: The likely shared cause; null when there is not enough data.
+      oneOf:
+        - type: object
+          required: [family, confidence_pct, confidence_word]
+          properties:
+            family:
+              type: string
+              minLength: 1
+              description: The cause's family, display text.
+              examples: [Transport]
+            confidence_pct:
+              type: integer
+              minimum: 0
+              maximum: 100
+              description: How likely it is, in per cent.
+              examples: [82]
+            confidence_word:
+              type: string
+              minLength: 1
+              description: The confidence as a word, display text from the API (02 · I9).
+              examples: [High]
+        - type: "null"
+    spark: { $ref: ./spark.yaml#/Spark }
+# The Episode schema: a network-wide episode with its reach, KPIs, shared cause and trend.

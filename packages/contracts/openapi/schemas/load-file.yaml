@@ -1,0 +1,108 @@
+LoadFile:
+  type: object
+  description: >-
+    One row of E4's Files table: a current load, a refused duplicate or an expected file not received, with
+    its own checks (E4 §6; 0010 · E4-Q3). Inferred.
+  x-cellscribe-label: inferred
+  required: [load_id, file_id, file_name, via, received_at, usual_at, expected_by, rows_read, rows_rejected,
+    slash_zero, nil, health_score, state, step, replaced_at, replaced_by_name, duplicate_of]
+  properties:
+    load_id:
+      type: [string, "null"]
+      format: uuid
+      description: The file's load, which "Replace" sends as `replaces_load_id`; null for a duplicate or a file not received.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    file_id:
+      type: [string, "null"]
+      format: uuid
+      description: The file's ID; null for a refused duplicate or a file not received.
+      examples: [019a8c38-4e65-7f76-8087-c1d2e3f4a5b6]
+    file_name:
+      type: string
+      minLength: 1
+      description: The file's name as it arrived, or as the source expects it.
+      examples: [KPI_NR_17Nov.xlsx]
+    via:
+      type: [string, "null"]
+      enum: [upload, mailbox, null]
+      description: How it arrived, "Upload" or "Mailbox"; null for a file not received.
+      examples: [mailbox]
+    received_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it arrived, RFC 3339 in UTC; null for a file not received.
+      examples: ["2026-11-18T03:12:00Z"]
+    usual_at:
+      type: [string, "null"]
+      pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$'
+      description: When it usually arrives, HH:MM in the workspace's zone, for a late file's tooltip; null when unset.
+      examples: ["06:00"]
+    expected_by:
+      type: [string, "null"]
+      format: date-time
+      description: When a file not received was expected, RFC 3339 in UTC; null otherwise.
+      examples: ["2026-11-18T03:30:00Z"]
+    rows_read:
+      type: [integer, "null"]
+      minimum: 0
+      description: Rows read, in rows; null until read.
+      examples: [12082]
+    rows_rejected:
+      type: [integer, "null"]
+      minimum: 0
+      description: Rows rejected, in rows; null until read.
+      examples: [0]
+    slash_zero:
+      type: [integer, "null"]
+      minimum: 0
+      description: Values sent as "/0", in values; null until read.
+      examples: [38]
+    nil:
+      type: [integer, "null"]
+      minimum: 0
+      description: Values sent as NIL, in values; null until read.
+      examples: [19]
+    health_score:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 100
+      description: The file's data health, in points of 100; null until scored or when it could not be read.
+      examples: [94]
+    state:
+      type: string
+      enum: [checking, loaded, late, failed, duplicate, superseded, not_received]
+      description: The file's pill; `checking` (inferred) reads its `step`, as on E3.
+      examples: [loaded]
+    step:
+      description: The server step while `checking`; null otherwise.
+      oneOf:
+        - $ref: ./file-status.yaml#/FileStep
+        - type: "null"
+    replaced_at:
+      type: [string, "null"]
+      format: date-time
+      description: When a newer file replaced it, RFC 3339 in UTC; null unless `superseded`.
+      examples: ["2026-11-18T04:50:00Z"]
+    replaced_by_name:
+      type: [string, "null"]
+      minLength: 1
+      description: The replacing file's name, for "Replaced at {time} by {file}"; null unless `superseded`.
+      examples: [KPI_NR_17Nov_corrected.xlsx]
+    duplicate_of:
+      description: For a refused duplicate, the earlier file's load and when it loaded; null otherwise.
+      oneOf:
+        - type: object
+          required: [load_id, loaded_at]
+          properties:
+            load_id:
+              type: string
+              format: uuid
+              description: The earlier load, which "Check data health" opens.
+              examples: [019a8779-3b4c-7d5e-9f60-7b8c9d0e1f2a]
+            loaded_at:
+              type: string
+              format: date-time
+              description: When the earlier file loaded, RFC 3339 in UTC.
+              examples: ["2026-11-17T03:12:00Z"]
+        - type: "null"
+# The LoadFile schema: one file of a load's days with its arrival, rows, values, score, state and replacement.

@@ -1,0 +1,12 @@
+ApprovalOutcome:
+  type: string
+  description: >-
+    How a decided approval was decided, `decision` on workflow.approval (DID · DDL; 07b §2): approved,
+    edited then approved, or rejected. The web adds "and sent" from `sent_at` (E7 §8).
+  enum:
+    - approved
+    - edited
+    - rejected
+  examples:
+    - approved
+# The ApprovalOutcome enum: approved, edited or rejected.

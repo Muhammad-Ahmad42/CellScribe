@@ -1,0 +1,68 @@
+FactPscell17Nov:
+  summary: NR_0412_2's PSCell change success of 51.5% on 17 Nov, computed by code (factsFixtures.pscell17Nov)
+  value:
+    id: kpi_value.Q2hYv7Lk
+    kind: kpi_value
+    value: 51.5
+    unit: "%"
+    missing_reason: null
+    kpi:
+      code: pscell_change_sr
+      name: PSCell change success
+      unit: "%"
+      agg: ratio
+      numerator_label: successes
+      denominator_label: attempts
+      weight_kpi_name: null
+      approximate: false
+    calculation:
+      terms: [{ value: 5118, label: successes }, { value: 9930, label: attempts }]
+      result: 51.5
+    scope:
+      cells: [{ id: 4182, name: NR_0412_2 }]
+      cell_count: 1
+      group: null
+      episode: null
+      site: "0412"
+    period: { grain: day, from: "2026-11-16T21:00:00Z", to: "2026-11-17T21:00:00Z" }
+    coverage: { hours: 24, of: 24, outage_hours: 0 }
+    baseline: null
+    alarm: null
+    change: null
+    loads:
+      - id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+        state: current
+        loaded_at: "2026-11-18T03:12:00Z"
+        superseded_by: null
+        file:
+          name: KPI_NR_17Nov.xlsx
+          sha256: 3f7a9c2e5b8d1f4a6c0e9b2d7f5a3c8e1b6d4f9a2c7e5b0d8f3a6c1e9b4d7f2a
+          received_at: "2026-11-18T03:12:00Z"
+          via: upload
+          uploaded_by_name: Muhammad Aziz
+          mailbox_name: null
+          message_id: null
+          retained_until: "2027-02-16T03:12:00Z"
+          removed_at: null
+    rows:
+      columns:
+        - { key: cell, unit: null, numeric: false }
+        - { key: day, unit: null, numeric: false }
+        - { key: pscell_change_sr, unit: "%", numeric: true }
+        - { key: successes, unit: count, numeric: true }
+        - { key: attempts, unit: count, numeric: true }
+      data:
+        - file_row: 2417
+          load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+          values: { cell: NR_0412_2, day: "2026-11-17", pscell_change_sr: 51.5, successes: 5118, attempts: 9930 }
+          missing: {}
+          marks: []
+      total: 1
+      next_cursor: null
+      removed_at: null
+      kept_for_days: null
+    packet:
+      id: 019a8c40-6a11-7b22-8c33-9d44ea55f601
+      sha256: a4c8e2b6d0f4a8c2e6b0d4f8a2c6e0b4d8f2a6c0e4b8d2f6a0c4e8b2d6f0a4c8
+      created_at: "2026-11-18T03:27:00Z"
+# The fact example: the 51.5% behind D4's note, with its KPI, calculation, load, file, row and packet.

@@ -1,0 +1,68 @@
+{
+  "groupKinds": {
+    "region": "Regions",
+    "cluster": "Clusters",
+    "vendor": "Vendors",
+    "custom": "Custom"
+  },
+  "periods": { "7d": "7 days", "14d": "14 days", "28d": "28 days" },
+  "failed": {
+    "groups": "Couldn't load the groups.",
+    "bands": "Couldn't load the bands.",
+    "kpis": "Couldn't load the KPIs.",
+    "causes": "Couldn't load the causes."
+  },
+  "none": {
+    "groups": "No groups yet. A workspace admin adds them with the site and group upload in Data sources.",
+    "bands": "No bands yet. They arrive with the sites and cells import.",
+    "kpis": "No KPIs yet.",
+    "causes": "No causes yet."
+  },
+  "chip": {
+    "group": "Group",
+    "band": "Band",
+    "severity": "Severity",
+    "kpi": "KPI",
+    "cause": "Cause",
+    "period": "Period"
+  },
+  "filterWord": {
+    "group": "group",
+    "band": "band",
+    "severity": "severity",
+    "kpi": "KPI",
+    "cause": "cause",
+    "period": "period"
+  },
+  "applied": {
+    "zero": "Filters cleared",
+    "one": "1 filter applied",
+    "other": "{count} filters applied"
+  },
+  "title": "Filters",
+  "any": "Any",
+  "lineWorklist": "Choose which issues the worklist shows.",
+  "lineNetwork": "Choose which cells the heatmap and the map show.",
+  "close": "Close the filters",
+  "group": "Group",
+  "allGroups": "All groups",
+  "band": "Band",
+  "severity": "Severity",
+  "kpi": "KPI",
+  "anyKpi": "Any KPI",
+  "kpiOption": "{name} · {unit}",
+  "cause": "Likely cause",
+  "period": "Period",
+  "periodHelp": "Sets the days in the heatmap and the table. The map shows {day}.",
+  "clearAll": "Clear all",
+  "cancel": "Cancel",
+  "apply": "Apply filters",
+  "retry": "Retry",
+  "chipText": "{filter}: {values}",
+  "more": "{first}, {second} and {n} more",
+  "change": "Change the {filter} filter: {values}",
+  "remove": "Remove the {filter} filter",
+  "addFilter": "Add filter",
+  "unknown": "Some filters in the address no longer apply, so they were left out.",
+  "openFailed": "Couldn't open the filters."
+}

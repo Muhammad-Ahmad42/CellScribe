@@ -1,0 +1,86 @@
+ChangeProposal:
+  type: object
+  description: >-
+    A drafted parameter change and its rollback as D14 shows it: the change draft and its approval in one read
+    (07b §2, `agent.draft` of kind `change_draft`; D14-Q7). Nothing is pushed to the network. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, summary, cells, window, parameters, guardrails, written_by, created_at, status, approval,
+    allowed_actions, withheld_actions, version, partial]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The proposal's ID, D14's `proposalId`.
+      examples: [019a9110-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    summary:
+      type: string
+      minLength: 1
+      description: The title, display text that names the zone of any time in it.
+      examples: ["Sleep mode on NR_0412_2, 01:00 to 05:00 UTC+03:00"]
+    cells:
+      type: array
+      minItems: 1
+      description: Every cell it would change; past three the web folds them into "and {n} more".
+      items: { $ref: ./change-proposal-parts.yaml#/ProposalCell }
+    window:
+      description: The hours the change applies, in "The change" card (D14 §4); null when it has none.
+      oneOf:
+        - $ref: ./energy-parts.yaml#/EnergyWindow
+        - type: "null"
+    parameters:
+      type: array
+      minItems: 1
+      description: What would change, and what to set back to undo it.
+      items: { $ref: ./change-proposal-parts.yaml#/ParameterChange }
+    guardrails:
+      type: array
+      description: The KPIs that must hold; empty when none were set, which shows "Not enough data" (D14 §8).
+      items: { $ref: ./energy-parts.yaml#/Guardrail }
+    written_by:
+      type: string
+      minLength: 1
+      description: Who drafted it, display text, as "Written by {written_by}".
+      examples: [CellScribe]
+    created_at:
+      type: string
+      format: date-time
+      description: When it was drafted, RFC 3339 in UTC.
+      examples: ["2026-11-17T20:10:00Z"]
+    status: { $ref: '#/ChangeProposalStatus' }
+    approval: { $ref: ./change-proposal-parts.yaml#/ChangeProposalApproval }
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may decide now; the web never works it out (P33).
+      items:
+        type: string
+        enum: [approve, reject]
+      examples:
+        - [approve, reject]
+    withheld_actions:
+      type: array
+      description: >-
+        A disabled button's reason, `author_cannot_approve` on the caller's own proposal or `missing_capability`
+        with the roles. A button in neither list is not shown (D14 §8; proposed).
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+      examples:
+        - - action: approve
+            code: author_cannot_approve
+            reason: You wrote this proposal, so someone else must decide it.
+            required_roles: []
+    version:
+      type: integer
+      minimum: 1
+      description: The draft's version, also its ETag.
+      examples: [1]
+    partial:
+      description: Set when KPI values are missing, with `missing` naming them (D14 §8); else null.
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+ChangeProposalStatus:
+  type: string
+  description: Where the proposal stands, from its approval's status and decision (D14 §6).
+  enum: [pending, approved, rejected, expired]
+  examples: [pending]
+# The ChangeProposal schema and its status: a drafted change, its rollback, guardrails and approval.

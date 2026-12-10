@@ -1,0 +1,86 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listAllowedSenders
+  summary: List the sender allowlist
+  description: >-
+    Inferred (J10 §6; 07b §1 intake.sender_allowlist): newest first, 50 a page. Needs `agent_settings.read`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of senders.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/sender-entry-page.yaml#/SenderEntryPage
+          examples:
+            northRegion:
+              summary: The regulator's desk and the company domain (senderAllowlistFixtures.northRegion)
+              value:
+                data:
+                  - id: 019a8d44-5e6f-7a8b-9c0d-1e2f3a4b5c63
+                    pattern: quality.desk@regulator.example
+                    kind: address
+                    note: Service quality desk
+                    added_by: { id: 019a6e8e-74a5-7d9f-9b48-2f6c5e0a7d93, name: Ali Example }
+                    added_at: "2026-11-09T11:02:00Z"
+                  - id: 019a8d44-5e6f-7a8b-9c0d-1e2f3a4b5c61
+                    pattern: "@example.com"
+                    kind: domain
+                    note: CellScribe and company staff
+                    added_by: { id: 019a6e8e-74a5-7d9f-9b48-2f6c5e0a7d93, name: Ali Example }
+                    added_at: "2026-11-02T07:15:00Z"
+                next_cursor: null
+                withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+post:
+  operationId: addAllowedSender
+  summary: Add a sender to the allowlist
+  description: >-
+    Inferred (J10 §6.1): one address or domain, written at once; Undo posts the same pattern and note again.
+    Needs `agent_settings.manage`. A sender already listed answers 409. Writes the audit event
+    `sender.allowed` (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/sender-entry.yaml#/SenderEntryCreate
+        example:
+          pattern: prs-scheduler@operator.example
+          note: The OSS scheduler
+  responses:
+    "201":
+      description: The sender is on the allowlist.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/sender-entry.yaml#/SenderEntry
+          example:
+            id: 019a8d44-5e6f-7a8b-9c0d-1e2f3a4b5c64
+            pattern: prs-scheduler@operator.example
+            kind: address
+            note: The OSS scheduler
+            added_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+            added_at: "2026-11-18T05:45:00Z"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-settings.yaml#/SenderAlreadyAllowed }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The sender allowlist path: a cursor page of allowed senders, and adding one.

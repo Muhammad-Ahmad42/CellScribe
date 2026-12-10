@@ -1,0 +1,157 @@
+{
+  "title": "Compliance packs",
+  "line": "Regulator figures against their thresholds, with a cover note for a manager to approve",
+  "crumbs": "Breadcrumbs",
+  "reports": "Reports",
+  "retry": "Retry",
+  "errors": {
+    "list": "Couldn't load the compliance packs",
+    "pack": "Couldn't load this pack",
+    "cells": "Couldn't load the cells",
+    "moreCells": "Couldn't load more cells",
+    "morePacks": "Couldn't load more packs"
+  },
+  "list": {
+    "title": "Packs",
+    "more": "Show more packs"
+  },
+  "states": {
+    "generating": "Generating",
+    "draft": "Draft",
+    "waiting": "Waiting for approval",
+    "sent": "Sent",
+    "rejected": "Rejected",
+    "expired": "Expired",
+    "failed": "Failed"
+  },
+  "summary": {
+    "meta": "{lead} · {period} · {tables} · built {time}",
+    "metaBuilding": "{lead} · {period}",
+    "tables": { "one": "{count} table", "other": "{count} tables" },
+    "range": "{from} to {to}",
+    "to": "To",
+    "approver": "Approver",
+    "noApprover": "Not chosen yet",
+    "zoneTip": "Times in {zone} ({offset})",
+    "zoneHidden": ", times in {zone}"
+  },
+  "kpis": {
+    "title": "Regulator KPIs",
+    "caption": "Regulator KPIs against their thresholds",
+    "kpi": "KPI",
+    "threshold": "Threshold",
+    "result": "Result",
+    "gap": "Gap",
+    "status": "Status",
+    "atLeast": "≥ {value}",
+    "atMost": "≤ {value}",
+    "gapBelow": "−{value} points",
+    "gapAbove": "+{value} points",
+    "gapBelowSpoken": "{value} points below the threshold",
+    "gapAboveSpoken": "{value} points within the threshold",
+    "dash": "—",
+    "dashSpoken": "No result: {reason}",
+    "phone": "Threshold {threshold} · result {result} · gap {gap}",
+    "outage": "Outage hours count against availability and stay out of other rates.",
+    "meets": "Meets the threshold",
+    "below": "Below the threshold",
+    "not_enough_data": "Not enough data"
+  },
+  "cells": {
+    "title": "Cells pulling the average down",
+    "caption": "Cells pulling the average down",
+    "kpiGroup": "KPI",
+    "rank": "Rank",
+    "cell": "Cell",
+    "result": "Result",
+    "drag": "Pulls the average down by",
+    "points": "{value} points",
+    "phoneDrag": "Pulls the average down by {value} points",
+    "showing": {
+      "one": "Showing {shown} of {count} cell",
+      "other": "Showing {shown} of {count} cells"
+    },
+    "more": "Show more cells",
+    "none": "No cells pull this KPI down."
+  },
+  "note": {
+    "title": "Cover note",
+    "writtenBy": "Written by {name}",
+    "editedByYou": "Edited by you",
+    "check": "Number check {matched} of {total}",
+    "dataUsed": "Data used",
+    "notChecked": "Not checked",
+    "nothing": "Nothing",
+    "edit": "Edit the cover note",
+    "save": "Save the cover note",
+    "cancel": "Cancel",
+    "label": "Cover note",
+    "help": "Figures are checked against the pack's rows when you save.",
+    "missing": "Write the cover note before you save it.",
+    "long": "Keep it under 4,000 characters.",
+    "saved": "Cover note saved",
+    "failed": "Couldn't save the cover note",
+    "changedLead": "This note changed since you opened it.",
+    "changedKept": "Your text is kept; check the latest version, then save again.",
+    "heldLead": "Number check:",
+    "held": "{matched} of {total} figures match the source rows. Held back: {figure}; the source rows say {source}.",
+    "heldReason": "A figure doesn't match its source rows."
+  },
+  "actions": {
+    "submit": "Send for approval",
+    "approve": "Approve and send",
+    "approveName": "Approve and send the compliance pack for {lead}",
+    "reject": "Reject"
+  },
+  "banners": {
+    "waitingLead": "Waiting for {approver}",
+    "waiting": "since {time}. Nothing leaves CellScribe until they approve.",
+    "draftLead": "This pack is a draft.",
+    "draft": "Check the figures and the cover note, then send it for approval.",
+    "rejectedLead": "{name} rejected this pack",
+    "rejected": "· {reason}. Edit the cover note, then send it for approval again.",
+    "sentLead": "Sent on {date} at {time}",
+    "sent": "to {recipients}, approved by {name}.",
+    "expiredLead": "Nobody decided before this pack expired.",
+    "expired": "Send it for approval again.",
+    "generating": "CellScribe is building this pack.",
+    "failedLead": "This pack couldn't be built.",
+    "failed": "Reference {traceId}.",
+    "partialLead": "This pack uses {received} of {expected} files.",
+    "partial": "The figures may change when the last file arrives.",
+    "staleLead": "Stale data.",
+    "stale": "Last file {date} · {time}, usual time {usual}; the report will be late.",
+    "refresh": "Refresh",
+    "viewOnlyLead": "View only.",
+    "viewOnly": "Ask your admin for a role that can edit or approve compliance packs.",
+    "changedLead": "This pack changed since you opened it.",
+    "changed": "The page shows the latest; review it before you decide."
+  },
+  "empty": {
+    "title": "No compliance packs yet",
+    "line": "A pack appears when a manager or the regulator asks for compliance figures by email.",
+    "action": "Open reports"
+  },
+  "notFound": {
+    "title": "That pack no longer exists",
+    "line": "Choose another pack from the list."
+  },
+  "toasts": {
+    "submitted": "Sent for approval · {label}",
+    "approved": "Compliance pack approved · {label}",
+    "viewApprovals": "View in approvals",
+    "submitFailed": "Couldn't send the pack for approval. {cause}",
+    "submitTaken": "This pack already waits for approval. The page is up to date.",
+    "decideFailed": "Couldn't approve {object}. {cause}",
+    "decideForbidden": "You don't have access to decide {object}.",
+    "decideTaken": "Already decided: {object}. The page is up to date.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+    "object": "the compliance pack"
+  },
+  "announce": {
+    "submitted": "{object} sent for approval.",
+    "approved": "{object} approved.",
+    "decidedBy": "{name} approved this pack.",
+    "rejectedBy": "{name} rejected this pack."
+  }
+}

@@ -1,0 +1,41 @@
+ApproversUpdate:
+  type: object
+  description: >-
+    J10's whole Approvers form, in order (J10 §6.1). A person whose role cannot decide the type answers 422 on
+    `/rows/{i}/user_ids/{j}`; a type that is not `editable` answers 422 on its row. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [rows, complaint_assignees]
+  properties:
+    rows:
+      type: array
+      maxItems: 20
+      description: Each editable type with the people named for it.
+      items:
+        type: object
+        additionalProperties: false
+        required: [subject_type, user_ids]
+        properties:
+          subject_type:
+            $ref: ./approval-subject-type.yaml#/ApprovalSubjectType
+          user_ids:
+            type: array
+            maxItems: 20
+            uniqueItems: true
+            description: The people, in order; empty for nobody named.
+            items:
+              type: string
+              format: uuid
+            examples:
+              - [019a6e8c-52e3-7b7d-9f26-0d4a3c8e5b71]
+    complaint_assignees:
+      type: array
+      maxItems: 20
+      uniqueItems: true
+      description: The care agents who take complaints, in turn order; empty for nobody named.
+      items:
+        type: string
+        format: uuid
+      examples:
+        - [019a6e8d-63f4-7c8e-8a37-1e5b4d9f6c82]
+# The ApproversUpdate schema: J10's named approvers per type and the complaint rota, replaced in order.

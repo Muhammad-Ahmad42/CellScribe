@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spacing, shape and layout</title>
+<link rel="stylesheet" href="../cs-foundation.css">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+body{margin:0}
+a{color:#1F5A40}a:hover{color:#0F2A1E}
+</style>
+</head>
+<body>
+<div class="cs doc" data-theme="dark" style="width: 1440px; height: 1320px;"
+><header class="doc-head"
+><p class="doc-eyebrow">CellScribe · Design foundation · Phase 2</p
+><h1 class="doc-title">Spacing, shape and layout</h1
+><p class="doc-lead">A 4 px grid, four radii and three soft elevations. Cards float on the ground; tables and lists use row dividers, not more boxes.</p
+></header
+><div style="display: grid; grid-template-columns: minmax(0px, 1fr) minmax(0px, 1fr); gap: 24px;"
+><section class="doc-section"
+><h2 class="doc-h2">Spacing</h2
+><div class="cs-card" style="padding: 8px 0px;"
+><div style="display: grid; grid-template-columns: 96px 200px 48px minmax(0px, 1fr); align-items: center; gap: 16px; height: 40px; padding: 0px 20px;"
+><span class="cs-mono cs-muted">space-1</span
+><span style="display: block; width: 16px; height: 12px; border-radius: 3px; background: var(--forest);"
+></span
+><span class="cs-mono">4</span
+><span style="font-size: 13px;">Icon to label; inside pills</span
+></div
+><div style="display: grid; grid-template-columns: 96px 200px 48px minmax(0px, 1fr); align-items: center; gap: 16px; height: 40px; padding: 0px 20px;"
+><span class="cs-mono cs-muted">space-2</span
+><span style="display: block; width: 32px; height: 12px; border-radius: 3px; background: var(--forest);"
+></span
+><span class="cs-mono">8</span
+><span style="font-size: 13px;">Between related controls</span
+></div
+><div style="display: grid; grid-template-columns: 96px 200px 48px minmax(0px, 1fr); align-items: center; gap: 16px; height: 40px; padding: 0px 20px;"
+><span class="cs-mono cs-muted">space-3</span
+><span style="display: block; width: 48px; height: 12px; border-radius: 3px; background: var(--forest);"
+></span
+><span class="cs-mono">12</span
+><span style="font-size: 13px;">Table cells, inputs, chip rows</span
+></div
+><div style="display: grid; grid-template-columns: 96px 200px 48px minmax(0px, 1fr); align-items: center; gap: 16px; height: 40px; padding: 0px 20px;"
+><span class="cs-mono cs-muted">space-4</span
+><span style="display: block; width: 64px; height: 12px; border-radius: 3px; background: var(--forest);"
+></span
+><span class="cs-mono">16</span
+><span style="font-size: 13px;">Card padding; page padding on phones</span
+></div
+><div style="display: grid; grid-template-columns: 96px 200px 48px minmax(0px, 1fr); align-items: center; gap: 16px; height: 40px; padding: 0px 20px;"
+><span class="cs-mono cs-muted">space-6</span
+><span style="display: block; width: 96px; height: 12px; border-radius: 3px; background: var(--forest);"
+></span
+><span class="cs-mono">24</span
+><span style="font-size: 13px;">Page padding on the web; between sections</span
+></div
+><div style="display: grid; grid-template-columns: 96px 200px 48px minmax(0px, 1fr); align-items: center; gap: 16px; height: 40px; padding: 0px 20px;"
+><span class="cs-mono cs-muted">space-8</span
+><span style="display: block; width: 128px; height: 12px; border-radius: 3px; background: var(--forest);"
+></span
+><span class="cs-mono">32</span
+><span style="font-size: 13px;">Between page regions</span
+></div
+><div style="display: grid; grid-template-columns: 96px 200px 48px minmax(0px, 1fr); align-items: center; gap: 16px; height: 40px; padding: 0px 20px;"
+><span class="cs-mono cs-muted">space-12</span
+><span style="display: block; width: 192px; height: 12px; border-radius: 3px; background: var(--forest);"
+></span
+><span class="cs-mono">48</span
+><span style="font-size: 13px;">Empty states; field-app targets</span
+></div
+><p class="doc-note" style="padding: 4px 20px 8px;">Bars drawn at four times their size.</p
+></div
+></section
+><div style="display: flex; flex-direction: column; gap: 24px; min-width: 0px;"
+><section class="doc-section"
+><h2 class="doc-h2">Radius</h2
+><div style="display: grid; grid-template-columns: repeat(4, minmax(0px, 1fr)); gap: 16px;"
+><div style="display: flex; flex-direction: column; gap: 8px;"
+><div style="height: 88px; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border-strong);"
+></div
+><div style="display: flex; justify-content: space-between;"
+><span class="cs-mono">radius-sm · 6</span
+></div
+><span class="doc-note">Inputs, menu items</span
+></div
+><div style="display: flex; flex-direction: column; gap: 8px;"
+><div style="height: 88px; border-radius: 10px; background: var(--surface-1); border: 1px solid var(--border-strong);"
+></div
+><span class="cs-mono">radius-md · 10</span
+><span class="doc-note">Buttons, menus</span
+></div
+><div style="display: flex; flex-direction: column; gap: 8px;"
+><div style="height: 88px; border-radius: 16px; background: var(--surface-1); border: 1px solid var(--border-strong);"
+></div
+><span class="cs-mono">radius-lg · 16</span
+><span class="doc-note">Cards, dialogs, tables</span
+></div
+><div style="display: flex; flex-direction: column; gap: 8px;"
+><div style="height: 88px; display: flex; align-items: center; justify-content: center;"
+><div style="width: 100%; height: 40px; border-radius: 999px; background: var(--surface-1); border: 1px solid var(--border-strong);"
+></div
+></div
+><span class="cs-mono">radius-full</span
+><span class="doc-note">Pills, chips, the current area</span
+></div
+></div
+></section
+><section class="doc-section"
+><h2 class="doc-h2">Touch targets</h2
+><div class="cs-card" style="display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr)); gap: 16px; align-items: center; padding: 16px 20px;"
+><div style="display: flex; align-items: center; gap: 12px;"
+><div style="display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; outline: 1.5px dashed var(--border-control); outline-offset: -1px;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg
+></div
+><div style="display: flex; flex-direction: column;"
+><span class="cs-mono">24 px</span
+><span class="doc-note">Minimum with a mouse</span
+></div
+></div
+><div style="display: flex; align-items: center; gap: 12px;"
+><div style="display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; outline: 1.5px dashed var(--border-control); outline-offset: -1px;"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg
+></div
+><div style="display: flex; flex-direction: column;"
+><span class="cs-mono">44 px</span
+><span class="doc-note">Web app on touch screens</span
+></div
+></div
+><div style="display: flex; align-items: center; gap: 12px;"
+><div style="display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; outline: 1.5px dashed var(--border-control); outline-offset: -1px;"
+><svg class="cs-ic cs-ic--24" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg
+></div
+><div style="display: flex; flex-direction: column;"
+><span class="cs-mono">48 px</span
+><span class="doc-note">Field app, one hand outdoors</span
+></div
+></div
+></div
+></section
+></div
+></div
+><section class="doc-section"
+><h2 class="doc-h2">Layout by screen width</h2
+><div style="display: grid; grid-template-columns: 420px 340px 280px 180px; gap: 36px; align-items: end;"
+><div style="display: flex; flex-direction: column; gap: 12px;"
+><div style="position: relative; height: 240px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg); overflow: hidden;"
+><div style="position: absolute; left: 0px; top: 0px; bottom: 0px; width: 72px; background: var(--surface-1); border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; padding: 14px 8px;"
+><span style="height: 8px; width: 40px; border-radius: 4px; background: var(--ink); opacity: 0.85;"
+></span
+><span style="height: 10px; margin-top: 6px; border-radius: 999px; background: var(--deep-moss);"
+></span
+><span style="height: 10px; border-radius: 999px; background: var(--surface-3);"
+></span
+><span style="height: 10px; border-radius: 999px; background: var(--surface-3);"
+></span
+><span style="height: 10px; border-radius: 999px; background: var(--surface-3);"
+></span
+><span style="height: 10px; border-radius: 999px; background: var(--surface-3);"
+></span
+></div
+><div style="position: absolute; left: 72px; right: 0px; top: 0px; height: 28px; border-bottom: 1px solid var(--border);"
+></div
+><div style="position: absolute; left: 84px; top: 40px; width: 200px; display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr)); gap: 6px;"
+><span style="height: 34px; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border);"
+></span
+><span style="height: 34px; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border);"
+></span
+><span style="height: 34px; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border);"
+></span
+></div
+><div style="position: absolute; left: 84px; top: 82px; width: 200px; bottom: 12px; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border);"
+></div
+><div style="position: absolute; right: 12px; top: 40px; width: 112px; bottom: 12px; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow-card);"
+></div
+></div
+><div style="display: flex; flex-direction: column; gap: 2px;"
+><span class="doc-h3">Desktop · 1280 px and up</span
+><span class="doc-note">Full rail; content and the detail panel side by side.</span
+></div
+></div
+><div style="display: flex; flex-direction: column; gap: 12px;"
+><div style="position: relative; height: 240px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg); overflow: hidden;"
+><div style="position: absolute; left: 0px; top: 0px; bottom: 0px; width: 28px; background: var(--surface-1); border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 14px;"
+><span style="width: 12px; height: 12px; border-radius: 4px; background: var(--ink); opacity: 0.85;"
+></span
+><span style="width: 14px; height: 14px; margin-top: 4px; border-radius: 999px; background: var(--deep-moss);"
+></span
+><span style="width: 10px; height: 10px; border-radius: 999px; background: var(--surface-3);"
+></span
+><span style="width: 10px; height: 10px; border-radius: 999px; background: var(--surface-3);"
+></span
+><span style="width: 10px; height: 10px; border-radius: 999px; background: var(--surface-3);"
+></span
+></div
+><div style="position: absolute; left: 28px; right: 0px; top: 0px; height: 28px; border-bottom: 1px solid var(--border);"
+></div
+><div style="position: absolute; left: 40px; right: 12px; top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr)); gap: 6px;"
+><span style="height: 34px; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border);"
+></span
+><span style="height: 34px; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border);"
+></span
+><span style="height: 34px; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border);"
+></span
+></div
+><div style="position: absolute; inset: 82px 12px 12px 40px; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border);"
+></div
+><div class="cs-glass" style="position: absolute; right: 0px; top: 0px; bottom: 0px; width: 132px; border-radius: 0px; border-width: 0px 0px 0px 1px;"
+></div
+></div
+><div style="display: flex; flex-direction: column; gap: 2px;"
+><span class="doc-h3">Laptop · 1024–1279 px</span
+><span class="doc-note">Icon rail with tooltips; the detail opens as a drawer.</span
+></div
+></div
+><div style="display: flex; flex-direction: column; gap: 12px;"
+><div style="position: relative; height: 240px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg); overflow: hidden;"
+><div style="position: absolute; left: 0px; right: 0px; top: 0px; height: 28px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; padding: 0px 10px;"
+><span style="width: 12px; height: 2px; border-radius: 2px; background: var(--ink); box-shadow: 0 4px 0 var(--ink), 0 -4px 0 var(--ink);"
+></span
+></div
+><div style="position: absolute; left: 12px; right: 12px; top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0px, 1fr)); gap: 6px;"
+><span style="height: 34px; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border);"
+></span
+><span style="height: 34px; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border);"
+></span
+></div
+><div style="position: absolute; inset: 82px 12px 12px; border-radius: 6px; background: var(--surface-1); border: 1px solid var(--border);"
+></div
+><div class="cs-scrim"
+></div
+><div class="cs-glass" style="position: absolute; left: 0px; top: 0px; bottom: 0px; width: 150px; border-radius: 0px 14px 14px 0px; display: flex; flex-direction: column; gap: 8px; padding: 16px 12px;"
+><span style="height: 8px; width: 48px; border-radius: 4px; background: var(--ink); opacity: 0.85;"
+></span
+><span style="height: 12px; margin-top: 6px; border-radius: 999px; background: var(--deep-moss);"
+></span
+><span style="height: 12px; border-radius: 999px; background: rgba(15, 42, 30, 0.1);"
+></span
+><span style="height: 12px; border-radius: 999px; background: rgba(15, 42, 30, 0.1);"
+></span
+><span style="height: 12px; border-radius: 999px; background: rgba(15, 42, 30, 0.1);"
+></span
+></div
+></div
+><div style="display: flex; flex-direction: column; gap: 2px;"
+><span class="doc-h3">Tablet · 768–1023 px</span
+><span class="doc-note">The rail becomes a sheet; wide tables scroll in their frame.</span
+></div
+></div
+><div style="display: flex; flex-direction: column; gap: 12px;"
+><div style="position: relative; width: 120px; height: 240px; border-radius: 18px; border: 1px solid var(--border-strong); background: var(--bg); overflow: hidden;"
+><div style="position: absolute; left: 0px; right: 0px; top: 0px; height: 26px; border-bottom: 1px solid var(--border);"
+></div
+><div style="position: absolute; left: 8px; right: 8px; top: 34px; display: flex; flex-direction: column; gap: 6px;"
+><span style="height: 40px; border-radius: 8px; background: var(--surface-1); border: 1px solid var(--border);"
+></span
+><span style="height: 40px; border-radius: 8px; background: var(--surface-1); border: 1px solid var(--border);"
+></span
+><span style="height: 40px; border-radius: 8px; background: var(--surface-1); border: 1px solid var(--border);"
+></span
+><span style="height: 40px; border-radius: 8px; background: var(--surface-1); border: 1px solid var(--border);"
+></span
+></div
+><div style="position: absolute; left: 0px; right: 0px; bottom: 0px; height: 30px; background: var(--surface-1); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-around;"
+><span style="width: 18px; height: 8px; border-radius: 999px; background: var(--primary-soft-strong); box-shadow: inset 0 0 0 2px var(--forest);"
+></span
+><span style="width: 8px; height: 8px; border-radius: 999px; background: var(--surface-3);"
+></span
+><span style="width: 8px; height: 8px; border-radius: 999px; background: var(--surface-3);"
+></span
+><span style="width: 8px; height: 8px; border-radius: 999px; background: var(--surface-3);"
+></span
+></div
+></div
+><div style="display: flex; flex-direction: column; gap: 2px;"
+><span class="doc-h3">Phone · under 768 px</span
+><span class="doc-note">Bottom bar; table rows become cards.</span
+></div
+></div
+></div
+></section
+><div style="display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr)); gap: 24px;"
+><section class="doc-section"
+><h2 class="doc-h2">Elevation</h2
+><div class="doc-stage" style="height: 200px; display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr)); gap: 16px; align-items: center; padding: 0px 20px;"
+><div style="display: flex; flex-direction: column; gap: 10px;"
+><div style="height: 72px; border-radius: 16px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow-card);"
+></div
+><span class="cs-mono">shadow-card</span
+><span class="doc-note">Cards, tables</span
+></div
+><div style="display: flex; flex-direction: column; gap: 10px;"
+><div style="height: 72px; border-radius: 16px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow-raised);"
+></div
+><span class="cs-mono">shadow-raised</span
+><span class="doc-note">Sticky bars, selected segment</span
+></div
+><div style="display: flex; flex-direction: column; gap: 10px;"
+><div style="height: 72px; border-radius: 16px; background: var(--surface-1); border: 1px solid var(--border); box-shadow: var(--shadow-overlay);"
+></div
+><span class="cs-mono">shadow-overlay</span
+><span class="doc-note">Menus, dialogs, toasts</span
+></div
+></div
+></section
+><section class="doc-section"
+><h2 class="doc-h2">Motion</h2
+><div class="cs-card" style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; height: 200px;"
+><div style="display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 12px;"
+><span class="cs-mono">120 ms</span
+><div style="display: flex; flex-direction: column; gap: 6px;"
+><span style="display: block; width: 96px; height: 6px; border-radius: 999px; background: var(--sage);"
+></span
+><span class="doc-note">Hover, press, colour</span
+></div
+></div
+><div style="display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 12px;"
+><span class="cs-mono">160 ms</span
+><div style="display: flex; flex-direction: column; gap: 6px;"
+><span style="display: block; width: 128px; height: 6px; border-radius: 999px; background: var(--sage);"
+></span
+><span class="doc-note">Menus and tooltips</span
+></div
+></div
+><div style="display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 12px;"
+><span class="cs-mono">200 ms</span
+><div style="display: flex; flex-direction: column; gap: 6px;"
+><span style="display: block; width: 160px; height: 6px; border-radius: 999px; background: var(--sage);"
+></span
+><span class="doc-note">Drawers, sheets and dialogs</span
+></div
+></div
+><p class="doc-note" style="color: var(--text);">Ease-out on the way in, ease-in on the way out. Instant when reduced motion is on.</p
+></div
+></section
+><section class="doc-section"
+><h2 class="doc-h2">Fixed sizes</h2
+><div class="cs-card" style="padding: 6px 0px; height: 200px;"
+><div style="display: flex; justify-content: space-between; align-items: center; height: 31px; padding: 0px 20px;"
+><span style="font-size: 13px;">Top bar</span
+><span class="cs-mono">56</span
+></div
+><div style="display: flex; justify-content: space-between; align-items: center; height: 31px; padding: 0px 20px;"
+><span style="font-size: 13px;">Rail · icons only</span
+><span class="cs-mono">240 · 64</span
+></div
+><div style="display: flex; justify-content: space-between; align-items: center; height: 31px; padding: 0px 20px;"
+><span style="font-size: 13px;">Table row · compact</span
+><span class="cs-mono">48 · 32</span
+></div
+><div style="display: flex; justify-content: space-between; align-items: center; height: 31px; padding: 0px 20px;"
+><span style="font-size: 13px;">Page padding · phone</span
+><span class="cs-mono">24 · 16</span
+></div
+><div style="display: flex; justify-content: space-between; align-items: center; height: 31px; padding: 0px 20px;"
+><span style="font-size: 13px;">Dialog width · with a preview</span
+><span class="cs-mono">440 · 560</span
+></div
+><div style="display: flex; justify-content: space-between; align-items: center; height: 31px; padding: 0px 20px;"
+><span style="font-size: 13px;">Drawer width</span
+><span class="cs-mono">480</span
+></div
+></div
+></section
+></div
+></div>
+</body>
+</html>

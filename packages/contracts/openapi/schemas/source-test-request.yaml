@@ -1,0 +1,25 @@
+SourceTestRequest:
+  type: object
+  description: >-
+    The optional body of POST /sources/{sourceId}/test: J8's draft map; left out, J7 tests the saved map
+    (0010 · J7-Q6). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  properties:
+    columns:
+      type: array
+      maxItems: 500
+      description: The draft map, every column of the last file with its target.
+      items:
+        $ref: ./column-map-update.yaml#/ColumnAssignment
+SourceTestAccepted:
+  type: object
+  description: The 202 of a test, the test as started and its job (DID · Conventions). Inferred.
+  x-cellscribe-label: inferred
+  required: [test, job]
+  properties:
+    test:
+      $ref: ./source-test.yaml#/SourceTest
+    job:
+      $ref: ./job-ref.yaml#/JobRef
+# The SourceTestRequest and SourceTestAccepted schemas: a test's optional draft map and its 202 answer.

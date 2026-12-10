@@ -1,0 +1,129 @@
+TestRunning:
+  description: A test is already running for this source; one test per source at a time (0010 · J7-Q6). Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/test-running
+        title: A test is already running
+        status: 409
+        detail: A test is already running for this source.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+SenderAlreadyAllowed:
+  description: The address or domain is already on the allowlist (J10 §6.1); `errors[0].pointer` is `/pattern`. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/sender-already-allowed
+        title: Already on the allowlist
+        status: 409
+        detail: That sender is already on the allowlist.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        errors:
+          - pointer: /pattern
+            detail: That sender is already on the allowlist.
+SupportGrantExists:
+  description: >-
+    The support person already has an active grant here; one active grant per person (P85). The web
+    refetches the list. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/support-grant-exists
+        title: Already has access
+        status: 409
+        detail: Daniel Reyes already has access.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        errors:
+          - pointer: /grantee_id
+            detail: Daniel Reyes already has access.
+SupportGrantEnded:
+  description: The grant already expired or was ended (J21 §7); the web refetches the list. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/support-grant-ended
+        title: Access has already ended
+        status: 409
+        detail: Access for Daniel Reyes has already ended.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+LogoTooLarge:
+  description: The logo is over 2 MB (P84); the browser checks first, so this is rare (J20 §6). Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/file-too-large
+        title: Too large
+        status: 413
+        detail: Larger than the 2 MB limit.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        errors:
+          - pointer: /logo
+            detail: Larger than the 2 MB limit.
+LogoTypeRefused:
+  description: The logo is not PNG or JPEG; SVG is never taken in the MVP (P84; J20 §6). Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/unsupported-file-type
+        title: Wrong type
+        status: 415
+        detail: Use a PNG or JPEG file.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        errors:
+          - pointer: /logo
+            detail: Use a PNG or JPEG file.
+ActionTitleTaken:
+  description: The cause already has an action with this title (J13 §7); `errors[0].pointer` is `/title`. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/action-title-taken
+        title: Title already used
+        status: 409
+        detail: This cause already has an action with this title.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        errors:
+          - pointer: /title
+            detail: This cause already has an action with this title.
+AuditCheckRunning:
+  description: >-
+    A check of this chain is already running, one at a time (0010 · J14-Q4); its result arrives on the
+    chain card. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/check-running
+        title: A check is already running
+        status: 409
+        detail: A check is already running. Its result appears here.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+AuditExportTooLarge:
+  description: >-
+    More than 10,000 events match the filters, the export's limit (0010 · J14-Q6); nothing is sent. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/export-too-large
+        title: Too large to export at once
+        status: 422
+        detail: Too many events to export at once. Choose a shorter period.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+# The settings pages' problem+json responses: running tests and checks, senders, support grants, logos, titles, exports.

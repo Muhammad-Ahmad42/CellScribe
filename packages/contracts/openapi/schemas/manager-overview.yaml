@@ -1,0 +1,179 @@
+ManagerOverview:
+  type: object
+  description: >-
+    H1's workspace health, one composed read over loads, KPI rollups and issues with a status per part
+    (0010 · R3, as amended by P155; H1-Q3). Top issues and the approvals card keep their own reads (GET
+    /issues, GET /approvals). The window is H1's fixed 14 days; fewer `days` is "Not enough data". Inferred.
+  x-cellscribe-label: inferred
+  required: [day, workspace_name, days, window_days, availability, issues, impact, partial, stale, checked_at]
+  properties:
+    day:
+      type: [string, "null"]
+      format: date
+      description: The day the figures are for, "data for 17 Nov"; null before the first analysis ("No data yet").
+      examples: ["2026-11-17"]
+    workspace_name:
+      type: string
+      minLength: 1
+      description: The workspace's name, for the line.
+      examples: [North region]
+    days:
+      type: array
+      maxItems: 14
+      description: The trends' days, oldest first, YYYY-MM-DD in the workspace's zone; the Table view's rows.
+      items:
+        type: string
+        format: date
+      examples:
+        - ["2026-11-16", "2026-11-17"]
+    window_days:
+      type: integer
+      const: 14
+      description: The window, in days, "14 days to 17 Nov".
+      examples: [14]
+    availability:
+      allOf:
+        - $ref: ./service-health.yaml#/HealthPartMeta
+        - type: object
+          required: [value]
+          properties:
+            value:
+              oneOf:
+                - $ref: '#/AvailabilityFigure'
+                - type: "null"
+              description: The Availability card; null when the part is unavailable.
+    issues:
+      allOf:
+        - $ref: ./service-health.yaml#/HealthPartMeta
+        - type: object
+          required: [value]
+          properties:
+            value:
+              oneOf:
+                - $ref: '#/IssueCountFigures'
+                - type: "null"
+              description: The Critical and Major issues cards; null when the part is unavailable.
+    impact:
+      allOf:
+        - $ref: ./service-health.yaml#/HealthPartMeta
+        - type: object
+          required: [value]
+          properties:
+            value:
+              oneOf:
+                - $ref: '#/ImpactFigures'
+                - type: "null"
+              description: The Users and Attempts affected cards; null when the part is unavailable.
+    partial:
+      description: The day's partial mark, "3 of 4 files loaded for 17 Nov"; null when every file arrived.
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+    stale:
+      description: The stale mark; null when fresh.
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+    checked_at:
+      type: string
+      format: date-time
+      description: When the API composed the read, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:40:00Z"]
+AvailabilityFigure:
+  type: object
+  description: The workspace's availability against its target (H1-Q1 (a), proposed; J6).
+  required: [kpi, value, missing_reason, target, below_target, trend]
+  properties:
+    kpi: { $ref: ./kpi-ref.yaml#/KpiRef }
+    value:
+      type: [number, "null"]
+      description: The day's value, in the KPI's unit; null with `missing_reason`.
+      examples: [99.2]
+    missing_reason:
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    target:
+      type: [number, "null"]
+      description: The target set in J6, in the KPI's unit, "Target 99.0%"; null when none is set.
+      examples: [99.0]
+    below_target:
+      type: boolean
+      description: Whether the day's value is below the target, the critical pill "Below target".
+      examples: [false]
+    trend:
+      type: array
+      description: One value per day of `days`, in the KPI's unit; null for a day with none.
+      items: { type: [number, "null"] }
+      examples:
+        - [99.1, 99.2]
+IssueCountFigures:
+  type: object
+  description: The day's issues by severity (H1-Q4 (a), proposed), with their trends.
+  required: [critical, major, total, trend_critical, trend_major]
+  properties:
+    critical:
+      type: integer
+      minimum: 0
+      description: Critical issues, in issues.
+      examples: [4]
+    major:
+      type: integer
+      minimum: 0
+      description: Major issues, in issues.
+      examples: [11]
+    total:
+      type: integer
+      minimum: 0
+      description: Every issue of the day, in issues, "of 31 issues".
+      examples: [31]
+    trend_critical:
+      type: array
+      description: Critical issues per day of `days`, in issues; null for a day with no analysis.
+      items: { type: [integer, "null"] }
+      examples:
+        - [3, 4]
+    trend_major:
+      type: array
+      description: Major issues per day of `days`, in issues; null for a day with no analysis.
+      items: { type: [integer, "null"] }
+      examples:
+        - [9, 11]
+ImpactFigures:
+  type: object
+  description: The day's users and attempts affected, counts with their units, never a score (02 · N14; H1-Q2).
+  required: [users, attempts, basis]
+  properties:
+    users: { $ref: '#/ImpactCount' }
+    attempts: { $ref: '#/ImpactCount' }
+    basis:
+      type: [string, "null"]
+      minLength: 1
+      description: How the totals were counted, display text (H1-Q2, proposed); null when the API gives none.
+      examples: ["Over the day's episodes, each cell counted once"]
+ImpactCount:
+  type: object
+  description: One impact count with its trend; null is "—" with its reason, never 0.
+  required: [count, missing_reason, line, trend]
+  properties:
+    count:
+      type: [integer, "null"]
+      minimum: 0
+      description: The day's count, in the line's unit; null with `missing_reason`.
+      examples: [1760]
+    missing_reason:
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    line:
+      type: string
+      minLength: 1
+      description: The card's line from the KPI catalogue, "5G users kept on LTE only" or "failed attempts".
+      examples: [5G users kept on LTE only]
+    trend:
+      type: array
+      description: The count per day of `days`; null for a day with none.
+      items: { type: [integer, "null"] }
+      examples:
+        - [1590, 1760]
+# The ManagerOverview schema: H1's composed workspace health, each part with its own status.

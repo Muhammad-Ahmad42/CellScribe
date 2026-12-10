@@ -1,0 +1,34 @@
+OutgoingRegulatorDesk:
+  summary: The external reply to the regulator desk as it will be sent, 6 of 6 figures (outgoingFixtures.regulatorDesk, V1)
+  value:
+    approval_id: 019a8d13-5b6c-7d7e-8f80-a1b2c3d4e5f5
+    subject_type: external_reply
+    to:
+      - label: quality.desk@regulator.example
+        address: quality.desk@regulator.example
+        list_id: null
+        member_count: null
+        external: true
+    cc:
+      - label: North region operations team
+        address: null
+        list_id: 019a6f50-8d32-7e4f-9a5b-2c3d4e5f6a70
+        member_count: null
+        external: false
+    subject: "Re: North region: service availability for week 46"
+    body:
+      html: >-
+        <p>Dear Service Quality Desk,</p><p>For week 46 (9 to 15 Nov), service availability in the North
+        region was 99.31%, above the 99.0% target. The dropped-call rate was 0.62%.</p><p>Kind regards,<br>North
+        region network operations</p>
+      text: >-
+        Dear Service Quality Desk, For week 46 (9 to 15 Nov), service availability in the North region was
+        99.31%, above the 99.0% target. The dropped-call rate was 0.62%. Kind regards, North region network
+        operations
+    attachments:
+      - name: North_week46_availability.xlsx
+        size_bytes: 188416
+        media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    number_check: { matched: 6, total: 6 }
+    content_hash: sha256:9b74c9897bac770ffc029102a200c5de
+# Example of an outgoing message: the external reply to the regulator desk as O6 shows it before it is sent.

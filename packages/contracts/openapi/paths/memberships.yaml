@@ -1,0 +1,94 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: listMemberships
+  summary: List who holds which role in the organisation's workspaces
+  description: >-
+    Inferred (I2 §6; 0010 · I2-Q3): current memberships only (I2-Q2), by workspace name then person name,
+    50 a page, read through the organisation memberships definer function, which checks the organisation
+    role first; someone in the organisation without `members.manage` (org) gets 403, never an empty list
+    (0010 · R7). Emails show because this is member administration (0009 · C5).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - name: workspace
+      in: query
+      required: false
+      description: One of the organisation's workspaces; left out, all of them. An unknown ID answers 422.
+      schema:
+        type: string
+        format: uuid
+      example: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of current memberships.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/membership-page.yaml#/MembershipPage
+          examples:
+            sampleTelecom:
+              $ref: ../examples/memberships-sample-telecom.yaml#/MembershipsSampleTelecom
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+post:
+  operationId: addMembership
+  summary: Give a person in the organisation a role in a workspace
+  description: >-
+    Inferred (I2 §6.1): the API checks `core.is_org_admin`, that the person is active in the organisation
+    and that the role is one of the workspace's `role_options`, then runs `core.change_membership`. Needs
+    `members.manage` (org) and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required`
+    with `max_age_minutes: 10` (0010 · Values: role changes; S1). The key is made once per click and reused
+    on retries. Writes the audit event
+    `membership.added` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9;
+    the name inferred), and an outbox `membership.changed` on that workspace (07 §8).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/membership-create.yaml#/MembershipCreate
+        example:
+          workspace_id: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35
+          user_id: 019a8c62-3c4d-7e5f-8a61-728394a5b6c7
+          role: engineer
+  responses:
+    "201":
+      description: The new membership.
+      headers:
+        ETag:
+          description: The membership's version, `"<version>"`.
+          schema: { type: string }
+          example: '"1"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/membership.yaml#/Membership
+          example:
+            id: 019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e06
+            user: { id: 019a8c62-3c4d-7e5f-8a61-728394a5b6c7, display_name: Bilal Ahmed, email: bilal.ahmed@example.com }
+            workspace: { id: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35, name: South region }
+            role: { key: engineer, label: Engineer }
+            started_at: "2026-11-18T05:50:00Z"
+            version: "1"
+            devices: []
+            allowed_actions: [change_role, end]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/MfaRequired }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-access.yaml#/MembershipExists }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The memberships path: list the organisation's current access for I2, and add a person to a workspace (inferred).

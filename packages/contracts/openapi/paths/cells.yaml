@@ -1,0 +1,77 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listCells
+  summary: List the workspace's cells with their sites (V1)
+  description: >-
+    The source's cell list (DID · Endpoints `GET /cells`; J9 §6.1); the filters and the shape are inferred.
+    By name. Behind `sites_and_cells`; with it off, 404. Needs `cells.read`; a field engineer, who holds it
+    for assigned cells only, gets 403 here (J9-Q5; proposed). D9's and K13's cell search read it with `q`
+    and `limit=10`, so it also answers with `changes` or `field` on (V1; proposed).
+  tags: [network]
+  parameters:
+    - name: q
+      in: query
+      required: false
+      description: Part of a cell's name or a site's code, "Search by cell name or site code".
+      schema: { type: string, minLength: 1, maxLength: 64 }
+      example: "0412"
+    - name: rat
+      in: query
+      required: false
+      description: One technology; left out for all.
+      schema: { $ref: ../schemas/cell-state.yaml#/Rat }
+      example: NR
+    - name: region
+      in: query
+      required: false
+      description: One region group's ID; left out for all.
+      schema: { type: string, format: uuid }
+      example: 019a6f41-8d32-7e4f-8a5b-2d3e4f5a6b71
+    - name: cluster
+      in: query
+      required: false
+      description: One cluster group's ID; left out for all.
+      schema: { type: string, format: uuid }
+      example: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of cells, by name.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cell-page.yaml#/CellPage
+          example:
+            data:
+              - id: 4182
+                name: NR_0412_2
+                rat: NR
+                band: n78
+                pci: 226
+                eci: null
+                nci: 4404285442
+                arfcn: 632628
+                sector: 2
+                azimuth_deg: 120
+                site: { id: 019a6f45-1b2c-7d3e-8f4a-5b6c7d8e9f12, code: "0412", lat: 24.7136, lon: 46.6753 }
+                region: { id: 019a6f41-8d32-7e4f-8a5b-2d3e4f5a6b71, name: Central, kind: region }
+                cluster: { id: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60, name: North cluster, kind: cluster }
+                neighbour_count: 6
+                first_seen: "2026-03-03"
+                last_seen: "2026-11-17"
+                version: 2
+            next_cursor: eyJuYW1lIjoiTlJfMDQxNV8xIn0
+            total: 956
+            site_count: 318
+            without_site: 0
+            allowed_actions: [import, correct]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The cells path: a cursor page of the workspace's cells with their sites and groups, for J9 (V1).

@@ -1,0 +1,51 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-v1.yaml#/CompliancePack
+post:
+  operationId: submitCompliancePack
+  summary: Send a compliance pack for approval (V1)
+  description: >-
+    Inferred (G3 §6, §7; G3-Q3 (a), proposed): the delivery module requests the `compliance_pack` approval
+    in one transaction and M8 goes to the approver (07 §11 steps 1 and 2); nothing leaves CellScribe until
+    they approve. Answers 201 with the approval, as F8's send for approval does, since no long work runs.
+    The body carries the hash the person saw; a stale one answers 412, and a pack already waiting 409. The
+    API withholds `submit` while a figure is held (P61). Needs `compliance_packs.edit` and `submit` in
+    `allowed_actions`. The key is made once per press and reused on retries. Writes the audit event
+    `compliance_pack.sent_for_approval` and raises `approval.requested` (07 §8; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/compliance-pack-parts.yaml#/PackApprovalRequest
+        example: { content_hash: "sha256:9e107d9d372bb6826bd81d3542a419d6" }
+  responses:
+    "201":
+      description: The approval, pending with the approver.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/report-approval.yaml#/ReportApproval
+          example:
+            id: 019a8e51-2b3c-7d4e-9f5a-6b7c8d9e0f01
+            status: pending
+            decision: null
+            requested_at: "2026-11-18T05:25:00Z"
+            waiting_for_you: false
+            decided_by: null
+            decided_at: null
+            reason_label: null
+            allowed_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-v1.yaml#/PackAlreadyWaiting }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The compliance pack approval path: send a pack for approval with the hash seen (V1, inferred).

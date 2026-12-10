@@ -1,0 +1,13 @@
+ReplyKind:
+  type: string
+  description: >-
+    What a reply answers, agent.draft's `kind` and the approval subject types of E7 (07b §2): a routine
+    internal reply, a complaint reply, or an external reply (V1, `external_sends`). F6 words them
+    `routine_internal`, `complaint` and `external`; the contract keeps one name each, as F5 has them.
+  enum:
+    - reply
+    - complaint_reply
+    - external_reply
+  examples:
+    - reply
+# The ReplyKind enum: a routine internal, complaint or external reply.

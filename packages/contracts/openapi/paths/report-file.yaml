@@ -1,0 +1,63 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: reportId
+    in: path
+    required: true
+    description: The report's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c5a-1b32-7c43-8d54-9e65af7b8c90
+get:
+  operationId: downloadReportFile
+  summary: Download a report as Excel or PDF
+  description: >-
+    The source's report file (04 §4; 02 · S9); the `format` and `theme` parameters are inferred (D1 §6,
+    E6 §6, O9 §6). The file renders from the stored, structured report (0010 · R12) at once, up to 50,000
+    rows or 200 PDF pages within 20 s, else 422; files are cached by report and look (0010 · O9-Q1). A PDF is
+    light unless O9 asks for dark (02 · I10). A download changes nothing, so it writes no audit event
+    (O9-Q3, for the security review). Needs `reports.read`.
+  tags: [reports]
+  parameters:
+    - name: format
+      in: query
+      required: true
+      description: The file's format.
+      schema:
+        type: string
+        enum: [xlsx, pdf]
+      example: xlsx
+    - name: theme
+      in: query
+      required: false
+      description: A PDF's look, O9's "PDF look", the values of J12's `pdf_theme` (07b §1); ignored for Excel.
+      schema:
+        type: string
+        enum: [light, dark]
+        default: light
+      example: dark
+  responses:
+    "200":
+      description: The file, with its name in Content-Disposition.
+      headers:
+        Content-Disposition:
+          description: An attachment with the file's name.
+          schema:
+            type: string
+          example: attachment; filename="Daily KPI report 17 Nov.xlsx"
+      content:
+        application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+          schema:
+            type: string
+            contentMediaType: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+        application/pdf:
+          schema:
+            type: string
+            contentMediaType: application/pdf
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses-writes.yaml#/ExportTooLarge }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The report file path: a report's Excel or PDF file in a light or dark look, rendered at once within its limits.

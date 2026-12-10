@@ -1,0 +1,45 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: runId
+    in: path
+    required: true
+    description: The attempt to run again.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d2e-5c6d-7e7f-8a8b-9c0d1e2f3a01
+post:
+  operationId: rerunAgentRun
+  summary: Run an email again from the start
+  description: >-
+    Inferred (F3 §6; 0010 · F3-Q2 (a)): makes a new attempt, unique with the message, which starts at
+    classifying; the earlier attempt and its audit trail stay. Sending is keyed by the message and attempt,
+    so no second reply goes out. Allowed only when the run failed, needs attention or ended with nothing
+    sent, else 409. Needs `agent_runs.rerun` and `rerun` in the run's `allowed_actions`. No If-Match: the
+    run's state guards it, as a run retry (P190). The key is made once per press and reused on retries.
+    Writes the audit event `agent_run.rerun` in the same transaction (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [emails]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "202":
+      description: The new attempt is made and its job queued; F3 follows its steps.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent-run-rerun-accepted.yaml#/AgentRunRerunAccepted
+          examples:
+            rerunAccepted:
+              summary: Attempt 2 of the email whose delivery failed (agentRunsFixtures.rerunAccepted)
+              value:
+                run_id: 019a8d23-4d5e-7f6a-8b7c-8d9e0f1a2b01
+                attempt: 2
+                job: { id: "1851" }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-email-agent.yaml#/AgentRunNotRerunnable }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The agent run rerun path: run an email again as a new attempt, safe to retry with its key (inferred).

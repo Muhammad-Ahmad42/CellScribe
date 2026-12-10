@@ -1,0 +1,139 @@
+CellPage:
+  type: object
+  description: >-
+    One page of the workspace's cells for J9, by name, 50 a page, with the counts its line and banner show
+    (J9 §6.1; DID · Endpoints `GET /cells`). The page's `withheld_actions` carry `import` and `correct`
+    without `cells.manage`. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total, site_count, without_site, allowed_actions, withheld_actions]
+  properties:
+    data:
+      type: array
+      description: The cells on this page, by name.
+      items: { $ref: '#/CellRow' }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJuYW1lIjoiTlJfMDQxNV8xIn0]
+    total:
+      type: integer
+      minimum: 0
+      description: Cells matching the search and filters, in cells.
+      examples: [956]
+    site_count:
+      type: integer
+      minimum: 0
+      description: Their sites, in sites.
+      examples: [318]
+    without_site:
+      type: integer
+      minimum: 0
+      description: Matching cells with no site, in cells, for "{n} cells have no site."
+      examples: [0]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do on the page.
+      items:
+        type: string
+        enum: [import, correct]
+      examples:
+        - [import, correct]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+CellRow:
+  type: object
+  description: One cell with where it sits, J9's row and its editor's starting values (J9 §6.1).
+  required: [id, name, rat, band, pci, eci, nci, arfcn, sector, azimuth_deg, site, region, cluster,
+    neighbour_count, first_seen, last_seen, version]
+  properties:
+    id:
+      type: integer
+      minimum: 1
+      description: The cell's compact key, D5's `cellId`.
+      examples: [4182]
+    name:
+      type: string
+      minLength: 1
+      description: The cell's name, the OSS's own, read only.
+      examples: [NR_0412_2]
+    rat: { $ref: ./cell-state.yaml#/Rat }
+    band:
+      type: [string, "null"]
+      minLength: 1
+      description: The band; null for "No band in the file".
+      examples: [n78]
+    pci:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 1007
+      description: The physical cell identity; null when missing.
+      examples: [226]
+    eci:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 268435455
+      description: The LTE cell identity (V1, P127); null for "Not in the file".
+      examples: [null]
+    nci:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 68719476735
+      description: The NR cell identity (V1, P127); null for "Not in the file".
+      examples: [4404285442]
+    arfcn:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 3279165
+      description: The carrier's ARFCN (V1, P127); null for "Not in the file".
+      examples: [632628]
+    sector:
+      type: [integer, "null"]
+      minimum: 0
+      description: The sector on its site; null when missing.
+      examples: [2]
+    azimuth_deg:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 359
+      description: The azimuth, in degrees; null for "No azimuth in the file".
+      examples: [120]
+    site:
+      description: Its site; null for "No site".
+      oneOf:
+        - $ref: ./cell-state.yaml#/CellSite
+        - type: "null"
+    region:
+      description: Its region group; null for "Not in a group".
+      oneOf:
+        - $ref: ./cause-brief.yaml#/GroupRef
+        - type: "null"
+    cluster:
+      description: Its cluster group; null for "Not in a group".
+      oneOf:
+        - $ref: ./cause-brief.yaml#/GroupRef
+        - type: "null"
+    neighbour_count:
+      type: integer
+      minimum: 0
+      description: Its neighbours, in cells; 0 is a real zero, "No neighbours".
+      examples: [6]
+    first_seen:
+      type: string
+      format: date
+      description: The first day a file named it, YYYY-MM-DD.
+      examples: ["2026-03-03"]
+    last_seen:
+      type: string
+      format: date
+      description: The last day a file named it, YYYY-MM-DD.
+      examples: ["2026-11-17"]
+    version:
+      type: integer
+      minimum: 1
+      description: The cell's version, sent as `If-Match` with a correction.
+      examples: [2]
+# The CellPage and CellRow schemas: a cursor page of J9's cells with their sites, groups and identities.

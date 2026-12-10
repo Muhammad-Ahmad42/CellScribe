@@ -1,0 +1,46 @@
+GroupPage:
+  type: object
+  description: >-
+    One page of the workspace's cell groups, by kind then name, cursor-paged (DID · net.cell_group; E2 §6).
+    Groups come from the minimal site and group upload (02 · P27). Inferred: no source endpoint lists groups.
+  x-cellscribe-label: inferred
+  required:
+    - data
+    - next_cursor
+  properties:
+    data:
+      type: array
+      description: The groups on this page.
+      items:
+        $ref: '#/Group'
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJuYW1lIjoiU291dGggY2x1c3RlciJ9]
+Group:
+  type: object
+  description: A cell group, "North cluster · 214 cells", under its kind's heading in E2's Select.
+  required: [id, kind, name, cell_count]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The group's ID, sent as `cells.group_id`.
+      examples: [019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60]
+    kind:
+      type: string
+      enum: [region, cluster, vendor, custom]
+      description: The group's kind (DID · net.cell_group), "Regions", "Clusters", "Vendors", "Custom".
+      examples: [cluster]
+    name:
+      type: string
+      minLength: 1
+      description: The group's name, display text.
+      examples: [North cluster]
+    cell_count:
+      type: integer
+      minimum: 0
+      description: Cells in the group, in cells.
+      examples: [214]
+# The GroupPage and Group schemas: a cursor page of cell groups with their kind and cell count.

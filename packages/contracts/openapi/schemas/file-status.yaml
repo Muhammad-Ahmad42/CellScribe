@@ -1,0 +1,126 @@
+FileStatus:
+  type: object
+  description: >-
+    A received file as E3 and O11 follow it: its state and server step, then its load and data health
+    (E3 §6). Read again on each `job.progress` event naming the file. Inferred: the source has POST /files only.
+  x-cellscribe-label: inferred
+  required: [id, name, size_bytes, sha256, received_at, state, step, load_id, health_score, days, reason,
+    replaces_load_id]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The file's ID, the `fileId` of its status read.
+      examples: [019a8c38-4e65-7f76-8087-c1d2e3f4a5b6]
+    name:
+      type: string
+      minLength: 1
+      description: The file's name as it was sent.
+      examples: [KPI_NR_17Nov.xlsx]
+    size_bytes:
+      type: integer
+      minimum: 1
+      maximum: 52428800
+      description: The file's size, in bytes; "4.2 MB".
+      examples: [4404019]
+    sha256:
+      type: string
+      pattern: '^[0-9a-f]{64}$'
+      description: The file's SHA-256, by which a duplicate is known (ARCH · When things go wrong).
+      examples: [3f7a9c2e5b8d1f4a6c0e9b2d7f5a3c8e1b6d4f9a2c7e5b0d8f3a6c1e9b4d7f2a]
+    received_at:
+      type: string
+      format: date-time
+      description: When CellScribe received it, RFC 3339 in UTC.
+      examples: ["2026-11-18T03:12:00Z"]
+    state:
+      type: string
+      enum: [received, checking, loading, loaded, failed, infected]
+      description: >-
+        Where the file stands; `infected` is final: the scan found malware and the file was deleted
+        (0010 · E3-Q2; inferred as a state).
+      examples: [checking]
+    step:
+      description: The server step while it is checked or loaded; null once final.
+      oneOf:
+        - $ref: '#/FileStep'
+        - type: "null"
+    load_id:
+      type: [string, "null"]
+      format: uuid
+      description: The load its parse made, even a failed one, which "Check data health" opens; null before.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    health_score:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 100
+      description: Its data health once loaded, in points of 100; null before or when it could not be scored.
+      examples: [92]
+    days:
+      description: The days the file covers once read, "17 Nov" or "16 to 17 Nov"; null before.
+      oneOf:
+        - type: object
+          required: [first, last]
+          properties:
+            first:
+              type: string
+              format: date
+              description: The first day, YYYY-MM-DD in the workspace's zone.
+              examples: ["2026-11-17"]
+            last:
+              type: string
+              format: date
+              description: The last day, YYYY-MM-DD in the workspace's zone.
+              examples: ["2026-11-17"]
+        - type: "null"
+    reason:
+      description: Why it failed or was not loaded; null otherwise.
+      oneOf:
+        - $ref: '#/FileFailure'
+        - type: "null"
+    replaces_load_id:
+      type: [string, "null"]
+      format: uuid
+      description: The load it replaces, from E4's "Replace"; null for a new file.
+      examples: [019a8c39-6a87-7198-a2a9-e3b4c5d6e7f8]
+FileStep:
+  type: string
+  description: >-
+    The server step of a file's job (07b §2 `core.job.step`; E3 §6). Every upload is scanned before parsing;
+    a scanner that is down fails closed, so the file stays at `waiting_for_scan` (0010 · E3-Q2).
+  enum:
+    - waiting_for_scan
+    - checking_file
+    - mapping_columns
+    - loading_rows
+    - scoring_health
+  examples:
+    - mapping_columns
+FileFailure:
+  type: object
+  description: Why a file failed, a code with the intake module's text beside it (0010 · R4; E3 §6). Inferred.
+  required: [code, text, rows_rejected, trace_id]
+  properties:
+    code:
+      type: string
+      enum: [format_not_recognised, rows_rejected, attempts_exhausted, malware_found]
+      description: >-
+        No column mapping matches; the file would not parse; the job failed after its attempts; the scan
+        found malware (`malware_found` inferred, for the `infected` state).
+      examples: [rows_rejected]
+    text:
+      type: string
+      minLength: 1
+      description: The reason, display text in the request's locale.
+      examples: ["The file couldn't be read: 214 rows were rejected."]
+    rows_rejected:
+      type: [integer, "null"]
+      minimum: 0
+      description: Rows rejected, in rows; null for other codes.
+      examples: [214]
+    trace_id:
+      type: [string, "null"]
+      minLength: 1
+      description: The trace ID for "Reference {traceId}"; null where the line has none.
+      examples: [4bf92f3577b34da6a3ce929d0e0e4736]
+# The FileStatus schema with FileStep and FileFailure: a received file's state, step, load, score and failure.

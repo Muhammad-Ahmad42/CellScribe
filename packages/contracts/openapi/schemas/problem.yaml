@@ -1,0 +1,68 @@
+Problem:
+  type: object
+  description: >-
+    RFC 9457 problem details, the body of every error (DID Conventions; 06 §6.2). The web maps each one
+    to an AppError by status and branches on `type`, never on the text.
+  required:
+    - type
+    - title
+    - status
+  properties:
+    type:
+      type: string
+      format: uri-reference
+      description: A reference that names the problem.
+      examples:
+        - /problems/forbidden
+    title:
+      type: string
+      minLength: 1
+      description: A short summary of the problem type.
+      examples:
+        - Not allowed
+    status:
+      type: integer
+      minimum: 400
+      maximum: 599
+      description: The HTTP status code.
+      examples:
+        - 403
+    detail:
+      type: string
+      description: What happened in this case.
+      examples:
+        - Opening approvals needs the Reviewer or Manager role in North region.
+    instance:
+      type: string
+      format: uri-reference
+      description: The path of the request that failed.
+      examples:
+        - /v1/workspaces/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/approvals/count
+    trace_id:
+      type: string
+      minLength: 1
+      description: >-
+        The trace ID, 32 hex digits, shown for support. The API sends it on every answer; the web tier's
+        forwarder may leave it out when it fails itself (inferred).
+      examples:
+        - 4bf92f3577b34da6a3ce929d0e0e4736
+    errors:
+      type: array
+      description: For bad input (400, 422; 409 for a value in use, B3 §6), one entry per bad input, each a pointer and its detail.
+      items:
+        $ref: ./problem-field-error.yaml#/ProblemFieldError
+      examples:
+        - - pointer: /kpis/0
+            detail: unknown code
+    required_roles:
+      type: array
+      description: >-
+        On a 403 inside the caller's own workspace, the roles that would allow the action, as display text
+        in the request's locale; never compared (ADR 0010 R6; ADR 0009 C13). Non-members get 404 instead.
+      items:
+        type: string
+        minLength: 1
+      examples:
+        - - Reviewer
+          - Manager
+# The Problem schema: RFC 9457 problem details with trace ID, field errors and required roles.

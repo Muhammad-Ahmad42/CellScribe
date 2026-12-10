@@ -1,0 +1,65 @@
+Deployment:
+  type: object
+  description: >-
+    A self-hosted install's version, mode, model and the updates available (J17 §6). Where the facts come
+    from is J17-Q4 and how updates are learned J17-Q1, both the architect's. Inferred.
+  x-cellscribe-label: inferred
+  required: [version, mode, model, updates, checked_at, stale]
+  properties:
+    version:
+      type: string
+      pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+      description: The installed CellScribe version, semver.
+      examples: [1.4.2]
+    mode:
+      type: string
+      enum: [connected, air_gapped]
+      description: "\"Connected\" or \"Air-gapped\" (ARCH · The self-hosted bundle)."
+      examples: [connected]
+    model: { $ref: '#/DeploymentModel' }
+    updates:
+      type: array
+      description: >-
+        The versions available above the installed one, newest first (J17-Q2 (a)); empty is "CellScribe is
+        up to date.", and always empty when air-gapped.
+      items: { $ref: '#/DeploymentUpdate' }
+    checked_at:
+      type: [string, "null"]
+      format: date-time
+      description: When the install last checked for updates, RFC 3339 in UTC; null when air-gapped.
+      examples: ["2026-11-18T03:00:00Z"]
+    stale:
+      type: boolean
+      description: The API's mark that the last check is older than expected, for the stale banner.
+      examples: [false]
+DeploymentModel:
+  type: object
+  description: The open-weight model the gateway calls on site (ARCH · Stack; J17-Q3 (a)).
+  required: [name, runtime]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      description: The model's name, as given.
+      examples: [Gemma 4]
+    runtime:
+      type: string
+      enum: [ollama, vllm]
+      description: What serves it, "Ollama" or "vLLM".
+      examples: [ollama]
+DeploymentUpdate:
+  type: object
+  description: One version available to install by the upgrade script (ARCH · Upgrades).
+  required: [version, released_at]
+  properties:
+    version:
+      type: string
+      pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+      description: The version, semver.
+      examples: [1.5.0]
+    released_at:
+      type: string
+      format: date-time
+      description: When it was released, RFC 3339 in UTC.
+      examples: ["2026-11-10T00:00:00Z"]
+# The Deployment schema: J17's install version, mode, on-site model and the updates available.

@@ -1,0 +1,46 @@
+KnowledgeCitationPage:
+  type: object
+  description: One page of the notes that cite a document, newest first (D12 §6; D12-Q5). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor]
+  properties:
+    data:
+      type: array
+      description: The citations on this page.
+      items: { $ref: '#/KnowledgeCitation' }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [null]
+KnowledgeCitation:
+  type: object
+  description: One note that cites the document, opened on D4 with `?note=` (D12 §7).
+  required: [issue_id, note_id, cell_name, day, excerpt]
+  properties:
+    issue_id:
+      type: string
+      format: uuid
+      description: The issue the note is on, D4's route.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    note_id:
+      type: string
+      format: uuid
+      description: The note, D4's `?note=`.
+      examples: [019a8c41-7b22-7c33-8d44-9e55af66b701]
+    cell_name:
+      type: string
+      minLength: 1
+      description: The issue's cell.
+      examples: [NR_0412_2]
+    day:
+      type: string
+      format: date
+      description: The issue's day, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-17"]
+    excerpt:
+      type: string
+      minLength: 1
+      description: The note's first words, as checked.
+      examples: [PSCell change success on NR_0412_2 fell on 17 Nov]
+# The KnowledgeCitationPage schema: the notes that cite one document, with their issue and first words.

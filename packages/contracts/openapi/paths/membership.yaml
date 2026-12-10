@@ -1,0 +1,66 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+  - name: membershipId
+    in: path
+    required: true
+    description: A current membership in one of the organisation's workspaces; an ended one answers 404.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e03
+patch:
+  operationId: changeMembershipRole
+  summary: Change a person's role in a workspace
+  description: >-
+    Inferred (I2 §6.1): `If-Match` carries the row's `version` (0007 · B8); a stale one gets 412. The API
+    checks `core.is_org_admin` and runs `core.change_membership`; demoting the workspace's last admin
+    answers 409, checked inside the function with a lock on the workspace row (0010 · I2-Q4). Needs
+    `members.manage` (org), `change_role` in the row's `allowed_actions` and a two-step check from the last
+    10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Values: role changes;
+    S1). Writes the audit event
+    `membership.role_changed` on the workspace's chain with a reference from the organisation's (0009 · C7;
+    07 §9; the name inferred), and an outbox `membership.changed` (07 §8).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/membership-update.yaml#/MembershipUpdate
+        example:
+          role: reviewer
+  responses:
+    "200":
+      description: The membership with its new role and version.
+      headers:
+        ETag:
+          description: The new version, `"<version>"`.
+          schema: { type: string }
+          example: '"2"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/membership.yaml#/Membership
+          example:
+            id: 019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e03
+            user: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, display_name: Muhammad Aziz, email: muhammad.aziz@example.com }
+            workspace: { id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, name: North region }
+            role: { key: reviewer, label: Reviewer }
+            started_at: "2026-11-03T06:00:00Z"
+            version: "2"
+            devices: []
+            allowed_actions: [change_role, end]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/MfaRequired }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-access.yaml#/LastWorkspaceAdmin }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The membership path: change a person's role in a workspace with If-Match (inferred).

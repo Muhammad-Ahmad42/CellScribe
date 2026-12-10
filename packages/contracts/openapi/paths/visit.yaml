@@ -1,0 +1,46 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-admin-field.yaml#/Visit
+patch:
+  operationId: assignVisit
+  summary: Assign or reassign a field visit (V1)
+  description: >-
+    Inferred (K13 §6, §7): sets the visit's engineer with If-Match. A visit with sessions keeps its engineer,
+    409 `/problems/visit-has-sessions` (K13 §7); a reassigned visit leaves the first phone at its next sync,
+    and sessions it recorded are still accepted (0010 · R23, K13-Q8). Needs `visits.plan` and `assign` or
+    `reassign` in the visit's `allowed_actions`. Writes the audit event `visit.assigned` (07 §9; the name
+    inferred).
+  x-cellscribe-label: inferred
+  tags: [field]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/visit-create.yaml#/VisitAssignment
+        example: { assignee_id: 019a6e92-4d5e-7f6a-9b7c-8d9e0f1a2b02 }
+  responses:
+    "200":
+      description: The visit after the change.
+      headers:
+        ETag:
+          description: The visit's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"3"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/visit.yaml#/Visit
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-admin-field.yaml#/VisitHasSessions }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The visit path: assign or reassign one field visit with If-Match (V1).

@@ -1,0 +1,29 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listAssignees
+  summary: List the people an issue can be assigned to (V1)
+  description: >-
+    Inferred (D2 §6; O16 §6): the workspace's holders of `issues.triage`, by name, for the Assign menu.
+    Needs `issues.triage`.
+  x-cellscribe-label: inferred
+  tags: [worklist]
+  responses:
+    "200":
+      description: The people, by name.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/worklist-lists.yaml#/AssigneeList
+          example:
+            data:
+              - { id: 019a8c62-3c4d-7e5f-8a61-728394a5b6c7, name: Bilal Ahmed }
+              - { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+              - { id: 019a6e8c-52e3-7b7d-9f26-0d4a3c8e5b71, name: Omer Farooq }
+            truncated: false
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The assignees path: the people D2's and O16's Assign menu offers (V1, inferred).

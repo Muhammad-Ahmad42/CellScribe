@@ -1,0 +1,66 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: proposalId
+    in: path
+    required: true
+    description: One of the workspace's change proposals, D14's route.
+    schema:
+      type: string
+      format: uuid
+    example: 019a9110-1a2b-7c3d-8e4f-5a6b7c8d9e01
+get:
+  operationId: getChangeProposal
+  summary: Get one change proposal with its approval (V2)
+  description: >-
+    Inferred (D14 §6; D14-Q7): the draft, its rollback, its guardrails and its approval in one read. The
+    decision goes to `POST /approvals/{approvalId}/decision` with `approval.content_hash`. Behind
+    `change_proposals`; with it off, or a proposal of another workspace, 404. Needs `change_proposals.read`.
+  x-cellscribe-label: inferred
+  tags: [changes]
+  responses:
+    "200":
+      description: The proposal.
+      headers:
+        ETag:
+          description: The draft's version, `"<version>"`.
+          schema: { type: string }
+          example: '"1"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/change-proposal.yaml#/ChangeProposal
+          example:
+            id: 019a9110-1a2b-7c3d-8e4f-5a6b7c8d9e01
+            summary: "Sleep mode on NR_0412_2, 01:00 to 05:00 UTC+03:00"
+            cells: [{ id: 4182, name: NR_0412_2, site_name: Site 0412 }]
+            window: { start_hour: 1, end_hour: 5, weekdays: [1, 2, 3, 4, 5, 6, 7] }
+            parameters:
+              - { parameter: Cell sleep mode, unit: null, current: "Off", proposed: "On", rollback_value: "Off" }
+              - { parameter: Sleep window, unit: null, current: None, proposed: "01:00 to 05:00", rollback_value: None }
+            guardrails:
+              - { kpi_name: Drop rate, limit: Stays below 1.0%, now: 0.4, unit: "%", state: holds }
+              - { kpi_name: Accessibility, limit: Stays above 99.0%, now: 99.4, unit: "%", state: holds }
+            written_by: CellScribe
+            created_at: "2026-11-17T20:10:00Z"
+            status: pending
+            approval:
+              id: 019a9120-1a2b-7c3d-8e4f-5a6b7c8d9e01
+              required_roles: [Reviewer]
+              why: A change to the network always needs approval.
+              requested_at: "2026-11-17T20:10:00Z"
+              expires_at: "2026-11-24T20:10:00Z"
+              decision: null
+              decided_by: null
+              decided_at: null
+              reason_label: null
+              content_hash: sha256:7c9e6679f0b24f0a9d3b2a1c8e5f4d21
+            allowed_actions: [approve, reject]
+            withheld_actions: []
+            version: 1
+            partial: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The change proposal path: one drafted change with its rollback and approval for D14 (V2, inferred).

@@ -1,0 +1,94 @@
+InvitationInvalid:
+  description: >-
+    No invitation has this token, or it was withdrawn (A2 §8; P74). An empty, over-long or malformed token
+    reads the same (0010 · R8).
+  headers:
+    Cache-Control: &no-store
+      description: Never stored (A2-Q3).
+      required: true
+      schema: { type: string, const: no-store }
+      example: no-store
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/invitation-invalid
+        title: This invitation link isn't valid
+        status: 404
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+InvitationUsed:
+  description: The invitation was already used (A2 §8), told to the token's holder only (A2-Q4).
+  headers:
+    Cache-Control: *no-store
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/invitation-used
+        title: This invitation was already used
+        status: 409
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+InvitationExpired:
+  description: The invitation is older than 7 days (P45; A2 §8), told to the token's holder only (A2-Q4).
+  headers:
+    Cache-Control: *no-store
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/invitation-expired
+        title: This invitation has expired
+        status: 410
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+InvitationRefused:
+  description: >-
+    The signed-in person may not accept it: their address is not the invited one, or is not verified
+    (0009 · C4). It names no role. The forwarder's same-origin refusal is /problems/forbidden.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        emailMismatch:
+          summary: Signed in with another address
+          value:
+            type: /problems/invitation-email-mismatch
+            title: This invitation is for another address
+            status: 403
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        emailNotVerified:
+          summary: The address is not verified, so A3 opens
+          value:
+            type: /problems/email-not-verified
+            title: Confirm your email first
+            status: 403
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+InvitationRowsRefused:
+  description: >-
+    At least one row failed, so nothing was created and every row's errors come back (0010 · O12-Q3).
+    `already_member` and `invitation_waiting` point at the workspace in the row's `workspace_ids`, whose
+    name their words need (O12 §6; the index inferred); `role_not_offered` points at the row's `role`.
+    Other bad inputs carry no code.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        rows:
+          summary: Two rows refused (invitationsRowErrors)
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /invitations/0/workspace_ids/0
+                detail: An invitation to North region is already waiting for this address.
+                code: invitation_waiting
+              - pointer: /invitations/1/workspace_ids/0
+                detail: This person already works in North region.
+                code: already_member
+# The problem+json responses of invitations: not valid, used, expired, refused and refused rows.

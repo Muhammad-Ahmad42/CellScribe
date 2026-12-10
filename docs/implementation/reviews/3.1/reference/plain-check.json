@@ -1,0 +1,226 @@
+{
+  "compared": 26,
+  "identical": 24,
+  "rows": [
+    {
+      "file": "a1-sign-in--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "a1-sign-in--daylight.png",
+      "sameSize": true,
+      "different": 69,
+      "masked": 0,
+      "total": 1296000,
+      "box": {
+        "left": 543,
+        "top": 349,
+        "right": 896,
+        "bottom": 474
+      },
+      "share": 0.005324074074074074
+    },
+    {
+      "file": "a1-sign-in--midnight--wrong-password.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "a1-sign-in--daylight--wrong-password.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "d1-home--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "d1-home--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "e6-analysis-results--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "e6-analysis-results--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "d4-issue-analysis--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "d4-issue-analysis--daylight.png",
+      "sameSize": true,
+      "different": 1,
+      "masked": 0,
+      "total": 2496960,
+      "box": {
+        "left": 1318,
+        "top": 717,
+        "right": 1318,
+        "bottom": 717
+      },
+      "share": 0.00004004869921824939
+    },
+    {
+      "file": "d4-issue-analysis--midnight--reject-the-note.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "d4-issue-analysis--daylight--reject-the-note.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "e7-approvals--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "e7-approvals--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "e7-approvals--midnight--waiting-for-others.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "e7-approvals--daylight--waiting-for-others.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "e7-approvals--midnight--decided-today.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "e7-approvals--daylight--decided-today.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "e7-approvals--midnight--reject-dialog.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "e7-approvals--daylight--reject-dialog.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "f5-reply-review--midnight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "f5-reply-review--daylight.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "f5-reply-review--midnight--approved-and-sent.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "f5-reply-review--daylight--approved-and-sent.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "f5-reply-review--midnight--reject-dialog.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    },
+    {
+      "file": "f5-reply-review--daylight--reject-dialog.png",
+      "sameSize": true,
+      "different": 0,
+      "masked": 0,
+      "total": null,
+      "share": 0
+    }
+  ]
+}

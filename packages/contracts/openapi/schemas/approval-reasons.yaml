@@ -1,0 +1,44 @@
+ApprovalReasons:
+  type: object
+  description: >-
+    The reject reasons per subject type, in display order, with the chip's words and the short label the
+    decided pill shows (O7 §6.2; 0010 · O7-Q5 (a)). Inferred; the web caches it per workspace.
+  x-cellscribe-label: inferred
+  required:
+    - data
+  properties:
+    data:
+      type: array
+      description: One entry per subject type the caller can meet.
+      items:
+        type: object
+        required:
+          - subject_type
+          - reasons
+        properties:
+          subject_type:
+            $ref: ./approval-subject-type.yaml#/ApprovalSubjectType
+          reasons:
+            type: array
+            minItems: 1
+            description: The type's reasons, in display order.
+            items:
+              type: object
+              required:
+                - code
+                - chip
+                - short
+              properties:
+                code:
+                  $ref: ./approval-reason-code.yaml#/ApprovalReasonCode
+                chip:
+                  type: string
+                  minLength: 1
+                  description: The chip's words, display text.
+                  examples: [The cause is wrong]
+                short:
+                  type: string
+                  minLength: 1
+                  description: The short label, as in "Rejected · cause is wrong" (proposed, O7 §6.2).
+                  examples: [cause is wrong]
+# The ApprovalReasons schema: each subject type's reject reasons with their chip and short labels.

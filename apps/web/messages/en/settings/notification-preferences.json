@@ -1,0 +1,50 @@
+{
+  "title": "Notification preferences",
+  "line": "Choose what reaches you by email",
+  "workspace": "Workspace",
+  "cardTitle": "Email",
+  "cardLine": "Pick the events that send you an email.",
+  "help": "The bell always shows everything. These settings change email only.",
+  "save": "Save changes",
+  "saving": "Saving your notification settings",
+  "applies": "Applies to {workspace}",
+  "on": "On",
+  "off": "Off",
+  "channel": "{event}, email",
+  "locked": "Always on for workspace admins",
+  "events": {
+    "approval_requested": {
+      "name": "Approvals waiting",
+      "line": "When an item needs your approval"
+    },
+    "alert": { "name": "Alerts", "line": "When a KPI alert fires" },
+    "report_sent": {
+      "name": "Reports",
+      "line": "When a report is sent to a list",
+      "help": "Turn this off and you won't get reports sent to a list."
+    },
+    "quarantine_held": {
+      "name": "Quarantine",
+      "line": "When an email is held"
+    },
+    "service_alert": {
+      "name": "Service alerts",
+      "line": "When a service needs attention"
+    }
+  },
+  "saved": "Notification preferences saved",
+  "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+  "saveFailed": "Couldn't save your notification settings. Your changes are kept. Try again.",
+  "saveTimeout": "The request timed out. Try again; nothing will be saved twice.",
+  "forbidden": "You can't change these settings.",
+  "error": "Couldn't load your notification settings",
+  "empty": {
+    "title": "Nothing to choose yet",
+    "line": "Choices appear here once you can receive approvals, alerts, reports or held emails."
+  },
+  "noWorkspace": {
+    "title": "No workspace yet",
+    "line": "Notification choices belong to a workspace. Create one to set them.",
+    "action": "Create a workspace"
+  }
+}

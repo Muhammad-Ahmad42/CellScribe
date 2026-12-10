@@ -1,0 +1,61 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listComplaints
+  summary: List complaints, the caller's assigned ones for a care agent
+  description: >-
+    Inferred (F8 §6; 0010 · F8-Q6 (a)): a complaint is a run of the complaint type with its assignee, with no
+    table of its own (04 §9.3); composed by the agent module. A care agent gets the complaints assigned to
+    them (`scope` `assigned`); a Reader gets all. Masked at intake; names only. Needs `complaints.read`.
+  x-cellscribe-label: inferred
+  tags: [complaints]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of complaints.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/complaint-page.yaml#/ComplaintPage
+          examples:
+            assignedToMe:
+              summary: Two of the care agent's four (complaintsFixtures.assignedToMe)
+              value:
+                scope: assigned
+                total: 4
+                approver_label: Care lead
+                rule_label: "Complaint replies: the care lead approves"
+                data:
+                  - id: 019a8d28-9c0d-7e1f-8a2b-3c4d5e6f7a01
+                    email_id: 019a8d28-8b9c-7d0e-9f1a-2b3c4d5e6f02
+                    label: Harbour Road, Old Town
+                    state: needs_reply
+                    step: null
+                    received_at: "2026-11-18T04:58:00Z"
+                    forwarded_by: { name: Care desk, address: care.desk@example.com }
+                    assignee: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                    verdict: degraded
+                    allowed_actions: [reply, send_for_approval]
+                    withheld_actions: []
+                  - id: 019a8d2f-7e8f-7a9b-8cad-1e2f3a4b5c01
+                    email_id: 019a8d2f-6d7e-7f8a-9b9c-0d1e2f3a4b02
+                    label: Station Square
+                    state: checking
+                    step: checking_cells
+                    received_at: "2026-11-18T05:37:00Z"
+                    forwarded_by: { name: Care desk, address: care.desk@example.com }
+                    assignee: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                    verdict: null
+                    allowed_actions: []
+                    withheld_actions: []
+                next_cursor: null
+                stale: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The complaints path: the caller's complaints with their state, verdict and actions (inferred).

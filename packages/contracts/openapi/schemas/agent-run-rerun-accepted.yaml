@@ -1,0 +1,24 @@
+AgentRunRerunAccepted:
+  type: object
+  description: >-
+    The 202 of a run again: the new attempt, which starts at classifying, and the job that runs it. Sending
+    stays keyed by the inbound message and attempt, so no second reply goes out (0010 · F3-Q2). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - run_id
+    - attempt
+    - job
+  properties:
+    run_id:
+      type: string
+      format: uuid
+      description: The new attempt's ID; the email's `run_id` now names it.
+      examples: [019a8d23-4d5e-7f6a-8b7c-8d9e0f1a2b01]
+    attempt:
+      type: integer
+      minimum: 2
+      description: The new attempt's number.
+      examples: [2]
+    job:
+      $ref: ./job-ref.yaml#/JobRef
+# The AgentRunRerunAccepted schema: the new attempt and the job a run again started.

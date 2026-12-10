@@ -1,0 +1,45 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listNotes
+  summary: List a run's notes by state
+  description: >-
+    Inferred (E6 §6, E6-Q6): no source endpoint lists notes. E6 reads a run's notes waiting for review,
+    oldest request first. Needs `notes.read`.
+  x-cellscribe-label: inferred
+  tags: [notes]
+  parameters:
+    - name: run_id
+      in: query
+      required: true
+      description: The run whose notes to list.
+      schema:
+        type: string
+        format: uuid
+      example: 019a8c3a-4e65-7f76-b087-c19daebfc005
+    - name: state
+      in: query
+      required: false
+      description: One note state; left out for all.
+      schema:
+        $ref: ../schemas/note-state.yaml#/NoteState
+      example: waiting
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of notes.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/note-page.yaml#/NotePage
+          examples:
+            waitingRun17Nov:
+              $ref: ../examples/notes-waiting-run17nov.yaml#/NotesWaitingRun17Nov
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The notes list path: a run's notes by state, for E6's notes table (inferred).

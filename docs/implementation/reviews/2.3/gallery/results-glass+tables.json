@@ -1,0 +1,71 @@
+[
+  {
+    "file": "glass--midnight.png",
+    "sameSize": true,
+    "different": 3162,
+    "masked": 46361,
+    "decisions": [
+      "P138",
+      "P143"
+    ],
+    "share": 0.002056399453968064,
+    "box": {
+      "left": 240,
+      "top": 293,
+      "right": 468,
+      "bottom": 582
+    },
+    "pass": false
+  },
+  {
+    "file": "glass--daylight.png",
+    "sameSize": true,
+    "different": 6666,
+    "masked": 19248,
+    "decisions": [
+      "P143"
+    ],
+    "share": 0.0042601000030675785,
+    "box": {
+      "left": 248,
+      "top": 293,
+      "right": 896,
+      "bottom": 582
+    },
+    "pass": false
+  },
+  {
+    "file": "tables--midnight.png",
+    "sameSize": true,
+    "different": 125,
+    "masked": 4408,
+    "decisions": [
+      "P139"
+    ],
+    "share": 0.0000750303722947049,
+    "box": {
+      "left": 118,
+      "top": 248,
+      "right": 1364,
+      "bottom": 363
+    },
+    "pass": true
+  },
+  {
+    "file": "tables--daylight.png",
+    "sameSize": true,
+    "different": 176,
+    "masked": 4408,
+    "decisions": [
+      "P139"
+    ],
+    "share": 0.0001056427641909445,
+    "box": {
+      "left": 56,
+      "top": 232,
+      "right": 1364,
+      "bottom": 701
+    },
+    "pass": true
+  }
+]

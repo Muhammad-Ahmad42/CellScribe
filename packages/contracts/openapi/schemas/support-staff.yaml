@@ -1,0 +1,39 @@
+SupportStaff:
+  type: object
+  description: >-
+    The support people who may be granted access, from the support directory, names only (0010 · J21-Q6,
+    J14-Q5). `none_set_up` and `air_gapped` are for self-hosted installs (V1, P37). Inferred.
+  x-cellscribe-label: inferred
+  required: [mode, people]
+  properties:
+    mode:
+      type: string
+      enum: [available, none_set_up, air_gapped]
+      description: Support can be granted; no support person exists on this install; or the install is air-gapped.
+      examples: [available]
+    people:
+      type: array
+      description: The support people, by name; empty unless `available`.
+      items:
+        $ref: '#/SupportPerson'
+SupportPerson:
+  type: object
+  description: A support person, "Daniel Reyes · CellScribe support".
+  required: [id, display_name, team_label]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The support person's user ID, sent as `grantee_id`.
+      examples: [019a6e90-85b6-7eaf-8c59-3a7d6f1b8e04]
+    display_name:
+      type: string
+      minLength: 1
+      description: The support person's name.
+      examples: [Daniel Reyes]
+    team_label:
+      type: string
+      minLength: 1
+      description: Their team, display text.
+      examples: [CellScribe support]
+# The SupportStaff and SupportPerson schemas: who from support may be granted read-only access.

@@ -1,0 +1,55 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: getUsage
+  summary: Get a month's usage by workspace (V1)
+  description: >-
+    The source's `GET /usage` (DID · Endpoints), under the organisation, with a `period` (both inferred,
+    J18 §6): counted nightly from commercial.usage_day (04b), the latest full day yesterday. Needs
+    `usage.read` (org). Flag `plans_and_licence`.
+  tags: [organisations]
+  parameters:
+    - name: period
+      in: query
+      required: false
+      description: The month, YYYY-MM, J18's `?period=`; left out for the current month.
+      schema:
+        type: string
+        pattern: '^[0-9]{4}-(?:0[1-9]|1[0-2])$'
+      example: 2026-11
+  responses:
+    "200":
+      description: The month's usage.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/usage.yaml#/UsageReport
+          examples:
+            sample:
+              summary: North region 956 cells, South region 640 (usageSample)
+              value:
+                period: 2026-11
+                periods: [2026-11, 2026-10]
+                data:
+                  - workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+                    workspace_name: North region
+                    active_cells: 956
+                    reports: 31
+                    model_tokens: 184200
+                    missing_reason: null
+                  - workspace_id: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35
+                    workspace_name: South region
+                    active_cells: 640
+                    reports: 21
+                    model_tokens: 117200
+                    missing_reason: null
+                totals: { active_cells: 1596, reports: 52, model_tokens: 301400 }
+                complete: true
+                counted_to: "2026-11-17"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The usage path: J18's metered usage by workspace for one month (V1).

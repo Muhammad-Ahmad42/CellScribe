@@ -1,0 +1,33 @@
+NotificationReplySendFailed:
+  description: >-
+    An approved reply could not be sent: "A reply couldn't be sent" (O3 §6.1; P108; F3). Inferred.
+  allOf:
+    - $ref: ./notification-common.yaml#/NotificationCommon
+    - type: object
+      required:
+        - kind
+        - params
+      properties:
+        kind:
+          type: string
+          const: reply_send_failed
+          examples:
+            - reply_send_failed
+        params:
+          type: object
+          description: The parts of the item's line.
+          additionalProperties: false
+          required:
+            - email_type
+            - attempts
+          properties:
+            email_type:
+              $ref: ./email-type.yaml#/EmailType
+              description: The type of the email the reply answers.
+            attempts:
+              type: integer
+              minimum: 1
+              description: How many sends were tried, in attempts.
+              examples:
+                - 3
+# The NotificationReplySendFailed schema: a reply_send_failed notification with its line's parts.

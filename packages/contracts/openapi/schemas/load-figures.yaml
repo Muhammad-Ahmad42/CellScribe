@@ -1,0 +1,49 @@
+LoadFigures:
+  type: object
+  description: >-
+    E4's six data-health figures, computed by the API (E4 §6, Q6; DID · Missing values and outages). Shares
+    are fractions from 0 to 1. Each is null while the files are checked or when none could be read, shown as
+    a dash with the load's `health_missing`. "Alarm data" is V1 and not here. Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - slash_zero_share
+    - nil_share
+    - outage_share
+    - missing_cell_days
+    - late_files
+    - duplicates_refused
+  properties:
+    slash_zero_share:
+      type: [number, "null"]
+      minimum: 0
+      maximum: 1
+      description: The share of cells with any "/0" value, as a fraction of cells, "0.4% of cells".
+      examples: [0.004]
+    nil_share:
+      type: [number, "null"]
+      minimum: 0
+      maximum: 1
+      description: The share of cells with any NIL value, as a fraction of cells.
+      examples: [0.002]
+    outage_share:
+      type: [number, "null"]
+      minimum: 0
+      maximum: 1
+      description: The share of cell-days in outage, as a fraction of cell-days.
+      examples: [0.181]
+    missing_cell_days:
+      type: [integer, "null"]
+      minimum: 0
+      description: Cell-days expected that did not arrive, in cell-days.
+      examples: [12]
+    late_files:
+      type: [integer, "null"]
+      minimum: 0
+      description: Files that arrived 30 minutes or more past their usual time, in files (0010 · E4-Q3).
+      examples: [0]
+    duplicates_refused:
+      type: [integer, "null"]
+      minimum: 0
+      description: Files refused as duplicates for the days, in files.
+      examples: [1]
+# The LoadFigures schema: the "/0", NIL, outage, missing, late and duplicate figures of a load's days.

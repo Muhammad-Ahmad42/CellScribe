@@ -1,0 +1,47 @@
+KpiSummaryNorthRegion:
+  summary: Home's four key KPIs for North region on 17 Nov (kpiSummaryFixtures.northRegion, V1)
+  value:
+    checked_at: "2026-11-18T05:40:00Z"
+    day: "2026-11-17"
+    data:
+      - kpi_code: availability
+        kpi_name: Availability
+        value: 99.2
+        unit: "%"
+        comparison: { kind: target, value: 99.0 }
+        severity: null
+        trend:
+          values: [99.3, 99.4, 99.3, 99.2, 99.4, 99.3, 99.3, 99.4, 99.2, 99.3, 99.4, 99.3, 99.2, 99.2]
+          band: { low: 99.0, high: 99.6 }
+          episode_from: null
+      - kpi_code: pscell_change_sr
+        kpi_name: PSCell change success
+        value: 51.5
+        unit: "%"
+        comparison: { kind: normal, value: 74.5 }
+        severity: critical
+        trend:
+          values: [74.2, 75.0, 74.6, 73.9, 74.8, 75.3, 74.4, 74.9, 73.8, 74.7, 75.1, 74.5, 63.8, 51.5]
+          band: { low: 71.8, high: 77.2 }
+          episode_from: "2026-11-16"
+      - kpi_code: dl_throughput
+        kpi_name: Downlink throughput
+        value: 41
+        unit: Mbps
+        comparison: { kind: normal, value: 47 }
+        severity: null
+        trend:
+          values: [47, 48, 46, 47, 49, 47, 46, 48, 47, 46, 48, 47, 43, 41]
+          band: { low: 44, high: 51 }
+          episode_from: null
+      - kpi_code: call_drop_rate
+        kpi_name: Call drop rate
+        value: 0.7
+        unit: "%"
+        comparison: { kind: normal, value: 0.6 }
+        severity: null
+        trend:
+          values: [0.6, 0.6, 0.5, 0.6, 0.6, 0.7, 0.6, 0.5, 0.6, 0.6, 0.6, 0.6, 0.7, 0.7]
+          band: { low: 0.4, high: 0.8 }
+          episode_from: null
+# The key KPIs example: availability, PSCell change success, downlink throughput and call drop rate.

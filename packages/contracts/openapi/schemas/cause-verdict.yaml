@@ -1,0 +1,12 @@
+CauseVerdict:
+  type: string
+  description: >-
+    A person's verdict on a likely cause, a row of ai.label (DID · Endpoints; 07 §10): accepted, rejected,
+    or "Not sure yet", its own value that stays out of retraining (0010 · O8-Q4; P122).
+  enum:
+    - accepted
+    - rejected
+    - not_sure
+  examples:
+    - accepted
+# The CauseVerdict enum: accepted, rejected or not sure.

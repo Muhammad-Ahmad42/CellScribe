@@ -1,0 +1,55 @@
+PlanChangeRequest:
+  type: object
+  description: J18's "Change to {plan}", one plan from `available_plans`. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [plan_id]
+  properties:
+    plan_id:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      maxLength: 64
+      description: The chosen plan's key, "Choose a plan."; the current one is refused, "You're already on this plan."
+      examples: [cloud_annual]
+PlanChangeResult:
+  type: object
+  description: >-
+    The change requested (J18 §7): `accepted` with the pending change, or `needs_payment` with the
+    provider's hosted page, where the browser goes. Inferred.
+  x-cellscribe-label: inferred
+  required: [status, pending_change, redirect_url]
+  properties:
+    status:
+      type: string
+      enum: [accepted, needs_payment]
+      description: Done in place, or the person must pay on the provider's page first.
+      examples: [accepted]
+    pending_change:
+      description: The change that now waits; null while payment is needed.
+      oneOf:
+        - $ref: ./plan-parts.yaml#/PendingPlanChange
+        - type: "null"
+    redirect_url:
+      type: [string, "null"]
+      format: uri
+      description: The provider's hosted page, which returns to J18; null when accepted.
+      examples: [null]
+PaymentSession:
+  type: object
+  description: >-
+    A session on the provider's hosted page for "Update card" (J18-Q1, inferred): nothing about the card is
+    typed in CellScribe. The page returns to J18 with `?payment=updated` or `?payment=cancelled`.
+  x-cellscribe-label: inferred
+  required: [url, expires_at]
+  properties:
+    url:
+      type: string
+      format: uri
+      description: The hosted page the browser goes to; the API fixes the return address, never the web.
+      examples: [https://pay.example/session/cs_test_example]
+    expires_at:
+      type: string
+      format: date-time
+      description: When the session stops working, RFC 3339 in UTC.
+      examples: ["2026-11-18T06:10:00Z"]
+# The plan change and payment session schemas: J18's two writes, in place or through the provider's page.

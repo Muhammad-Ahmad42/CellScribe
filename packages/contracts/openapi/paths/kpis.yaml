@@ -1,0 +1,39 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listKpis
+  summary: List the KPI catalogue
+  description: >-
+    The source's catalogue read (DID · Endpoints `GET /kpis`), in slot order, retired KPIs left out; E2's
+    "Chosen KPIs". One read-only reader in the web's `lib/reference` (0010 · R2). Needs `kpis.read`.
+  tags: [catalogue]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of the catalogue.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/kpi-page.yaml#/KpiPage
+          examples:
+            catalogue:
+              summary: The seven KPIs of North region (kpisFixtures.catalogue)
+              value:
+                data:
+                  - { slot: 1, code: availability, name: Availability, unit: "%", better: higher }
+                  - { slot: 2, code: rrc_setup_sr, name: RRC setup success, unit: "%", better: higher }
+                  - { slot: 3, code: call_drop_rate, name: Call drop rate, unit: "%", better: lower }
+                  - { slot: 4, code: ho_sr, name: Handover success, unit: "%", better: higher }
+                  - { slot: 5, code: pscell_change_sr, name: PSCell change success, unit: "%", better: higher }
+                  - { slot: 6, code: sgnb_add_sr, name: SgNB addition success, unit: "%", better: higher }
+                  - { slot: 7, code: dl_throughput, name: Downlink throughput, unit: Mbps, better: higher }
+                next_cursor: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The KPIs path: a cursor page of the KPI catalogue in slot order, for E2's KPI choice.

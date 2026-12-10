@@ -1,0 +1,17 @@
+WorkspaceLoadState:
+  type: string
+  description: >-
+    Where a workspace's latest load stands for I1's Pill, in D1's words (I1 §8): analysed, analysing,
+    analysis failed, load failed, fewer files than expected, no data yet today, or older than the
+    workspace's stale limit (26 hours by default, decided by the API; N17). Inferred.
+  enum:
+    - analysed
+    - analysing
+    - analysis_failed
+    - load_failed
+    - partial
+    - not_arrived
+    - stale
+  examples:
+    - analysed
+# The WorkspaceLoadState enum: the seven states of a workspace's latest load on I1.

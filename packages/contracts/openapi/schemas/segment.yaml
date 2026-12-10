@@ -1,0 +1,47 @@
+Segment:
+  description: >-
+    One run of a note's or reply's text: plain text, or a figure with its fact ID and its check. A matched
+    figure is a FigureLink to O5; a held figure is never shown (D4 §6; F5 §6). Inferred.
+  x-cellscribe-label: inferred
+  oneOf:
+    - type: object
+      additionalProperties: false
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          minLength: 1
+          description: Plain text, shown as given.
+          examples: ["PSCell change success on NR_0412_2 fell to "]
+    - type: object
+      additionalProperties: false
+      required:
+        - figure
+      properties:
+        figure:
+          type: object
+          required:
+            - text
+            - fact_id
+            - check
+          properties:
+            text:
+              type: string
+              minLength: 1
+              description: The figure as written, with its unit.
+              examples: ["51.5%"]
+            fact_id:
+              type: string
+              pattern: '^[a-z_]+\.[A-Za-z0-9_-]+$'
+              description: >-
+                The opaque fact ID with its kind prefix, read by O5 through `?figure=` (0010 · O5-Q3).
+              examples: [kpi_value.Q2hYv7Lk]
+            check:
+              type: string
+              enum:
+                - match
+                - held
+              description: The number check's verdict on this figure; `held` is never shown.
+              examples: [match]
+# The Segment schema: a text run or a checked figure, the parts of note and reply text.

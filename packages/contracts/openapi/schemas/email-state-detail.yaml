@@ -1,0 +1,74 @@
+EmailStateDetail:
+  type: object
+  description: >-
+    The detail line after an email's state Pill (F2 §8): the step while processing, how it was sent, who it
+    waits for, why it is held, failed or handed over. Codes for the web to branch on; names are display
+    text (0010 · R4). Inferred (F2-Q2).
+  x-cellscribe-label: inferred
+  required: [code, step, hold_reason, at, approver_label, waiting_since, waiting_for_you, released_by_name]
+  properties:
+    code:
+      type: [string, "null"]
+      enum:
+        - on_its_own
+        - after_approval
+        - delivery_failed
+        - step_failed
+        - limit_reached
+        - needs_attention
+        - type_rule
+        - observe_level
+        - reply_rejected
+        - approval_expired
+        - null
+      description: >-
+        Sent on its own or after approval; failed by delivery, a step, a limit or needing attention; handed
+        over by the type's rule, the Observe level, a rejection or an expiry. Null for the other states.
+      examples: [delivery_failed]
+    step:
+      type: [string, "null"]
+      enum:
+        - received
+        - gating
+        - classifying
+        - extracting
+        - planning
+        - running_tools
+        - waiting_for_analysis
+        - drafting
+        - checking
+        - releasing
+        - sending
+        - null
+      description: The current step while processing, and the step that failed for `step_failed`; else null.
+      examples: [running_tools]
+    hold_reason:
+      description: Why a quarantined email is held; null otherwise.
+      oneOf:
+        - $ref: ./hold-reason.yaml#/HoldReason
+        - type: "null"
+    at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was sent, failed or the sender was asked, RFC 3339 in UTC; null otherwise.
+      examples: ["2026-11-18T05:31:00Z"]
+    approver_label:
+      type: [string, "null"]
+      minLength: 1
+      description: Who a waiting email waits for, a person or a named group, display text; null unless waiting.
+      examples: [Care lead]
+    waiting_since:
+      type: [string, "null"]
+      format: date-time
+      description: Since when it waits, RFC 3339 in UTC, for "Care lead · 1 h"; null unless waiting.
+      examples: ["2026-11-18T04:40:00Z"]
+    waiting_for_you:
+      type: boolean
+      description: Whether it waits for the caller, so the row reads "You · 40 min".
+      examples: [false]
+    released_by_name:
+      type: [string, "null"]
+      minLength: 1
+      description: Who released it from quarantine, for the Tooltip "Released by {name}"; null otherwise.
+      examples: [null]
+# The EmailStateDetail schema: the detail line after an email's state, with codes and display names.

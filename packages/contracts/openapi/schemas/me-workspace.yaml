@@ -1,0 +1,69 @@
+MeWorkspace:
+  type: object
+  description: >-
+    A workspace the caller is a member of. Memberships only: an organisation admin without one does not
+    see the workspace here (ADR 0009 C4, C13; 07 §6).
+  required:
+    - id
+    - organisation_id
+    - name
+    - time_zone
+    - role
+    - capabilities
+    - flags
+    - start_route
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The workspace's ID, the `{ws}` of every workspace path.
+      examples:
+        - 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+    organisation_id:
+      type: string
+      format: uuid
+      description: The ID of the organisation that holds the workspace.
+      examples:
+        - 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+    name:
+      type: string
+      minLength: 1
+      description: The workspace's name.
+      examples:
+        - North region
+    time_zone:
+      type: string
+      minLength: 1
+      description: The workspace's IANA time zone; days are counted in it.
+      examples:
+        - Asia/Riyadh
+    role:
+      type: string
+      minLength: 1
+      description: >-
+        The caller's role as display text in the request's locale. Shown, never compared: the web
+        decides with capabilities (ADR 0009 C13).
+      examples:
+        - Manager
+    capabilities:
+      type: array
+      uniqueItems: true
+      description: The workspace capabilities the caller holds.
+      items:
+        $ref: ./capability.yaml#/Capability
+      examples:
+        - - approvals.read
+          - approvals.decide.reply
+          - reports.read
+    flags:
+      $ref: ./flags.yaml#/Flags
+    start_route:
+      type: string
+      pattern: '^/(?![/\\])[^\\\s]*$'
+      description: >-
+        The path in the web app that the logo, `/` and the workspace switcher open, computed by the API
+        from the registry with Home as the fallback (ADR 0009 C13). Always a same-origin path: it starts
+        with one `/`, never `//` or `/\`, and holds no backslash or white space.
+      examples:
+        - /w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+# The MeWorkspace schema: one membership in GET /v1/me, with role text, capabilities, flags and start route.

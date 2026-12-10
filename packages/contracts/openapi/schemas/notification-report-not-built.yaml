@@ -1,0 +1,33 @@
+NotificationReportNotBuilt:
+  description: >-
+    A report could not be built and nothing was sent (O3 §6.1; P111; G2). Inferred.
+  allOf:
+    - $ref: ./notification-common.yaml#/NotificationCommon
+    - type: object
+      required:
+        - kind
+        - params
+      properties:
+        kind:
+          type: string
+          const: report_not_built
+          examples:
+            - report_not_built
+        params:
+          type: object
+          description: The parts of the item's line.
+          additionalProperties: false
+          required:
+            - report_title
+            - reason
+          properties:
+            report_title:
+              type: string
+              minLength: 1
+              description: The report's title.
+              examples:
+                - Daily KPI report
+            reason:
+              $ref: ./report-not-built-reason.yaml#/ReportNotBuiltReason
+              description: Why it was not built.
+# The NotificationReportNotBuilt schema: a report_not_built notification with its line's parts.

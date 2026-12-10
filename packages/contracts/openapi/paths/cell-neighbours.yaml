@@ -1,0 +1,47 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-network.yaml#/Cell
+get:
+  operationId: listCellNeighbours
+  summary: List a cell's neighbours, handover and findings (V1)
+  description: >-
+    Inferred (D5 §6; J9 §6.1): net.neighbour has no endpoint (04b); the neighbour list on a day, handover to
+    each, and the neighbour analysis's findings. J9's editor reads the same list. Needs `cells.read`.
+  x-cellscribe-label: inferred
+  tags: [network]
+  parameters:
+    - name: day
+      in: query
+      required: false
+      description: The day, YYYY-MM-DD in the workspace's zone; left out for the latest analysed day.
+      schema: { type: string, format: date }
+      example: "2026-11-17"
+  responses:
+    "200":
+      description: The neighbours and findings.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cell-neighbours.yaml#/CellNeighbours
+          example:
+            cell_id: 4182
+            day: "2026-11-17"
+            data:
+              - cell: { id: 4181, name: NR_0412_1 }
+                site: "0412"
+                state: critical
+                handover: { value: 96.4, normal: 98.9, attempts: 5210 }
+            findings:
+              - kind: failing_handover_pair
+                cell: { id: 4187, name: NR_0413_3 }
+                value: 71.2
+                normal: 97.8
+                unit: "%"
+                day: "2026-11-17"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The cell neighbours path: one cell's neighbour list with handover and findings, for D5 and J9 (V1, inferred).

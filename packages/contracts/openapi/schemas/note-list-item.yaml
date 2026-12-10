@@ -1,0 +1,45 @@
+NoteListItem:
+  type: object
+  description: >-
+    A note in a list, as E6's "Notes waiting for review" shows it: "NR_0412_2 · PSCell change", "5 of 5
+    match", the reviewer and the time waiting (E6 §6). Inferred (E6-Q6).
+  x-cellscribe-label: inferred
+  required: [id, issue_id, cell_name, kpi_short_name, number_check, approver_name, waiting_for_you,
+    requested_at]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The note's ID.
+      examples: [019a8c41-7b22-7c33-8d44-9e55af66b701]
+    issue_id:
+      type: string
+      format: uuid
+      description: The issue it is about, which Review and Open open (D4).
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    cell_name:
+      type: string
+      minLength: 1
+      description: The issue's cell.
+      examples: [NR_0412_2]
+    kpi_short_name:
+      type: string
+      minLength: 1
+      description: The KPI's short name from the catalogue (`short_name`, inferred), else its name.
+      examples: [PSCell change]
+    number_check: { $ref: ./number-check-summary.yaml#/NumberCheckSummary }
+    approver_name:
+      type: string
+      minLength: 1
+      description: Who it waits for, a person or a named group, display text.
+      examples: [Muhammad Aziz]
+    waiting_for_you:
+      type: boolean
+      description: Whether it waits for the caller, shown as "You".
+      examples: [true]
+    requested_at:
+      type: string
+      format: date-time
+      description: When its approval was asked for, RFC 3339 in UTC.
+      examples: ["2026-11-18T03:40:00Z"]
+# The NoteListItem schema: a note waiting for review, for E6's notes table.

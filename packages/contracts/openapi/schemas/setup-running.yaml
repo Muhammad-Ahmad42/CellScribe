@@ -1,0 +1,25 @@
+SetupRunning:
+  type: object
+  description: What now runs in the workspace, for B7 and B5's side card (B7 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [mailbox, schedules, first_report_at]
+  properties:
+    mailbox:
+      description: The workspace's hosted mailbox; null only when `partial` names `mailbox`.
+      oneOf:
+        - $ref: ./setup-mailbox.yaml#/SetupMailbox
+        - type: "null"
+    schedules:
+      type: [array, "null"]
+      description: The active schedules, the next due first; null only when `partial` names `schedules`.
+      items:
+        $ref: ./setup-schedule.yaml#/SetupSchedule
+    first_report_at:
+      type: [string, "null"]
+      format: date-time
+      description: >-
+        When the first report goes out: the earliest next run of an active schedule, from
+        delivery.schedule.next_due_at (B7-Q1), RFC 3339 in UTC; null with no active schedule or when
+        `partial` names `schedules`.
+      examples: ["2026-11-19T04:00:00Z"]
+# The SetupRunning schema: the workspace's mailbox, active schedules and first report.

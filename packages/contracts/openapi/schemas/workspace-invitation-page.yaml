@@ -1,0 +1,26 @@
+WorkspaceInvitationPage:
+  type: object
+  description: >-
+    One page of a workspace's invitations, newest first by `created_at`, so the ones just sent come first
+    (B6 §7), cursor-paged (DID · Conventions). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, withheld_actions]
+  properties:
+    data:
+      type: array
+      description: The invitations on this page; J3 lists the whole organisation's (B6-Q4).
+      items:
+        $ref: ./invitation.yaml#/Invitation
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJjcmVhdGVkX2F0IjoiMjAyNi0xMS0xOFQwNTo0MDowMFoifQ]
+    withheld_actions:
+      type: array
+      description: >-
+        Each of the page's links the caller may not open, with its reason: `open_setup` without
+        `settings.manage` (B6 §7, "Back to setup"). Inferred, as WithheldAction.
+      items:
+        $ref: ./withheld-action.yaml#/WithheldAction
+# The WorkspaceInvitationPage schema: a cursor page of a workspace's invitations.

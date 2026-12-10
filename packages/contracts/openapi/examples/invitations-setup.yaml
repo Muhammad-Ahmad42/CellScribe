@@ -1,0 +1,37 @@
+InvitationsSetup:
+  summary: North region's invitations, two waiting and one joined (invitationsSetup)
+  value:
+    data:
+      - id: 019a8c61-2b3c-7d4e-8f50-61728394a5b6
+        workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+        workspace_name: North region
+        email: sara.nasser@example.com
+        role: Engineer
+        state: waiting
+        created_at: "2026-11-18T05:40:00Z"
+        expires_at: "2026-11-25T05:40:00Z"
+        accepted_at: null
+        revoked_at: null
+      - id: 019a8c61-2b3d-7e5f-9061-728394a5b6c7
+        workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+        workspace_name: North region
+        email: omer.farooq@example.com
+        role: Reviewer
+        state: waiting
+        created_at: "2026-11-18T05:40:00Z"
+        expires_at: "2026-11-25T05:40:00Z"
+        accepted_at: null
+        revoked_at: null
+      - id: 019a8712-3c4d-7e6f-a172-8394a5b6c7d8
+        workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+        workspace_name: North region
+        email: bilal.ahmed@example.com
+        role: Manager
+        state: joined
+        created_at: "2026-11-17T06:00:00Z"
+        expires_at: "2026-11-24T06:00:00Z"
+        accepted_at: "2026-11-18T08:20:00Z"
+        revoked_at: null
+    next_cursor: null
+    withheld_actions: []
+# The workspace's invitations example: B6's three rows in North region.

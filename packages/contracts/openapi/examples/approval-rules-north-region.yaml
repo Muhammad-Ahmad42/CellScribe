@@ -1,0 +1,13 @@
+ApprovalRulesNorthRegion:
+  summary: Who approves what in North region, the agent on Advise (approvalRulesFixtures.northRegion)
+  value:
+    autonomy: advise
+    rules:
+      - { subject_type: reply, label: Routine internal replies, approver_label: null }
+      - { subject_type: note, label: Notes on critical and major issues, approver_label: Assigned reviewer }
+      - { subject_type: complaint_reply, label: Complaint replies, approver_label: Care lead }
+      - { subject_type: external_reply, label: External replies, approver_label: A manager }
+      - { subject_type: compliance_pack, label: Compliance packs, approver_label: A manager }
+      - { subject_type: ticket, label: P1 tickets, approver_label: NOC duty manager }
+      - { subject_type: change_draft, label: Network changes, approver_label: Change board }
+# The approval rules example: the E7 board's seven rows and the Advise level.

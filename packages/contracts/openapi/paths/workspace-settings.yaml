@@ -1,0 +1,101 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getWorkspaceSettings
+  summary: Get the workspace's settings
+  description: >-
+    Inferred (J6 §6; 04 §9.3 names none): the workspace's details, zone and data-health limits, with what the
+    caller may change and why not (P72). Needs `settings.read`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  responses:
+    "200":
+      description: The workspace's settings.
+      headers:
+        ETag:
+          description: The settings' version, `"<version>"`, for If-Match on PATCH.
+          schema: { type: string }
+          example: '"4"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/workspace-settings.yaml#/WorkspaceSettings
+          examples:
+            northRegion:
+              summary: North region, as a workspace admin sees it (workspaceSettingsFixtures.northRegion)
+              value:
+                id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+                name: North region
+                operator_name: Sample Telecom
+                region: North
+                time_zone: Asia/Riyadh
+                data_health_threshold: 80
+                stale_after_hours: 26
+                version: 4
+                allowed_actions: [edit_details, edit_limits]
+                withheld_actions:
+                  - action: edit_time_zone
+                    code: missing_capability
+                    reason: Set by your organisation admin.
+                    required_roles: [Organisation admin]
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+patch:
+  operationId: updateWorkspaceSettings
+  summary: Change the workspace's settings
+  description: >-
+    Inferred (J6 §7): only the changed fields, one write, all or nothing. Each field is checked against its
+    capability: name, operator, region and the two limits `settings.manage`, the zone `workspaces.manage`
+    (org); a refused field answers 403 with `errors[0].pointer` naming it (0010 · J6-Q7). A new zone takes
+    effect at the next local midnight and is kept in `core.workspace_zone` (0010 · J6-Q6). Writes the audit
+    event `workspace.settings_changed` on the workspace's chain with the old and new values (07 §9; the
+    name inferred). A changed name or zone shows in GET /v1/me, which the web refetches.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/workspace-settings-update.yaml#/WorkspaceSettingsUpdate
+        example:
+          name: North region
+          stale_after_hours: 30
+  responses:
+    "200":
+      description: The settings after the change.
+      headers:
+        ETag:
+          description: The settings' new version, `"<version>"`.
+          schema: { type: string }
+          example: '"5"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/workspace-settings.yaml#/WorkspaceSettings
+          example:
+            id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+            name: North region
+            operator_name: Sample Telecom
+            region: North
+            time_zone: Asia/Riyadh
+            data_health_threshold: 80
+            stale_after_hours: 30
+            version: 5
+            allowed_actions: [edit_details, edit_limits]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The workspace settings path: read J6's settings, and change them with If-Match, field by field.

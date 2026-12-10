@@ -1,0 +1,27 @@
+OrganisationInvitation:
+  description: >-
+    An invitation as J3 lists it across the organisation: the Invitation, with who sent it and what the
+    caller may do with it. A resend keeps the row, makes a new token and moves `created_at` and `expires_at`
+    (J3-Q7, recommended). Inferred.
+  x-cellscribe-label: inferred
+  allOf:
+    - $ref: ./invitation.yaml#/Invitation
+    - type: object
+      required: [invited_by, allowed_actions, withheld_actions]
+      properties:
+        invited_by:
+          $ref: ./person-ref.yaml#/PersonRef
+        allowed_actions:
+          type: array
+          uniqueItems: true
+          description: '`resend` on a waiting or expired one, `withdraw` on a waiting one, over `users.manage` (org).'
+          items:
+            type: string
+            enum: [resend, withdraw]
+          examples:
+            - [resend, withdraw]
+        withheld_actions:
+          type: array
+          description: Either action withheld with its reason, such as `missing_capability`.
+          items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The OrganisationInvitation schema: an invitation with its sender and actions, for J3.

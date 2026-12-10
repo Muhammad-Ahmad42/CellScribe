@@ -1,0 +1,21 @@
+FileLoadAccepted:
+  type: object
+  description: >-
+    The 202 of POST /files/{fileId}/loads: the new load of a file read again with the saved map, and its job
+    (J8 §7; approved, P78). E4 opens the load. Inferred.
+  x-cellscribe-label: inferred
+  required: [file_id, load_id, job]
+  properties:
+    file_id:
+      type: string
+      format: uuid
+      description: The file read again.
+      examples: [019a8d41-2b3c-7d4e-8f5a-6b7c8d9e0f12]
+    load_id:
+      type: string
+      format: uuid
+      description: The new load, which "Open data health" opens on E4.
+      examples: [019a8d42-3c4d-7e5f-9a6b-7c8d9e0f1a23]
+    job:
+      $ref: ./job-ref.yaml#/JobRef
+# The FileLoadAccepted schema: a file's new load and the job that reads it.

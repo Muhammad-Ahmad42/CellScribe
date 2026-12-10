@@ -1,0 +1,21 @@
+SenderEntryPage:
+  type: object
+  description: One page of the sender allowlist, newest first, 50 a page (J10 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, withheld_actions]
+  properties:
+    data:
+      type: array
+      description: The senders on this page.
+      items:
+        $ref: ./sender-entry.yaml#/SenderEntry
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page, "Show more senders"; null on the last page.
+      examples: [null]
+    withheld_actions:
+      type: array
+      description: '`add` and `remove` withheld without `agent_settings.manage`, with the roles that would allow them.'
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The SenderEntryPage schema: a cursor page of the sender allowlist, newest first.

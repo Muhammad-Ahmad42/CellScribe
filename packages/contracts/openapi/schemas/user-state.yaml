@@ -1,0 +1,11 @@
+UserState:
+  type: string
+  description: >-
+    A person's state in the organisation (J3 §6.1): active, or deactivated by the database mark per user
+    and organisation, which is the authority (0010 · J3-Q5, R9). Inferred.
+  enum:
+    - active
+    - deactivated
+  examples:
+    - active
+# The UserState enum: active or deactivated in the organisation.

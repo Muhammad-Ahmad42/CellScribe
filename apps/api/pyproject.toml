@@ -1,0 +1,57 @@
+[project]
+name = "cellscribe-api"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "alembic==1.20.1",
+  "fastapi==0.165.2",
+  "httpx2==2.18.1",
+  "psycopg[binary]==3.3.9",
+  "pyjwt[crypto]==2.15.1",
+  "sqlalchemy[asyncio]==2.1.10",
+  "uvicorn==0.55.0",
+]
+
+[dependency-groups]
+dev = [
+  "mypy==2.4.1",
+  "pytest==9.2.0",
+  "ruff==0.17.6",
+  "testcontainers==4.15.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM", "RUF", "ANN", "ASYNC", "PT", "C4", "PL"]
+ignore = ["PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/cellscribe/tests/**" = ["S101", "ANN"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "src"
+explicit_package_bases = true
+files = ["src"]
+exclude = ["^\\.venv/"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["src/cellscribe/tests"]
+addopts = ["--strict-markers", "--import-mode=importlib"]
+markers = [
+  "integration: needs running containers; the stop hook skips these",
+]
+
+[tool.alembic]
+script_location = "%(here)s/src/cellscribe/migrations"
+prepend_sys_path = ["src"]
+# Project, dependencies and tool settings for the CellScribe API: uv, ruff, mypy, pytest and Alembic.

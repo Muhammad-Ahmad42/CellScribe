@@ -1,0 +1,54 @@
+PackCellPage:
+  type: object
+  description: >-
+    One page of the cells pulling one KPI's average down, worst first, 10 a page (G3 §6; G3-Q5 (a),
+    proposed). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total, kpi_slot]
+  properties:
+    data:
+      type: array
+      description: The cells on this page.
+      items: { $ref: '#/PackCell' }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page, "Show more cells"; null on the last page.
+      examples: [eyJyYW5rIjoxMH0]
+    total:
+      type: integer
+      minimum: 0
+      description: Cells pulling the average down, in cells, "Showing 10 of 37".
+      examples: [37]
+    kpi_slot:
+      type: integer
+      minimum: 1
+      description: The KPI shown, `kpi` as sent, or the default when it was left out.
+      examples: [1]
+PackCell:
+  type: object
+  description: One cell and how far it pulls the KPI's average down.
+  required: [rank, cell, value, missing_reason, drag]
+  properties:
+    rank:
+      type: integer
+      minimum: 1
+      description: Its rank, worst first.
+      examples: [1]
+    cell: { $ref: ./cell-ref.yaml#/CellRef }
+    value:
+      type: [number, "null"]
+      description: The cell's value for the period, in the KPI's unit; null with `missing_reason`.
+      examples: [97.1]
+    missing_reason:
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    drag:
+      type: number
+      minimum: 0
+      description: >-
+        Its share of the gap in the group's average, in points, worked out by code from the aggregation rules,
+        outage hours counted for availability (G3-Q5 (a)).
+      examples: [0.12]
+# The PackCellPage schema: the cells pulling one compliance KPI's average down, worst first.

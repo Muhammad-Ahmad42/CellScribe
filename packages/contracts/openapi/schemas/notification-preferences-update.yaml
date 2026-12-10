@@ -1,0 +1,26 @@
+NotificationPreferencesUpdate:
+  type: object
+  description: >-
+    The whole set, replacing what is stored (J2 §7). A kind the person cannot receive gets 422 on its
+    pointer; a locked kind stays on whatever is sent. Inferred.
+  x-cellscribe-label: inferred
+  required: [preferences]
+  additionalProperties: false
+  properties:
+    preferences:
+      type: array
+      maxItems: 5
+      description: One entry per kind, each kind at most once.
+      items:
+        $ref: '#/NotificationPreferenceChoice'
+NotificationPreferenceChoice:
+  type: object
+  description: One event's chosen channels.
+  required: [event_kind, channels]
+  additionalProperties: false
+  properties:
+    event_kind:
+      $ref: ./notification-preference-kind.yaml#/NotificationPreferenceKind
+    channels:
+      $ref: ./notification-preference.yaml#/NotificationChannels
+# The NotificationPreferencesUpdate schema: the full set of a person's choices in one workspace.

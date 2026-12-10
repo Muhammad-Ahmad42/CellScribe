@@ -1,0 +1,116 @@
+PackKpi:
+  type: object
+  description: >-
+    One regulator KPI against its threshold, from the KPI catalogue's thresholds (G3-Q1 (a), proposed). A
+    missing result is null with `reason`, never 0; the pack goes on and its cover note says what is missing.
+  required: [slot, kpi, threshold, result, gap, status, reason]
+  properties:
+    slot:
+      type: integer
+      minimum: 1
+      description: The KPI's slot, G3's `?kpi=` and the cells read's `kpi`.
+      examples: [1]
+    kpi: { $ref: ./kpi-ref.yaml#/KpiRef }
+    threshold:
+      type: number
+      description: The threshold, in the KPI's unit; "≥" when `better` is higher, "≤" when lower.
+      examples: [99.0]
+    result:
+      type: [number, "null"]
+      description: The period's result, in the KPI's unit; null with `reason`.
+      examples: [98.4]
+    gap:
+      type: [number, "null"]
+      description: >-
+        How far the result is from the threshold, in points, positive on the side that meets it ("−0.6
+        points" below, "+0.3 points" within); null with `reason`.
+      examples: [-0.6]
+    status:
+      type: string
+      enum: [meets, below, not_enough_data]
+      description: Meets the threshold, below it, or not enough data.
+      examples: [below]
+    reason:
+      type: [string, "null"]
+      minLength: 1
+      description: Why there is no result, display text, "Too few days of data in the period"; null with one.
+      examples: [null]
+CoverNote:
+  type: object
+  description: >-
+    A pack's cover note, written by the model from the pack's facts and checked by code (ARCH · Other flows),
+    shown as D4's note is. Its version is the If-Match of its edit. Inferred.
+  required: [id, body, written_by, written_at, number_check, data_used, not_checked, version, allowed_actions,
+    withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The cover note's ID.
+      examples: [019a8e52-3c4d-7e5f-8a6b-7c8d9e0f1a01]
+    body:
+      type: array
+      description: The text as runs; a held figure is never shown.
+      items: { $ref: ./segment.yaml#/Segment }
+    written_by: { $ref: ./author.yaml#/Author }
+    written_at:
+      type: string
+      format: date-time
+      description: When the current text was written, RFC 3339 in UTC.
+      examples: ["2026-11-18T03:45:00Z"]
+    number_check: { $ref: ./number-check.yaml#/NumberCheck }
+    data_used:
+      type: array
+      description: What it was written from, joined with " · ".
+      items: { type: string, minLength: 1 }
+      examples:
+        - - Weekly KPI file, week 46
+    not_checked:
+      type: array
+      description: What it could not check, joined with " · ".
+      items: { type: string, minLength: 1 }
+      examples:
+        - [Handover success; too few days of data in the period]
+    version:
+      type: integer
+      minimum: 1
+      description: The cover note's version, sent as If-Match.
+      examples: [2]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do with it now; `edit` only in Draft and Rejected (inferred).
+      items:
+        type: string
+        enum: [edit]
+      examples:
+        - [edit]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, such as `edit` while waiting (`waiting_for_approval`).
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+CoverNoteUpdate:
+  type: object
+  description: A cover note's new text; the number check runs on it again and the pack's hash changes (G3 §7).
+  additionalProperties: false
+  required: [text]
+  properties:
+    text:
+      type: string
+      minLength: 1
+      maxLength: 4000
+      description: The new text, "Write the cover note before you save it."; 4,000 characters, as a note's.
+      examples: [Week 46 availability was 98.4% against the regulator's 99.0%.]
+PackApprovalRequest:
+  type: object
+  description: Sending a pack for approval, with the hash of the pack the person saw (G3 §7).
+  additionalProperties: false
+  required: [content_hash]
+  properties:
+    content_hash:
+      type: string
+      minLength: 1
+      maxLength: 128
+      description: The pack's `content_hash` as read; a stale one answers 412.
+      examples: [sha256:9e107d9d372bb6826bd81d3542a419d6]
+# The parts of a compliance pack: a KPI against its threshold, the cover note, its edit and the approval request.

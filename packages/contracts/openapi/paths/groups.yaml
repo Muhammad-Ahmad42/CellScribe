@@ -1,0 +1,36 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listGroups
+  summary: List the workspace's cell groups
+  description: >-
+    Inferred (E2 §6): no source endpoint lists groups (04 §9.3); net.cell_group (DID · Network and KPI facts).
+    By kind, then name. One read-only reader in the web's `lib/reference` (0010 · R2). Needs `groups.read`.
+  x-cellscribe-label: inferred
+  tags: [catalogue]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of groups.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/group-page.yaml#/GroupPage
+          examples:
+            list:
+              summary: North region's groups (groupsFixtures.list)
+              value:
+                data:
+                  - { id: 019a6f41-8d32-7e4f-8a5b-2d3e4f5a6b71, kind: region, name: Central, cell_count: 318 }
+                  - { id: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60, kind: cluster, name: North cluster, cell_count: 214 }
+                  - { id: 019a6f42-9e43-7f50-9b6c-3e4f5a6b7c82, kind: cluster, name: South cluster, cell_count: 187 }
+                next_cursor: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The groups path: a cursor page of the workspace's cell groups, for E2's group choice.

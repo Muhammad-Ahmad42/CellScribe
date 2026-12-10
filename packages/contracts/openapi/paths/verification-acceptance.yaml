@@ -1,0 +1,36 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-v1.yaml#/Verification
+post:
+  operationId: acceptVerification
+  summary: Accept a verdict (V1)
+  description: >-
+    Inferred (D10 §6, §7; D10-Q1 (a)): records who accepted the verdict and when; nothing else changes, and
+    a later verdict needs its own acceptance. `If-Match` carries the verification's version; a stale one
+    answers 412. Needs `verifications.run` and `accept` in `allowed_actions`. Writes the audit event
+    `verification.accepted` (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [changes]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "200":
+      description: The verdict, accepted, with its new version.
+      headers:
+        ETag:
+          description: The verification's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"2"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/verification.yaml#/Verification
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The verification acceptance path: D10's "Accept verdict", with If-Match and its key (V1, inferred).

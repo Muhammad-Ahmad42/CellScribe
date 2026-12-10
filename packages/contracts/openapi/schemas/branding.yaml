@@ -1,0 +1,89 @@
+Branding:
+  type: object
+  description: >-
+    The operator's name and logo on reports (07b §1 delivery.branding; J20 §6). With no branding row the name
+    is the operator name (P84). Reports built from now on use it; a report keeps the branding it was built
+    with. Inferred.
+  x-cellscribe-label: inferred
+  required: [display_name, logo_url, logo, version, allowed_actions, withheld_actions]
+  properties:
+    display_name:
+      type: string
+      minLength: 2
+      maxLength: 120
+      description: The name on reports, beside the logo.
+      examples: [Sample Telecom]
+    logo_url:
+      type: [string, "null"]
+      pattern: '^/v1/workspaces/[^/]+/branding/logo(\?version=[0-9]+)?$'
+      description: >-
+        The re-encoded logo, a same-origin path through the forwarder, GET /branding/logo with this version
+        (06 §16; 0010 · J20-Q5; P230), and only that path, so it never points off-site (S4); null with no
+        logo, so the name shows alone.
+      examples: [/v1/workspaces/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/branding/logo?version=4]
+    logo:
+      oneOf:
+        - $ref: '#/BrandingLogo'
+        - type: "null"
+      description: The logo's details; null with none.
+    version:
+      type: integer
+      minimum: 1
+      description: delivery.branding.version, sent as the strong ETag and checked by If-Match on every write.
+      examples: [4]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`edit` over `branding.manage`.'
+      items:
+        type: string
+        enum: [edit]
+      examples:
+        - [edit]
+    withheld_actions:
+      type: array
+      description: '`edit` withheld without `branding.manage`, with the roles that would allow it.'
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+BrandingLogo:
+  type: object
+  description: >-
+    The saved logo as uploaded, "sample-telecom.png · 0.1 MB · 320 × 80 px"; the file served is the re-encoded
+    PNG, at most 512 px high (0010 · J20-Q5).
+  required: [file_name, media_type, width_px, height_px, size_bytes, uploaded_at, uploaded_by]
+  properties:
+    file_name:
+      type: string
+      minLength: 1
+      description: The uploaded file's name.
+      examples: [sample-telecom.png]
+    media_type:
+      type: string
+      enum: [image/png, image/jpeg]
+      description: The uploaded file's type.
+      examples: [image/png]
+    width_px:
+      type: integer
+      minimum: 1
+      maximum: 2000
+      description: The uploaded image's width, in pixels.
+      examples: [320]
+    height_px:
+      type: integer
+      minimum: 80
+      maximum: 2000
+      description: The uploaded image's height, in pixels.
+      examples: [80]
+    size_bytes:
+      type: integer
+      minimum: 1
+      maximum: 2097152
+      description: The uploaded file's size, in bytes.
+      examples: [104858]
+    uploaded_at:
+      type: string
+      format: date-time
+      description: When it was uploaded, RFC 3339 in UTC.
+      examples: ["2026-11-18T04:30:00Z"]
+    uploaded_by:
+      $ref: ./person-ref.yaml#/PersonRef
+# The Branding and BrandingLogo schemas: the operator's name and logo on reports, with its version, for J20.

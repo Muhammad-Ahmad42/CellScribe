@@ -1,0 +1,30 @@
+Notification:
+  description: >-
+    One in-app notification for the signed-in person, one variant per kind, told apart by `kind`
+    (O3 §6, §6.1). Its line is built in the web from `params`; the web never decides who receives
+    it. Inferred (ADR 0010 O3-Q4).
+  oneOf:
+    - $ref: ./notification-approval-requested.yaml#/NotificationApprovalRequested
+    - $ref: ./notification-alert.yaml#/NotificationAlert
+    - $ref: ./notification-report-sent.yaml#/NotificationReportSent
+    - $ref: ./notification-analysis-finished.yaml#/NotificationAnalysisFinished
+    - $ref: ./notification-quarantine-held.yaml#/NotificationQuarantineHeld
+    - $ref: ./notification-service-alert.yaml#/NotificationServiceAlert
+    - $ref: ./notification-reply-send-failed.yaml#/NotificationReplySendFailed
+    - $ref: ./notification-report-not-built.yaml#/NotificationReportNotBuilt
+    - $ref: ./notification-hand-over.yaml#/NotificationHandOver
+    - $ref: ./notification-audit-chain-broken.yaml#/NotificationAuditChainBroken
+  discriminator:
+    propertyName: kind
+    mapping:
+      approval_requested: ./notification-approval-requested.yaml#/NotificationApprovalRequested
+      alert: ./notification-alert.yaml#/NotificationAlert
+      report_sent: ./notification-report-sent.yaml#/NotificationReportSent
+      analysis_finished: ./notification-analysis-finished.yaml#/NotificationAnalysisFinished
+      quarantine_held: ./notification-quarantine-held.yaml#/NotificationQuarantineHeld
+      service_alert: ./notification-service-alert.yaml#/NotificationServiceAlert
+      reply_send_failed: ./notification-reply-send-failed.yaml#/NotificationReplySendFailed
+      report_not_built: ./notification-report-not-built.yaml#/NotificationReportNotBuilt
+      hand_over: ./notification-hand-over.yaml#/NotificationHandOver
+      audit_chain_broken: ./notification-audit-chain-broken.yaml#/NotificationAuditChainBroken
+# The Notification schema: the union of the ten notification kinds, keyed by kind.

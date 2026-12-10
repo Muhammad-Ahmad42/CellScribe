@@ -1,0 +1,16 @@
+CellRef:
+  type: object
+  description: A cell named on an item, its name linking D5 with `web_workspace` on (D11, G3, H2).
+  required: [id, name]
+  properties:
+    id:
+      type: integer
+      minimum: 1
+      description: The cell's compact key, D5's `cellId`.
+      examples: [4182]
+    name:
+      type: string
+      minLength: 1
+      description: The cell's name, as the OSS spells it.
+      examples: [NR_0412_2]
+# The CellRef schema: a cell's compact key and name.

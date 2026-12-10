@@ -1,0 +1,111 @@
+CellDetail:
+  type: object
+  description: >-
+    One cell as D5 reads it (DID · Endpoints `GET /cells/{id}`; D5 §6): what it is, where it sits, its groups,
+    its state on the latest analysed day and that day's issues. Its series, issues, neighbours and events
+    are read on their own. Fields beyond the DDL's are inferred.
+  required: [id, name, rat, band, sector, pci, azimuth_deg, site, groups, first_seen, last_seen, state, as_of_day,
+    granularity, open_issues, stale, version]
+  properties:
+    id:
+      type: integer
+      minimum: 1
+      description: The cell's compact key.
+      examples: [4182]
+    name:
+      type: string
+      minLength: 1
+      description: The cell's name, as the OSS spells it.
+      examples: [NR_0412_2]
+    rat: { $ref: ./cell-state.yaml#/Rat }
+    band:
+      type: [string, "null"]
+      minLength: 1
+      description: The band; null when the site upload gives none.
+      examples: [n78]
+    sector:
+      type: [integer, "null"]
+      minimum: 0
+      description: The sector on its site (net.cell.sector, 07b §2); null when the upload gives none.
+      examples: [2]
+    pci:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 1007
+      description: The physical cell identity; null when none is on record.
+      examples: [226]
+    azimuth_deg:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 359
+      description: The antenna's azimuth, in degrees; null when none is on record.
+      examples: [120]
+    site:
+      description: Its site; null when the cell has none yet (J9's "No site").
+      oneOf:
+        - $ref: ./cell-state.yaml#/CellSite
+        - type: "null"
+    groups:
+      type: array
+      description: Its groups, region first, then cluster, vendor and custom.
+      items: { $ref: ./cause-brief.yaml#/GroupRef }
+    first_seen:
+      type: string
+      format: date
+      description: The first day a file named it, YYYY-MM-DD.
+      examples: ["2026-09-04"]
+    last_seen:
+      type: string
+      format: date
+      description: The last day a file named it, YYYY-MM-DD.
+      examples: ["2026-11-17"]
+    state: { $ref: ./cell-state.yaml#/CellState }
+    as_of_day:
+      type: [string, "null"]
+      format: date
+      description: The latest analysed day the state is for; null before the first analysis.
+      examples: ["2026-11-17"]
+    granularity: { $ref: ./cell-state.yaml#/DataGrain }
+    open_issues:
+      description: >-
+        The cell's issues on `as_of_day`, worst first, for Overview's side card; null without `issues.read`
+        (inferred), so the card is hidden.
+      oneOf:
+        - type: array
+          items: { $ref: '#/CellOpenIssue' }
+        - type: "null"
+    stale:
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+    version:
+      type: integer
+      minimum: 1
+      description: The cell's version, its ETag, which J9's correction sends as `If-Match`.
+      examples: [2]
+CellOpenIssue:
+  type: object
+  description: One of the cell's issues on the day, a link to D4.
+  required: [id, kpi, value, normal, missing_reason, severity]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The issue's ID.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    kpi: { $ref: ./kpi-ref.yaml#/KpiRef }
+    value:
+      type: [number, "null"]
+      description: The day's value, in the KPI's unit; null when missing.
+      examples: [51.5]
+    normal:
+      type: [number, "null"]
+      description: The cell's normal, in the KPI's unit.
+      examples: [74.5]
+    missing_reason:
+      description: Why `value` is missing; null when present.
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    severity: { $ref: ./severity.yaml#/Severity }
+# The CellDetail and CellOpenIssue schemas: one cell for D5 with its site, groups, state and the day's issues.

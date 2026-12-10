@@ -1,0 +1,111 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listSupportGrants
+  summary: List support grants, active or past
+  description: >-
+    Inferred (J21 §6; 07b §1 core.support_grant): `state=active` for the rows with their actions, `state=past`
+    for the table, 10 a page, both newest first. Needs `service_health.read`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - name: state
+      in: query
+      required: true
+      description: Active grants, or grants that expired or were ended.
+      schema:
+        type: string
+        enum: [active, past]
+      example: active
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of grants.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/support-grant-page.yaml#/SupportGrantPage
+          examples:
+            active:
+              summary: Daniel Reyes until 19 Nov 08:10 (supportGrantsFixtures.active)
+              value:
+                data:
+                  - id: 019a8d50-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                    grantee: { id: 019a6e90-85b6-7eaf-8c59-3a7d6f1b8e04, display_name: Daniel Reyes, team_label: CellScribe support }
+                    granted_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                    reason: Check why the 17 Nov file shows 12 missing cell-days
+                    starts_at: "2026-11-18T05:10:00Z"
+                    ends_at: "2026-11-19T05:10:00Z"
+                    state: active
+                    revoked_at: null
+                    revoked_by: null
+                    last_used_at: "2026-11-18T05:32:00Z"
+                    version: 1
+                    allowed_actions: [extend, end]
+                    withheld_actions: []
+                next_cursor: null
+                withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+post:
+  operationId: grantSupportAccess
+  summary: Grant support read-only access
+  description: >-
+    Inferred (J21 §6; P32, P85; 0010 · J21-Q6): the API sets the start and end, at most 168 hours. Needs
+    `support_grants.manage` and a two-step check from the last 5 minutes, else 403 `/problems/mfa-required`
+    with `max_age_minutes: 5` (0010 · Values). A second active grant for the person answers 409. The definer
+    function writes the audit event `support.granted` on the workspace's chain with a reference from the
+    organisation's (0009 · C7; 07 §9; the name inferred). No email tells the support person (P85).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/support-grant-page.yaml#/SupportGrantCreate
+        example:
+          grantee_id: 019a6e90-85b6-7eaf-8c59-3a7d6f1b8e04
+          reason: Check why the 17 Nov file shows 12 missing cell-days
+          duration_hours: 24
+  responses:
+    "201":
+      description: Access is granted.
+      headers:
+        ETag:
+          description: The grant's version, `"<version>"`, for If-Match on extend and end.
+          schema: { type: string }
+          example: '"1"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/support-grant.yaml#/SupportGrant
+          example:
+            id: 019a8d50-1a2b-7c3d-8e4f-5a6b7c8d9e01
+            grantee: { id: 019a6e90-85b6-7eaf-8c59-3a7d6f1b8e04, display_name: Daniel Reyes, team_label: CellScribe support }
+            granted_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+            reason: Check why the 17 Nov file shows 12 missing cell-days
+            starts_at: "2026-11-18T05:10:00Z"
+            ends_at: "2026-11-19T05:10:00Z"
+            state: active
+            revoked_at: null
+            revoked_by: null
+            last_used_at: null
+            version: 1
+            allowed_actions: [extend, end]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/MfaRequired }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-settings.yaml#/SupportGrantExists }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The support grants path: list active or past support grants, and grant read-only access.

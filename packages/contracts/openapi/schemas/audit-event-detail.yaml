@@ -1,0 +1,129 @@
+AuditEventDetail:
+  type: object
+  description: >-
+    One event in full, for J14's drawer: the row, its detail rows as given, versions and hashes for the full
+    period, the prompt and output text only within its retention (N18; P83), and its place on the chain.
+    Values are plain text, never markup. Inferred.
+  x-cellscribe-label: inferred
+  required: [seq, at, actor, label, kind, target, detail_rows, versions, hashes, text, prev_hash, hash, org_ref]
+  properties:
+    seq:
+      type: integer
+      minimum: 1
+      description: Its place on the chain, "Event 48,236".
+      examples: [48236]
+    at:
+      type: string
+      format: date-time
+      description: When it was written, RFC 3339 in UTC with microseconds.
+      examples: ["2026-11-18T05:36:12.418Z"]
+    actor:
+      $ref: ./audit-event.yaml#/AuditActor
+    label:
+      type: string
+      minLength: 1
+      description: What happened, display text, the drawer's heading.
+      examples: [Approved the note on NR_0412_2]
+    kind:
+      $ref: ./audit-event.yaml#/AuditKind
+    target:
+      oneOf:
+        - $ref: ./audit-event.yaml#/AuditTarget
+        - type: "null"
+      description: As the row's.
+    detail_rows:
+      type: array
+      description: The "Details" rows, in the order given; empty when none.
+      items:
+        $ref: '#/AuditDetailRow'
+    versions:
+      description: The rule, model, prompt and tool schema versions; null when the event has none.
+      oneOf:
+        - $ref: '#/AuditVersions'
+        - type: "null"
+    hashes:
+      description: The input file, email, prompt and output hashes; null when the event has none.
+      oneOf:
+        - $ref: '#/AuditHashes'
+        - type: "null"
+    text:
+      description: The prompt and output of a model call; null for any other event.
+      oneOf:
+        - $ref: '#/AuditText'
+        - type: "null"
+    prev_hash:
+      $ref: '#/AuditHash'
+    hash:
+      $ref: '#/AuditHash'
+    org_ref:
+      type: boolean
+      description: True when the organisation's chain also references it, "Also referenced on the organisation's chain."
+      examples: [false]
+AuditDetailRow:
+  type: object
+  description: One row of an event's details, as its module words it.
+  required: [label, value, format]
+  properties:
+    label:
+      type: string
+      minLength: 1
+      description: The row's label, display text.
+      examples: [Decision]
+    value:
+      type: string
+      description: The value, plain text.
+      examples: [Approved]
+    format:
+      type: string
+      enum: [text, number, time, code, hash]
+      description: How the web sets the value; `time` holds RFC 3339 in UTC, `hash` 64 hex characters.
+      examples: [text]
+AuditVersions:
+  type: object
+  description: The versions an event ran with; each null when not used.
+  required: [rules, model, prompt, tool_schemas]
+  properties:
+    rules: { type: [string, "null"], minLength: 1, description: The rules version., examples: [rules-2026.11.2] }
+    model: { type: [string, "null"], minLength: 1, description: The model's name and version., examples: [Gemini Flash-Lite] }
+    prompt: { type: [string, "null"], minLength: 1, description: The prompt's version., examples: [note-3] }
+    tool_schemas: { type: [string, "null"], minLength: 1, description: The tool schemas' version., examples: [null] }
+AuditHashes:
+  type: object
+  description: The SHA-256 hashes an event recorded; each null when not used.
+  required: [input_file, email, prompt, output]
+  properties:
+    input_file: { oneOf: [{ $ref: '#/AuditHash' }, { type: "null" }], description: The input file's hash. }
+    email: { oneOf: [{ $ref: '#/AuditHash' }, { type: "null" }], description: The email's hash. }
+    prompt: { oneOf: [{ $ref: '#/AuditHash' }, { type: "null" }], description: The prompt's hash. }
+    output: { oneOf: [{ $ref: '#/AuditHash' }, { type: "null" }], description: The output's hash. }
+AuditText:
+  type: object
+  description: >-
+    A model call's prompt and output as stored, masked at intake; never in the list or the export (P83). Once
+    the nightly purge removes them, both are null and `removed_at` is set.
+  required: [prompt, output, kept_until, removed_at, retention_days]
+  properties:
+    prompt: { type: [string, "null"], description: The prompt as stored; null once removed., examples: [null] }
+    output: { type: [string, "null"], description: The output as stored; null once removed., examples: [null] }
+    kept_until:
+      type: [string, "null"]
+      format: date
+      description: The last day it is kept, YYYY-MM-DD in the workspace's zone; null once removed.
+      examples: ["2027-02-16"]
+    removed_at:
+      type: [string, "null"]
+      format: date-time
+      description: When the purge removed it, RFC 3339 in UTC; null while kept.
+      examples: [null]
+    retention_days:
+      type: integer
+      minimum: 30
+      maximum: 365
+      description: How long this workspace keeps the text, in days, "after {days} days".
+      examples: [90]
+AuditHash:
+  type: string
+  pattern: '^[0-9a-f]{64}$'
+  description: A SHA-256 hash, 64 lowercase hex characters.
+  examples: [9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08]
+# The AuditEventDetail schemas: one audit event in full, with its details, versions, hashes, text and chain hashes.

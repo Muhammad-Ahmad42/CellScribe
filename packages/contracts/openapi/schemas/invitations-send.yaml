@@ -1,0 +1,15 @@
+InvitationsSend:
+  type: object
+  description: The people O12 invites in one request, each with a role and workspaces (O12 §6). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [invitations]
+  properties:
+    invitations:
+      type: array
+      minItems: 1
+      maxItems: 20
+      description: One entry per person, 20 at most (P105). The same address and workspace twice gets 422.
+      items:
+        $ref: ./invitation-request.yaml#/InvitationRequest
+# The InvitationsSend schema: the body that sends up to 20 people's invitations.

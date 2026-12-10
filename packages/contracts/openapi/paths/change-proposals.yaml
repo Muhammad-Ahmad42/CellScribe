@@ -1,0 +1,41 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+post:
+  operationId: createChangeProposal
+  summary: Send an energy candidate for approval (V2)
+  description: >-
+    Inferred (D13 §6, §7; D13-Q6): no source endpoint creates a proposal. Drafts the parameter change and its
+    rollback for one candidate and asks for its approval (`approval.requested`, so E7 and M8 tell the
+    approvers). Nothing is changed on the network. A candidate that already has a proposal answers 409; one whose
+    proposal expired may be sent again (D14 §8). Behind `change_proposals`; with it off, or a candidate the
+    workspace does not have, 404. Needs `change_proposals.create`. The key is made once per press and reused on
+    retries. Writes the audit event `change_proposal.created` (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [changes]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/change-proposal-create.yaml#/ChangeProposalCreate
+        example:
+          candidate_id: 019a9100-1a2b-7c3d-8e4f-5a6b7c8d9e01
+  responses:
+    "201":
+      description: The new proposal, waiting for approval.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/change-proposal-create.yaml#/ChangeProposalCreated
+          example:
+            id: 019a9110-1a2b-7c3d-8e4f-5a6b7c8d9e01
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-v2.yaml#/ProposalExists }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The change proposals path: draft one candidate's change and ask for approval, safe to retry (V2, inferred).

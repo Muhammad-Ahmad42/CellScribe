@@ -1,0 +1,70 @@
+RunSummary:
+  type: object
+  description: >-
+    E6's four stat cards for a run, composed by the API (E6 §6 `summary`; 0010 · R3). The summary stays the
+    run's when a group filter is set (E6-Q8). Inferred.
+  x-cellscribe-label: inferred
+  required: [issues, episodes, notes, figures]
+  properties:
+    issues: { $ref: ./severity-counts.yaml#/SeverityCounts }
+    episodes:
+      type: object
+      description: Network-wide episodes, "2 · 32 cells folded into 2 rows".
+      required: [count, cells]
+      properties:
+        count:
+          type: integer
+          minimum: 0
+          description: Network-wide episodes, in episodes.
+          examples: [2]
+        cells:
+          type: integer
+          minimum: 0
+          description: Cells folded into them, in cells.
+          examples: [32]
+    notes:
+      type: object
+      description: Notes, "6 · 1 for you · 5 for others · 9 approved".
+      required: [waiting, for_you, for_others, approved]
+      properties:
+        waiting:
+          type: integer
+          minimum: 0
+          description: Notes waiting for review, in notes.
+          examples: [6]
+        for_you:
+          type: integer
+          minimum: 0
+          description: Of those, waiting for the caller, in notes.
+          examples: [1]
+        for_others:
+          type: integer
+          minimum: 0
+          description: Of those, waiting for others, in notes.
+          examples: [5]
+        approved:
+          type: integer
+          minimum: 0
+          description: Notes approved, in notes.
+          examples: [9]
+    figures:
+      type: object
+      description: Number checks, "147 of 148 · 1 figure held back".
+      required: [matched, total, held]
+      properties:
+        matched:
+          type: integer
+          minimum: 0
+          description: Figures that match their source rows, in figures.
+          examples: [147]
+        total:
+          type: integer
+          minimum: 0
+          description: Figures checked, in figures.
+          examples: [148]
+        held:
+          type: integer
+          minimum: 0
+          description: Figures held back, in figures.
+          examples: [1]
+# The RunSummary schema: a run's issues, episodes, notes and number checks in counts.

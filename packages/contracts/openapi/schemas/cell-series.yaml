@@ -1,0 +1,130 @@
+CellSeries:
+  type: object
+  description: >-
+    One KPI's values for one cell over a period, each with the cell's normal range, for D4's chart and its
+    table (DID · Endpoints `GET /cells/{id}/series`; the query inferred, D4 §6). A missing value is null.
+  required:
+    - cell_id
+    - kpi_code
+    - unit
+    - grain
+    - points
+  properties:
+    cell_id:
+      type: integer
+      minimum: 1
+      description: The cell's compact key.
+      examples: [4182]
+    kpi_code:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The KPI's code.
+      examples: [pscell_change_sr]
+    unit:
+      type: string
+      minLength: 1
+      description: The KPI's unit, for every value.
+      examples: ["%"]
+    grain:
+      type: string
+      enum:
+        - day
+        - hour
+      description: One point per day, or per hour from V1 (hourly facts, DM2; flag `hourly_data`).
+      examples: [day]
+    points:
+      type: array
+      description: The points, oldest first.
+      items:
+        type: object
+        required: [day, hour, value, low, high]
+        properties:
+          day:
+            type: string
+            format: date
+            description: The day, YYYY-MM-DD in the workspace's zone.
+            examples: ["2026-11-17"]
+          hour:
+            type: [integer, "null"]
+            minimum: 0
+            maximum: 23
+            description: The hour of the day in the workspace's zone, by hour; null by day.
+            examples: [null]
+          value:
+            type: [number, "null"]
+            description: The value, in `unit`; null when missing, never 0.
+            examples: [51.5]
+          low:
+            type: [number, "null"]
+            description: The bottom of the normal range, in `unit`; null without a baseline.
+            examples: [71.8]
+          high:
+            type: [number, "null"]
+            description: The top of the normal range, in `unit`; null without a baseline.
+            examples: [77.2]
+          median:
+            type: [number, "null"]
+            description: >-
+              The normal itself, in `unit`: the day's median, or by hour the median for that local hour, D5's
+              "Usual for this hour"; null without a baseline (D5, optional).
+            examples: [74.5]
+          missing_reason:
+            description: Why `value` is missing, "/0 in the source" or "Outage"; null when present (D5, optional).
+            oneOf:
+              - $ref: ./missing-reason.yaml#/MissingReason
+              - type: "null"
+          coverage:
+            description: The hours a day's value covers, "21 of 24 hours"; null by hour or on daily data (D5, optional).
+            oneOf:
+              - type: object
+                required: [hours, of]
+                properties:
+                  hours:
+                    type: integer
+                    minimum: 0
+                    description: Hours with data, in hours.
+                    examples: [21]
+                  of:
+                    type: integer
+                    minimum: 1
+                    description: Hours in the day, in hours.
+                    examples: [24]
+              - type: "null"
+    granularity:
+      $ref: ./cell-state.yaml#/DataGrain
+      description: What the workspace sends; `daily` disables D5's "By hour" (D5, optional).
+    baseline_window_days:
+      type: [integer, "null"]
+      minimum: 1
+      description: The days the normal was learned from, in days, "learned from 28 days" (D5, optional).
+      examples: [28]
+    baseline_gap:
+      description: Set when the normal is not learned yet, for "covers 9 of the 28 days needed"; else null (D5, optional).
+      oneOf:
+        - type: object
+          required: [days_available, days_needed]
+          properties:
+            days_available:
+              type: integer
+              minimum: 0
+              description: Days the files cover, in days.
+              examples: [9]
+            days_needed:
+              type: integer
+              minimum: 1
+              description: Days needed to learn the normal, in days.
+              examples: [28]
+        - type: "null"
+    episodes:
+      type: array
+      description: The cell's episodes in the period, for the chart's shading (D5, optional).
+      items:
+        $ref: ./episode-ref.yaml#/EpisodeRef
+    days_loaded:
+      type: [integer, "null"]
+      minimum: 0
+      description: >-
+        Days in the period with any value, in days, for "{have} of {days} days loaded"; null by hour (D5,
+        optional). Fewer than the period's days is D5's partial strip.
+      examples: [14]
+# The CellSeries schema: a cell's KPI values by day or hour with its normal range, and D5's baseline and episodes.

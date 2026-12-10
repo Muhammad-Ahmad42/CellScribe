@@ -1,0 +1,29 @@
+NotificationAuditChainBroken:
+  description: >-
+    The audit chain check failed (O3 §6.1; P83; J14). Inferred.
+  allOf:
+    - $ref: ./notification-common.yaml#/NotificationCommon
+    - type: object
+      required:
+        - kind
+        - params
+      properties:
+        kind:
+          type: string
+          const: audit_chain_broken
+          examples:
+            - audit_chain_broken
+        params:
+          type: object
+          description: The parts of the item's line.
+          additionalProperties: false
+          required:
+            - broken_at_seq
+          properties:
+            broken_at_seq:
+              type: integer
+              minimum: 1
+              description: The sequence number of the first event that breaks the chain.
+              examples:
+                - 48117
+# The NotificationAuditChainBroken schema: a audit_chain_broken notification with its line's parts.

@@ -1,0 +1,28 @@
+[
+  {
+    "file": "buttons--midnight.png",
+    "sameSize": true,
+    "different": 6,
+    "share": 0.000003360215053763441,
+    "box": {
+      "left": 268,
+      "top": 683,
+      "right": 748,
+      "bottom": 895
+    },
+    "pass": true
+  },
+  {
+    "file": "buttons--daylight.png",
+    "sameSize": true,
+    "different": 4,
+    "share": 0.0000022401433691756272,
+    "box": {
+      "left": 268,
+      "top": 684,
+      "right": 748,
+      "bottom": 894
+    },
+    "pass": true
+  }
+]

@@ -1,0 +1,90 @@
+CellIssuePage:
+  type: object
+  description: One page of a cell's issues, newest first, 50 a page, for D5's "Issues and causes" (D5 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor]
+  properties:
+    data:
+      type: array
+      description: The issues on this page, newest day first.
+      items: { $ref: '#/CellIssue' }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJkYXkiOiIyMDI2LTEwLTE5In0]
+CellIssue:
+  type: object
+  description: One past issue of the cell with its cause and the engineers' verdict on it (D5 §6).
+  required: [id, day, kpi, value, normal, missing_reason, cause, cause_state, verdict, severity, state]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The issue's ID, D4's `issueId`.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    day:
+      type: string
+      format: date
+      description: The issue's day, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-17"]
+    kpi: { $ref: ./kpi-ref.yaml#/KpiRef }
+    value:
+      type: [number, "null"]
+      description: The day's value, in the KPI's unit; null when missing.
+      examples: [51.5]
+    normal:
+      type: [number, "null"]
+      description: The cell's normal that day, in the KPI's unit.
+      examples: [74.5]
+    missing_reason:
+      description: Why `value` is missing; null when present.
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    cause:
+      description: The leading cause; null unless `cause_state` is `named`.
+      oneOf:
+        - $ref: ./cause-brief.yaml#/CauseBrief
+        - type: "null"
+    cause_state: { $ref: ./cause-brief.yaml#/CauseState }
+    verdict:
+      description: The latest verdict on the leading cause (ai.label); null for "No verdict yet".
+      oneOf:
+        - $ref: '#/CellIssueVerdict'
+        - type: "null"
+    severity: { $ref: ./severity.yaml#/Severity }
+    state: { $ref: ./issue-triage.yaml#/IssueTriageState }
+CellIssueVerdict:
+  type: object
+  description: >-
+    "Accepted by {name}", "Rejected by {name}", or with `right_cause` "Changed to {cause} by {name}" (D5 §8;
+    0010 · O8-Q4). Inferred.
+  x-cellscribe-label: inferred
+  required: [verdict, right_cause, by, at]
+  properties:
+    verdict: { $ref: ./cause-verdict.yaml#/CauseVerdict }
+    right_cause:
+      description: The cause named instead, with `rejected`; null otherwise.
+      oneOf:
+        - type: object
+          required: [code, name]
+          properties:
+            code:
+              type: string
+              pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+              description: The cause's code.
+              examples: [missing_neighbour]
+            name:
+              type: string
+              minLength: 1
+              description: The cause's words, display text.
+              examples: [Missing neighbour relation]
+        - type: "null"
+    by: { $ref: ./person-ref.yaml#/PersonRef }
+    at:
+      type: string
+      format: date-time
+      description: When it was given, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:40:00Z"]
+# The CellIssuePage, CellIssue and CellIssueVerdict schemas: a cell's past issues with their causes and verdicts.

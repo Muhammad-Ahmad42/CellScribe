@@ -1,0 +1,21 @@
+QuarantinePage:
+  type: object
+  description: One page of held emails, newest first, cursor-paged at 50, with how many are held (F7 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, total, next_cursor]
+  properties:
+    data:
+      type: array
+      description: The held emails on this page.
+      items: { $ref: ./quarantine-item.yaml#/QuarantineItem }
+    total:
+      type: integer
+      minimum: 0
+      description: How many emails are held, in emails, for "Held emails · 8".
+      examples: [8]
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [null]
+# The QuarantinePage schema: a cursor page of held emails with how many are held.

@@ -1,0 +1,28 @@
+[
+  {
+    "file": "type--midnight.png",
+    "sameSize": true,
+    "different": 1840,
+    "share": 0.0008873456790123457,
+    "box": {
+      "left": 1188,
+      "top": 296,
+      "right": 1361,
+      "bottom": 333
+    },
+    "pass": true
+  },
+  {
+    "file": "type--daylight.png",
+    "sameSize": true,
+    "different": 1804,
+    "share": 0.0008699845679012346,
+    "box": {
+      "left": 1188,
+      "top": 296,
+      "right": 1361,
+      "bottom": 333
+    },
+    "pass": true
+  }
+]

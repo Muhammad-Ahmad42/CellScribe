@@ -1,0 +1,53 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/AuditSeq
+get:
+  operationId: getAuditEvent
+  summary: Read one audit event in full
+  description: >-
+    Inferred (J14 §6): the drawer's event with its details, versions, hashes and chain fields; a model call's
+    prompt and output only within the workspace's retention (N18). The web keeps the text in the drawer's
+    entry only (P83). An unknown `seq` answers 404. Needs `audit.read`.
+  x-cellscribe-label: inferred
+  tags: [audit]
+  responses:
+    "200":
+      description: The event.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/audit-event-detail.yaml#/AuditEventDetail
+          example:
+            seq: 48230
+            at: "2026-11-18T03:40:00.204Z"
+            actor: { kind: agent, id: 019a8d21-2b3c-7d4e-9f5a-6b7c8d9e0f01, label: Email agent, team_label: null }
+            label: Wrote the note on NR_0412_2
+            kind: prompt_and_output
+            target:
+              label: NR_0412_2
+              nav:
+                nav_id: worklist.issue
+                params: { workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, issueId: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01 }
+            detail_rows:
+              - { label: Figures checked, value: "5 of 5", format: text }
+            versions: { rules: rules-2026.11.2, model: Gemini Flash-Lite, prompt: note-3, tool_schemas: null }
+            hashes:
+              input_file: null
+              email: null
+              prompt: 2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae
+              output: fcde2b2edba56bf408601fb721fe9b5c338d10ee429ea04fae5511b68fbf8fb9
+            text:
+              prompt: Write a short note on the issue from the facts below.
+              output: PSCell change success fell to 51.5% against a normal of 74.5%.
+              kept_until: "2027-02-16"
+              removed_at: null
+              retention_days: 90
+            prev_hash: 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+            hash: 60303ae22b998861bce3b28f33eec1be758a213c86c93c076dbe9f558c11c752
+            org_ref: false
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The audit event path: one event on the workspace's chain in full, for J14's drawer.

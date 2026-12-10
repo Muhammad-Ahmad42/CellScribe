@@ -1,0 +1,44 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listCompliancePacks
+  summary: List the compliance packs, newest first (V1)
+  description: >-
+    Inferred (G3 §6; G3-Q9): G3's Packs card. A pack is a report of kind `compliance_pack` (P231), listed on
+    its own path so G1's report rows keep their shape. Behind `compliance_packs`; with it off, 404. Needs
+    `compliance_packs.read`. The store follows `approval.requested`, `approval.decided`, `report.ready`,
+    `report.sent` and `reset`.
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of packs.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/compliance-pack-page.yaml#/CompliancePackPage
+          example:
+            data:
+              - id: 019a8e50-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                label: Week 46 · availability and call drops for the regulator
+                period: { from: "2026-11-10", to: "2026-11-16" }
+                state: waiting
+                built_at: "2026-11-18T03:45:00Z"
+              - id: 019a8e50-2b3c-7d4e-9f5a-6b7c8d9e0f02
+                label: Week 45 · availability and call drops for the regulator
+                period: { from: "2026-11-03", to: "2026-11-09" }
+                state: sent
+                built_at: "2026-11-11T03:44:00Z"
+            next_cursor: null
+            default_pack_id: 019a8e50-1a2b-7c3d-8e4f-5a6b7c8d9e01
+            stale: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The compliance packs path: G3's list of packs, newest first, with the one to open by default (V1, inferred).

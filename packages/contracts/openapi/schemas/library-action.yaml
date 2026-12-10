@@ -1,0 +1,133 @@
+LibraryAction:
+  type: object
+  description: >-
+    An approved action for a likely cause (07b §1 ai.action; J13 §6), as D4's Suggested actions shows it:
+    the title, then "owner · reference", then its parameter hints. Versioned and never edited in place: an
+    edit writes a new version and a note keeps the version it named (0010 · J13-Q4). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, cause_code, title, owner, reference, hints, written_by, created_at, updated_by, updated_at,
+    retired_at, retired_by, version, allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The action's ID, the same across its versions.
+      examples: [019a7b30-5f6a-7b7c-8d8e-9f0a1b2c3d01]
+    cause_code:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The likely cause it is for, a cause code of GET /causes; a code the list no longer holds goes under "Causes no longer listed".
+      examples: [x2_link_fault]
+    title:
+      type: string
+      minLength: 3
+      maxLength: 120
+      description: What to do, plain text, the same on every issue (P82).
+      examples: [Check the X2 transport link on ring R-12]
+    owner:
+      type: string
+      minLength: 2
+      maxLength: 80
+      description: The team or person who does it.
+      examples: [Transport team]
+    reference:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 80
+      description: A procedure or document; null when none, and left out of the line.
+      examples: [procedure TR-07]
+    hints:
+      type: array
+      maxItems: 5
+      description: The parameter hints, at most one per parameter (P82).
+      items:
+        $ref: '#/LibraryActionHint'
+    written_by:
+      $ref: ./person-ref.yaml#/PersonRef
+    created_at:
+      type: string
+      format: date-time
+      description: When it was added, RFC 3339 in UTC, "Added by {name} on {date}".
+      examples: ["2026-11-12T07:30:00Z"]
+    updated_by:
+      description: Who wrote the latest version; null until it is edited.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    updated_at:
+      type: [string, "null"]
+      format: date-time
+      description: When the latest version was written, RFC 3339 in UTC; null until it is edited.
+      examples: [null]
+    retired_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was retired, for good (P82), RFC 3339 in UTC; null while offered.
+      examples: [null]
+    retired_by:
+      description: Who retired it; null while offered.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    version:
+      type: integer
+      minimum: 1
+      description: The action's version, sent as the ETag and checked by If-Match on edit and retire.
+      examples: [1]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`edit` and `retire` over `library_actions.manage`, while not retired.'
+      items:
+        type: string
+        enum: [edit, retire]
+      examples:
+        - [edit, retire]
+    withheld_actions:
+      type: array
+      description: The same actions withheld with their reason, such as "Workspace admins change the action library".
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+LibraryActionHint:
+  type: object
+  description: How far to change a setting, or what to check first.
+  additionalProperties: false
+  required: [parameter, text]
+  properties:
+    parameter:
+      $ref: '#/ActionHintParameter'
+    text:
+      type: string
+      minLength: 1
+      maxLength: 200
+      description: 'The hint, plain text, "{Parameter}: {text}".'
+      examples: [Check the offset after the relation is added; change it only if handovers still fail]
+ActionHintParameter:
+  type: string
+  description: >-
+    The parameter a hint is about, the plan's five (P82): tilt, power, handover offset, load balancing and
+    carrier aggregation.
+  enum: [tilt, power, handover_offset, load_balancing, carrier_aggregation]
+  examples: [handover_offset]
+LibraryActionList:
+  type: object
+  description: >-
+    The whole action library in one answer, by cause then title, up to 500 actions, with `truncated` past
+    them (0010 · J13-Q5). Not paged. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, truncated, withheld_actions]
+  properties:
+    data:
+      type: array
+      maxItems: 500
+      description: The actions; retired ones only when asked.
+      items:
+        $ref: '#/LibraryAction'
+    truncated:
+      type: boolean
+      description: True when the library holds more than the 500 returned.
+      examples: [false]
+    withheld_actions:
+      type: array
+      description: '`add` withheld without `library_actions.manage`, with the roles that would allow it.'
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The LibraryAction schemas: an approved action with its hints, the five hint parameters and the whole library.

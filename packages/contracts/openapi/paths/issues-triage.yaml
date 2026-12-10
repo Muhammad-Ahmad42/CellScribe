@@ -1,0 +1,54 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+post:
+  operationId: triageIssues
+  summary: Assign, watch or dismiss the selected issues at once (V1)
+  description: >-
+    Inferred (D2 §6, §7; D2-Q10, D2-Q4; proposed): one triage for the bulk bar's issues and episode rows. Each
+    issue is written on its own, with its version, and its result returned, so a partial failure names the
+    issues that did not change; the answer is 200 either way. An episode reaches its member issues. Needs
+    `issues.triage`. Writes the audit event `issue.triaged` per issue (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [worklist]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/issue-triage-batch.yaml#/IssueTriageBatch
+        example:
+          items: [{ issue_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01, version: 3 }]
+          episode_ids: []
+          change: { state: watching, assignee_id: null, dismiss_reason: null }
+  responses:
+    "200":
+      description: Each issue's result.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/issue-triage-batch.yaml#/IssueTriageResults
+          example:
+            done: 1
+            failed: 0
+            results:
+              - issue_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+                episode_id: null
+                outcome: done
+                triage:
+                  issue_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+                  state: watching
+                  assignee: null
+                  dismiss_reason: null
+                  version: 4
+                  allowed_actions: [assign, unwatch]
+                  withheld_actions: []
+                problem: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The bulk triage path: one triage for D2's selected issues and episodes, with each issue's result (V1, inferred).

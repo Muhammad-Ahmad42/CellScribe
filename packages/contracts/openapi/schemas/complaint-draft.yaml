@@ -1,0 +1,96 @@
+ComplaintDraft:
+  description: >-
+    A complaint's draft reply: F5's draft with its reply's ID, version, To line and content hash. The
+    version is the If-Match of F5's PATCH /replies/{replyId}; the hash goes with the send for approval
+    (agent.draft, 07b §1; F8 §6.1). Inferred.
+  x-cellscribe-label: inferred
+  allOf:
+    - $ref: ./reply-draft.yaml#/ReplyDraft
+    - type: object
+      required: [reply_id, version, to_label, content_hash]
+      properties:
+        reply_id:
+          type: string
+          format: uuid
+          description: The reply F5 opens and PATCH /replies/{replyId} edits.
+          examples: [019a8d29-0d1e-7f2a-9b3c-4d5e6f7a8b01]
+        version:
+          type: integer
+          minimum: 1
+          description: The draft version shown, sent as `"<version>"` in If-Match.
+          examples: [1]
+        to_label:
+          type: string
+          minLength: 1
+          description: Who it goes to, display text.
+          examples: [Care desk]
+        content_hash:
+          type: string
+          minLength: 1
+          description: The hash of this version, sent with the send for approval.
+          examples: [sha256:3c59dc048e8850243be8079a5c74d079]
+ComplaintApproval:
+  type: object
+  description: >-
+    A complaint reply's approval (workflow.approval, 07b §2), with what the caller may do on it, so a care
+    agent sees "Review the reply" only where `approve` is allowed (F8 §7). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, status, requested_at, requested_by, decided_by, decided_at, decision, reason_label,
+    allowed_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The approval's ID.
+      examples: [019a8d2a-1e2f-7a3b-8c4d-5e6f7a8b9c01]
+    status: { $ref: ./approval-state.yaml#/ApprovalState }
+    requested_at:
+      type: string
+      format: date-time
+      description: When it was asked for, RFC 3339 in UTC.
+      examples: ["2026-11-18T04:40:00Z"]
+    requested_by:
+      description: Who sent it for approval; null when the draft went straight to approval (P67).
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    decided_by:
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    decided_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was decided or expired, RFC 3339 in UTC; null while pending.
+      examples: [null]
+    decision:
+      oneOf:
+        - $ref: ./approval-outcome.yaml#/ApprovalOutcome
+        - type: "null"
+    reason_label:
+      type: [string, "null"]
+      minLength: 1
+      description: A rejection's short label, for the returned banner (0010 · O7-Q3); null otherwise.
+      examples: [needs a person to answer]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do on the approval now.
+      items:
+        type: string
+        enum: [approve, reject]
+      examples:
+        - []
+ComplaintApprovalRequest:
+  type: object
+  description: A send for approval, with the hash of the draft version the person saw (07 §11 steps 1 and 2).
+  additionalProperties: false
+  required: [content_hash]
+  properties:
+    content_hash:
+      type: string
+      minLength: 1
+      maxLength: 128
+      description: The draft's `content_hash`; a stale one gets 412.
+      examples: [sha256:3c59dc048e8850243be8079a5c74d079]
+# The ComplaintDraft, ComplaintApproval and ComplaintApprovalRequest schemas: a complaint's draft, approval and send for approval.

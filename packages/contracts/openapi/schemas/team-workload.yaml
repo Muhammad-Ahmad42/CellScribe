@@ -1,0 +1,130 @@
+TeamWorkload:
+  type: object
+  description: >-
+    H2's read: who holds how much open work, how long it has waited and how fast approvals move, counted
+    from issue triage and approvals (07b; H2 §6). Not paged. The page's `withheld_actions` carry `reassign`
+    without `issues.triage` (H2-Q1, open). Inferred.
+  x-cellscribe-label: inferred
+  required: [rows, totals, window_days, partial, stale, allowed_actions, withheld_actions, checked_at]
+  properties:
+    rows:
+      type: array
+      description: One row per person holding work, in `sort` order, then "Not assigned" last.
+      items: { $ref: '#/WorkloadRow' }
+    totals: { $ref: '#/WorkloadTotals' }
+    window_days:
+      type: integer
+      const: 14
+      description: The turnaround's window, in days, "Median, last 14 days" (H2-Q3, proposed).
+      examples: [14]
+    partial:
+      description: The day's partial mark; null when every file arrived.
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+    stale:
+      description: The stale mark; null when fresh.
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do on the page.
+      items:
+        type: string
+        enum: [reassign]
+      examples:
+        - [reassign]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason and roles.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+    checked_at:
+      type: string
+      format: date-time
+      description: When the API counted, RFC 3339 in UTC, "Waiting times to 08:40".
+      examples: ["2026-11-18T05:40:00Z"]
+WorkloadRow:
+  type: object
+  description: One person's open work, or the issues no one holds.
+  required: [kind, person, open_issues, notes_waiting, approvals_waiting, longest_wait, approval_turnaround_min]
+  properties:
+    kind:
+      type: string
+      enum: [person, not_assigned]
+      description: A person's row, or the "Not assigned" row.
+      examples: [person]
+    person:
+      description: The person; null on the "Not assigned" row.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    open_issues:
+      type: integer
+      minimum: 0
+      description: Issues new or assigned to them, not dismissed, in issues.
+      examples: [6]
+    notes_waiting:
+      type: integer
+      minimum: 0
+      description: Notes on their open issues waiting for review, in notes (H2-Q4, proposed).
+      examples: [1]
+    approvals_waiting:
+      type: integer
+      minimum: 0
+      description: Items whose named approver they are, waiting, in items (02 · N3).
+      examples: [0]
+    longest_wait:
+      description: Their oldest waiting item; null with nothing waiting ("Nothing waiting").
+      oneOf:
+        - type: object
+          required: [since, kind]
+          properties:
+            since:
+              type: string
+              format: date-time
+              description: Since when it waits, RFC 3339 in UTC; shown with E7's waiting rule.
+              examples: ["2026-11-16T05:40:00Z"]
+            kind:
+              type: string
+              enum: [issue, approval]
+              description: What waits, the second line "issue" or "approval".
+              examples: [issue]
+        - type: "null"
+    approval_turnaround_min:
+      type: [integer, "null"]
+      minimum: 0
+      description: Their median time from request to decision over the window, in minutes; null with none decided.
+      examples: [null]
+WorkloadTotals:
+  type: object
+  description: The summary cards, "31 · 18 not assigned", "3 · Oldest 2 h", "45 min · Median, last 14 days".
+  required: [open_issues, unassigned_issues, approvals_waiting, oldest_approval_since, approval_turnaround_min]
+  properties:
+    open_issues:
+      type: integer
+      minimum: 0
+      description: Every open issue, in issues.
+      examples: [31]
+    unassigned_issues:
+      type: integer
+      minimum: 0
+      description: Open issues no one holds, in issues.
+      examples: [18]
+    approvals_waiting:
+      type: integer
+      minimum: 0
+      description: Items waiting for approval, in items.
+      examples: [3]
+    oldest_approval_since:
+      type: [string, "null"]
+      format: date-time
+      description: Since when the oldest has waited, RFC 3339 in UTC; null with none.
+      examples: ["2026-11-18T03:40:00Z"]
+    approval_turnaround_min:
+      type: [integer, "null"]
+      minimum: 0
+      description: The median over the window, in minutes; null with none decided ("Not enough data").
+      examples: [45]
+# The TeamWorkload schema: H2's people with their open issues, notes, approvals, longest wait and turnaround.

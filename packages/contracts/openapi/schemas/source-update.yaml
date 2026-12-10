@@ -1,0 +1,19 @@
+SourceUpdate:
+  type: object
+  description: >-
+    A change to a source (J7 §7; approved, P78): pause or resume the mailbox, or set its usual arrival time.
+    Uploads have no pause (422 on `/paused`). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  minProperties: 1
+  properties:
+    paused:
+      type: boolean
+      description: True to pause; arriving mail is kept and nothing loads until it resumes, then in order.
+      examples: [true]
+    usual_arrival:
+      type: [string, "null"]
+      pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$'
+      description: The usual arrival, HH:MM in the workspace's zone; null for none, so no late alert.
+      examples: ["06:00"]
+# The SourceUpdate schema: pause or resume a source, or set its usual arrival time.

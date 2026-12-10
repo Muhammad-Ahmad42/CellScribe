@@ -1,0 +1,54 @@
+DuplicateFile:
+  description: >-
+    CellScribe already has a file with the same content, so this one was refused (E3 §6, §8). `existing`
+    names the earlier file and its load. The problem type is inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/duplicate-file-problem.yaml#/DuplicateFileProblem
+      example:
+        type: /problems/duplicate-file
+        title: Already loaded
+        status: 409
+        detail: Already loaded on 17 Nov at 06:12, so it was refused.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        existing:
+          file_id: 019a8778-2a3b-7c4d-8e5f-6a7b8c9d0e1f
+          name: KPI_NR_16Nov.xlsx
+          loaded_at: "2026-11-17T03:12:00Z"
+          load_id: 019a8779-3b4c-7d5e-9f60-7b8c9d0e1f2a
+FileTooLarge:
+  description: >-
+    The file is over 50 MB (P63). The edge proxy's limit matches, and the forwarder passes the API's answer
+    through; the browser checks first, so this is rare (E3 §6).
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/upload-limits.yaml#/UploadRefusedProblem
+      example:
+        type: /problems/file-too-large
+        title: Too large
+        status: 413
+        detail: Larger than the 50 MB limit.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        limits:
+          media_types: [text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet]
+          max_bytes: 52428800
+          max_files: 10
+UnsupportedFileType:
+  description: The file is not CSV or XLSX (P63); the browser checks first, so this is rare (E3 §6).
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/upload-limits.yaml#/UploadRefusedProblem
+      example:
+        type: /problems/unsupported-file-type
+        title: Wrong type
+        status: 415
+        detail: Use a CSV or XLSX file.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        limits:
+          media_types: [text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet]
+          max_bytes: 52428800
+          max_files: 10
+# The problem+json responses of uploads: a refused duplicate, a file too large and a type CellScribe does not read.

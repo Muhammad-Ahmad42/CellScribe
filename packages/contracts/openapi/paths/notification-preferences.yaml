@@ -1,0 +1,64 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getNotificationPreferences
+  summary: Get your notification choices in a workspace
+  description: >-
+    Inferred (J2 §6; 0010 · J2-Q1): the signed-in person's own choices in this workspace, one row per event
+    they can receive, filtered as O3 is; `service_alert` only for a workspace admin, locked on (P77). A kind
+    with no stored row reads on. Needs membership only.
+  x-cellscribe-label: inferred
+  tags: [notifications]
+  responses:
+    "200":
+      description: The person's choices in the workspace.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/notification-preferences.yaml#/NotificationPreferences
+          examples:
+            northRegion:
+              $ref: ../examples/notification-preferences-north-region.yaml#/NotificationPreferencesNorthRegion
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+put:
+  operationId: replaceNotificationPreferences
+  summary: Save your notification choices in a workspace
+  description: >-
+    Inferred (J2 §7): replaces the whole set for the signed-in person in this workspace. A kind they cannot
+    receive answers 422 on its pointer; a locked kind stays on. The key is made once per click and reused
+    on retries. Turning `report_sent` off drops the person from a recipient list's send (P125). Changes the
+    bell nothing (J2-Q4, recommended).
+  x-cellscribe-label: inferred
+  tags: [notifications]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/notification-preferences-update.yaml#/NotificationPreferencesUpdate
+        example:
+          preferences:
+            - { event_kind: approval_requested, channels: { email: true } }
+            - { event_kind: alert, channels: { email: true } }
+            - { event_kind: report_sent, channels: { email: false } }
+            - { event_kind: quarantine_held, channels: { email: true } }
+  responses:
+    "200":
+      description: The choices as stored.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/notification-preferences.yaml#/NotificationPreferences
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The notification preferences path: read and replace a person's email choices in a workspace (inferred).

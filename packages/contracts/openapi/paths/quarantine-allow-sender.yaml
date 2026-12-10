@@ -1,0 +1,52 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: emailId
+    in: path
+    required: true
+    description: The held email whose sender is allowed.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01
+post:
+  operationId: allowQuarantinedSender
+  summary: Add a held email's sender to the allowlist
+  description: >-
+    Inferred (F7 §6.1): the API adds the address the gate checked to intake.sender_allowlist (07b §1); the
+    web sends no address and no body. The email stays held. Later mail from the address still needs SPF, DKIM
+    and DMARC. 201 with the new entry, or 200 when it is already there; an email no longer held answers 409.
+    Needs `agent_settings.manage` and `allow_sender` in `allowed_actions`. The key is made once per press and
+    reused on retries. Writes the audit event `allowlist.sender_added`, as every J10 change is (INV · J10;
+    the name inferred).
+  x-cellscribe-label: inferred
+  tags: [quarantine]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "200":
+      description: The sender was already on the allowlist; the entry as it is.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/quarantine-outcomes.yaml#/AllowlistEntry
+    "201":
+      description: The sender is on the allowlist now.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/quarantine-outcomes.yaml#/AllowlistEntry
+          examples:
+            added:
+              summary: The account statement's sender, added by the workspace admin (quarantineFixtures.senderAdded)
+              value:
+                id: 019a8d27-8b9c-7d0e-9f1a-2b3c4d5e6f01
+                pattern: billing@unknown-sender.example
+                added_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                added_at: "2026-11-18T05:33:00Z"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-email-agent.yaml#/QuarantineConflict }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The allow-sender path: add a held email's sender to the allowlist, the address taken by the API (inferred).

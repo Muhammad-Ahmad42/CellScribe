@@ -1,0 +1,48 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listLoads
+  summary: List the workspace's day-level loads, newest day first
+  description: >-
+    The path is the source's (04 §4, DID · Endpoints); each item is a day with its files' data health and
+    its run, the grain of E4-Q2 (a), which is inferred (D1-Q4). Home reads the newest with `limit=1`.
+    Needs `loads.read`.
+  tags: [loads]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of loads, newest day first.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/load-page.yaml#/LoadPage
+          examples:
+            referenceDay:
+              summary: The 17 Nov load, analysed at 06:38 (loadsFixtures.referenceDay)
+              value:
+                data:
+                  - id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+                    day: "2026-11-17"
+                    state: loaded
+                    arrived_at: "2026-11-18T03:12:00Z"
+                    file_count: 4
+                    cell_count: 956
+                    health_score: 92
+                    run:
+                      id: 019a8c3a-4e65-7f76-b087-c19daebfc005
+                      state: done
+                      finished_at: "2026-11-18T03:38:00Z"
+                      issue_counts: { all: 31, critical: 4, major: 11, minor: 16 }
+                    partial: null
+                    stale: null
+                next_cursor: eyJkYXkiOiIyMDI2LTExLTE3In0
+                checked_at: "2026-11-18T05:40:00Z"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The loads list path: day-level loads with data health and their run, for Home's load card.

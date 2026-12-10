@@ -1,0 +1,78 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/RecipientList
+post:
+  operationId: proposeRecipientListChange
+  summary: Propose a change to a recipient list
+  description: >-
+    Inferred (J11 §6.1): writes a pending `delivery.recipient_list_change` against the If-Match version, kept
+    as `base_version`, with its content hash, and a `recipient_list_change` approval; each other workspace
+    admin gets M8 and `approval.requested` goes out (07 §11). The list keeps sending to its approved members
+    until another admin approves (P33). One change waits at a time, else 409 `list-change-waiting`; a taken
+    name answers 409 `list-name-taken`. Internal lists take inside addresses only, checked against J10's
+    domains (rule 26; J11-Q8), else 422 on the address. Needs `recipient_lists.manage`. Writes the audit
+    event `recipient_list.change_proposed` with the adds, removes and rename (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/recipient-list-create.yaml#/RecipientListChangeCreate
+        example:
+          rename: null
+          adds:
+            - { address: hina.example@example.com, name: Hina Example }
+          removes: [bilal.ahmed@example.com]
+  responses:
+    "201":
+      description: The change, waiting for another admin.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/recipient-list-change.yaml#/RecipientListChange
+          example:
+            id: 019a8d60-3d4e-7f5a-8b6c-7d8e9f0a1b01
+            list_id: 019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12
+            list_name: RAN optimisation
+            state: pending
+            base_version: 2
+            rename: null
+            adds:
+              - { address: hina.example@example.com, name: Hina Example }
+            removes: [bilal.ahmed@example.com]
+            proposed_by: { id: 019a6e8e-74a5-7d9f-9b48-2f6c5e0a7d93, name: Ali Example }
+            requested_at: "2026-11-18T05:12:00Z"
+            closed_at: null
+            content_hash: sha256:9b74c9897bac770ffc029102a200c5de
+            approval:
+              id: 019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c01
+              status: pending
+              decided_by: null
+              decided_at: null
+              reason_label: null
+              approver_count: 1
+            allowed_actions: [withdraw]
+            withheld_actions:
+              - action: approve
+                code: author_cannot_approve
+                reason: You proposed this change, so another workspace admin approves it.
+                required_roles: []
+              - action: reject
+                code: author_cannot_approve
+                reason: You proposed this change, so another workspace admin approves it.
+                required_roles: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-delivery.yaml#/ListChangeConflict }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The recipient list changes path: propose a change against the list's version, for another admin to approve.

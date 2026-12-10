@@ -1,0 +1,52 @@
+EmailListItem:
+  type: object
+  description: >-
+    One incoming email as F2 lists it, a row per email with its thread's ID (0010 · F2-Q2). The sender and
+    subject are untrusted text. Inferred: the source lists threads, not emails (DID · Endpoints).
+  x-cellscribe-label: inferred
+  required: [id, thread_id, received_at, sender, subject, email_type, confidence, unclassified_reason,
+    attachment_count, state, state_detail]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The inbound message's ID (intake.mail_message), the `emailId` that F3 opens.
+      examples: [019a8d20-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    thread_id:
+      type: string
+      format: uuid
+      description: The thread it belongs to (intake.mail_thread; 0010 · F2-Q2).
+      examples: [019a8d20-0a1b-7c2d-9e3f-4a5b6c7d8e01]
+    received_at:
+      type: string
+      format: date-time
+      description: When it arrived, RFC 3339 in UTC; shown in the workspace's zone.
+      examples: ["2026-11-18T03:12:00Z"]
+    sender: { $ref: ./email-sender.yaml#/EmailSender }
+    subject:
+      type: string
+      description: >-
+        The email's subject as sent, untrusted text; empty when it had none. While `hold` is set it is masked as
+        on F7, never as sent (P66).
+      examples: ["Daily KPI report, North region"]
+    email_type: { $ref: ./email-type.yaml#/EmailType }
+    confidence:
+      description: The classifier's confidence; null when not classified, with `unclassified_reason`.
+      oneOf:
+        - $ref: ./type-confidence.yaml#/TypeConfidence
+        - type: "null"
+    unclassified_reason:
+      type: [string, "null"]
+      enum: [not_yet, held_at_gate, null]
+      description: >-
+        Why there is no confidence: not classified yet, or held at the gate, which never classifies, so the
+        type shows as Unknown (0009 · C10); null once classified.
+      examples: [null]
+    attachment_count:
+      type: integer
+      minimum: 0
+      description: How many files it carried, in files (intake.attachment).
+      examples: [4]
+    state: { $ref: ./email-state.yaml#/EmailState }
+    state_detail: { $ref: ./email-state-detail.yaml#/EmailStateDetail }
+# The EmailListItem schema: one incoming email as the emails list shows it.

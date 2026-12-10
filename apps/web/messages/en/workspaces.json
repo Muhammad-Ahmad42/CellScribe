@@ -1,0 +1,25 @@
+{
+  "switcher": {
+    "trigger": "{workspace}, switch workspace",
+    "menuLabel": "Workspaces",
+    "sheetTitle": "Switch workspace",
+    "optionName": "{name}, {role}",
+    "currentOption": "{name}, {role}, current workspace",
+    "roleDetail": " · {role}",
+    "allWorkspaces": "All workspaces",
+    "note": "Switching reloads the page; nothing carries over.",
+    "search": {
+      "label": "Find a workspace",
+      "placeholder": "Find a workspace",
+      "noMatch": "No workspace matches \"{text}\".",
+      "shownOne": "{count} workspace shown",
+      "shownOther": "{count} workspaces shown"
+    },
+    "empty": {
+      "title": "You're not in a workspace yet",
+      "admin": "You can see your organisation's workspaces and add yourself to one.",
+      "member": "Ask your admin to add you to one.",
+      "manage": "Manage workspaces"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: importId
+    in: path
+    required: true
+    description: One of the workspace's site list imports.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d43-4d5e-7f6a-8b7c-8d9e0f1a2b35
+get:
+  operationId: listTopologyImportRejects
+  summary: List a site list import's rejected rows
+  description: >-
+    Inferred (J7 §6, §8): the rows that failed the checks, in row order, with their reasons, for "Rejected rows
+    · {file}" and "Show more rows". Needs `sources.read`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of rejected rows.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/topology-reject-page.yaml#/TopologyRejectPage
+          example:
+            import_id: 019a8d43-4d5e-7f6a-8b7c-8d9e0f1a2b35
+            file_name: sites-north-bad-rows.xlsx
+            total: 4
+            data:
+              - row: 41
+                column: Latitude
+                reason: { code: missing_coordinates, text: Latitude or longitude is missing }
+            next_cursor: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The topology import rejects path: a cursor page of a site list import's rejected rows.

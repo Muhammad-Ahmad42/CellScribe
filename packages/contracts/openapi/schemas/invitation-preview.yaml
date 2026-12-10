@@ -1,0 +1,35 @@
+InvitationPreview:
+  type: object
+  description: >-
+    What A2 shows the token's holder before sign-in: the names, the role, the invited address and whether
+    that address has an account (A2 §6; 07b §3, `core.invitation_preview`). Inferred.
+  x-cellscribe-label: inferred
+  required: [inviter_name, workspace_name, role, email, account_exists]
+  properties:
+    inviter_name:
+      type: string
+      minLength: 1
+      description: Who sent it, a display name, never an address (0009 · C5; A2-Q3).
+      examples: [Layla Haddad]
+    workspace_name:
+      type: string
+      minLength: 1
+      description: The workspace it is for.
+      examples: [North region]
+    role:
+      type: string
+      minLength: 1
+      description: The role, display text in the request's locale; shown, never compared (0009 · C13).
+      examples: [Engineer]
+    email:
+      type: string
+      format: email
+      description: The invited address, the only one that may accept it (0009 · C4).
+      examples: [sara.nasser@example.com]
+    account_exists:
+      type: boolean
+      description: >-
+        Whether the invited address already has an account, so A2 offers sign-in instead of a new account.
+        Told to the token's holder only. Inferred (A2 §6); 07b §3's function does not return it yet.
+      examples: [false]
+# The InvitationPreview schema: who invited whom, to which workspace and with which role.

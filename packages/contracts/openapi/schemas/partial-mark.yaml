@@ -1,0 +1,37 @@
+PartialMark:
+  type: object
+  description: >-
+    The API's mark that inputs are missing for the period: fewer of the day's files loaded than expected
+    (06 §6.4; DID · States). The web shows the Partial data strip. Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - files_loaded
+    - files_expected
+    - load_id
+  properties:
+    files_loaded:
+      type: integer
+      minimum: 0
+      description: How many of the period's files loaded, in files. E4 calls it `files_received`.
+      examples: [3]
+    files_expected:
+      type: integer
+      minimum: 1
+      description: How many files the period expects, in files.
+      examples: [4]
+    load_id:
+      type: string
+      format: uuid
+      description: The load whose data health (E4) shows what is missing.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    missing:
+      type: array
+      description: >-
+        What is missing, display text, for "Alarm data · Missing" (D2, D3, D6; batch 3.8, optional so
+        earlier readers stay valid).
+      items:
+        type: string
+        minLength: 1
+      examples:
+        - [Alarm data]
+# The PartialMark schema: files loaded of files expected, and the load to open.

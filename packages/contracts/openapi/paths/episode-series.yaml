@@ -1,0 +1,42 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-network.yaml#/Episode
+get:
+  operationId: getEpisodeSeries
+  summary: Get one KPI across an episode's cells (V1)
+  description: >-
+    Inferred (D3 §6): the chart, its headline and its table view, over the 14 days to the episode's last
+    day, or to the latest analysed day while it lasts. Needs `issues.read`.
+  x-cellscribe-label: inferred
+  tags: [worklist]
+  parameters:
+    - name: kpi
+      in: query
+      required: false
+      description: One of the episode's KPI codes; left out for its first KPI (D3's `?kpi=`). Another code answers 422.
+      schema:
+        type: string
+        pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      example: pscell_change_sr
+  responses:
+    "200":
+      description: The series, oldest first.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/episode-series.yaml#/EpisodeSeries
+          example:
+            episode_id: 019a8c37-1a2b-7c3d-8e4f-5a6b7c8d9e01
+            kpi: { code: pscell_change_sr, name: PSCell change success, unit: "%", better: higher }
+            cell_count: 12
+            normal: { median: 74.5, low: 71.8, high: 77.2 }
+            points:
+              - { day: "2026-11-16", value: 63.8, low: 71.8, high: 77.2, coverage: { hours: 24, of: 24 }, missing_reason: null }
+              - { day: "2026-11-17", value: 51.5, low: 71.8, high: 77.2, coverage: { hours: 24, of: 24 }, missing_reason: null }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The episode series path: one KPI across an episode's cells, by day, for D3's chart (V1, inferred).

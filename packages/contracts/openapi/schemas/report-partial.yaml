@@ -1,0 +1,26 @@
+ReportPartial:
+  description: >-
+    A report's partial mark: for one day, files loaded of files expected with the load to open; for a longer
+    period, the days that were partial (06 §6.4; G1 §6). Inferred.
+  x-cellscribe-label: inferred
+  oneOf:
+    - $ref: ./partial-mark.yaml#/PartialMark
+    - $ref: '#/ReportPartialDays'
+ReportPartialDays:
+  type: object
+  description: The partial mark of a period longer than a day, "2 of 7 days partial" (proposed, G1 §6).
+  x-cellscribe-label: proposed
+  additionalProperties: false
+  required: [days_partial, days]
+  properties:
+    days_partial:
+      type: integer
+      minimum: 1
+      description: Days of the period with files missing, in days.
+      examples: [2]
+    days:
+      type: integer
+      minimum: 2
+      description: Days in the period, in days.
+      examples: [7]
+# The ReportPartial schema: a day's files loaded of expected, or a period's partial days.

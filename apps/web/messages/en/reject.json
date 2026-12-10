@@ -1,0 +1,149 @@
+{
+  "reason": "Reason",
+  "cancel": "Cancel",
+  "submitQueue": "Reject",
+  "anythingToAdd": "Anything to add?",
+  "sayWhatShouldChange": "Say what should change",
+  "errors": {
+    "reasonMissing": "Choose a reason.",
+    "noteMissing": "Say why you're rejecting it.",
+    "noteLong": "Keep it under 500 characters."
+  },
+  "sending": "Rejecting {object}",
+  "failed": "Couldn't reject {object}.",
+  "kept": "Your reason is kept.",
+  "changed": "This {noun} changed since you opened it.",
+  "changedLine": "Your reason is kept. Check the latest version before you reject it.",
+  "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+  "causes": {
+    "timeout": "The request timed out.",
+    "network": "The connection dropped.",
+    "server": "The server ran into a problem."
+  },
+  "send": {
+    "title": {
+      "external_reply": "Send this reply outside the company?",
+      "compliance_pack": "Send this pack outside the company?"
+    },
+    "warning": "This leaves the company and can't be recalled once sent.",
+    "close": "Close",
+    "to": "To",
+    "cc": "Cc",
+    "subject": "Subject",
+    "outside": "Outside your company",
+    "people": {
+      "one": "{label} · {count} person",
+      "other": "{label} · {count} people"
+    },
+    "message": "The message as it will arrive",
+    "messageArea": "Message and attachments",
+    "body": "The message body",
+    "bodyFailed": "The message couldn't be shown. Nothing was sent.",
+    "attachments": "Attachments",
+    "file": "{name}, {size}",
+    "size": {
+      "kilobytes": "{size} KB",
+      "megabytes": "{size} MB",
+      "spokenKilobytes": "{size} kilobytes",
+      "spokenMegabytes": "{size} megabytes"
+    },
+    "numberCheck": "Number check",
+    "figures": "{matched} of {total} figures match the data",
+    "back": "Back to edit",
+    "cancel": "Cancel",
+    "approve": "Approve and send",
+    "approveName": {
+      "external_reply": "Approve and send the reply to {to}",
+      "compliance_pack": "Approve and send the pack to {to}"
+    },
+    "loading": "Loading the message",
+    "loadFirst": "Load the message first",
+    "held": "A figure doesn't match its source rows.",
+    "sending": {
+      "external_reply": "Approving and sending the reply",
+      "compliance_pack": "Approving and sending the pack"
+    },
+    "failed": {
+      "external_reply": "Couldn't approve the reply.",
+      "compliance_pack": "Couldn't approve the pack."
+    },
+    "nothingSent": "Nothing was sent.",
+    "changed": {
+      "external_reply": "This reply changed since you opened it.",
+      "compliance_pack": "This pack changed since you opened it."
+    },
+    "changedLine": "Check the message below before you send it.",
+    "readFailed": "Couldn't load the message",
+    "reference": "Reference {traceId}",
+    "retry": "Retry",
+    "openFailed": "Couldn't open the confirmation. Nothing was sent."
+  },
+  "subjects": {
+    "note": {
+      "noun": "note",
+      "object": "the note",
+      "title": "Reject the note",
+      "titleQueue": "Reject the note on {label}",
+      "line": "The reason goes to the cell's history and helps CellScribe learn.",
+      "lineQueue": "CellScribe keeps the reason with the item, and nothing is sent.",
+      "field": "What should it say instead?",
+      "placeholder": "For example: the transport team confirmed the ring was healthy overnight",
+      "submit": "Reject note"
+    },
+    "reply": {
+      "noun": "reply",
+      "object": "the reply",
+      "title": "Reject the reply",
+      "titleQueue": "Reject the reply to {label}",
+      "line": "Nothing is sent. {Label} email goes back to the queue with your reason.",
+      "submit": "Reject reply"
+    },
+    "external_reply": {
+      "noun": "reply",
+      "object": "the external reply",
+      "title": "Reject the reply",
+      "titleQueue": "Reject the external reply to {label}",
+      "line": "Nothing is sent. {Label} email goes back to the queue with your reason.",
+      "submit": "Reject reply"
+    },
+    "complaint_reply": {
+      "noun": "reply",
+      "object": "the complaint reply",
+      "title": "Reject the complaint reply",
+      "titleQueue": "Reject the complaint reply for {label}",
+      "line": "Nothing is sent. The reply goes back to {careAgent} with your reason, to edit and send again.",
+      "lineNobody": "Nothing is sent. The reply goes back to Complaints with your reason, for a care agent to edit.",
+      "help": "Leave out the customer's name and number.",
+      "submit": "Reject reply"
+    },
+    "report": {
+      "noun": "report",
+      "object": "the report",
+      "title": "Reject the report",
+      "titleQueue": "Reject the report for {label}",
+      "line": "Nothing is sent to {recipients}. CellScribe keeps the reason with the report.",
+      "submit": "Reject report"
+    },
+    "recipient_list_change": {
+      "noun": "change",
+      "object": "the change",
+      "title": "Reject the change to {label}",
+      "titleQueue": "Reject the change to {label}",
+      "line": "The list stays as it is. CellScribe keeps the reason with the change.",
+      "submit": "Reject change"
+    },
+    "change_draft": {
+      "noun": "change draft",
+      "object": "the change draft",
+      "title": "Reject the change draft",
+      "titleQueue": "Reject the change draft for {label}",
+      "line": "Nothing is changed on the network. CellScribe keeps the reason with the draft.",
+      "submit": "Reject draft"
+    }
+  },
+  "loading": "Loading the reasons",
+  "reasonsFailed": "Couldn't load the reasons.",
+  "openFailed": "Couldn't open the form. Try again.",
+  "gone": "{Object} no longer exists. The page is up to date.",
+  "forbidden": "You don't have access to reject {object}."
+}

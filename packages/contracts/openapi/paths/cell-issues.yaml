@@ -1,0 +1,47 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-network.yaml#/Cell
+get:
+  operationId: listCellIssues
+  summary: List a cell's past issues with their verdicts (V1)
+  description: >-
+    Inferred (D5 §6): the cell's issues, newest first, each with its cause, the latest verdict on it and its
+    triage state. Its own path, where D5 names `GET /issues?cell_id=&sort=-day`, as D3's cells (proposed).
+    Needs `issues.read` and `cells.read`.
+  x-cellscribe-label: inferred
+  tags: [network]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of the cell's issues, newest first.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cell-issue-page.yaml#/CellIssuePage
+          example:
+            data:
+              - id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+                day: "2026-11-17"
+                kpi: { code: pscell_change_sr, name: PSCell change success, unit: "%", better: higher }
+                value: 51.5
+                normal: 74.5
+                missing_reason: null
+                cause: { code: x2_link_fault, family: Transport, name: X2 link degraded, confidence_pct: 82, confidence_word: High }
+                cause_state: named
+                verdict:
+                  verdict: accepted
+                  right_cause: null
+                  by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                  at: "2026-11-18T05:40:00Z"
+                severity: critical
+                state: assigned
+            next_cursor: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The cell issues path: a cursor page of one cell's past issues with causes and verdicts (V1, inferred).

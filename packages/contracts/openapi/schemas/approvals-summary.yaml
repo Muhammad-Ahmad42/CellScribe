@@ -1,0 +1,50 @@
+ApprovalsSummary:
+  type: object
+  description: >-
+    The counts behind E7's tabs and chips and D1's "Waiting for you" (E7 §6). Inferred (E7-Q7). Types whose
+    release flag is off are left out, as the API leaves out their items (F4).
+  x-cellscribe-label: inferred
+  required:
+    - waiting_for_you
+    - waiting_for_others
+    - decided_today
+    - by_type
+    - checked_at
+  properties:
+    checked_at:
+      type: string
+      format: date-time
+      description: When the server read this answer, RFC 3339 in UTC; a card shows its stale state from it.
+      examples: ["2026-11-18T05:40:00Z"]
+    waiting_for_you:
+      type: integer
+      minimum: 0
+      description: Items waiting for the caller, in items; the same number as GET /approvals/count.
+      examples: [3]
+    waiting_for_others:
+      type: integer
+      minimum: 0
+      description: Items waiting for other approvers, in items.
+      examples: [5]
+    decided_today:
+      type: integer
+      minimum: 0
+      description: Items decided or expired since 00:00 in the workspace's zone, in items.
+      examples: [4]
+    by_type:
+      type: array
+      description: Waiting for the caller by subject type, one entry per type shown, zeros kept, in the API's order.
+      items:
+        type: object
+        required:
+          - subject_type
+          - count
+        properties:
+          subject_type:
+            $ref: ./approval-subject-type.yaml#/ApprovalSubjectType
+          count:
+            type: integer
+            minimum: 0
+            description: Items of this type waiting for the caller, in items.
+            examples: [1]
+# The ApprovalsSummary schema: the three tab counts and the waiting count by type.

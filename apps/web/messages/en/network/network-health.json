@@ -1,0 +1,181 @@
+{
+  "title": "Network health",
+  "line": "Each cell against its own normal, to {day}. Days in {zone}.",
+  "lineNone": "Days in {zone}.",
+  "openForecast": "Open the capacity forecast",
+  "needsRole": "Your role can't open this. Ask a workspace admin.",
+  "groupLabel": "Group",
+  "allGroups": "All groups",
+  "everyGroup": "every group",
+  "viewLabel": "View",
+  "views": { "heatmap": "Heatmap", "table": "Table", "map": "Map" },
+  "viewSaid": "Showing the {view}",
+  "groupSaid": {
+    "one": "Showing {count} cell in {group}",
+    "other": "Showing {count} cells in {group}"
+  },
+  "groupsSaid": "Showing every group",
+  "groupsError": "Couldn't load the groups.",
+  "retry": "Retry",
+  "and": " and ",
+  "dash": "—",
+  "levels": {
+    "normal": "Normal",
+    "slight": "Slightly below normal",
+    "below": "Below normal",
+    "far": "Far below normal"
+  },
+  "gaps": {
+    "no_data": "No data",
+    "outage": "Outage",
+    "no_normal_yet": "No normal yet: {have} of {needed} days"
+  },
+  "critical": "critical",
+  "criticalDay": "critical day",
+  "rowSaid": {
+    "level": "{level} on {days}",
+    "critical": "critical on {days}",
+    "gap": "{gap} on {days}",
+    "otherNormal": {
+      "one": "normal on the other day",
+      "other": "normal on the other {count} days"
+    },
+    "allNormal": "normal on all {count} days",
+    "allGap": "{gap} on all {count} days",
+    "line": "{name}: {parts}."
+  },
+  "belowOf": "{below} of {total} cells below normal",
+  "worst": "{kpi} {value} vs {normal}",
+  "heatmap": {
+    "groupsTitle": "Groups by day",
+    "groupsLine": "Cells below their own normal, by group and day",
+    "cellsTitle": "{group}: cells by day",
+    "cellsLine": "Each cell against its own normal, by day",
+    "showAll": "Show all groups",
+    "pickGroup": "Show the cells in {group}",
+    "openCell": "Open {cell}",
+    "legend": {
+      "normal": "Normal",
+      "far": "Far below normal",
+      "critical": "Critical day",
+      "missing": "No data"
+    },
+    "foot": {
+      "showing": "Showing {shown} of {total} cells",
+      "showingGroups": "Showing {shown} of {total} groups",
+      "more": "Show more",
+      "moreFailed": "Couldn't load more.",
+      "retry": "Retry",
+      "moreSaid": {
+        "one": "{count} more loaded",
+        "other": "{count} more loaded"
+      }
+    }
+  },
+  "table": {
+    "captionGroups": "Groups by day, to {day}",
+    "captionCells": "The cells of {group} by day, to {day}",
+    "groupHead": "Group",
+    "cellHead": "Cell"
+  },
+  "map": {
+    "title": "Map",
+    "states": "States on {day}",
+    "attribution": "© OpenStreetMap contributors",
+    "legend": {
+      "critical": "Critical",
+      "major": "Major",
+      "minor": "Minor",
+      "normal": "Within normal",
+      "no_data": "No data"
+    },
+    "labels": {
+      "map": "Map of {count} sites in {group}",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "panNorth": "Pan north",
+      "panSouth": "Pan south",
+      "panWest": "Pan west",
+      "panEast": "Pan east",
+      "fit": "Fit to sites",
+      "start": "Start",
+      "end": "End",
+      "gesture": "Use two fingers to move the map",
+      "tilesFailed": "Couldn't load the map. The list still shows every site.",
+      "noWebgl": "This browser can't draw the map. The list still shows every site.",
+      "unavailable": "Couldn't load the map code.",
+      "retry": "Retry"
+    },
+    "sectorSaid": "{cell}, {state}"
+  },
+  "sites": {
+    "title": "Sites",
+    "count": {
+      "one": "{count} site · worst first",
+      "other": "{count} sites · worst first"
+    },
+    "cells": { "one": "{count} cell", "other": "{count} cells" },
+    "noCoordinates": "No coordinates",
+    "disclose": "Show the cells of site {code}",
+    "previewIssue": "Preview issue",
+    "previewLabel": "Preview issue on {cell}",
+    "previewNeeds": "Your role can't preview issues. Ask a workspace admin.",
+    "siteSaid": {
+      "one": "{site}: {count} cell, {state}",
+      "other": "{site}: {count} cells, {state}"
+    },
+    "banner": {
+      "lead": {
+        "one": "{count} site has no coordinates,",
+        "other": "{count} sites have no coordinates,"
+      },
+      "body": "so the map leaves them out. They are in this list.",
+      "action": "Open sites and cells"
+    },
+    "foot": {
+      "showing": "Showing {shown} of {total} sites",
+      "more": "Show more",
+      "moreFailed": "Couldn't load more.",
+      "retry": "Retry"
+    }
+  },
+  "states": {
+    "empty": {
+      "title": "No network data yet",
+      "line": "Network health fills after the first daily file is analysed.",
+      "action": "Upload files"
+    },
+    "noGroups": {
+      "title": "No groups yet",
+      "line": "Groups arrive with the sites and cells import.",
+      "action": "Open sites and cells"
+    },
+    "noMatch": {
+      "title": "No cells match these filters",
+      "line": "Clear a filter to see more.",
+      "action": "Clear filters"
+    },
+    "groupGone": {
+      "title": "This group no longer exists",
+      "line": "Show every group instead.",
+      "action": "Show all groups"
+    },
+    "error": {
+      "heatmap": "Couldn't load the heatmap",
+      "sites": "Couldn't load the sites"
+    }
+  },
+  "banners": {
+    "stale": {
+      "lead": "Stale data.",
+      "body": "Last file {date} · {time}, usual time {usual} ({zone}). The latest days may be missing.",
+      "action": "Open data sources"
+    },
+    "partial": {
+      "lead": "Some data is missing for {day}.",
+      "body": "{missing} · Missing. {loaded} of {expected} files loaded; the heatmap may change.",
+      "action": "Open data health"
+    },
+    "needs": "Your role can't open this. Ask a workspace admin."
+  }
+}

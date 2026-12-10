@@ -1,0 +1,27 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listTestPlans
+  summary: List the workspace's test plans (V1)
+  description: >-
+    Inferred (K13 §6; plans download with visits, DID · Offline and sync): the form's Test plan select.
+    Needs `visits.read`. Flag `field`.
+  x-cellscribe-label: inferred
+  tags: [field]
+  responses:
+    "200":
+      description: The test plans.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/test-plan.yaml#/TestPlanList
+          example:
+            data:
+              - { id: 019a9a50-1a2b-7c3d-8e4f-5a6b7c8d9e01, name: Standard test }
+              - { id: 019a9a50-1a2b-7c3d-8e4f-5a6b7c8d9e02, name: Latency only }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The test plans path: the saved test scripts a visit may run (V1).

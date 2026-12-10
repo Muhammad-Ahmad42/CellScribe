@@ -1,0 +1,36 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: runId
+    in: path
+    required: true
+    description: The agent run attempt's ID, the email's `run_id`.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d21-2b3c-7d4e-9f5a-6b7c8d9e0f01
+get:
+  operationId: getAgentRun
+  summary: Get one email run with its steps and tool calls
+  description: >-
+    The source's run read (DID · Endpoints: each run's steps and tool calls), composed by the agent module
+    with the classification, fields, draft, release, approval, delivery, timeline, analysis run, budgets and
+    versions (0010 · F3-Q3 (a)); the composed fields are inferred (F3 §6). Tool inputs and outputs arrive
+    redacted. The API withholds `approve` while a figure is held (P61). Needs `agent_runs.read`. F3 reads it
+    again on `approval.requested`, `approval.decided` and `reset`; no source names an event for a run (F3-Q7).
+  tags: [emails]
+  responses:
+    "200":
+      description: The run.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/agent-run.yaml#/AgentRun
+          examples:
+            dailyReport:
+              $ref: ../examples/agent-run-daily-report.yaml#/AgentRunDailyReport
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The agent run path: one attempt of an email's run with its steps, tools, draft, release and delivery.

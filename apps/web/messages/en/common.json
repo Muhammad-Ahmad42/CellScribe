@@ -1,0 +1,23 @@
+{
+  "product": "CellScribe",
+  "holdReasons": {
+    "sender_not_allowed": "Sender not on the allowlist",
+    "authentication_failed": "Authentication failed",
+    "type_not_allowed": "Attachment type not allowed",
+    "too_large": "Attachment too large",
+    "infected": "Infected attachment",
+    "archive_limits": "Archive over the limits",
+    "sender_limit": "Over the sender limit",
+    "workspace_limit": "Over the workspace limit",
+    "unknown_type": "No known email type"
+  },
+  "emailTypes": {
+    "kpi_report": "Scheduled KPI report",
+    "analysis_request": "Analysis request",
+    "complaint": "Customer complaint",
+    "alarm_notice": "Alarm or outage notice",
+    "change_completed": "Change completed",
+    "management_request": "Management or regulator request",
+    "unknown": "Unknown"
+  }
+}

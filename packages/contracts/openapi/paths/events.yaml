@@ -1,0 +1,67 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: streamEvents
+  summary: Stream the workspace's live events
+  description: >-
+    Server-Sent Events (07 §8; ADR 0007 B7). Each message has an `id` line, an opaque cursor, and one
+    `data` line holding a LiveEvent as JSON, with no `event` line, so every message reaches
+    `onmessage` (inferred). Comment lines are heartbeats. A last event ID inside the 5-minute replay
+    window replays what followed; an older one gets `reset`. Notification events reach only their
+    person. The server closes the stream when the session ends or when the person's membership of
+    this workspace ends. The forwarder streams without buffering (ADR 0005 §4).
+  tags: [events]
+  parameters:
+    - name: Last-Event-ID
+      in: header
+      required: false
+      description: The `id` of the last message received, sent by the browser when it reconnects.
+      schema:
+        type: string
+        minLength: 1
+      example: "1843:27"
+    - name: last_event_id
+      in: query
+      required: false
+      description: >-
+        The `id` of the last message received, for a client that opens a new EventSource after the
+        stream closed, since an EventSource cannot set the Last-Event-ID header.
+      schema:
+        type: string
+        minLength: 1
+      example: "1843:27"
+  responses:
+    "200":
+      description: The open stream; each message's data is a LiveEvent.
+      content:
+        text/event-stream:
+          schema:
+            $ref: ../schemas/live-event.yaml#/LiveEvent
+          examples:
+            approval:
+              summary: An approval waits for someone
+              value:
+                type: approval.requested
+                resource_type: approval
+                resource_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+                version: "1"
+            runStep:
+              summary: The 17 Nov run moved to its next step; E5 refetches it (runEventsFixtures.dailyRun)
+              value:
+                type: job.progress
+                resource_type: run
+                resource_id: 019a8c3a-4e65-7f76-b087-c19daebfc005
+                version: "12"
+            fileStep:
+              summary: An uploaded file moved to its next step; E3 and O11 refetch it
+              value:
+                type: job.progress
+                resource_type: file
+                resource_id: 019a8c38-4e65-7f76-8087-c1d2e3f4a5b6
+                version: "3"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The event stream path: Server-Sent Events carrying LiveEvent messages.

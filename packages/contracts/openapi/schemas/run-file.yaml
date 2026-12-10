@@ -1,0 +1,28 @@
+RunFile:
+  type: object
+  description: >-
+    A file the run reads, for E5's side card: "KPI_NR_17Nov.xlsx · data health 94 of 100", each a link to
+    E4 for its load (E5 §4, §6). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - load_id
+    - file_name
+    - health_score
+  properties:
+    load_id:
+      type: string
+      format: uuid
+      description: The file's load, the `loadId` that E4 opens.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    file_name:
+      type: string
+      minLength: 1
+      description: The file's name as it arrived.
+      examples: [KPI_NR_17Nov.xlsx]
+    health_score:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 100
+      description: The file's data health, in points of 100; null when it could not be scored.
+      examples: [94]
+# The RunFile schema: a file a run reads, with its load and data health.

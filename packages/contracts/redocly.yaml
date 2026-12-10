@@ -1,0 +1,23 @@
+extends:
+  - recommended
+rules:
+  info-license: off
+  info-license-strict: off
+  no-invalid-media-type-examples:
+    severity: error
+    allowAdditionalProperties: false
+  no-invalid-schema-examples: error
+  no-invalid-parameter-examples: error
+  operation-4xx-problem-details-rfc7807: error
+  operation-2xx-response: error
+  operation-4xx-response: error
+  operation-description: error
+  operation-tag-defined: error
+  tag-description: error
+  no-unused-components: error
+  no-schema-type-mismatch: error
+  no-required-schema-properties-undefined: error
+  scalar-property-missing-example: error
+  paths-kebab-case: error
+  no-ambiguous-paths: error
+# Redocly rules that openapi-typescript applies to the contract each time it generates the types.

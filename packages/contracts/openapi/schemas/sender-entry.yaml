@@ -1,0 +1,56 @@
+SenderEntry:
+  type: object
+  description: >-
+    One sender on the allowlist, the gate's first check; listed senders still pass SPF, DKIM and DMARC
+    (07b §1 intake.sender_allowlist; J10 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, pattern, kind, note, added_by, added_at]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The entry's ID, for DELETE.
+      examples: [019a8d44-5e6f-7a8b-9c0d-1e2f3a4b5c61]
+    pattern:
+      type: string
+      minLength: 1
+      maxLength: 254
+      description: An address, or `@` and a domain that covers every address on it, in lowercase.
+      examples: ["@example.com"]
+    kind:
+      type: string
+      enum: [address, domain]
+      description: Whether it is one address or a domain, the "Domain" pill.
+      examples: [domain]
+    note:
+      type: [string, "null"]
+      maxLength: 120
+      description: Who sends from it; null with none.
+      examples: [CellScribe and company staff]
+    added_by:
+      $ref: ./person-ref.yaml#/PersonRef
+    added_at:
+      type: string
+      format: date-time
+      description: When it was added, RFC 3339 in UTC.
+      examples: ["2026-11-02T07:15:00Z"]
+SenderEntryCreate:
+  type: object
+  description: A sender to add, from J10's add row or F7's "Add the sender" (J10 §6.1). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [pattern]
+  properties:
+    pattern:
+      type: string
+      minLength: 3
+      maxLength: 254
+      pattern: '^(?:[^@\s]+@|@)[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$'
+      description: An address such as name@example.com, or a domain such as @example.com (proposed rule); stored in lowercase.
+      examples: [prs-scheduler@operator.example]
+    note:
+      type: [string, "null"]
+      maxLength: 120
+      description: Who sends from it, up to 120 characters (proposed); null or left out for none.
+      examples: [The OSS scheduler]
+# The SenderEntry and SenderEntryCreate schemas: an allowlisted sender address or domain, and a new one.

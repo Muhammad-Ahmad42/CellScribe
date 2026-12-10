@@ -1,0 +1,16 @@
+{
+  "name": "cellscribe",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @cellscribe/web run dev",
+    "typecheck": "pnpm --recursive --if-present run typecheck",
+    "lint": "pnpm --recursive --if-present run lint",
+    "test": "pnpm --recursive --if-present run test",
+    "test:e2e": "pnpm --filter @cellscribe/web run test:e2e",
+    "ci:local": "node scripts/checks/run-checks.mjs --all && pnpm run typecheck && pnpm run lint && pnpm run test && pnpm --filter @cellscribe/web run build"
+  }
+}

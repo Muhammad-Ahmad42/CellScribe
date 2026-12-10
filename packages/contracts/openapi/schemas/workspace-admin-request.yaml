@@ -1,0 +1,13 @@
+WorkspaceAdminRequest:
+  type: object
+  description: Who to make the workspace's admin (I1 §6.1); on I1, always the signed-in person. Inferred.
+  x-cellscribe-label: inferred
+  required: [user_id]
+  additionalProperties: false
+  properties:
+    user_id:
+      type: string
+      format: uuid
+      description: The person's user ID; they must be in the organisation.
+      examples: [019a6e8c-2f47-7b81-9d36-6a1e4c8b5f72]
+# The WorkspaceAdminRequest schema: the person to make a workspace's admin.

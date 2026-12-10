@@ -1,0 +1,255 @@
+{
+  "eyebrow": "CellScribe · Design foundation · Phase 2 · Midnight glass",
+  "title": "Colour",
+  "lead": "Midnight glass: a near-black green ground, glass panels and bright emerald actions. Daylight, on full white, is the option. Red, amber and green stay for status.",
+  "palette": {
+    "title": "Palette",
+    "items": {
+      "night": {
+        "name": "Night",
+        "hex": "#070E0C",
+        "note": "The page ground, under the image on Home and Sign in",
+        "spec": "Pearl on it 17.1:1"
+      },
+      "graphite": {
+        "name": "Graphite",
+        "hex": "#0E1815",
+        "note": "Cards, panels and tables on work pages",
+        "spec": "Mist on it 8.1:1"
+      },
+      "pearl": {
+        "name": "Pearl",
+        "hex": "#EAF2EE",
+        "note": "Headings and body text",
+        "spec": "17.1:1 on Night"
+      },
+      "mist": {
+        "name": "Mist",
+        "hex": "#9DB2A9",
+        "note": "Labels, metadata, icons and axes",
+        "spec": "6.7:1 on the lowest surface"
+      },
+      "emerald": {
+        "name": "Emerald",
+        "hex": "#10B981",
+        "note": "Buttons and selection, with a dark label",
+        "spec": "Label #052E1F 5.8:1"
+      },
+      "mint": {
+        "name": "Mint",
+        "hex": "#34D399",
+        "note": "The KPI in focus, links and the current area",
+        "spec": "9.4:1 on Graphite"
+      },
+      "glass": {
+        "name": "Glass",
+        "hex": "#101E19",
+        "note": "86% for dialogs and menus; 70% for panels on the image",
+        "spec": "Mist on it 5.2:1 or more"
+      }
+    }
+  },
+  "roles": {
+    "title": "Roles in Midnight and Daylight",
+    "surfaces": {
+      "head": {
+        "group": "Surfaces and text",
+        "midnight": "Midnight · default",
+        "daylight": "Daylight · white",
+        "use": "Use"
+      },
+      "rows": {
+        "ground": {
+          "name": "Ground",
+          "spec": "bg",
+          "mid": "Night",
+          "day": "#FFFFFF",
+          "use": "Page ground"
+        },
+        "surface-1": {
+          "name": "Surface",
+          "spec": "surface-1",
+          "mid": "Graphite",
+          "day": "#FFFFFF",
+          "use": "Cards, tables, inputs"
+        },
+        "surface-2": {
+          "name": "Surface 2",
+          "spec": "surface-2",
+          "mid": "#13201C",
+          "day": "#F6F9F8",
+          "use": "Table headers, hover"
+        },
+        "surface-3": {
+          "name": "Surface 3",
+          "spec": "surface-3",
+          "mid": "#1A2A25",
+          "day": "#ECF1EE",
+          "use": "Pressed, tracks, skeletons"
+        },
+        "tint": {
+          "name": "Tint",
+          "spec": "tint",
+          "mid": "#0E2A20",
+          "day": "#E6F7EE",
+          "use": "Highlight cards"
+        },
+        "border": {
+          "name": "Border",
+          "spec": "border",
+          "mid": "#1E2E28",
+          "day": "#E3EAE6",
+          "use": "Hairlines"
+        },
+        "text": {
+          "name": "Text",
+          "spec": "text",
+          "mid": "Pearl",
+          "day": "#0B1712",
+          "use": "Headings, body"
+        },
+        "text-muted": {
+          "name": "Muted text",
+          "spec": "text-muted",
+          "mid": "Mist",
+          "day": "#4E6159",
+          "use": "Labels, meta, axes"
+        }
+      }
+    },
+    "action": {
+      "head": {
+        "group": "Action, data and glass",
+        "midnight": "Midnight · default",
+        "daylight": "Daylight · white",
+        "use": "Use"
+      },
+      "rows": {
+        "primary": {
+          "name": "Primary",
+          "spec": "primary",
+          "mid": "Emerald",
+          "day": "Emerald",
+          "use": "Buttons, selection"
+        },
+        "on-primary": {
+          "name": "Button label",
+          "spec": "on-primary",
+          "mid": "#052E1F",
+          "day": "#052E1F",
+          "use": "Dark label, 5.8:1"
+        },
+        "primary-hover": {
+          "name": "Hover · pressed",
+          "spec": "primary-hover",
+          "mid": "Mint · #0DAA76",
+          "day": "Mint · #0DAA76",
+          "use": "Button states"
+        },
+        "primary-text": {
+          "name": "Links",
+          "spec": "primary-text",
+          "mid": "Mint",
+          "day": "#047857",
+          "use": "Links, focus ring"
+        },
+        "nav-active": {
+          "name": "Current area",
+          "spec": "nav-active",
+          "mid": "Mint 16%",
+          "day": "Graphite pill",
+          "use": "Navigation pill"
+        },
+        "accent": {
+          "name": "Data in focus",
+          "spec": "accent",
+          "mid": "Mint",
+          "day": "#059669",
+          "use": "KPI line, meters"
+        },
+        "glass": {
+          "name": "Glass, overlays",
+          "spec": "glass",
+          "mid": "#101E19 86%",
+          "day": "White 86%",
+          "use": "Dialogs, menus, sheets"
+        },
+        "glass-panel": {
+          "name": "Glass, panels",
+          "spec": "glass-panel",
+          "mid": "#0E1815 70%",
+          "day": "Solid white",
+          "use": "Cards on the image"
+        }
+      }
+    }
+  },
+  "status": {
+    "title": "Status",
+    "critical": "Critical",
+    "major": "Major",
+    "minor": "Minor",
+    "passed": "Passed",
+    "failed": "Failed",
+    "unknown": "Not enough data",
+    "waiting": "Waiting for approval",
+    "rules": {
+      "words": "Every status carries its icon and its word, so it reads without colour.",
+      "never-good": "Emerald and Mint never mean good. A passed check uses the status green with its icon."
+    }
+  },
+  "chart": {
+    "title": "Data on charts",
+    "label": "Example chart: the KPI in focus in Mint with its normal range, last week dashed, and a shaded episode",
+    "axis": {
+      "high": "80%",
+      "low": "60%",
+      "dip": "51.5%",
+      "start": "4 Nov",
+      "middle": "10 Nov",
+      "end": "17 Nov"
+    },
+    "legend": {
+      "line": "KPI in focus",
+      "comparison": "Last week",
+      "band": "Normal range",
+      "episode": "Episode"
+    }
+  },
+  "contrast": {
+    "title": "Contrast, computed",
+    "head": { "pair": "Pair", "midnight": "Midnight", "daylight": "Daylight" },
+    "rows": {
+      "text": {
+        "pair": "Text on the ground",
+        "midnight": "17.1:1",
+        "daylight": "18.3:1"
+      },
+      "muted": {
+        "pair": "Muted text, lowest surface",
+        "midnight": "6.7:1",
+        "daylight": "5.8:1"
+      },
+      "label": {
+        "pair": "Label on a primary button",
+        "midnight": "5.8:1",
+        "daylight": "5.8:1"
+      },
+      "links": {
+        "pair": "Links on cards",
+        "midnight": "9.4:1",
+        "daylight": "5.5:1"
+      },
+      "glass": {
+        "pair": "Muted text on glass, worst case",
+        "midnight": "5.2:1",
+        "daylight": "4.9:1"
+      },
+      "data": {
+        "pair": "Data line on cards, 3:1 needed",
+        "midnight": "9.4:1",
+        "daylight": "3.8:1"
+      }
+    }
+  }
+}

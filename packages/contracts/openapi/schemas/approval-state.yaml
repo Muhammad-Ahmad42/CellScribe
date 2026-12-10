@@ -1,0 +1,12 @@
+ApprovalState:
+  type: string
+  description: >-
+    Where an approval stands, `status` on workflow.approval (07b §2): pending, decided, or expired by the
+    approval sweep (07 §11 step 7).
+  enum:
+    - pending
+    - decided
+    - expired
+  examples:
+    - pending
+# The ApprovalState enum: pending, decided or expired.

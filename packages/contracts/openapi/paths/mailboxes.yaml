@@ -1,0 +1,50 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listMailboxes
+  summary: List the workspace's connected mailboxes
+  description: >-
+    The source's mailbox list (DID · Endpoints: connected mailboxes); the state, its time and the last email
+    are inferred (F1-Q3), and J7's spec settles the states. Never a credential. The source's POST belongs to
+    J7 and is not here yet. Needs `threads.read` (DID · Endpoints: engineers read).
+  tags: [emails]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of mailboxes.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/mailbox-page.yaml#/MailboxPage
+          examples:
+            connected:
+              summary: The hosted address, last email at 08:37 (mailboxesFixtures.connected)
+              value:
+                data:
+                  - id: 019a6f30-2b3c-7d4e-8f5a-6b7c8d9e0f12
+                    address: kpi-reports@mail.cellscribe.example
+                    kind: routing
+                    state: connected
+                    state_since: "2026-11-02T06:00:00Z"
+                    last_received_at: "2026-11-18T05:37:00Z"
+                next_cursor: null
+            disconnected:
+              summary: Disconnected since 05:40 (mailboxesFixtures.disconnected)
+              value:
+                data:
+                  - id: 019a6f30-2b3c-7d4e-8f5a-6b7c8d9e0f12
+                    address: kpi-reports@mail.cellscribe.example
+                    kind: routing
+                    state: disconnected
+                    state_since: "2026-11-18T02:40:00Z"
+                    last_received_at: "2026-11-18T02:31:00Z"
+                next_cursor: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The mailboxes path: the workspace's connected mailboxes with their state and last email.

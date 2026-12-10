@@ -1,0 +1,89 @@
+ApiKey:
+  type: object
+  description: >-
+    One key, looked up by hash only (core.api_key, 04b; 0009 · C3). Neither its value nor its hash is
+    returned after creation. Inferred fields beyond scopes and expiry (J15 §6.2).
+  required: [id, name, scopes, expires_at, state, created_by, created_at, allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The key's ID.
+      examples: [019a9a20-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+      description: The key's name, so it is recognised.
+      examples: [Operations agent platform]
+    scopes:
+      type: array
+      minItems: 1
+      description: What the key may do, as Pills in words.
+      items: { $ref: '#/ApiKeyScope' }
+    expires_at:
+      type: string
+      format: date-time
+      description: When it stops working, RFC 3339 in UTC, "Expires 20 Feb 2027".
+      examples: ["2027-02-20T00:00:00Z"]
+    state:
+      type: string
+      enum: [active, expired]
+      description: Set by the API from `expires_at`; `expired` is the warning Pill "Expired".
+      examples: [active]
+    created_by:
+      description: Who created it; null when the person's name is no longer held.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    created_at:
+      type: string
+      format: date-time
+      description: When it was created, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:30:00Z"]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do on the row.
+      items:
+        type: string
+        enum: [revoke]
+      examples:
+        - [revoke]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+ApiKeyScope:
+  type: object
+  description: One scope and its words, from the API (J15-Q3 (a), proposed).
+  required: [scope, label]
+  properties:
+    scope:
+      type: string
+      pattern: '^[a-z]+(?:_[a-z]+)*:[a-z]+(?:_[a-z]+)*$'
+      maxLength: 64
+      description: The scope's code, `<resource>:<verb>`, such as `mcp:read` (07b §4).
+      examples: [issues:read]
+    label:
+      type: string
+      minLength: 1
+      description: The scope in words, "Read issues".
+      examples: [Read issues]
+ApiKeyScopeList:
+  type: object
+  description: The scopes a key may take and the longest expiry, for the create panel (J15-Q3). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, max_expiry_days]
+  properties:
+    data:
+      type: array
+      minItems: 1
+      description: The scope checkboxes, in the order shown.
+      items: { $ref: '#/ApiKeyScope' }
+    max_expiry_days:
+      type: integer
+      minimum: 1
+      description: The latest expiry allowed, in days from today (J15-Q3, set by the architect; 365 proposed).
+      examples: [365]
+# The ApiKey schemas: one integration key with its scopes, expiry and creator, and the scope choices.

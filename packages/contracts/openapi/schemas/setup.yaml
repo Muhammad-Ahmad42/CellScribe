@@ -1,0 +1,57 @@
+Setup:
+  type: object
+  description: >-
+    A workspace's setup, one read for B5 and B7, composed by its router from the owning modules
+    (0010 · R3; 07 §5). It answers 200 when any part loads: a part that fails is named in `partial`. Its
+    ETag is `"<version>"` (0007 · B8). Inferred (B5-Q3).
+  x-cellscribe-label: inferred
+  required: [steps, progress, required_done, running, partial, withheld_actions, version]
+  properties:
+    steps:
+      type: array
+      minItems: 6
+      description: The steps in order; six in the MVP, and `sites_and_cells` where its flag is on.
+      items:
+        $ref: ./setup-step.yaml#/SetupStep
+    progress:
+      type: object
+      description: How far setup is. A skipped step is not done.
+      required: [done, total]
+      properties:
+        done:
+          type: integer
+          minimum: 0
+          description: Steps done, in steps.
+          examples: [2]
+        total:
+          type: integer
+          minimum: 6
+          description: Steps on the checklist, in steps.
+          examples: [6]
+    required_done:
+      type: boolean
+      description: >-
+        Whether every required step is done, which wakes "Finish setup" and B7; false while one could not be
+        checked (inferred). Finishing writes nothing (B7-Q3).
+      examples: [false]
+    running:
+      $ref: ./setup-running.yaml#/SetupRunning
+    partial:
+      type: array
+      uniqueItems: true
+      description: The parts that could not be read; empty when all were.
+      items:
+        $ref: ./setup-part.yaml#/SetupPart
+    withheld_actions:
+      type: array
+      description: >-
+        Each link off these pages the caller may not open, with its reason: `open_agent_settings` (B5),
+        `open_data_sources` and `open_schedules` (B7). Inferred, as WithheldAction.
+      items:
+        $ref: ./withheld-action.yaml#/WithheldAction
+    version:
+      type: integer
+      minimum: 1
+      description: The version of the stored skips, sent as the strong ETag and checked by If-Match.
+      examples: [1]
+# The Setup schema: a workspace's setup steps, progress and what now runs.

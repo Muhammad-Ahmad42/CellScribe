@@ -1,0 +1,49 @@
+ApiKeyCreate:
+  type: object
+  description: J15's create panel (J15 §7), with a name, at least one scope and an expiry after today. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [name, scopes, expires_on]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      maxLength: 100
+      description: The key's name, "Enter a name for the key."
+      examples: [Operations agent platform]
+    scopes:
+      type: array
+      minItems: 1
+      maxItems: 20
+      uniqueItems: true
+      description: Scope codes from `listApiKeyScopes`, "Choose at least one scope."
+      items:
+        type: string
+        pattern: '^[a-z]+(?:_[a-z]+)*:[a-z]+(?:_[a-z]+)*$'
+        maxLength: 64
+        examples: [issues:read]
+    expires_on:
+      type: string
+      format: date
+      description: >-
+        The last day it works, YYYY-MM-DD in the workspace's zone; after today and within `max_expiry_days`,
+        "Choose an expiry date after today."
+      examples: ["2027-02-20"]
+ApiKeyCreated:
+  type: object
+  description: >-
+    The new key and its value, shown once (DID · Authentication). The API keeps only its hash, so a replay
+    of the same Idempotency-Key answers with `secret` null (proposed): the web then says to revoke the key
+    and create another. Inferred.
+  x-cellscribe-label: inferred
+  required: [key, secret]
+  properties:
+    key: { $ref: ./api-key.yaml#/ApiKey }
+    secret:
+      type: [string, "null"]
+      minLength: 32
+      description: >-
+        The key's value, for the "Copy this key now." Banner; never in a log, a URL or a later answer. Null
+        on a replay.
+      examples: [cs_example_7Hq2Lw9Xk4Rt8Vb3Nz6Pd1Jm5Sf0Gc2A]
+# The ApiKeyCreate and ApiKeyCreated schemas: J15's new key form and the answer that holds the key once.

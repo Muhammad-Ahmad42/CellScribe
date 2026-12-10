@@ -1,0 +1,39 @@
+Mailbox:
+  type: object
+  description: >-
+    A connected mailbox as F1 shows it, never a credential (DID · Endpoints: connected mailboxes; J7-Q5).
+    `kind` is `routing` in the MVP, the hosted address (04b · Values inside MVP tables). The state, its time
+    and the last email are inferred (F1-Q3); J7's spec settles the states.
+  required: [id, address, kind, state, state_since, last_received_at]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The mailbox's ID.
+      examples: [019a6f30-2b3c-7d4e-8f5a-6b7c8d9e0f12]
+    address:
+      type: string
+      format: email
+      description: The mailbox's whole address.
+      examples: [kpi-reports@mail.cellscribe.example]
+    kind:
+      type: string
+      enum: [routing, graph, gmail, imap]
+      description: How mail reaches it; `routing` in the MVP, the others V1 (ARCH · When things go wrong).
+      examples: [routing]
+    state:
+      type: string
+      enum: [connected, paused, disconnected]
+      description: Whether it receives mail, is paused by an admin, or lost its connection. Proposed (F1-Q3).
+      examples: [connected]
+    state_since:
+      type: string
+      format: date-time
+      description: Since when it is in that state, RFC 3339 in UTC.
+      examples: ["2026-11-02T06:00:00Z"]
+    last_received_at:
+      type: [string, "null"]
+      format: date-time
+      description: When its last email arrived, RFC 3339 in UTC; null when none has.
+      examples: ["2026-11-18T05:37:00Z"]
+# The Mailbox schema: a connected mailbox's address, kind, state and last email.

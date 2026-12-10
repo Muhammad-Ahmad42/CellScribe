@@ -1,0 +1,39 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listKpiSettings
+  summary: List the KPI catalogue with its limits and formulas
+  description: >-
+    Inferred (J6 §6; J8 §6): the catalogue as GET /kpis gives it, plus each KPI's target, alarm level and
+    formula parts and its version, for J6's thresholds and J8's formulas. GET /kpis stays E2's plain read.
+    Needs `kpis.read`.
+  x-cellscribe-label: inferred
+  tags: [catalogue]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of the catalogue with its settings.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/kpi-setting-page.yaml#/KpiSettingPage
+          examples:
+            exportKpis:
+              summary: Two of the export's six KPIs (kpiCatalogueFixtures.exportKpis)
+              value:
+                data:
+                  - { slot: 1, code: pscell_change_sr, name: PSCell change success, unit: "%", better: higher,
+                      agg: ratio, weight_slot: null, has_counters: true, target: 98, alarm_at: 95, version: 2 }
+                  - { slot: 3, code: dl_throughput, name: DL throughput, unit: Mbps, better: higher, agg: mean,
+                      weight_slot: null, has_counters: false, target: null, alarm_at: null, version: 1 }
+                next_cursor: null
+                withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The KPI settings path: a cursor page of the catalogue with each KPI's limits, formula parts and version.

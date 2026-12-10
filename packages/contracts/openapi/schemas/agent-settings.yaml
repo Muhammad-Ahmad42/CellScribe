@@ -1,0 +1,92 @@
+AgentSettings:
+  type: object
+  description: >-
+    J10's Agent tab, the root of the agent's settings (07b §1 agent.setting, agent.release_rule; J10 §6). The
+    budgets and link allowlist are CellScribe's fixed values and are not sent (02b §3). Inferred.
+  x-cellscribe-label: inferred
+  required: [autonomy, confidence_floor_pct, release_rules, kpi_report_list, list_options, version,
+    allowed_actions, withheld_actions]
+  properties:
+    autonomy:
+      $ref: ./agent-autonomy.yaml#/AgentAutonomy
+    confidence_floor_pct:
+      type: integer
+      minimum: 50
+      maximum: 95
+      multipleOf: 5
+      description: Below this confidence the agent asks the sender or hands over, in % (P79; default 70).
+      examples: [70]
+    release_rules:
+      type: array
+      description: One rule per email type, in F2's order (S4, N1, N2).
+      items:
+        $ref: '#/ReleaseRule'
+    kpi_report_list:
+      oneOf:
+        - $ref: '#/RecipientListOption'
+        - type: "null"
+      description: The approved internal list the daily reply goes to (07b §1 recipient_list_id); null when none is chosen.
+    list_options:
+      type: array
+      description: The approved internal lists the API offers for it, so J10 imports nothing from J11 (P39).
+      items:
+        $ref: '#/RecipientListOption'
+    version:
+      type: integer
+      minimum: 1
+      description: agent.setting.version, raised by any rule change, sent as the strong ETag and checked by If-Match.
+      examples: [7]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`edit` over `agent_settings.manage`.'
+      items:
+        type: string
+        enum: [edit]
+      examples:
+        - [edit]
+    withheld_actions:
+      type: array
+      description: '`edit` withheld without `agent_settings.manage`, with the roles that would allow it.'
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+ReleaseRule:
+  type: object
+  description: What one email type leads to (07b §1 agent.release_rule). Rules only tighten (P79).
+  required: [email_type, rule, reviewer_first, rule_label, editable]
+  properties:
+    email_type:
+      $ref: ./email-type.yaml#/EmailType
+    rule:
+      type: string
+      enum: [send, approve, hand_over, quarantine]
+      description: Sends on its own, waits for the named approver, hands over to a person, or holds in quarantine.
+      examples: [send]
+    reviewer_first:
+      type: boolean
+      description: Whether a reviewer approves first (N1); only the KPI report and analysis request can change it.
+      examples: [false]
+    rule_label:
+      type: string
+      minLength: 1
+      description: The rule in words, display text from the agent module (0010 · R4).
+      examples: [Replies on its own to the approved internal list]
+    editable:
+      type: boolean
+      description: Whether J10 shows the reviewer-first Switch for this type (P79).
+      examples: [true]
+RecipientListOption:
+  type: object
+  description: An approved internal recipient list, by ID and name.
+  required: [id, name]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The list's ID.
+      examples: [019a6f40-5e6f-7a8b-9c0d-1e2f3a4b5c61]
+    name:
+      type: string
+      minLength: 1
+      description: The list's name, display text.
+      examples: [Optimisation team]
+# The AgentSettings, ReleaseRule and RecipientListOption schemas: the email agent's level, floor and release rules.

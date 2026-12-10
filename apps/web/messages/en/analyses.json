@@ -1,0 +1,795 @@
+{
+  "line": {
+    "arrived": " · data for {day} arrived at {time}",
+    "notToday": " · no data has arrived today"
+  },
+  "openReport": {
+    "label": "Open today's report",
+    "notArrived": "Today's data hasn't arrived yet",
+    "noRun": "No analysis has run yet",
+    "failed": "Couldn't load today's data"
+  },
+  "load": {
+    "today": "Today's load",
+    "latest": "Latest load",
+    "analysed": "Analysed {time}",
+    "analysing": "Analysing",
+    "analysisFailed": "Analysis failed",
+    "cancelled": "Cancelled",
+    "checking": "Checking",
+    "loadFailed": "Load failed",
+    "health": "Data health {score} of 100",
+    "noHealth": "Data health not scored",
+    "dash": "—",
+    "ring": "Data health {score} out of 100",
+    "facts": "{day} · {files} · {cells}",
+    "files": {
+      "one": "{count} file",
+      "other": "{count} files"
+    },
+    "cells": {
+      "one": "{count} cell",
+      "other": "{count} cells"
+    },
+    "issues": {
+      "one": "{count} issue",
+      "other": "{count} issues"
+    },
+    "critical": "{count} critical",
+    "major": "{count} major",
+    "separator": " · ",
+    "checkingLine": "Data health appears when the check ends.",
+    "noRun": "No analysis has run yet.",
+    "running": "Issues appear when the analysis finishes.",
+    "failed": "No issues: the analysis stopped.",
+    "notLoaded": "No analysis ran. Data health shows why.",
+    "openResults": "Open results",
+    "openResultsName": "Open results for {day}",
+    "openProgress": "Open progress",
+    "openProgressName": "Open progress for {day}",
+    "dataHealth": "Data health",
+    "dataHealthName": "Data health for {day}",
+    "error": "Couldn't load today's data"
+  },
+  "banners": {
+    "partialLead": "Partial data.",
+    "partial": "{loaded} of {expected} files loaded for {day}; the ranking may change.",
+    "openDataHealth": "Open data health",
+    "staleLead": "Stale data.",
+    "stale": "The last file arrived {day} · {time}.",
+    "checkSources": "Check data sources",
+    "runningLead": "This analysis is still running.",
+    "running": "Its results show here when it ends.",
+    "seeProgress": "See its progress",
+    "failedLead": "This analysis failed.",
+    "seeFailure": "See what failed",
+    "supersededLead": "A newer analysis replaced this one.",
+    "superseded": "These results are kept for the record.",
+    "openNewer": "Open the newer analysis"
+  },
+  "empty": {
+    "title": "No data yet",
+    "setup": "Finish setup to connect data, upload a first file and set the schedule.",
+    "setupAction": "Open the setup checklist",
+    "upload": "Upload a KPI export to see today's load, issues and report here.",
+    "uploadAction": "Upload files",
+    "wait": "Today's load, issues and report appear here once your workspace admin connects data."
+  },
+  "kpis": {
+    "heading": "Key KPIs · {workspace}",
+    "target": "Target {value}",
+    "normal": "vs {value} normal",
+    "dash": "—",
+    "missing": "No value for this day",
+    "critical": "Critical",
+    "error": "Couldn't load the key KPIs"
+  },
+  "health": {
+    "title": "Network health",
+    "openMap": "Open map",
+    "line": "Cells below their own normal, by group and day",
+    "normal": "Normal",
+    "far": "Far below normal",
+    "critical": "Critical day",
+    "label": "Heatmap of {groups} groups over {days} days, {range}.",
+    "range": "{from} to {to}",
+    "criticalDays": " Critical days: {list}.",
+    "groupDays": "{group} on {days}",
+    "and": " and ",
+    "caption": "Cells below their own normal, by group and day",
+    "group": "Group",
+    "levels": {
+      "none": "Normal",
+      "low": "Slightly below normal",
+      "mid": "Below normal",
+      "far": "Far below normal"
+    },
+    "criticalCell": "{level}, critical day",
+    "noData": "No data",
+    "error": "Couldn't load network health"
+  },
+  "run": {
+    "crumb": "Daily load · {day}",
+    "crumbAdHoc": "Ad hoc analysis · {day}",
+    "crumbVerification": "Verification · {day}",
+    "title": "Analysis results · {day}",
+    "document": "Analysis results · {day} · CellScribe",
+    "finished": "Finished {time}",
+    "finishedEarlier": "Finished {day} · {time}",
+    "notFinished": "Not finished",
+    "meta": "{finished} · {files} · {cells} · data health {score} of 100",
+    "metaNoHealth": "{finished} · {files} · {cells} · data health not scored",
+    "error": "Couldn't load this analysis",
+    "zoneHidden": ", times in {zone}",
+    "zoneTip": "Times in {zone} ({offset})",
+    "crumbs": "Breadcrumb"
+  },
+  "stats": {
+    "label": "Summary",
+    "issues": "Issues found",
+    "minor": "{count} minor",
+    "noIssues": "None found",
+    "episodes": "Network-wide episodes",
+    "folded": {
+      "one": "{cells} cells folded into {count} row",
+      "other": "{cells} cells folded into {count} rows"
+    },
+    "noEpisodes": "None today",
+    "notes": "Notes waiting for review",
+    "forYou": "{count} for you",
+    "forOthers": "{count} for others",
+    "approved": "{count} approved",
+    "noNotes": "Nothing waiting",
+    "figures": "Number checks",
+    "of": "of {total}",
+    "held": {
+      "one": "{count} figure held back",
+      "other": "{count} figures held back"
+    },
+    "allMatch": "Every figure matches",
+    "noFigures": "No figures to check"
+  },
+  "runs": {
+    "title": "Analyses",
+    "line": "Every run, whether scheduled, from an email or started by hand",
+    "start": "Start analysis",
+    "heading": "Runs",
+    "hint": "Times in {zone} · {offset}",
+    "caption": "Runs, newest first",
+    "stateLabel": "State",
+    "states": {
+      "all": "All",
+      "running": "Running",
+      "done": "Done",
+      "failed": "Failed"
+    },
+    "triggerLabel": "How it started",
+    "triggers": {
+      "schedule": "Scheduled",
+      "email": "From an email",
+      "manual": "By hand"
+    },
+    "day": {
+      "group": "Day",
+      "any": "Any day",
+      "previous": "Previous day",
+      "next": "Next day",
+      "nextReason": "Today is the latest day you can choose",
+      "choose": "Choose a day, now {day}"
+    },
+    "clear": "Clear the filters",
+    "columns": {
+      "run": "Run",
+      "started": "Started",
+      "files": "Files",
+      "health": "Data health",
+      "issues": "Issues found",
+      "state": "State"
+    },
+    "scope": {
+      "allCells": "All cells",
+      "cells": {
+        "one": "{count} cell",
+        "other": "{count} cells"
+      },
+      "kpis": {
+        "one": "{count} KPI",
+        "other": "{count} KPIs"
+      },
+      "allKpis": "all KPIs",
+      "separator": " · "
+    },
+    "time": {
+      "earlier": "{day} · {time}"
+    },
+    "files": {
+      "one": "{count} file",
+      "other": "{count} files"
+    },
+    "partialFiles": "{loaded} of {expected} files",
+    "partialTip": {
+      "one": "{count} expected file didn't arrive; the ranking may change",
+      "other": "{count} expected files didn't arrive; the ranking may change"
+    },
+    "healthValue": "{score} of 100",
+    "severity": {
+      "critical": "{count} critical",
+      "major": "{count} major",
+      "minor": "{count} minor"
+    },
+    "dash": "—",
+    "dashName": "{column} {reason}",
+    "pills": {
+      "running": "Running",
+      "stopping": "Stopping",
+      "done": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "replaced": "Replaced",
+      "replacedTip": "Replaced by a later run on {date}"
+    },
+    "card": {
+      "trigger": "{trigger} · {time}",
+      "figures": "{files} · data health {health} · {issues}",
+      "noHealth": "—",
+      "issues": {
+        "one": "{count} issue",
+        "other": "{count} issues"
+      }
+    },
+    "foot": {
+      "showing": {
+        "one": "Showing {count} run",
+        "other": "Showing {count} runs"
+      },
+      "more": "Show more runs",
+      "moreFailed": "Couldn't load more runs",
+      "retry": "Retry"
+    },
+    "empty": {
+      "title": "No analyses yet",
+      "line": "Runs appear when the daily report arrives, when an email asks for one, or when someone starts one.",
+      "action": "Start analysis",
+      "filteredTitle": "No runs match these filters",
+      "filteredLine": "Try another state, trigger or day."
+    },
+    "error": "Couldn't load the analyses",
+    "stale": {
+      "lead": "Stale data.",
+      "body": "Last file {day} · {time}, usual time {usual}; the report will be late."
+    },
+    "ended": "{label} {state}"
+  },
+  "progress": {
+    "title": "Analysis progress · {day}",
+    "document": "Analysis progress · {day} · CellScribe",
+    "meta": "{trigger} · started {time} · {files} · {cells}",
+    "crumbs": "Breadcrumb",
+    "error": "Couldn't load this analysis",
+    "cancel": "Cancel analysis",
+    "stoppingReason": "Already stopping",
+    "results": "Open the results",
+    "stepsTitle": "Steps",
+    "stepsLabel": "Steps",
+    "steps": {
+      "read_files": "Read the files",
+      "check_data_health": "Check data health",
+      "compare_baselines": "Compare with baselines",
+      "match_signatures": "Match fault signatures",
+      "rank_impact": "Rank by impact",
+      "find_causes": "Find likely causes",
+      "write_notes": "Write notes",
+      "check_numbers": "Check every number"
+    },
+    "stepState": {
+      "waiting": "Waiting",
+      "running": "Running · since {time}",
+      "done": "Done · {time} · {duration}",
+      "doneNoTime": "Done · {time}",
+      "failed": "Failed · {time}",
+      "notRun": "Not run",
+      "loaded": "Loaded {date} · {time}"
+    },
+    "duration": {
+      "seconds": "{seconds} s",
+      "minutes": "{minutes} min {seconds} s",
+      "hours": "{hours} h {minutes} min"
+    },
+    "figures": {
+      "health": "Data health {score} of 100",
+      "numbers": "{passed} of {total} figures match the source rows",
+      "openHealth": "Open data health"
+    },
+    "warnings": {
+      "notEnough": "Not enough data",
+      "baseline_days": "{count} cells have too few days for a baseline, so CellScribe does not guess their causes.",
+      "template_notes": "{count} notes use the fixed template: the model didn't answer.",
+      "figures_held_back": {
+        "one": "{count} figure held back",
+        "other": "{count} figures held back"
+      }
+    },
+    "failure": {
+      "file_unreadable": "{file} couldn't be read: {count} rows were rejected.",
+      "file_unreadable_plain": "{file} couldn't be read.",
+      "attempts_exhausted": "This step stopped after {attempts} attempts. Reference {traceId}.",
+      "unexpected": "Something went wrong in this step. Reference {traceId}.",
+      "retry": "Retry",
+      "openHealth": "Open data health",
+      "openMapping": "Open file formats and mapping"
+    },
+    "access": {
+      "health": "You need access to data loads to open data health.",
+      "mapping": "You need access to file formats to open them.",
+      "start": "You need access to run analyses to start one."
+    },
+    "pills": {
+      "running": "Running",
+      "stopping": "Stopping",
+      "done": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "replaced": "Replaced"
+    },
+    "banners": {
+      "doneLead": "Analysis finished at {time}.",
+      "doneNone": "No issues found.",
+      "doneOne": "{count} issue found.",
+      "doneMany": "{count} issues found.",
+      "failedLead": "{step} failed.",
+      "failedRetry": "Retry the step, or start a new analysis.",
+      "failedFile": "Fix or replace the file, then start a new analysis.",
+      "stopping": "Stopping after the current step.",
+      "cancelledLead": "Analysis cancelled at {time}.",
+      "cancelledBody": "The files and their data health stay.",
+      "startNew": "Start a new analysis",
+      "replacedLead": "A later run replaced this one.",
+      "replacedBody": "It started on {date} at {time}.",
+      "openLater": "Open the later run",
+      "partialLead": "The analysis runs on {received} of {expected} files.",
+      "partialBody": "The ranking may change when the last file arrives."
+    },
+    "paused": {
+      "line": "Live updates paused at {time}. The steps may be behind.",
+      "refresh": "Refresh"
+    },
+    "side": {
+      "title": "This run",
+      "kind": "Kind",
+      "kinds": {
+        "daily": "Daily load",
+        "ad_hoc": "Ad hoc analysis",
+        "verification": "Verification"
+      },
+      "started": "Started",
+      "startedValue": "{trigger} · {day} · {time}",
+      "day": "Day",
+      "cells": "Cells",
+      "cellsAll": "All cells",
+      "cellsAllLeft": "All cells, {count} left out",
+      "cellsCount": {
+        "one": "{count} cell",
+        "other": "{count} cells"
+      },
+      "kpis": "KPIs",
+      "kpisAll": "All KPIs",
+      "kpisSome": {
+        "one": "{count} KPI",
+        "other": "{count} KPIs"
+      },
+      "finished": "Finished",
+      "files": "Files",
+      "fileHealth": "data health {score} of 100",
+      "hint": "Times in {zone} · {offset}"
+    },
+    "dialog": {
+      "title": "Cancel this analysis?",
+      "body": "CellScribe stops after the current step. Results so far are discarded; the files and their data health stay, and you can start the analysis again.",
+      "keep": "Keep running",
+      "confirm": "Cancel analysis",
+      "openFailed": "Couldn't open the dialog. Try again."
+    },
+    "toasts": {
+      "cancelFailed": "Couldn't cancel the analysis",
+      "retryFailed": "Couldn't retry the step",
+      "retry": "Retry"
+    },
+    "live": {
+      "stepDone": "{step} done. {next} running.",
+      "finished": "Analysis finished. {issues}",
+      "retrying": "Retrying {step}"
+    }
+  },
+  "start": {
+    "title": "Start analysis",
+    "line": "Choose the data, the cells and the KPIs. CellScribe ranks the issues and writes the notes.",
+    "error": "Couldn't load the form",
+    "data": {
+      "legend": "Data",
+      "loaded": "Days already loaded",
+      "files": "New files",
+      "help": "New files are uploaded and checked first.",
+      "noDays": "No files are loaded yet. Choose New files to upload some."
+    },
+    "days": {
+      "legend": "Days",
+      "first": "First day",
+      "last": "Last day",
+      "help": "Only days with loaded files are listed.",
+      "fromFiles": "The days come from the files you upload.",
+      "option": "{day} · {files} · data health {score} of 100",
+      "optionNoHealth": "{day} · {files}",
+      "files": {
+        "one": "{count} file",
+        "other": "{count} files"
+      }
+    },
+    "cells": {
+      "legend": "Cells",
+      "all": "All cells",
+      "group": "A group",
+      "list": "Chosen cells",
+      "groupLabel": "Group",
+      "groupPlaceholder": "Choose a group",
+      "groupOption": "{name} · {cells}",
+      "groupCells": {
+        "one": "{count} cell",
+        "other": "{count} cells"
+      },
+      "kinds": {
+        "region": "Regions",
+        "cluster": "Clusters",
+        "vendor": "Vendors",
+        "custom": "Custom"
+      },
+      "groupsFailed": "Couldn't load the groups",
+      "retry": "Retry",
+      "noGroups": "No groups yet. A workspace admin adds them with the site and group upload in Data sources.",
+      "names": "Cell names",
+      "namesPlaceholder": "For example, NR_0412_2, NR_0415_1",
+      "namesHelp": "Separate names with commas, spaces or new lines.",
+      "namesCount": {
+        "one": "{count} cell",
+        "other": "{count} cells"
+      },
+      "excluded": {
+        "one": "{count} cell left out after the data health check",
+        "other": "{count} cells left out after the data health check"
+      },
+      "includeAgain": "Include them again",
+      "included": "The cells are back in the analysis"
+    },
+    "kpis": {
+      "legend": "KPIs",
+      "all": "All KPIs",
+      "chosen": "Chosen KPIs",
+      "find": "Find a KPI",
+      "option": "{name} · {unit}",
+      "count": "{chosen} of {total} KPIs chosen",
+      "shown": {
+        "one": "{count} KPI shown",
+        "other": "{count} KPIs shown"
+      }
+    },
+    "problems": {
+      "firstDay": "Choose the first day",
+      "lastDay": "Choose the last day",
+      "lastBeforeFirst": "Choose a last day on or after the first day",
+      "group": "Choose a group",
+      "names": "Enter at least one cell name",
+      "kpis": "Choose at least one KPI"
+    },
+    "analysed": {
+      "oneLead": "{day} is already analysed.",
+      "oneBody": {
+        "one": "The analysis runs again on the same {count} file. Its results stay in place until the new run finishes.",
+        "other": "The analysis runs again on the same {count} files. Its results stay in place until the new run finishes."
+      },
+      "severalLead": "{count} of these days are already analysed.",
+      "severalBody": "Their results stay in place until the new runs finish."
+    },
+    "failed": "Couldn't start the analysis. Your choices are kept. Try again.",
+    "timeout": "The request timed out. Try again; the analysis won't start twice.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+    "starting": "Starting the analysis",
+    "started": "{count} analyses started · one per day",
+    "cancel": "Cancel",
+    "run": "Run the analysis",
+    "continue": "Continue to upload",
+    "side": {
+      "title": "What the analysis does",
+      "steps": [
+        "Read the files",
+        "Check data health",
+        "Compare with baselines",
+        "Match fault signatures",
+        "Rank by impact",
+        "Find likely causes",
+        "Write notes",
+        "Check every number"
+      ],
+      "zone": "Days and times follow {zone} · {offset}."
+    }
+  },
+  "dataHealth": {
+    "title": "Data health check · {period}",
+    "document": "Data health check · {period} · CellScribe",
+    "crumb": "Data health · {period}",
+    "backSetup": "Back to setup",
+    "error": "Couldn't load the data health",
+    "meta": "{files} · {reported} of {expected} cells reported · data health {score}",
+    "metaFiles": { "one": "{count} file", "other": "{count} files" },
+    "metaScore": "{score} of 100",
+    "metaNoScore": "not scored",
+    "notScored": "Not scored yet",
+    "primary": {
+      "continue": "Continue to analysis",
+      "progress": "Open analysis progress",
+      "results": "Open results",
+      "startNew": "Start a new analysis",
+      "checking": "Data health appears when the check ends",
+      "failed": "Fix or replace the file first"
+    },
+    "pills": {
+      "below": "Below threshold",
+      "checking": "Checking",
+      "failed": "Load failed",
+      "superseded": "Replaced"
+    },
+    "banners": {
+      "partialLead": "{received} of {expected} files loaded.",
+      "partialBody": "The ranking may change when the last file arrives.",
+      "belowLead": "Data health is below the workspace threshold.",
+      "belowBody": "{score} of 100, against a threshold of {threshold}. Check the files before you continue.",
+      "checkingLead": "Checking the files.",
+      "checkingBody": "Data health appears when the check ends.",
+      "failedLead": "{file} couldn't be read.",
+      "failedBody": "{count} rows were rejected, so no analysis runs on this file. Fix the rows or the column mapping, then replace the file.",
+      "failedPlain": "No analysis runs on this file. Fix the rows or the column mapping, then replace the file.",
+      "openMapping": "Open file formats and mapping",
+      "supersededLead": "A corrected file replaced this one.",
+      "supersededBody": "{file} arrived on {date} at {time}.",
+      "openCurrent": "Open the current data health",
+      "startFailed": "Couldn't start the analysis. Try again; it won't start twice.",
+      "rateLimited": "Too many requests. Try again in {seconds} seconds."
+    },
+    "summary": {
+      "title": "Data health summary",
+      "ring": "Data health score {score} out of 100",
+      "slashZero": "/0 values",
+      "slashZeroValue": "{share} of cells",
+      "nil": "NIL values",
+      "nilValue": "{share} of cells",
+      "outages": "Outages",
+      "outagesValue": "{share} of cell-days",
+      "missingCellDays": "Missing cell-days",
+      "lateFiles": "Late files",
+      "duplicates": "Duplicates refused",
+      "dashFallback": "Not available while the files are checked",
+      "dash": "—"
+    },
+    "files": {
+      "title": "Files",
+      "hint": "Times in {zone} · UTC{offset}",
+      "caption": "Files for the days of this load",
+      "columns": {
+        "file": "File",
+        "received": "Received",
+        "rows": "Rows",
+        "slashZero": "/0",
+        "nil": "NIL",
+        "health": "Data health",
+        "state": "State",
+        "actions": "Actions"
+      },
+      "via": { "upload": "Upload", "mailbox": "Mailbox" },
+      "rejected": "{count} rejected",
+      "health": "{score} of 100",
+      "receivedOn": "{date} · {time}",
+      "card": "{rows} rows · {rejected} · data health {health}",
+      "cardVia": "{via} · {time}",
+      "pills": {
+        "loaded": "Loaded",
+        "late": "Late",
+        "failed": "Failed",
+        "duplicate": "Duplicate",
+        "replaced": "Replaced",
+        "notReceived": "Not received"
+      },
+      "lines": {
+        "late": "Arrived {time}; usual time {usual}",
+        "duplicate": "Already loaded on {date} at {time}, so it was refused",
+        "replaced": "Replaced at {time} by {file}",
+        "notReceived": "Expected by {time}"
+      }
+    },
+    "replace": {
+      "action": "Replace",
+      "name": "Replace {file}",
+      "input": "Choose the replacement for {file}",
+      "title": "Replace {file}?",
+      "body": "The new file replaces its rows for {period}. The days are analysed again, and reports already sent are marked \"data changed after sending\".",
+      "keep": "Keep the current file",
+      "confirm": "Replace the file",
+      "openFailed": "Couldn't open the dialog. Try again.",
+      "started": "Replacement started · {file}",
+      "done": "{file} replaced · Data health {score} of 100",
+      "heard": "{file} replaced.",
+      "failed": "Couldn't replace {file}",
+      "wrongType": "Use a CSV or XLSX file.",
+      "tooLarge": "Larger than the 50 MB limit."
+    },
+    "rejects": {
+      "title": "Rejected rows · {file}",
+      "hint": "Rows that failed the checks. Fix them at the source, then replace the file.",
+      "caption": "Rejected rows of {file}",
+      "columns": { "row": "Row", "column": "Column", "reason": "Reason" },
+      "showing": "Showing {shown} of {total}",
+      "more": "Show more rows",
+      "moreFailed": "Couldn't load more",
+      "retry": "Retry",
+      "card": "Row {row} · {column}"
+    },
+    "cells": {
+      "title": "Cells with findings",
+      "hint": "Untick a cell to leave it out of the next analysis.",
+      "find": "Find a cell",
+      "caption": "Cells with findings over the days of this load",
+      "columns": {
+        "cell": "Cell",
+        "days": "Days reported",
+        "missing": "Missing days",
+        "outage": "Outage days",
+        "slashZero": "/0",
+        "nil": "NIL",
+        "include": "In the analysis"
+      },
+      "daysOf": "{reported} of {expected}",
+      "include": "Include {cell} in the analysis",
+      "card": "{reported} of {expected} days · {missing} missing · {outage} in outage · /0 {slashZero} · NIL {nil}",
+      "leftOut": {
+        "one": "{count} cell left out of the next analysis",
+        "other": "{count} cells left out of the next analysis"
+      },
+      "includeAll": "Include them all",
+      "more": "Show more cells",
+      "moreFailed": "Couldn't load more",
+      "retry": "Retry",
+      "error": "Couldn't load the cells",
+      "emptyTitle": "No cell has a finding",
+      "emptyLine": "All {expected} cells reported every day, with no outage, \"/0\" or NIL.",
+      "noMatchTitle": "No cell matches \"{q}\"",
+      "noMatchLine": "Check the name, or clear the search.",
+      "clear": "Clear the search",
+      "heardOut": "{cell} left out of the next analysis",
+      "heardIn": "{cell} back in the analysis",
+      "heardAll": "Every cell is back in the analysis"
+    },
+    "live": { "ready": "Data health ready: {score} of 100." },
+    "zone": {
+      "hidden": "Times are in {zone}.",
+      "tip": "Times in {zone} · UTC{offset}"
+    }
+  },
+  "uploads": {
+    "title": "Upload files",
+    "line": "Upload KPI files from your OSS. CellScribe checks each one, then scores its data health.",
+    "backSetup": "Back to setup",
+    "backStart": "Back to Start analysis",
+    "drop": {
+      "prompt": "Drop CSV or XLSX files here, or",
+      "choose": "Choose files",
+      "note": "Each file is checked for type, size and duplicates.",
+      "input": "Choose CSV or XLSX files"
+    },
+    "list": "Files",
+    "tooMany": "Only 10 files can be uploaded at a time. The first 10 were added.",
+    "footer": {
+      "count": {
+        "one": "{count} file · {size} MB",
+        "other": "{count} files · {size} MB"
+      },
+      "clear": "Clear finished",
+      "upload": {
+        "one": "Upload {count} file",
+        "other": "Upload {count} files"
+      },
+      "uploadNone": "Upload files",
+      "chooseFirst": "Choose files first",
+      "uploading": "Uploading {done} of {count}"
+    },
+    "status": {
+      "ready": {
+        "one": "{count} file ready",
+        "other": "{count} files ready"
+      },
+      "removed": "{name} removed"
+    },
+    "side": {
+      "title": "What CellScribe checks",
+      "formats": "Formats",
+      "formatsValue": "CSV or XLSX",
+      "size": "Size",
+      "sizeValue": "Up to 50 MB a file",
+      "count": "At a time",
+      "countValue": "Up to 10 files",
+      "duplicates": "Duplicates",
+      "duplicatesValue": "Refused: a file is known by its content, not its name",
+      "after": "After the upload, each file is read with its column mapping and scored for data health.",
+      "mapping": "Open file formats and mapping"
+    },
+    "rows": {
+      "size": "{size} MB",
+      "ready": "Ready",
+      "waiting": "Waiting to upload",
+      "uploading": "Uploading · {percent}%",
+      "progress": "Upload progress, {name}",
+      "replaces": "Replaces {file}",
+      "remove": "Remove {name}",
+      "stop": "Stop uploading {name}",
+      "retry": "Retry",
+      "retryName": "Retry {name}",
+      "checkHealth": "Check data health",
+      "checkHealthName": "Check data health, {name}",
+      "mapping": "Open file formats and mapping",
+      "mappingName": "Open file formats and mapping, {name}",
+      "steps": {
+        "waiting_for_scan": "Scanning the file",
+        "checking_file": "Checking the file",
+        "mapping_columns": "Checking columns",
+        "loading_rows": "Loading rows",
+        "scoring_health": "Scoring data health"
+      },
+      "pills": {
+        "wrongType": "Wrong type",
+        "tooLarge": "Too large",
+        "loaded": "Loaded",
+        "duplicate": "Duplicate",
+        "failed": "Failed",
+        "notLoaded": "Not loaded"
+      },
+      "lines": {
+        "wrongType": "Use a CSV or XLSX file.",
+        "tooLarge": "Larger than the 50 MB limit.",
+        "loaded": "Data health {score} of 100 · {days}",
+        "range": "{first} to {last}",
+        "duplicate": "Already loaded on {date} at {time}, so it was refused",
+        "formatNotRecognised": "CellScribe doesn't recognise this file's columns.",
+        "rowsRejected": "The file couldn't be read: {count} rows were rejected.",
+        "infected": "This file didn't pass the security scan and was deleted. Reference {traceId}.",
+        "attemptsExhausted": "Couldn't finish checking this file. Reference {traceId}.",
+        "dropped": "The connection dropped. Try again; the file won't be loaded twice.",
+        "server": "The server ran into a problem. Try again; the file won't be loaded twice."
+      }
+    },
+    "panel": {
+      "title": "Uploads",
+      "show": "Show files",
+      "hide": "Hide files",
+      "close": "Close uploads",
+      "list": "Files being uploaded",
+      "uploading": "Uploading {done} of {count}",
+      "loaded": "{loaded} of {count} files loaded",
+      "failed": "{count} failed",
+      "refused": "{count} refused",
+      "separator": " · ",
+      "limits": "CSV or XLSX · up to 50 MB a file · 10 files at a time",
+      "clear": "Clear finished",
+      "open": "Open Upload files",
+      "openFailed": "Couldn't open the uploads. Try again.",
+      "showUploads": "Show uploads",
+      "failedToast": "{name} failed. {line}",
+      "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+      "announce": {
+        "started": "Uploads started. Follow them in Uploads.",
+        "uploaded": "{name} uploaded. Checking it now.",
+        "loaded": "{name} loaded. Data health {score} of 100.",
+        "refused": "{name} refused: already loaded on {date} at {time}.",
+        "failed": "{name} failed: {line}",
+        "stopped": "Upload stopped · {name}",
+        "closed": "Uploads go on. Open Upload files to follow them.",
+        "allDone": "{loaded} of {count} files loaded"
+      }
+    }
+  }
+}

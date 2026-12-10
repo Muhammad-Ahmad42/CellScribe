@@ -1,0 +1,21 @@
+{
+  "*": [
+    {
+      "files": "*",
+      "boxes": [[1368, 12, 1412, 52]],
+      "tolerance": 0,
+      "decision": "2.3 quirk",
+      "why": "The export's cs-iconbtn keeps the browser's 6 px inline padding, which pushes the 32 px avatar 1 px off-centre; accepted as not copied (2.3 report section 3)."
+    },
+    {
+      "files": "*--midnight.png",
+      "boxes": [
+        [0, 0, 240, "page"],
+        [240, 0, 1440, 65]
+      ],
+      "tolerance": 1,
+      "decision": "P136",
+      "why": "The Midnight ground is an image fixed behind the page (P135, P136), not the export's CSS background scaled with the page, so the ground under the glass rail and the transparent top bar differs by 1 level."
+    }
+  ]
+}

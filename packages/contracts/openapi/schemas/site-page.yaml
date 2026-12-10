@@ -1,0 +1,122 @@
+SitePage:
+  type: object
+  description: >-
+    One page of sites for D6's map and list, worst first, 50 a page, each with its matching cells and their
+    states on the day (D6 §6; DID · Network and KPI facts). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total, day, without_coordinates, group, ignored_filters, partial, stale]
+  properties:
+    data:
+      type: array
+      description: The sites on this page, worst state first.
+      items: { $ref: '#/NetworkSite' }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJzaXRlIjoiMDQ1MCJ9]
+    total:
+      type: integer
+      minimum: 0
+      description: Sites with these filters, in sites, "{count} sites · worst first".
+      examples: [318]
+    day:
+      type: [string, "null"]
+      format: date
+      description: The day the states are for, the latest analysed day by default; null before the first.
+      examples: ["2026-11-17"]
+    without_coordinates:
+      type: integer
+      minimum: 0
+      description: Matching sites with no coordinates, in sites, which the map leaves out and the list keeps.
+      examples: [3]
+    group:
+      description: The group filter in force; null without one.
+      oneOf:
+        - $ref: ./cause-brief.yaml#/GroupRef
+        - type: "null"
+    ignored_filters:
+      type: array
+      uniqueItems: true
+      description: Filters left out because their value matched nothing.
+      items: { $ref: ./worklist-page.yaml#/IgnoredFilter }
+      examples:
+        - []
+    partial:
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+    stale:
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+NetworkSite:
+  type: object
+  description: A site with its worst state and its cells, a marker and a list row.
+  required: [id, code, lat, lon, state, cell_count, cells]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The site's ID.
+      examples: [019a6f45-1b2c-7d3e-8f4a-5b6c7d8e9f12]
+    code:
+      type: string
+      minLength: 1
+      description: The site's code.
+      examples: ["0412"]
+    lat:
+      type: [number, "null"]
+      minimum: -90
+      maximum: 90
+      description: Latitude, in degrees; null for "No coordinates".
+      examples: [24.7136]
+    lon:
+      type: [number, "null"]
+      minimum: -180
+      maximum: 180
+      description: Longitude, in degrees; null for "No coordinates".
+      examples: [46.6753]
+    state: { $ref: ./cell-state.yaml#/CellState }
+    cell_count:
+      type: integer
+      minimum: 0
+      description: Its cells matching the filters, in cells.
+      examples: [3]
+    cells:
+      type: array
+      description: Its cells matching the filters, worst first.
+      items: { $ref: '#/SiteCell' }
+SiteCell:
+  type: object
+  description: A cell on a site, a sector on the map and a row in the list.
+  required: [id, name, band, azimuth_deg, state, top_issue_id]
+  properties:
+    id:
+      type: integer
+      minimum: 1
+      description: The cell's compact key, a D5 link.
+      examples: [4182]
+    name:
+      type: string
+      minLength: 1
+      description: The cell's name.
+      examples: [NR_0412_2]
+    band:
+      type: [string, "null"]
+      minLength: 1
+      description: The band; null when unknown.
+      examples: [n78]
+    azimuth_deg:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 359
+      description: The sector's azimuth, in degrees; null draws a circle round the site.
+      examples: [120]
+    state: { $ref: ./cell-state.yaml#/CellState }
+    top_issue_id:
+      type: [string, "null"]
+      format: uuid
+      description: Its worst issue on the day, for "Preview issue" (O16); null without one.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+# The SitePage, NetworkSite and SiteCell schemas: D6's sites with their cells and states on the day.

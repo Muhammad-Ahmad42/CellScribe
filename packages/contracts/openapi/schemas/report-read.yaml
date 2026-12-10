@@ -1,0 +1,104 @@
+ReportRead:
+  description: >-
+    The answer of GET /reports/{reportId}: the report, when the server read it, and what G2 adds: its run
+    and load, cells reported, the branding it was built with and its sheets (G2 §6). List items stay plain
+    Reports; their page carries `checked_at`. The fields beyond `checked_at` are inferred.
+  allOf:
+    - $ref: ./report.yaml#/Report
+    - type: object
+      required:
+        - checked_at
+        - run_id
+        - load_id
+        - cells
+        - branding
+        - sheets
+      properties:
+        checked_at:
+          type: string
+          format: date-time
+          description: When the server read this answer, RFC 3339 in UTC; a card shows its stale state from it.
+          examples: ["2026-11-18T05:40:00Z"]
+        run_id:
+          type: [string, "null"]
+          format: uuid
+          description: The analysis it was built from, the `runId` E6 opens; null with none.
+          examples: [019a8c3a-4e65-7f76-b087-c19daebfc005]
+        load_id:
+          type: [string, "null"]
+          format: uuid
+          description: The load whose data health E4 shows; null with none.
+          examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+        cells:
+          description: Cells reported of cells expected, "956 of 956 cells reported"; null before scoring.
+          oneOf:
+            - type: object
+              required: [reported, expected]
+              properties:
+                reported:
+                  type: integer
+                  minimum: 0
+                  description: Cells with data, in cells.
+                  examples: [956]
+                expected:
+                  type: integer
+                  minimum: 0
+                  description: Cells expected, in cells.
+                  examples: [956]
+            - type: "null"
+        branding:
+          $ref: '#/ReportBranding'
+        sheets:
+          type: array
+          description: The report's sheets, G2's tabs, in the API's order; empty until built.
+          items:
+            $ref: '#/ReportSheet'
+ReportBranding:
+  type: object
+  description: >-
+    The name and logo the report was built with (07b §1 `delivery.branding`). `logo_url` is a same-origin
+    path through the forwarder (06 §16; ADR 0005). Inferred.
+  x-cellscribe-label: inferred
+  required: [display_name, logo_url]
+  properties:
+    display_name:
+      type: string
+      minLength: 1
+      description: The operator's name, display text.
+      examples: [Sample Telecom]
+    logo_url:
+      type: [string, "null"]
+      pattern: '^/v1/workspaces/[^/]+/branding/logo(\?version=[0-9]+)?$'
+      description: >-
+        The logo, a same-origin path to GET /branding/logo with the branding version the report was built
+        with (P230), and only that path, so it never points off-site (S4); null with none, so the name shows
+        alone.
+      examples: [/v1/workspaces/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/branding/logo?version=4]
+ReportSheet:
+  type: object
+  description: One sheet of a report, a G2 tab (G2 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, kind, title, row_count]
+  properties:
+    id:
+      type: string
+      pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+      maxLength: 64
+      description: The sheet's ID within the report, the `sheetId` and G2's `?sheet=`.
+      examples: [pscell-change]
+    kind:
+      type: string
+      enum: [kpi, episodes, notes, data_health]
+      description: What the sheet holds.
+      examples: [kpi]
+    title:
+      type: string
+      minLength: 1
+      description: The tab's title, display text.
+      examples: [PSCell change success]
+    row_count:
+      type: integer
+      minimum: 0
+      description: Rows in the sheet, in rows.
+      examples: [6]
+# The ReportRead, ReportBranding and ReportSheet schemas: one report as G2 reads it, with its sheets.

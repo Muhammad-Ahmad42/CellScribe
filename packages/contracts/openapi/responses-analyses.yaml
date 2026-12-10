@@ -1,0 +1,73 @@
+RunRequestRefused:
+  description: >-
+    The run was not started (E2 §6; E4 §7): unknown cell names, a day with no current load, or a range over
+    31 days (0010 · E2-Q1). `errors[]` points at the field with a code; nothing was started. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        unknownCells:
+          summary: Two names the workspace does not have (runsFixtures.unknownCells)
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /cells/names
+                detail: "These cells aren't in this workspace: NR_9999_1, NR_0412_9"
+                code: unknown_cells
+        noDataForDay:
+          summary: No files loaded for 19 Nov (runsFixtures.noDataForDay)
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /first_day
+                detail: No files are loaded for 19 Nov 2026. Choose another day or upload files.
+                code: no_load_for_day
+RunStateConflict:
+  description: >-
+    The run's state does not allow it: it already ended, so it cannot be cancelled, or no step failed, so
+    none can be retried (E5 §7). `detail` is the analysis module's text; the web reads the run again.
+    Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        notCancellable:
+          summary: The run finished before the cancel arrived
+          value:
+            type: /problems/run-not-cancellable
+            title: The analysis can't be cancelled
+            status: 409
+            detail: This analysis already finished.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        notRetryable:
+          summary: Another person retried the step first
+          value:
+            type: /problems/run-not-retryable
+            title: Nothing to retry
+            status: 409
+            detail: No step of this analysis has failed.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+FactGone:
+  description: >-
+    The fact itself is no longer kept: it was removed after the workspace's retention period, and the audit
+    log keeps its hash (O5 §8; 0010 · O5-Q4: 200 with `removed_at` while parts remain, then 410). Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/gone-problem.yaml#/GoneProblem
+      example:
+        type: /problems/fact-removed
+        title: No longer kept
+        status: 410
+        detail: This figure's facts were removed after the workspace's retention period.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        removed_at: "2026-11-10T00:00:00Z"
+# The problem+json responses of the analysis flow: a refused run request, a run state conflict and a removed fact.

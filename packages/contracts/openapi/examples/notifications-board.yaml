@@ -1,0 +1,58 @@
+NotificationsBoard:
+  summary: The board's four items for the Manager in North region (notificationsFixtures.board)
+  value:
+    data:
+      - id: 019a8c3f-1a20-7d3b-9e4c-5f6a7b8c9d01
+        kind: approval_requested
+        created_at: "2026-11-18T03:41:00Z"
+        read_at: null
+        target:
+          nav_id: worklist.issue
+          params:
+            workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+            issueId: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+        subject_state: open
+        params:
+          subject_type: note
+          label: NR_0412_2 · PSCell change success fell to 51.5%
+      - id: 019a8c2a-6b31-7c42-8d53-9e6f7a8b9c02
+        kind: quarantine_held
+        created_at: "2026-11-18T03:12:00Z"
+        read_at: null
+        target:
+          nav_id: emailAgent.quarantine
+          params:
+            workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+          query:
+            email: 019a8d41-6a2c-7e15-8b3f-2c9d4e1a7b60
+        subject_state: open
+        params:
+          reason: sender_not_allowed
+      - id: 019a8c5b-2c43-7d54-9e65-af7b8c9dae03
+        kind: report_sent
+        created_at: "2026-11-18T04:00:00Z"
+        read_at: "2026-11-18T04:30:00Z"
+        target:
+          nav_id: reports.preview
+          params:
+            workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+            reportId: 019a8c5a-1b32-7c43-8d54-9e65af7b8c90
+        subject_state: open
+        params:
+          report_kind: daily
+          recipient_list_name: Optimisation team
+      - id: 019a8c3b-3d54-7e65-af76-b08c9daebf04
+        kind: analysis_finished
+        created_at: "2026-11-18T03:38:00Z"
+        read_at: "2026-11-18T04:30:00Z"
+        target:
+          nav_id: analyses.results
+          params:
+            workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+            runId: 019a8c3a-4e65-7f76-b087-c19daebfc005
+        subject_state: open
+        params:
+          day: "2026-11-17"
+          issue_count: 31
+    next_cursor: null
+# The notifications list example: the board's two unread and two read items.

@@ -1,0 +1,154 @@
+{
+  "title": "File formats and mapping",
+  "line": "How the columns of each source's files map to the KPI model.",
+  "backToSetup": "Back to setup",
+  "sources": "Sources",
+  "loading": "Loading the mapping",
+  "viewOnly": {
+    "lead": "View only.",
+    "body": "{roles} can change the mapping.",
+    "rolePlural": "{role}s"
+  },
+  "mapping": {
+    "title": "Columns in {file}",
+    "hint": "Received {date} · {time} · read as {pack} · mapping version {version}",
+    "hintNoPack": "Received {date} · {time} · mapping version {version}",
+    "show": "Show",
+    "all": "All {count}",
+    "unmapped": "Not mapped {count}",
+    "column": "Column",
+    "example": "Example",
+    "target": "Maps to",
+    "state": "State",
+    "caption": "Columns in {file} and what each maps to",
+    "footer": "{mapped} of {total} columns mapped",
+    "exampleCard": "Example {value}",
+    "targetName": "Maps to, for column {header}",
+    "placeholder": "Not mapped",
+    "announce": "{header} mapped to {target}",
+    "errorTitle": "Couldn't load the mapping"
+  },
+  "states": {
+    "mapped": "Mapped",
+    "notMapped": "Not mapped",
+    "ignored": "Ignored",
+    "notInFile": "Not in this file",
+    "mappedIn": "Mapped in version {version}"
+  },
+  "targets": {
+    "cell": "Cell name",
+    "date": "Date",
+    "value": "{kpi} · value",
+    "numerator": "{kpi} · numerator",
+    "denominator": "{kpi} · denominator",
+    "ignore": "Ignore this column"
+  },
+  "empty": {
+    "title": "No file from this source yet",
+    "line": "Columns show here once a file arrives.",
+    "upload": "Upload files"
+  },
+  "rules": {
+    "cellAndDate": "Map one column to the cell name and one to the date",
+    "once": "{target} is already mapped to {header}",
+    "pair": "Map the denominator too, or neither",
+    "weight": "Choose the KPI that weights this rate",
+    "noVolume": "Map a volume KPI first, such as traffic or attempts"
+  },
+  "formulas": {
+    "title": "KPI formulas",
+    "hint": "How each KPI is worked out across cells and days. Changes apply to files loaded from now on.",
+    "caption": "How each KPI is worked out",
+    "kpi": "KPI",
+    "unit": "Unit",
+    "better": "Better when",
+    "kind": "Kind",
+    "formula": "Formula",
+    "weight": "Weighted by",
+    "betterName": "Better when, for {kpi}",
+    "kindName": "Kind of {kpi}",
+    "weightName": "Weighted by, for {kpi}",
+    "notNeeded": "Not needed: the counters are mapped",
+    "errorTitle": "Couldn't load the KPI formulas"
+  },
+  "better": {
+    "higher": "Higher",
+    "lower": "Lower"
+  },
+  "kinds": {
+    "ratio": "Rate",
+    "sum": "Volume",
+    "mean": "Level",
+    "max": "Peak",
+    "min": "Minimum",
+    "availability": "Availability"
+  },
+  "formulaText": {
+    "counters": "Sum of {numerator} ÷ sum of {denominator}",
+    "weighted": "Mean weighted by {kpi}, approximate",
+    "sum": "Sum",
+    "mean": "Mean",
+    "max": "Maximum",
+    "min": "Minimum",
+    "availability": "Available time ÷ period time",
+    "none": "—"
+  },
+  "test": {
+    "action": "Test on the last file",
+    "noFile": "No file has arrived from this source yet",
+    "needCellDate": "Map the cell name and the date first",
+    "testing": "Testing on {file}: {step}",
+    "checking_file": "Checking the file",
+    "checking_columns": "Checking columns",
+    "reading_rows": "Reading rows",
+    "passedLead": "Test passed on {file}.",
+    "passedBody": "{rows} rows read · {cells} cells · {days} · no rows rejected. Save to use this mapping.",
+    "problemsLead": "The test found problems on {file}.",
+    "problemsBody": "{rejected} of {rows} rows would be rejected.",
+    "failedLead": "This mapping can't read {file}.",
+    "daysRange": "{first} to {last}",
+    "announcePassed": "Test passed.",
+    "announceProblems": "The test found problems.",
+    "announceFailed": "The test failed.",
+    "startFailed": "Couldn't start the test",
+    "running": "A test is already running for this source.",
+    "retry": "Retry"
+  },
+  "rejects": {
+    "title": "Rows the test rejected",
+    "caption": "Rows the test rejected in {file}",
+    "row": "Row",
+    "column": "Column",
+    "reason": "Reason",
+    "card": "Row {row} · {column}",
+    "showing": "Showing {shown} of {total}",
+    "more": "Show more rows",
+    "moreFailed": "Couldn't load more"
+  },
+  "save": {
+    "action": "Save changes",
+    "nothing": "Nothing to save yet",
+    "savedMap": "Mapping saved · version {version}",
+    "saved": "Changes saved",
+    "partialLead": "Some changes weren't saved.",
+    "partialBody": "{parts} saved; the rest are still in the form. Try again.",
+    "partMap": "The mapping",
+    "conflictLead": "This mapping changed since you opened it.",
+    "conflictBody": "Rows you didn't touch now show the latest version. Your changes are kept; test and save again.",
+    "failed": "Couldn't save the mapping. Your changes are kept. Try again.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+    "forbidden": "You can't change the mapping."
+  },
+  "banners": {
+    "unmappedLead": "{count} columns in the last file aren't mapped.",
+    "unmappedBody": "CellScribe ignores them until you map them.",
+    "failedLead": "CellScribe couldn't read {file}.",
+    "failedBody": "Its columns don't match this mapping. Map the cell name, the date and the KPIs, test, then save.",
+    "readableLead": "{file} can be read now.",
+    "readableBody": "Load it to check its data health.",
+    "load": "Load {file}",
+    "loading": "Loading {file}",
+    "openHealth": "Open data health",
+    "loadFailed": "Couldn't load {file}"
+  }
+}

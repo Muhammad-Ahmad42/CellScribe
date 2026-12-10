@@ -1,0 +1,82 @@
+EmailsPage:
+  summary: Four of the ten fixed rows of 18 Nov, newest first (emailsFixtures.list)
+  value:
+    data:
+      - id: 019a8d2b-2f3a-7b4c-8d5e-6f7a8b9c0d01
+        thread_id: 019a8d2b-0a1b-7c2d-9e3f-4a5b6c7d8e02
+        received_at: "2026-11-18T05:37:00Z"
+        sender: { name: NOC shift lead, address: noc.shift@operator.example }
+        subject: PSCell change success, North cluster, last 7 days
+        email_type: analysis_request
+        confidence: { word: High, pct: 94 }
+        unclassified_reason: null
+        attachment_count: 0
+        state: processing
+        state_detail:
+          code: null
+          step: running_tools
+          hold_reason: null
+          at: null
+          approver_label: null
+          waiting_since: null
+          waiting_for_you: false
+          released_by_name: null
+      - id: 019a8d2c-3a4b-7c5d-9e6f-7a8b9c0d1e01
+        thread_id: 019a8d2c-0a1b-7c2d-9e3f-4a5b6c7d8e03
+        received_at: "2026-11-18T05:20:00Z"
+        sender: { name: RAN optimisation, address: ran.optimisation@operator.example }
+        subject: DL throughput on NR_0415_1 since Monday
+        email_type: analysis_request
+        confidence: { word: High, pct: 90 }
+        unclassified_reason: null
+        attachment_count: 0
+        state: failed
+        state_detail:
+          code: delivery_failed
+          step: null
+          hold_reason: null
+          at: "2026-11-18T05:31:00Z"
+          approver_label: null
+          waiting_since: null
+          waiting_for_you: false
+          released_by_name: null
+      - id: 019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01
+        thread_id: 019a8d26-0a1b-7c2d-9e3f-4a5b6c7d8e04
+        received_at: "2026-11-18T03:12:00Z"
+        sender: { name: null, address: billing@unknown-sender.example }
+        subject: Account statement
+        email_type: unknown
+        confidence: null
+        unclassified_reason: held_at_gate
+        attachment_count: 1
+        state: quarantined
+        state_detail:
+          code: null
+          step: null
+          hold_reason: sender_not_allowed
+          at: null
+          approver_label: null
+          waiting_since: null
+          waiting_for_you: false
+          released_by_name: null
+      - id: 019a8d20-1a2b-7c3d-8e4f-5a6b7c8d9e01
+        thread_id: 019a8d20-0a1b-7c2d-9e3f-4a5b6c7d8e01
+        received_at: "2026-11-18T03:12:00Z"
+        sender: { name: OSS report scheduler, address: prs-scheduler@operator.example }
+        subject: Daily KPI report, North region
+        email_type: kpi_report
+        confidence: { word: High, pct: 99 }
+        unclassified_reason: null
+        attachment_count: 4
+        state: sent
+        state_detail:
+          code: on_its_own
+          step: null
+          hold_reason: null
+          at: "2026-11-18T03:41:00Z"
+          approver_label: null
+          waiting_since: null
+          waiting_for_you: false
+          released_by_name: null
+    next_cursor: eyJyZWNlaXZlZF9hdCI6IjIwMjYtMTEtMThUMDM6MTI6MDBaIn0
+# Example of the emails list: four of the ten fixed rows of 18 Nov from the web's emails fixtures.

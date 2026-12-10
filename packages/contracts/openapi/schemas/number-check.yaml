@@ -1,0 +1,42 @@
+NumberCheck:
+  type: object
+  description: >-
+    The number checker's result on a text: every figure compared with the facts, each mismatch held back
+    (04b · ai.number_check; 07 §10; DID · Components).
+  required:
+    - matched
+    - total
+    - mismatches
+  properties:
+    matched:
+      type: integer
+      minimum: 0
+      description: Figures that match their source rows, in figures.
+      examples: [5]
+    total:
+      type: integer
+      minimum: 0
+      description: Figures checked, in figures.
+      examples: [5]
+    mismatches:
+      type: array
+      description: One entry per figure held back; empty when every figure matches.
+      items:
+        type: object
+        required:
+          - figure
+          - source_value
+        properties:
+          figure:
+            type: string
+            minLength: 1
+            description: The figure as written, with its unit.
+            examples: ["0.62%"]
+          source_value:
+            type: string
+            minLength: 1
+            description: What the source rows say, with its unit.
+            examples: ["0.64%"]
+      examples:
+        - []
+# The NumberCheck schema: figures matched of figures checked, and each mismatch.

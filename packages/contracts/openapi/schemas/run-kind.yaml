@@ -1,0 +1,12 @@
+RunKind:
+  type: string
+  description: >-
+    What started an analysis run, the DDL's `kind` (DID · Analysis), which names a run as E1 does: "Daily
+    load", "Ad hoc analysis"; `verification` runs belong to change verification (V1, flag `changes`).
+  enum:
+    - daily
+    - ad_hoc
+    - verification
+  examples:
+    - daily
+# The RunKind enum: a daily, ad hoc or verification run.

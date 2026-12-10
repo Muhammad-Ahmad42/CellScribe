@@ -1,0 +1,50 @@
+KpiPage:
+  type: object
+  description: >-
+    One page of the workspace's KPI catalogue, in slot order, retired KPIs left out (DID · Endpoints
+    `GET /kpis`; kpi.definition). E2 lists them as "{name} · {unit}".
+  required:
+    - data
+    - next_cursor
+  properties:
+    data:
+      type: array
+      description: The KPIs on this page.
+      items:
+        $ref: '#/KpiDefinition'
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJzbG90Ijo3fQ]
+KpiDefinition:
+  type: object
+  description: One KPI of the catalogue (DID · kpi.definition); thresholds and aggregation stay out until a spec reads them.
+  required: [slot, code, name, unit, better]
+  properties:
+    slot:
+      type: integer
+      minimum: 1
+      description: The KPI's slot, never reused, sent in `kpi_slots`.
+      examples: [5]
+    code:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The KPI's code.
+      examples: [pscell_change_sr]
+    name:
+      type: string
+      minLength: 1
+      description: The KPI's name, display text.
+      examples: [PSCell change success]
+    unit:
+      type: string
+      minLength: 1
+      description: The KPI's unit, such as "%", "Mbps" or "count".
+      examples: ["%"]
+    better:
+      type: string
+      enum: [higher, lower]
+      description: Which way is better for the KPI.
+      examples: [higher]
+# The KpiPage and KpiDefinition schemas: a cursor page of the KPI catalogue by slot.

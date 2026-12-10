@@ -1,0 +1,74 @@
+FactKpi:
+  type: object
+  description: >-
+    A fact's KPI and what its formula words need: the aggregation from the catalogue (DID · Catalogue and
+    slots, Aggregation rules) and the counter labels, as D4's nouns (inferred; backlog B14).
+  required: [code, name, unit, agg, numerator_label, denominator_label, weight_kpi_name, approximate]
+  properties:
+    code:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The KPI's code.
+      examples: [pscell_change_sr]
+    name:
+      type: string
+      minLength: 1
+      description: The KPI's name, display text.
+      examples: [PSCell change success]
+    unit:
+      type: string
+      minLength: 1
+      description: The KPI's unit.
+      examples: ["%"]
+    agg:
+      type: string
+      enum: [ratio, sum, mean, max, min]
+      description: The KPI's aggregation rule (DID · kpi.definition `agg`).
+      examples: [ratio]
+    numerator_label:
+      type: [string, "null"]
+      minLength: 1
+      description: The numerator's noun, "successes"; null without counters.
+      examples: [successes]
+    denominator_label:
+      type: [string, "null"]
+      minLength: 1
+      description: The denominator's noun, "attempts"; null without counters.
+      examples: [attempts]
+    weight_kpi_name:
+      type: [string, "null"]
+      minLength: 1
+      description: The KPI a rate sent without counters is weighted by; null otherwise.
+      examples: [Data traffic]
+    approximate:
+      type: boolean
+      description: True when the file gave the rate without counters, so the figure is weighted (Approximate banner).
+      examples: [false]
+FactCalculation:
+  type: object
+  description: The terms of a computed figure, in the formula's order, and its result (O5 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [terms, result]
+  properties:
+    terms:
+      type: array
+      minItems: 1
+      description: The terms, such as the numerator and the denominator.
+      items:
+        type: object
+        required: [value, label]
+        properties:
+          value:
+            type: number
+            description: The term's value, in its label's unit.
+            examples: [5118]
+          label:
+            type: string
+            minLength: 1
+            description: The term's noun, display text.
+            examples: [successes]
+    result:
+      type: number
+      description: The result, in the fact's unit.
+      examples: [51.5]
+# The FactKpi and FactCalculation schemas: a fact's KPI with its formula words, and the terms it was computed from.

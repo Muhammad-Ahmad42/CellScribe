@@ -1,0 +1,122 @@
+EpisodeDetail:
+  type: object
+  description: >-
+    One network-wide episode as D3 reads it (analysis.episode_group, 07b §1; D3 §6): when it started and
+    ended, its reach, its KPIs and groups, its impact per KPI, the cause its cells likely share, and the run
+    it came from. No model-written text. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, name, severity, started_on, ended_on, started_at, cell_count, site_count, kpis, groups, impact,
+    cause, cause_state, load_id, run, partial, stale]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The episode's ID.
+      examples: [019a8c37-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    name:
+      type: string
+      minLength: 1
+      description: The title, display text, as E6's card names it.
+      examples: [Transport drop · ring R-12]
+    severity: { $ref: ./severity.yaml#/Severity }
+    started_on:
+      type: string
+      format: date
+      description: Its first day, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-16"]
+    ended_on:
+      type: [string, "null"]
+      format: date
+      description: Its last day; null while it lasts ("still open").
+      examples: [null]
+    started_at:
+      type: [string, "null"]
+      format: date-time
+      description: The hour it started, RFC 3339 in UTC, with hourly facts (V1, DM2); null on daily data.
+      examples: ["2026-11-15T22:00:00Z"]
+    cell_count:
+      type: integer
+      minimum: 1
+      description: Cells in it, in cells.
+      examples: [23]
+    site_count:
+      type: integer
+      minimum: 1
+      description: Sites they sit on, in sites.
+      examples: [8]
+    kpis:
+      type: array
+      minItems: 1
+      description: The KPIs that dropped, most cells first; the "KPI" select's options.
+      items:
+        type: object
+        required: [code, name, unit, better, cell_count]
+        properties:
+          code:
+            type: string
+            pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+            description: The KPI's code, the series' `kpi`.
+            examples: [pscell_change_sr]
+          name:
+            type: string
+            minLength: 1
+            description: The KPI's name, display text.
+            examples: [PSCell change success]
+          unit:
+            type: string
+            minLength: 1
+            description: The KPI's unit.
+            examples: ["%"]
+          better:
+            type: string
+            enum: [higher, lower]
+            description: Which way is better.
+            examples: [higher]
+          cell_count:
+            type: integer
+            minimum: 1
+            description: Cells where this KPI dropped, in cells, "PSCell change success · 12 cells".
+            examples: [12]
+    groups:
+      type: array
+      description: The groups its cells belong to.
+      items: { $ref: ./cause-brief.yaml#/GroupRef }
+    impact:
+      type: array
+      description: The impact per KPI, each in its own unit, never summed across units (02 · N14).
+      items:
+        type: object
+        required: [kpi_code, count, unit]
+        properties:
+          kpi_code:
+            type: string
+            pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+            description: The KPI the count is on.
+            examples: [pscell_change_sr]
+          count:
+            type: [integer, "null"]
+            minimum: 0
+            description: The count, in `unit`; null when the source has no counters for it.
+            examples: [9905]
+          unit: { $ref: ./cause-brief.yaml#/ImpactUnit }
+    cause:
+      description: The likely shared cause; null unless `cause_state` is `named`.
+      oneOf:
+        - $ref: ./cause-brief.yaml#/CauseBrief
+        - type: "null"
+    cause_state: { $ref: ./cause-brief.yaml#/CauseState }
+    load_id:
+      type: [string, "null"]
+      format: uuid
+      description: The run's load, which "See what is missing" opens in E4; null when there is none.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    run: { $ref: ./run-ref.yaml#/RunRef }
+    partial:
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+    stale:
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+# The EpisodeDetail schema: one network-wide episode with its reach, KPIs, impact per KPI, shared cause and run.

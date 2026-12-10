@@ -1,0 +1,48 @@
+ImpactCounts:
+  type: object
+  description: >-
+    How serious an issue is, as counts, never the impact score (02 · N14): failed attempts of how many,
+    and users affected, each with its reason when missing; the nouns come from the KPI catalogue (D4 §6;
+    backlog B14). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - failed
+    - attempts
+    - users
+    - attempt_noun
+    - user_note
+  properties:
+    failed:
+      $ref: '#/ImpactCount'
+    attempts:
+      $ref: '#/ImpactCount'
+    users:
+      $ref: '#/ImpactCount'
+    attempt_noun:
+      type: string
+      minLength: 1
+      description: What an attempt is for this KPI, display text, for "Failed {noun}".
+      examples: [changes]
+    user_note:
+      type: [string, "null"]
+      minLength: 1
+      description: What the users count means, display text; null when the KPI has none.
+      examples: [5G users kept on LTE only]
+ImpactCount:
+  type: object
+  description: One impact count, or why it is missing; shown as "—" with its reason, never 0.
+  required:
+    - value
+    - missing_reason
+  properties:
+    value:
+      type: [integer, "null"]
+      minimum: 0
+      description: The count; null when the source has no counters for it.
+      examples: [4812]
+    missing_reason:
+      type: [string, "null"]
+      minLength: 1
+      description: Why the count is missing, display text; null when it is present.
+      examples: [No counters in the source]
+# The ImpactCounts schema: failed attempts, attempts and users affected, each with a missing reason.

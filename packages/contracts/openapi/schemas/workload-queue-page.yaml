@@ -1,0 +1,47 @@
+WorkloadQueuePage:
+  type: object
+  description: >-
+    One page of a person's open issues for H2's queue panel, longest waiting first, 10 a page (H2 §6). Each
+    row carries its triage, so "Reassign" sends D2's PATCH /issues/{issueId} with its version. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total, person]
+  properties:
+    data:
+      type: array
+      description: The issues on this page.
+      items: { $ref: '#/QueueIssue' }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [null]
+    total:
+      type: integer
+      minimum: 0
+      description: Their open issues, in issues, "Showing 10 of {total}".
+      examples: [6]
+    person:
+      description: Whose queue; null for the "Not assigned" queue.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+QueueIssue:
+  type: object
+  description: One open issue in a queue, "NR_0412_2 · PSCell change success", its severity and wait.
+  required: [issue_id, cell, kpi, severity, waiting_since, triage]
+  properties:
+    issue_id:
+      type: string
+      format: uuid
+      description: The issue's ID, D4's route.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    cell: { $ref: ./cell-ref.yaml#/CellRef }
+    kpi: { $ref: ./kpi-ref.yaml#/KpiRef }
+    severity: { $ref: ./severity.yaml#/Severity }
+    waiting_since:
+      type: string
+      format: date-time
+      description: Since when it waits, assigned or raised, RFC 3339 in UTC, "2 d".
+      examples: ["2026-11-16T05:40:00Z"]
+    triage: { $ref: ./issue-triage.yaml#/IssueTriage }
+# The WorkloadQueuePage schema: one person's open issues for H2, each with its triage for reassigning.

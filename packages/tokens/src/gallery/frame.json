@@ -1,0 +1,13 @@
+{
+  "--doc-board-width": "1440px",
+  "--doc-height-colour": "1260px",
+  "--doc-height-type": "1440px",
+  "--doc-height-spacing-shape-and-layout": "1320px",
+  "--doc-height-glass": "1100px",
+  "--doc-height-buttons": "1240px",
+  "--doc-height-inputs": "1280px",
+  "--doc-height-cards": "1400px",
+  "--doc-height-tables": "1160px",
+  "--doc-height-dialogs-and-feedback": "1400px",
+  "--doc-height-navigation": "1740px"
+}

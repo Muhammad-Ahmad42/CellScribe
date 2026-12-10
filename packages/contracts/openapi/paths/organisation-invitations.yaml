@@ -1,0 +1,70 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: listOrganisationInvitations
+  summary: List the organisation's invitations
+  description: >-
+    Inferred (J3 §6.2; B6 reads one workspace's): every workspace's invitations, newest first by
+    `created_at`, 50 a page, with `total` for the tab. Needs `users.manage` (org); emails stay behind member
+    administration (0009 · C5).
+  x-cellscribe-label: inferred
+  tags: [invitations]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of invitations.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organisation-invitation-page.yaml#/OrganisationInvitationPage
+          examples:
+            organisation:
+              $ref: ../examples/invitations-organisation.yaml#/InvitationsOrganisation
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+post:
+  operationId: sendInvitations
+  summary: Invite people to the organisation's workspaces
+  description: >-
+    Inferred (O12 §6): one request for every row, 20 people at most (P105), checked whole before anything is
+    created (0010 · O12-Q3). Each person and workspace makes one invitation, lasting 7 days (P45), and one M1
+    by a `send` job in the same transaction (M1 §3). The key is made once per click and reused on retries, so
+    nobody is emailed twice. Needs `users.manage`; limits answer 429, set with the pilot (07 §5). Writes the
+    audit event `invitation.sent` for each, on its workspace's chain with a reference from the
+    organisation's (0009 · C7; 07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [invitations]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/invitations-send.yaml#/InvitationsSend
+        examples:
+          twoPeople:
+            $ref: ../examples/invitations-send.yaml#/InvitationsSendRequest
+  responses:
+    "201":
+      description: The invitations created, one per person and workspace.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/invitations-sent.yaml#/InvitationsSent
+          examples:
+            threeInvitations:
+              $ref: ../examples/invitations-send.yaml#/InvitationsSentAnswer
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses-invitations.yaml#/InvitationRowsRefused }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The organisation's invitations path: list them for J3, and send up to 20 people's, all or nothing (inferred).

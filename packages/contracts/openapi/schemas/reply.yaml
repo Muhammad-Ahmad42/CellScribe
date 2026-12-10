@@ -1,0 +1,95 @@
+Reply:
+  type: object
+  description: >-
+    One reply as F5 reads it, composed by the agent module: the incoming message, the draft, recipients,
+    approval, delivery, steps and figures (0010 · F5-Q3 (a)). `id` stays the same across draft versions;
+    each edit writes a new `version`, sent as the ETag. Inferred: no source endpoint reads a draft.
+  x-cellscribe-label: inferred
+  required: [id, kind, version, title, thread_label, email_type, type_confidence_pct, email_id, care_agent,
+    message, draft, recipients, approval, delivery, steps, figures, partial, allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The reply's ID, stable across versions, so M8, E7 and F6 links never go stale.
+      examples: [019a8d12-4a5b-7c6d-8e7f-9a0b1c2d3e04]
+    kind: { $ref: ./reply-kind.yaml#/ReplyKind }
+    version:
+      type: integer
+      minimum: 1
+      description: The draft version shown, sent as the strong ETag and checked by If-Match.
+      examples: [1]
+    title:
+      type: string
+      minLength: 1
+      description: The page's title, display text (0010 · E7-Q2).
+      examples: [Reply to the regulator desk]
+    thread_label:
+      type: string
+      minLength: 1
+      description: The thread's short name, for the crumb and O7's line, display text.
+      examples: [Regulator desk]
+    email_type: { $ref: ./email-type.yaml#/EmailType }
+    type_confidence_pct:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: The classifier's confidence in the type, in per cent (F5-Q1).
+      examples: [96]
+    email_id:
+      type: string
+      format: uuid
+      description: The email whose run F3 opens.
+      examples: [019a8d10-2c3d-7e4f-8a5b-6c7d8e9f0a12]
+    care_agent:
+      type: [string, "null"]
+      minLength: 1
+      description: For a complaint reply, the care agent it returns to on rejection (P67); null otherwise.
+      examples: [Sam Example]
+    message: { $ref: ./reply-message.yaml#/ReplyMessage }
+    draft: { $ref: ./reply-draft.yaml#/ReplyDraft }
+    recipients: { $ref: ./reply-recipients.yaml#/ReplyRecipients }
+    approval:
+      description: The reply's approval; null for a reply sent on its own.
+      oneOf:
+        - $ref: ./reply-approval.yaml#/ReplyApproval
+        - type: "null"
+    delivery: { $ref: ./reply-delivery.yaml#/ReplyDelivery }
+    steps:
+      type: array
+      description: The release timeline, built by the API from the run, the approval and the delivery.
+      items: { $ref: ./reply-step.yaml#/ReplyStep }
+    figures:
+      type: array
+      description: Each figure in the text with its sources, from the facts packet (07 §10).
+      items: { $ref: ./reply-figure.yaml#/ReplyFigure }
+    partial:
+      description: >-
+        Set when the day the reply draws on loaded fewer files than expected. `day` is inferred (F5 §8
+        "for 17 Nov"): a reply has no day of its own, as a load, a run and an issue have.
+      oneOf:
+        - allOf:
+            - $ref: ./partial-mark.yaml#/PartialMark
+            - type: object
+              required: [day]
+              properties:
+                day:
+                  type: string
+                  format: date
+                  description: The day the missing files cover, YYYY-MM-DD in the workspace's time zone.
+                  examples: ["2026-11-17"]
+        - type: "null"
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do now; the API withholds `approve` while a figure is held (P61).
+      items:
+        type: string
+        enum: [approve, reject, edit]
+      examples:
+        - [approve, reject, edit]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The Reply schema: a composed reply with its message, draft, approval, delivery, steps and figures.

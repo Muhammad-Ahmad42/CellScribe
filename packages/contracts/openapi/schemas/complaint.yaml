@@ -1,0 +1,148 @@
+Complaint:
+  description: >-
+    One complaint as F8's view reads it, composed by the agent module: the masked message, the place and
+    days, the cells and what they show, the findings, the draft, its approval and the timeline (0010 ·
+    F8-Q6 (a)). Text only: never the email's HTML, files or images (F8 §6.2). Inferred.
+  x-cellscribe-label: inferred
+  allOf:
+    - $ref: ./complaint-list-item.yaml#/ComplaintListItem
+    - type: object
+      required: [message, type_confidence_pct, place, window, coverage, cells, outage_check, findings, draft,
+        approval, steps, sent_at, partial, stale]
+      properties:
+        message:
+          type: object
+          description: The forwarded email, masked at intake before any model (ARCH · Data protection); plain text.
+          required: [subject, text, attachment_count, gate_checks]
+          properties:
+            subject:
+              type: string
+              description: The subject, masked, untrusted text.
+              examples: ["Fwd: Complaint, slow mobile data"]
+            text:
+              type: string
+              maxLength: 20000
+              description: The body as masked plain text, untrusted; links as text.
+              examples: ["Customer [name] on [phone number] says mobile data has been slow every evening near Harbour Road, Old Town since Sunday."]
+            attachment_count:
+              type: integer
+              minimum: 0
+              description: Files checked at the gate, in files, for F5's Pill.
+              examples: [0]
+            gate_checks:
+              type: array
+              description: The gate's checks on the forwarded email, each a pill, as on F5 (F8 §4.2).
+              items:
+                $ref: ./reply-message.yaml#/ReplyMessage/properties/gate_checks/items
+        type_confidence_pct:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: The classifier's confidence that it is a complaint, in per cent (F5-Q1).
+          examples: [91]
+        place:
+          type: object
+          required: [text, method]
+          properties:
+            text:
+              type: string
+              description: The place as written (P67), untrusted text.
+              examples: ["Harbour Road, Old Town"]
+            method:
+              type: string
+              enum: [cell_name, site_name, near_place, none]
+              description: How it was matched to cells (P27; 07 §10); `none` when it could not be.
+              examples: [near_place]
+        window:
+          type: object
+          required: [from_day, to_day, time_of_day]
+          properties:
+            from_day:
+              type: string
+              format: date
+              description: The first day named, YYYY-MM-DD in the workspace's zone.
+              examples: ["2026-11-15"]
+            to_day:
+              type: string
+              format: date
+              description: The last day named, YYYY-MM-DD in the workspace's zone.
+              examples: ["2026-11-18"]
+            time_of_day:
+              type: [string, "null"]
+              minLength: 1
+              description: A time of day the email names, display text; null when none.
+              examples: [evenings]
+        coverage:
+          type: object
+          required: [days_checked, days_missing]
+          properties:
+            days_checked:
+              type: array
+              description: The days with KPI data that were checked.
+              items: { type: string, format: date, examples: ["2026-11-15"] }
+            days_missing:
+              type: array
+              description: The days of the window with no KPI data yet, which raise the partial strip.
+              items: { type: string, format: date, examples: ["2026-11-18"] }
+        cells:
+          type: array
+          description: The cells serving the place.
+          items: { $ref: ./complaint-cell.yaml#/ComplaintCell }
+        outage_check:
+          type: object
+          required: [source, result_label]
+          properties:
+            source:
+              type: string
+              enum: [kpi_files]
+              description: Where outages were looked for; the KPI files in the MVP.
+              examples: [kpi_files]
+            result_label:
+              type: string
+              minLength: 1
+              description: What it found, display text.
+              examples: [No outage seen in the KPI files for 15 to 17 Nov]
+        findings:
+          type: object
+          required: [summary, not_enough_data]
+          properties:
+            summary:
+              type: [string, "null"]
+              minLength: 1
+              description: The findings in a sentence, display text; null while checking.
+              examples: [One of the 2 cells serving the place has been below its normal since 15 Nov.]
+            not_enough_data:
+              type: [string, "null"]
+              minLength: 1
+              description: What the files cannot confirm, display text; null when nothing.
+              examples: ["CellScribe has daily figures only, so it can't confirm a pattern at a time of day."]
+        draft:
+          description: The draft reply; null until written.
+          oneOf:
+            - $ref: ./complaint-draft.yaml#/ComplaintDraft
+            - type: "null"
+        approval:
+          description: The reply's approval; null until sent for approval.
+          oneOf:
+            - $ref: ./complaint-draft.yaml#/ComplaintApproval
+            - type: "null"
+        steps:
+          type: array
+          description: The timeline, F5's steps.
+          items: { $ref: ./reply-step.yaml#/ReplyStep }
+        sent_at:
+          type: [string, "null"]
+          format: date-time
+          description: When the reply was sent, RFC 3339 in UTC; null until sent.
+          examples: [null]
+        partial:
+          description: Set when days of the window have no KPI data yet (06 §6.4).
+          oneOf:
+            - $ref: ./partial-mark.yaml#/PartialMark
+            - type: "null"
+        stale:
+          description: Set when no KPI file arrived within the stale limit (02 · N17).
+          oneOf:
+            - $ref: ./stale-mark.yaml#/StaleMark
+            - type: "null"
+# The Complaint schema: one complaint's masked message, place, cells, findings, draft, approval and steps.

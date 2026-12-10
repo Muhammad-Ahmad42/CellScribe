@@ -1,0 +1,10 @@
+[
+  { "name": "A1", "path": "/sign-in" },
+  { "name": "D1", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10", "scrolls": [0, 28, 56, 120, 240, 461], "choices": { "variants": { "session": "designedShell" } } },
+  { "name": "E6", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/analyses/019a8c3a-4e65-7f76-b087-c19daebfc005", "scrolls": [0, 110, 400], "choices": { "variants": { "session": "designedShell" } } },
+  { "name": "D4", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/issues/019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01", "scrolls": [0, 70, 300], "choices": { "variants": { "session": "designedShell" } } },
+  { "name": "E7", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/approvals", "scrolls": [0, 80], "choices": { "variants": { "session": "designedShellChanges" } } },
+  { "name": "E7 view only", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/approvals", "choices": { "rolePreset": "viewer", "variants": { "session": "designedShellChanges" } } },
+  { "name": "F5", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/email-agent/replies/019a8d12-4a5b-7c6d-8e7f-9a0b1c2d3e04", "scrolls": [0, 200], "choices": { "variants": { "session": "designedShell" } } },
+  { "name": "F5 sent", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/email-agent/replies/019a8d12-4a5b-7c6d-8e7f-9a0b1c2d3e04", "scrolls": [0, 60], "choices": { "variants": { "session": "designedShell", "emailAgent": "regulatorDeskSent" } } }
+]

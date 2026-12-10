@@ -1,0 +1,89 @@
+QuarantinedEmail:
+  type: object
+  description: >-
+    One held email as F7's detail reads it. Held mail is text only (P66; 0010 · F7-Q6): the body arrives as
+    masked plain text in `body_text`, and the shape has no HTML field, so no HTML reaches the page. Every
+    string from the email is untrusted, control characters escaped. Inferred (F7-Q5).
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [id, from, subject, received_at, held_at, reasons, attachment_count, checks, attachments,
+    body_text, sender_allowed, status, released_by, released_at, allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The inbound message's ID.
+      examples: [019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01]
+    from: { $ref: ./quarantine-item.yaml#/QuarantineSender }
+    subject:
+      type: [string, "null"]
+      description: The subject, masked, untrusted; null when it had none.
+      examples: [Account statement]
+    received_at:
+      type: string
+      format: date-time
+      description: When it arrived, RFC 3339 in UTC.
+      examples: ["2026-11-18T03:12:00Z"]
+    held_at:
+      type: string
+      enum: [gate, sorting]
+      description: Held at the gate, or after sorting.
+      examples: [gate]
+    reasons:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      description: Why it is held.
+      items: { $ref: ./hold-reason.yaml#/HoldReason }
+    attachment_count:
+      type: integer
+      minimum: 0
+      description: How many files it carried, in files.
+      examples: [1]
+    checks: { $ref: ./quarantine-checks.yaml#/QuarantineChecks }
+    attachments:
+      type: array
+      description: Its files with their verdicts; empty when none.
+      items: { $ref: ./quarantine-checks.yaml#/QuarantineAttachment }
+    body_text:
+      type: [string, "null"]
+      maxLength: 20000
+      description: >-
+        The body as plain text, masked by intake's code (names, phone numbers, IMSIs), links as text. Sent
+        only to a caller who may release; null for the others, who see the hidden line (P66).
+      examples: ["Dear customer, your statement for [name] is attached. Call [phone number] with questions."]
+    sender_allowed:
+      type: boolean
+      description: Whether the sender's address is on the allowlist now (intake.sender_allowlist).
+      examples: [false]
+    status:
+      type: string
+      enum: [held, released]
+      description: Still held, or released by someone, who is named.
+      examples: [held]
+    released_by:
+      description: Who released it, display name only (0009 · C5); null while held.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    released_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was released, RFC 3339 in UTC; null while held.
+      examples: [null]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: >-
+        What the caller may do: `release` over `quarantine.release`, never with an infected file (P66);
+        `delete` over `quarantine.delete`; `allow_sender` over `agent_settings.manage`, absent once allowed.
+      items:
+        type: string
+        enum: [release, delete, allow_sender]
+      examples:
+        - [release, delete, allow_sender]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason, such as `infected_attachment` on release.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The QuarantinedEmail schema: a held email's masked text, checks, files, release state and actions, no HTML.

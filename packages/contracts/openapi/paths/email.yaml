@@ -1,0 +1,39 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: emailId
+    in: path
+    required: true
+    description: The inbound message's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d20-1a2b-7c3d-8e4f-5a6b7c8d9e01
+get:
+  operationId: getEmail
+  summary: Get one incoming email with its gate checks and run
+  description: >-
+    Inferred (F3 §6; 0010 · F3-Q3 (a)): the source reads a thread (DID · Endpoints). The message, its files,
+    the gate's checks, the hold and release, and its run's latest attempt, composed by the agent module.
+    The body is untrusted: HTML is sanitised at read and again in the web, through `safe-email-body` only;
+    a held email's body is null (P66). Needs `agent_runs.read`; a care agent reads only their assigned
+    complaints' emails, and any other answers 404 (0010 · E7-Q4).
+  x-cellscribe-label: inferred
+  tags: [emails]
+  responses:
+    "200":
+      description: The email.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/email.yaml#/Email
+          examples:
+            dailyReport:
+              $ref: ../examples/email-daily-report.yaml#/EmailDailyReport
+            quarantined:
+              $ref: ../examples/email-daily-report.yaml#/EmailQuarantined
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The email path: one incoming email with its untrusted body, files, gate checks, hold and run (inferred).

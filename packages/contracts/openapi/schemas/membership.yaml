@@ -1,0 +1,51 @@
+Membership:
+  type: object
+  description: >-
+    One person's current role in one workspace, as I2 lists it. Read across workspaces through the
+    organisation memberships definer function, which checks the organisation role first and returns this
+    fixed shape (0010 · I2-Q3, R7). Ended memberships are never listed (I2-Q2). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, user, workspace, role, started_at, version, devices, allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The membership's ID, the row's key.
+      examples: [019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    user:
+      $ref: ./person-contact.yaml#/PersonContact
+    workspace:
+      $ref: ./workspace-ref.yaml#/WorkspaceRef
+    role:
+      $ref: ./role-option.yaml#/RoleOption
+    started_at:
+      type: string
+      format: date-time
+      description: When the membership began, RFC 3339 in UTC.
+      examples: ["2026-11-18T08:20:00Z"]
+    version:
+      type: string
+      pattern: '^[0-9]+$'
+      description: The membership's version (07b · core.membership.version), sent as `If-Match` on a role change.
+      examples: ["1"]
+    devices:
+      type: array
+      description: The person's phones enrolled in this workspace, revoked when access is removed (FA-10).
+      items:
+        $ref: ./enrolled-device.yaml#/EnrolledDevice
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: '`change_role` and `end`, over `members.manage` (org).'
+      items:
+        type: string
+        enum: [change_role, end]
+      examples:
+        - [change_role, end]
+    withheld_actions:
+      type: array
+      description: >-
+        `change_role` or `end` withheld with its reason: `last_workspace_admin` on a workspace's only admin
+        (0010 · I2-Q4), `missing_capability` without `members.manage`.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The Membership schema: a person's current role in a workspace, with its version and actions, for I2.

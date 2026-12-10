@@ -1,0 +1,49 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listQuarantine
+  summary: List held emails, newest first
+  description: >-
+    Inferred (F7 §6; 0010 · F7-Q5 (a)): no source endpoint exists (04 §9.3). The emails held at the gate or
+    after sorting and not yet released or deleted, newest first, cursor-paged at 50, with how many are held.
+    Every string from an email is untrusted, its control characters escaped. Needs `quarantine.read`.
+  x-cellscribe-label: inferred
+  tags: [quarantine]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of held emails.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/quarantine-page.yaml#/QuarantinePage
+          examples:
+            list:
+              summary: Two of the eight held on 18 Nov (quarantineFixtures.list)
+              value:
+                data:
+                  - id: 019a8d2d-4b5c-7d6e-8f7a-8b9c0d1e2f01
+                    from: { address: r.engineer@example.com, display_name: null }
+                    subject: Week 46 KPI export
+                    received_at: "2026-11-18T04:30:00Z"
+                    held_at: gate
+                    reasons: [infected]
+                    attachment_count: 1
+                  - id: 019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01
+                    from: { address: billing@unknown-sender.example, display_name: null }
+                    subject: Account statement
+                    received_at: "2026-11-18T03:12:00Z"
+                    held_at: gate
+                    reasons: [sender_not_allowed]
+                    attachment_count: 1
+                total: 8
+                next_cursor: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The quarantine path: the held emails, newest first, with how many are held (inferred).

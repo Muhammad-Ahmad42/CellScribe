@@ -1,0 +1,89 @@
+IssueNr04122:
+  summary: The reference issue, NR_0412_2's PSCell change success on 17 Nov (issuesFixtures.nr04122)
+  value:
+    id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+    cell: { id: 4182, name: NR_0412_2, site: "0412", sector: 2, band: n78 }
+    kpi: { code: pscell_change_sr, name: PSCell change success, unit: "%", better: higher }
+    day: "2026-11-17"
+    run: { id: 019a8c3a-4e65-7f76-b087-c19daebfc005, kind: daily, day: "2026-11-17", state: done,
+      superseded_by: null }
+    value: 51.5
+    normal: 74.5
+    band: { low: 71.8, high: 77.2 }
+    gap: 23.0
+    lowest_in_days: 90
+    baseline_window_days: 56
+    coverage: { hours: 24, of: 24 }
+    partial: null
+    stale: null
+    severity: critical
+    severity_reason: Second day below normal on a busy cell
+    impact:
+      failed: { value: 4812, missing_reason: null }
+      attempts: { value: 9930, missing_reason: null }
+      users: { value: 1760, missing_reason: null }
+      attempt_noun: changes
+      user_note: 5G users kept on LTE only
+    episode: { id: 019a8c37-1a2b-7c3d-8e4f-5a6b7c8d9e01, name: R-12, started_on: "2026-11-16",
+      network_wide: true, cell_count: 23 }
+    causes:
+      - code: x2_link_fault
+        family: Transport
+        name: X2 link degraded
+        line: Shared with 22 cells on ring R-12
+        confidence_pct: 82
+        confidence_word: High
+        signature_id: 019a6f60-3b4c-7d5e-8f60-718293a4b5c6
+        label: null
+        allowed_actions: [accept, reject]
+        withheld_actions: []
+      - code: missing_neighbour
+        family: Mobility
+        name: missing neighbour relation
+        line: No change registered on the site in 7 days
+        confidence_pct: 14
+        confidence_word: Low
+        signature_id: null
+        label: null
+        allowed_actions: [accept, reject]
+        withheld_actions: []
+      - code: uplink_interference
+        family: Radio
+        name: uplink interference
+        line: Signal quality stayed normal
+        confidence_pct: 4
+        confidence_word: Low
+        signature_id: null
+        label: null
+        allowed_actions: [accept, reject]
+        withheld_actions: []
+    not_enough_data: null
+    evidence:
+      - side: for
+        text: "X2 setup success on the cell fell to 90.2% from a normal 99.7%, in the same hours"
+        sources: [{ fact_id: kpi_value.Rx8nT4Wd, file: kpi_daily_17nov.csv, first_row: 14220, row_count: 1 }]
+      - side: for
+        text: An X2 link alarm has been active on site 0412 since 01:14
+        sources: [{ fact_id: alarm.Ht6Bd2Ka, file: alarms_17nov.csv, first_row: 233, row_count: 1 }]
+      - side: for
+        text: 22 other cells on ring R-12 dropped in the same hour
+        sources: [{ fact_id: count.Np5Xc1Ve, file: kpi_daily_17nov.csv, first_row: 14180, row_count: 22 }]
+      - side: against
+        text: "Signal quality stayed normal: SINR 14.2 dB against 14.5 dB usually"
+        sources: [{ fact_id: kpi_value.Sv2kQ9Le, file: kpi_daily_17nov.csv, first_row: 14221, row_count: 1 }]
+      - side: against
+        text: "The LTE anchor cell is healthy: RRC setup success 99.4%"
+        sources: [{ fact_id: kpi_value.Ac7pW3Hn, file: kpi_daily_17nov.csv, first_row: 9812, row_count: 1 }]
+    signature:
+      id: 019a6f60-3b4c-7d5e-8f60-718293a4b5c6
+      family: Transport
+      name: X2 degradation
+      fired_cells_today: 23
+      fired_90d: 4
+      conditions:
+        - { kpi_name: PSCell change success, condition: More than 10 points below normal, value: 51.5, unit: "%",
+          met: true }
+        - { kpi_name: X2 setup success, condition: Below 95%, value: 90.2, unit: "%", met: true }
+        - { kpi_name: SgNB addition success, condition: Falls in the same hour, value: 86.9, unit: "%", met: true }
+    note_id: 019a8c41-7b22-7c33-8d44-9e55af66b701
+# The issue example: NR_0412_2 with its causes, evidence and the signature that fired, as on the D4 board.

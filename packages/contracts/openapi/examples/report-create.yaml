@@ -1,0 +1,67 @@
+ReportCreateRequest:
+  summary: 11 to 17 Nov for North cluster, all KPIs, to RAN optimisation, Excel (reportsFixtures.createRequest)
+  value:
+    period: { from: "2026-11-11", to: "2026-11-17" }
+    cells: { kind: groups, group_ids: [019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60] }
+    kpi_slots: null
+    recipient_list_id: 019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12
+    formats: [xlsx]
+    pdf_theme: light
+    schedule: null
+ReportCreatedOnDemand:
+  summary: The on-demand report, generating since 05:40 UTC (reportsFixtures.createdOnDemand)
+  value:
+    report:
+      id: 019a9210-4d5e-7f60-8172-93a4b5c6d7e8
+      title: On-demand report · 11 to 17 Nov
+      kind: on_demand
+      period: { from: "2026-11-11", to: "2026-11-17" }
+      scope: { kind: groups, groups: [{ id: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60, name: North cluster }] }
+      status: generating
+      created_at: "2026-11-18T05:40:00Z"
+      built_at: null
+      sent_at: null
+      failed_at: null
+      failure: null
+      recipient_list: { name: RAN optimisation }
+      approver_label: null
+      waiting_since: null
+      approval: null
+      data_changed_after_sending: false
+      next_due_at: null
+      health_score: null
+      health_reason: not_scored_yet
+      partial: null
+      counts: { issues: 0, critical: 0, major: 0, minor: 0, approved_notes: 0, pending_notes: 0, episodes: 0,
+        episode_cells: 0 }
+    schedule: null
+    job: { id: "1907" }
+ReportCreatedWithSchedule:
+  summary: The same, and every Sunday at 07:00, next 22 Nov (reportsFixtures.createdWithSchedule)
+  value:
+    report:
+      id: 019a9210-4d5e-7f60-8172-93a4b5c6d7e8
+      title: On-demand report · 11 to 17 Nov
+      kind: on_demand
+      period: { from: "2026-11-11", to: "2026-11-17" }
+      scope: { kind: groups, groups: [{ id: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60, name: North cluster }] }
+      status: generating
+      created_at: "2026-11-18T05:40:00Z"
+      built_at: null
+      sent_at: null
+      failed_at: null
+      failure: null
+      recipient_list: { name: RAN optimisation }
+      approver_label: null
+      waiting_since: null
+      approval: null
+      data_changed_after_sending: false
+      next_due_at: "2026-11-22T04:00:00Z"
+      health_score: null
+      health_reason: not_scored_yet
+      partial: null
+      counts: { issues: 0, critical: 0, major: 0, minor: 0, approved_notes: 0, pending_notes: 0, episodes: 0,
+        episode_cells: 0 }
+    schedule: { id: 019a9210-5e6f-7071-9283-a4b5c6d7e8f9, next_due_at: "2026-11-22T04:00:00Z" }
+    job: { id: "1907" }
+# The report create examples: O10's request and its 202 answers, once only and with a schedule.

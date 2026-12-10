@@ -1,0 +1,116 @@
+CompliancePack:
+  type: object
+  description: >-
+    One compliance pack as G3 shows it: the regulator's KPIs against their thresholds, its cover note, who it
+    goes to and its approval (ARCH · Tool catalogue `compliance_pack`; G3 §6). Built once and frozen
+    (0010 · R12); `content_hash` is what the approver decides on. The fields are inferred. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, label, period, built_at, sent_at, table_count, state, recipients, approver_label, approval,
+    content_hash, kpis, cover_note, partial, stale, trace_id, allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The pack's ID, its report's ID.
+      examples: [019a8e50-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    label:
+      type: string
+      minLength: 1
+      description: The pack's label, display text.
+      examples: [Week 46 · availability and call drops for the regulator]
+    period: { $ref: ./report-period.yaml#/ReportPeriod }
+    built_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was built, RFC 3339 in UTC, "built 06:45"; null while generating or failed.
+      examples: ["2026-11-18T03:45:00Z"]
+    sent_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was sent, RFC 3339 in UTC; null until sent.
+      examples: [null]
+    table_count:
+      type: integer
+      minimum: 0
+      description: The pack's tables, in tables, "12 tables".
+      examples: [12]
+    state: { $ref: ./compliance-pack-page.yaml#/CompliancePackState }
+    recipients:
+      type: array
+      description: Who it goes to once approved (G3-Q4, proposed), "To Regulator desk".
+      items: { $ref: '#/PackRecipient' }
+    approver_label:
+      type: [string, "null"]
+      minLength: 1
+      description: Who decides, display text from workflow (0010 · E7-Q2), "A manager"; null for a draft.
+      examples: [A manager]
+    approval:
+      description: The pack's approval, subject `compliance_pack`; null before it is sent for approval.
+      oneOf:
+        - $ref: ./report-approval.yaml#/ReportApproval
+        - type: "null"
+    content_hash:
+      type: string
+      minLength: 1
+      description: The hash of the pack as built, sent with a decision; it changes when the cover note is saved.
+      examples: [sha256:9e107d9d372bb6826bd81d3542a419d6]
+    kpis:
+      type: array
+      description: The regulator's KPIs, in the pack's order.
+      items: { $ref: ./compliance-pack-parts.yaml#/PackKpi }
+    cover_note:
+      description: The cover note; null while generating or failed.
+      oneOf:
+        - $ref: ./compliance-pack-parts.yaml#/CoverNote
+        - type: "null"
+    partial:
+      description: Fewer files than the period expects, "This pack uses {received} of {expected} files."
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+    stale:
+      description: The stale mark; null when fresh.
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+    trace_id:
+      type: [string, "null"]
+      minLength: 1
+      description: For a failed build, the reference in its banner; null otherwise.
+      examples: [null]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: >-
+        What the caller may do with the pack now; the API withholds `submit` and `approve` while a figure is
+        held back (P61). Editing is the cover note's.
+      items:
+        type: string
+        enum: [submit, approve, reject]
+      examples:
+        - [approve, reject]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+PackRecipient:
+  type: object
+  description: One recipient of a pack, a recipient list or a person (G3 §6).
+  required: [kind, label, count]
+  properties:
+    kind:
+      type: string
+      enum: [list, person]
+      description: A recipient list (J11) or the request's sender.
+      examples: [list]
+    label:
+      type: string
+      minLength: 1
+      description: The name shown, display text.
+      examples: [Regulator desk]
+    count:
+      type: [integer, "null"]
+      minimum: 1
+      description: The people on a list, in people; null for a person.
+      examples: [3]
+# The CompliancePack schema: one pack with its KPIs, cover note, recipients, approval, hash and allowed actions.

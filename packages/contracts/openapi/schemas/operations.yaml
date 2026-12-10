@@ -1,0 +1,94 @@
+Operations:
+  type: object
+  description: >-
+    H3's read over a period: emails handled, replies sent on their own, reports delivered on time and the
+    data-health trend, one composed read with a status per part (0010 · R3; H3-Q5). Every figure is the
+    API's; the web works out no ratio. Inferred.
+  x-cellscribe-label: inferred
+  required: [period, from, to, days_in_period, days_with_data, emails, replies, reports, data_health, partial,
+    stale, checked_at]
+  properties:
+    period:
+      type: string
+      enum: [7d, 14d, 30d]
+      description: The period sent, or 14d when it was left out (H3-Q1 (a), proposed).
+      examples: [14d]
+    from:
+      type: string
+      format: date
+      description: The first day, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-04"]
+    to:
+      type: string
+      format: date
+      description: The last day, yesterday in the workspace's zone.
+      examples: ["2026-11-17"]
+    days_in_period:
+      type: integer
+      minimum: 1
+      description: The period's days, in days.
+      examples: [14]
+    days_with_data:
+      type: integer
+      minimum: 0
+      description: Days with any data, in days; fewer than the period's is "{n} of {days} days".
+      examples: [14]
+    emails:
+      allOf:
+        - $ref: ./service-health.yaml#/HealthPartMeta
+        - type: object
+          required: [value]
+          properties:
+            value:
+              oneOf:
+                - $ref: ./operations-parts.yaml#/EmailCounts
+                - type: "null"
+              description: The emails card and table; null when the part is unavailable.
+    replies:
+      allOf:
+        - $ref: ./service-health.yaml#/HealthPartMeta
+        - type: object
+          required: [value]
+          properties:
+            value:
+              oneOf:
+                - $ref: ./operations-parts.yaml#/ReplyCounts
+                - type: "null"
+              description: The Replies card; null when the part is unavailable.
+    reports:
+      allOf:
+        - $ref: ./service-health.yaml#/HealthPartMeta
+        - type: object
+          required: [value]
+          properties:
+            value:
+              oneOf:
+                - $ref: ./operations-parts.yaml#/ReportCounts
+                - type: "null"
+              description: The Reports card; null when the part is unavailable.
+    data_health:
+      allOf:
+        - $ref: ./service-health.yaml#/HealthPartMeta
+        - type: object
+          required: [value]
+          properties:
+            value:
+              type: [array, "null"]
+              description: One score a day, oldest first; null when the part is unavailable.
+              items: { $ref: ./operations-parts.yaml#/DayScore }
+    partial:
+      description: The last day's partial mark; null when every file arrived.
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+    stale:
+      description: The stale mark; null when fresh.
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+    checked_at:
+      type: string
+      format: date-time
+      description: When the API composed the read, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:40:00Z"]
+# The Operations schema: H3's composed read of emails, replies, reports and data health over a period.

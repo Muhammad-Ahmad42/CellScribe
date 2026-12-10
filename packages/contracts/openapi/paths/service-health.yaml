@@ -1,0 +1,84 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getServiceHealth
+  summary: Get the workspace's service health
+  description: >-
+    Inferred (J21 §6; 0010 · J21-Q5): one composed read of the mailbox, the daily reports, the queue, data
+    health and AI spend, with the active alerts. A part that fails or takes over 2 s is `unavailable` and the
+    rest still answer. Needs `service_health.read`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  responses:
+    "200":
+      description: The workspace's health.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/service-health.yaml#/ServiceHealth
+          examples:
+            reportLate:
+              summary: The daily report 2 h 40 min late, the queue unavailable (serviceHealthFixtures.reportLate)
+              value:
+                generated_at: "2026-11-18T05:40:00Z"
+                alerts:
+                  - kind: report_late
+                    severity: warning
+                    since: "2026-11-18T03:30:00Z"
+                    params: { late_minutes: 160, usual_at: "06:00", last_arrived_at: "2026-11-17T03:12:00Z" }
+                mailbox:
+                  status: ok
+                  checked_at: "2026-11-18T05:40:00Z"
+                  trace_id: null
+                  value:
+                    id: 019a6f30-2b3c-7d4e-8f5a-6b7c8d9e0f12
+                    address: kpi-reports@mail.cellscribe.example
+                    kind: routing
+                    state: connected
+                    state_since: "2026-11-02T06:00:00Z"
+                    last_received_at: "2026-11-18T05:37:00Z"
+                reports:
+                  status: ok
+                  checked_at: "2026-11-18T05:40:00Z"
+                  trace_id: null
+                  value:
+                    - source_id: 019a6f31-3c4d-7e5f-8a6b-7c8d9e0f1a23
+                      source_label: OSS daily KPI report
+                      usual_at: "06:00"
+                      alert_after: "06:30"
+                      last_arrived_at: "2026-11-17T03:12:00Z"
+                      state: late
+                      late_minutes: 160
+                queue:
+                  status: unavailable
+                  checked_at: "2026-11-18T05:40:02Z"
+                  trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+                  value: null
+                data_health:
+                  status: ok
+                  checked_at: "2026-11-18T05:40:00Z"
+                  trace_id: null
+                  value:
+                    threshold: 80
+                    latest_load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+                    days:
+                      - { day: "2026-11-16", score: 90, missing_reason: null }
+                      - { day: "2026-11-17", score: 92, missing_reason: null }
+                ai_spend:
+                  status: ok
+                  checked_at: "2026-11-18T05:40:00Z"
+                  trace_id: null
+                  value:
+                    day: "2026-11-18"
+                    spent: 1.84
+                    budget: 5.0
+                    currency: USD
+                    state: within
+                    held_jobs: 0
+                    resets_at: "2026-11-18T21:00:00Z"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The service health path: J21's composed read of the mailbox, reports, queue, data health, AI spend and alerts.

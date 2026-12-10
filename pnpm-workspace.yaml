@@ -1,0 +1,11 @@
+packages:
+  - "apps/web"
+  - "packages/*"
+
+saveExact: true
+
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false
+  esbuild: false
+# The pnpm workspace: the JavaScript packages, exact versions, no hoisting to the root, and three build scripts declined.

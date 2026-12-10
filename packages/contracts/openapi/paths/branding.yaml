@@ -1,0 +1,90 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getBranding
+  summary: Get the name and logo on reports
+  description: >-
+    Inferred (J20 §6; 07b §1 delivery.branding). Needs `branding.read`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  responses:
+    "200":
+      description: The branding.
+      headers:
+        ETag:
+          description: The branding's version, `"<version>"`, for If-Match on every write.
+          schema: { type: string }
+          example: '"4"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/branding.yaml#/Branding
+          examples:
+            withLogo:
+              summary: Sample Telecom with its logo (brandingFixtures.withLogo)
+              value:
+                display_name: Sample Telecom
+                logo_url: /v1/workspaces/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/branding/logo?version=4
+                logo:
+                  file_name: sample-telecom.png
+                  media_type: image/png
+                  width_px: 320
+                  height_px: 80
+                  size_bytes: 104858
+                  uploaded_at: "2026-11-18T04:30:00Z"
+                  uploaded_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                version: 4
+                allowed_actions: [edit]
+                withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+patch:
+  operationId: updateBranding
+  summary: Change the name on reports
+  description: >-
+    Inferred (J20 §7): sent after the logo's POST, with the version it returned. Needs `branding.manage`.
+    Writes the audit event `branding.changed` with the old and new name (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/branding-update.yaml#/BrandingUpdate
+        example:
+          display_name: Sample Telecom North
+  responses:
+    "200":
+      description: The branding after the change.
+      headers:
+        ETag:
+          description: The branding's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"5"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/branding.yaml#/Branding
+          example:
+            display_name: Sample Telecom North
+            logo_url: null
+            logo: null
+            version: 5
+            allowed_actions: [edit]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The branding path: read the name and logo on reports, and change the name with If-Match.

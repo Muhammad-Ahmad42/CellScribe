@@ -1,0 +1,44 @@
+TopologyImportPage:
+  type: object
+  description: >-
+    The site list imports, newest first, with the workspace's totals (J7 §6). J7 reads `limit=1`. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, totals]
+  properties:
+    data:
+      type: array
+      description: The imports on this page; empty with none yet.
+      items:
+        $ref: ./topology-import.yaml#/TopologyImport
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [null]
+    totals:
+      $ref: ./topology-import.yaml#/TopologyTotals
+TopologyImportUpload:
+  type: object
+  description: The multipart body of POST /topology-imports, one CSV or XLSX file up to 50 MB (P78). Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [file]
+  properties:
+    file:
+      type: string
+      format: binary
+      contentMediaType: application/octet-stream
+      description: >-
+        The file's bytes, with the columns Site, Cell, Latitude, Longitude, Band, Sector, Azimuth (optional)
+        and Groups, at most 52,428,800 bytes.
+TopologyImportAccepted:
+  type: object
+  description: The 202 of a site list upload, the import as received and its job. Inferred.
+  x-cellscribe-label: inferred
+  required: [import, job]
+  properties:
+    import:
+      $ref: ./topology-import.yaml#/TopologyImport
+    job:
+      $ref: ./job-ref.yaml#/JobRef
+# The TopologyImportPage, TopologyImportUpload and TopologyImportAccepted schemas: site list imports and their upload.

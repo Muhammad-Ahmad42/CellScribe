@@ -1,0 +1,108 @@
+IssueTriage:
+  type: object
+  description: >-
+    An issue's triage, a row of workflow.issue_state (04b; DM8; V1): its state, its assignee and what the
+    caller may do, from `issues.triage` and the issue's run (D2 §6; O16 §6). The triage write answers it, so
+    the row and the preview replace theirs. Inferred.
+  x-cellscribe-label: inferred
+  required: [issue_id, state, assignee, dismiss_reason, version, allowed_actions, withheld_actions]
+  properties:
+    issue_id:
+      type: string
+      format: uuid
+      description: The issue's ID.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    state:
+      $ref: '#/IssueTriageState'
+    assignee:
+      description: Who it is assigned to, shown as "you" for the caller; null unless `state` is `assigned`.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    dismiss_reason:
+      description: Why it was dismissed; null unless `state` is `dismissed`.
+      oneOf:
+        - $ref: '#/DismissReason'
+        - type: "null"
+    version:
+      type: integer
+      minimum: 1
+      description: The triage's version, sent back as the `If-Match` header, `"<version>"`.
+      examples: [3]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do now; `dismiss` only if D2-Q1 keeps it.
+      items:
+        type: string
+        enum: [assign, watch, unwatch, dismiss]
+      examples:
+        - [assign, watch]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason, such as "Needs the Engineer role.".
+      items:
+        $ref: ./withheld-action.yaml#/WithheldAction
+IssueTriageState:
+  type: string
+  description: >-
+    The triage state (DID · Examples `state`; 04b · workflow.issue_state): "New", "Assigned", "Watching";
+    `dismissed` leaves the list (D2-Q1). A watched issue stays on tomorrow's list.
+  enum: [new, assigned, watching, dismissed]
+  examples: [assigned]
+DismissReason:
+  type: string
+  description: Why an issue was dismissed, D2's menu "Known outage", "Planned work", "Data error" (DID · Morning triage).
+  enum: [known_outage, planned_work, data_error]
+  examples: [known_outage]
+IssueTriageUpdate:
+  type: object
+  description: >-
+    The whole triage to store, so Undo writes back the earlier one as it was (D2 §6, §7). `assignee_id` is
+    set only with `assigned`, and `dismiss_reason` only with `dismissed`; else 422 on that pointer.
+    "Unassign" and "Stop watching" send `new` (proposed).
+  additionalProperties: false
+  required: [state, assignee_id, dismiss_reason]
+  properties:
+    state:
+      $ref: '#/IssueTriageState'
+    assignee_id:
+      type: [string, "null"]
+      format: uuid
+      description: The person to assign, one of GET /assignees; null unless `state` is `assigned`.
+      examples: [019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60]
+    dismiss_reason:
+      description: The reason; null unless `state` is `dismissed`.
+      oneOf:
+        - $ref: '#/DismissReason'
+        - type: "null"
+EpisodeTriage:
+  type: object
+  description: >-
+    The triage of an episode row's member issues, for its Status and the bulk bar (D2-Q4 (a), proposed): a
+    write on the episode reaches each member issue. `state` is theirs when they agree, else `new`.
+  x-cellscribe-label: proposed
+  required: [state, assignee, allowed_actions, withheld_actions]
+  properties:
+    state:
+      $ref: '#/IssueTriageState'
+    assignee:
+      description: The one person every member issue is assigned to; null otherwise.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do with the whole episode now.
+      items:
+        type: string
+        enum: [assign, watch, unwatch, dismiss]
+      examples:
+        - [assign, watch]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason.
+      items:
+        $ref: ./withheld-action.yaml#/WithheldAction
+# The IssueTriage, IssueTriageState, DismissReason, IssueTriageUpdate and EpisodeTriage schemas: an issue's triage and its write.

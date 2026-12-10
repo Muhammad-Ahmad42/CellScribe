@@ -1,0 +1,16 @@
+WorkspaceRef:
+  type: object
+  description: A workspace named on an item, its ID and name (I2 §6).
+  required: [id, name]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The workspace's ID.
+      examples: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
+    name:
+      type: string
+      minLength: 1
+      description: The workspace's name.
+      examples: [North region]
+# The WorkspaceRef schema: a workspace's ID and name.

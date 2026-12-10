@@ -1,0 +1,141 @@
+{
+  "menu": {
+    "reasons": {
+      "known_outage": "Known outage",
+      "planned_work": "Planned work",
+      "data_error": "Data error"
+    },
+    "assign": "Assign",
+    "assignTo": "Assign to",
+    "assignMe": "Assign to me",
+    "unassign": "Unassign",
+    "watch": "Watch",
+    "stopWatching": "Stop watching",
+    "dismiss": "Dismiss",
+    "dismissAs": "Dismiss as",
+    "you": "you",
+    "undo": "Undo",
+    "undone": "Change undone",
+    "undoFailed": "Couldn't undo the change",
+    "needsRoles": "Needs the {roles} role.",
+    "rolesJoin": " or "
+  },
+  "toast": {
+    "assigned": {
+      "one": "Issue assigned to {name}",
+      "other": "{count} issues assigned to {name}"
+    },
+    "unassigned": {
+      "one": "Issue unassigned",
+      "other": "{count} issues unassigned"
+    },
+    "watched": {
+      "one": "Watching 1 issue. Watched issues stay on tomorrow's list.",
+      "other": "Watching {count} issues. Watched issues stay on tomorrow's list."
+    },
+    "unwatched": {
+      "one": "Stopped watching 1 issue",
+      "other": "Stopped watching {count} issues"
+    },
+    "dismissed": {
+      "one": "Issue dismissed · {reason}",
+      "other": "{count} issues dismissed · {reason}"
+    },
+    "failedIssues": {
+      "one": "1 issue couldn't be changed.",
+      "other": "{count} issues couldn't be changed."
+    },
+    "failed": {
+      "assign": "Couldn't assign the issues",
+      "unassign": "Couldn't unassign the issues",
+      "watch": "Couldn't watch the issues",
+      "unwatch": "Couldn't stop watching the issues",
+      "dismiss": "Couldn't dismiss the issues"
+    },
+    "partly": {
+      "assign": "Assigned {done} of {total}.",
+      "unassign": "Unassigned {done} of {total}.",
+      "watch": "Watched {done} of {total}.",
+      "unwatch": "Stopped watching {done} of {total}.",
+      "dismiss": "Dismissed {done} of {total}."
+    }
+  },
+  "status": {
+    "new": "New",
+    "assignedYou": "Assigned · you",
+    "assignedTo": "Assigned · {name}",
+    "watching": "Watching",
+    "dismissed": "Dismissed"
+  },
+  "column": {
+    "rank": "#",
+    "cell": "Cell",
+    "kpi": "KPI",
+    "nowVsNormal": "Now vs normal",
+    "trend": "14 days",
+    "cause": "Likely cause",
+    "impact": "Impact",
+    "severity": "Severity",
+    "status": "Status"
+  },
+  "selected": { "one": "1 selected", "other": "{count} selected" },
+  "matches": { "one": "1 issue matches", "other": "{count} issues match" },
+  "title": "Worklist",
+  "line": "{total} issues · ranked by users or attempts affected · days in {zone}",
+  "dayGroup": "Day",
+  "previousDay": "Previous day",
+  "nextDay": "Next day",
+  "chooseDay": "Choose a day: {day}",
+  "daysMenu": "Analysed days",
+  "latestDay": "This is the latest analysed day.",
+  "showingDay": "Showing {day}",
+  "search": "Find a cell",
+  "rowHeight": "Row height",
+  "comfortable": "Comfortable",
+  "compact": "Compact",
+  "caption": "Issues on {day}, ranked by users or attempts affected",
+  "tableLabel": "Worklist",
+  "cardsLabel": "Worklist",
+  "selectPage": "Select all issues on this page",
+  "selectCell": "Select {cell}",
+  "selectEpisode": "Select the episode",
+  "sortBy": "Sort by {column}",
+  "sorted": "Sorted by {column}, {direction}",
+  "ascending": "ascending",
+  "descending": "descending",
+  "rankName": "Rank {rank}",
+  "episode": "Episode",
+  "episodeLine": "{cells} cells · {days} days",
+  "showCells": "Show the {count} cells",
+  "episodeCard": "Episode · {cells} cells · {days} days",
+  "coverage": "{hours} of {of} h",
+  "notEnoughTip": "The data for {cell} can't support a cause, so CellScribe does not guess.",
+  "footer": "{from}–{to} of {total} issues · ranked by users or attempts affected",
+  "pageOf": "Page {n} of {m}",
+  "previousPage": "Previous page",
+  "nextPage": "Next page",
+  "pageFailed": "Couldn't load the page.",
+  "keys": "Keys: {j} and {k} move, {o} opens, {space} selects",
+  "bulkLabel": "Bulk actions",
+  "clearSelection": "Clear the selection",
+  "quietTitle": "No issues on {day}",
+  "quietLine": "All {cells} cells stayed within their normal range.",
+  "openReport": "Open the report",
+  "noMatchTitle": "No issues match these filters",
+  "noMatchLine": "Clear a filter or pick another day.",
+  "clearFilters": "Clear filters",
+  "noRunTitle": "No analysis for {day}",
+  "noRunLine": "Pick another day, or start an analysis for this one.",
+  "startAnalysis": "Start analysis",
+  "error": "Couldn't load the worklist",
+  "partialLead": "Some data is missing for {day}.",
+  "partialLine": "{missing} · Missing. {loaded} of {expected} files loaded; the ranking may change.",
+  "openDataHealth": "Open data health",
+  "staleLead": "Stale data.",
+  "staleLine": "Last file {date} · {time}, usual time {usual} ({zone}). Newer issues may be missing.",
+  "openSources": "Open data sources",
+  "changed": "The worklist changed since it loaded.",
+  "showLatest": "Show the latest",
+  "signatureChip": "Signature: {family} · {name}",
+  "removeSignature": "Remove the signature filter"
+}

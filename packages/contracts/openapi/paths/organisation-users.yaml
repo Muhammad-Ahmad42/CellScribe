@@ -1,0 +1,33 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: listOrganisationUsers
+  summary: List the people in the organisation
+  description: >-
+    Inferred (J3 §6.1; 04 names `GET /members` under a workspace path, which a non-member admin cannot
+    call): current members of the organisation's workspaces, its organisation admins and the people
+    deactivated here (J3-Q6a open), by name, 50 a page, with `total` for the tab. Memberships come from the
+    organisation memberships definer function (0010 · J3-Q6, R7). Needs `users.manage` (org); someone in the
+    organisation without it gets 403.
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of people.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organisation-user-page.yaml#/OrganisationUserPage
+          examples:
+            sampleTelecom:
+              $ref: ../examples/users-sample-telecom.yaml#/UsersSampleTelecom
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The organisation users path: the people J3 lists, cursor-paged with a total (inferred).

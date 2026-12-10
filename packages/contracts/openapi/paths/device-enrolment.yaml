@@ -1,0 +1,59 @@
+post:
+  operationId: enrolDevice
+  summary: Enrol a phone with a one-time code (field app, V1)
+  description: >-
+    Inferred (06c §5.2 step 4; K1 §7; 0010 · FA-17): the DID's `POST /devices` sits under a workspace the
+    phone does not know yet, so the code names it. Called by the field app at the API's own address with
+    the Keycloak access token as a bearer, not through the web's forwarder. Tries are counted before the
+    lookup: 5 per person per 15 minutes and 10 per address of origin, then 429 (0010 · R8). The code's
+    workspace is found by its hash; an unknown, used or expired code is one answer, 422
+    `/problems/device-code-invalid`. A sign-in whose `auth_time` is older than 10 minutes answers 401
+    `/problems/sign-in-too-old` (K1-Q13, proposed). The person must hold `devices.enroll` there, else 403
+    `/problems/enrol-not-allowed`. The API stores the token's hash only, so a replay stores nothing secret.
+    Writes the audit event `device.enrolled` on the workspace's chain (07 §9; the name inferred). Flag
+    `field`; with it off, 404.
+  x-cellscribe-label: inferred
+  tags: [field]
+  security: [{ fieldSignIn: [] }]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+    - name: X-App-Version
+      in: header
+      required: true
+      description: The field app's version, sent on every call (0010 · FA-9).
+      schema:
+        type: string
+        pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+      example: 1.2.0
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/device-code.yaml#/DeviceEnrolment
+        example:
+          code: K7Q2-M9XD
+          device_token: Zm9yLXRlc3RzLW9ubHktbm90LWEtcmVhbC1kZXZpY2U
+          model: Pixel 8
+          os_version: Android 14
+          app_version: 1.2.0
+          platform: android
+  responses:
+    "201":
+      description: The phone is enrolled; the answer names it and never carries the token.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/device-code.yaml#/DeviceEnrolled
+          example:
+            device_id: 019a9a30-1a2b-7c3d-8e4f-5a6b7c8d9e01
+            workspace: { id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, name: North region }
+            user: { id: 019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01, name: Hamza Qureshi }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses-admin-field.yaml#/DeviceCodeRefused }
+    "426": { $ref: ../responses-admin-field.yaml#/AppTooOld }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The device enrolment path: the field app binds a phone to a person with a one-time code (V1).

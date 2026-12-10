@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>D1 · Home</title>
+<link rel="stylesheet" href="../cs-foundation.css">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+body{margin:0}
+a{color:inherit}
+.home-image{background-image:url("../assets/background.jpg")}
+.hm{display:block;height:18px;border-radius:4px}
+.hm0{background:color-mix(in srgb,var(--text) 7%,transparent)}
+.hm1{background:color-mix(in srgb,var(--text) 24%,transparent)}
+.hm2{background:color-mix(in srgb,var(--text) 48%,transparent)}
+.hm3{background:color-mix(in srgb,var(--text) 78%,transparent)}
+.hmc{box-shadow:inset 0 0 0 2px var(--critical)}
+@media (max-width:800px){
+.home-rail{max-width:none!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;border-right:0!important;border-bottom:1px solid var(--rail-border)}
+.home-rail .rail-push,.home-rail .cs-divider{display:none}
+}
+</style>
+</head>
+<body>
+<div class="cs cs-on-image home-image" data-theme="dark" style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch; background-color: var(--bg); color: var(--text); font-family: var(--font-sans);"
+><nav class="cs-rail home-rail" aria-label="Main" style="flex: 1 1 240px; max-width: 240px; padding: 16px 12px;"
+><div style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0px 8px; margin-bottom: 10px;"
+><span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--primary); color: var(--on-primary);"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.5;"
+><path d="M6 18v-4"
+></path
+><path d="M12 18V9"
+></path
+><path d="M18 18V5"
+></path
+></svg
+></span
+><span style="font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--rail-text-strong);">CellScribe</span
+></div
+><a class="cs-nav-item" href="#" aria-current="page"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M3 10.5 12 3l9 7.5"
+></path
+><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"
+></path
+></svg>Home</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M8 6h13"
+></path
+><path d="M8 12h13"
+></path
+><path d="M8 18h13"
+></path
+><path d="M3 6h.01"
+></path
+><path d="M3 12h.01"
+></path
+><path d="M3 18h.01"
+></path
+></svg>Worklist</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><rect x="3" y="3" width="7" height="7" rx="1"
+></rect
+><rect x="14" y="3" width="7" height="7" rx="1"
+></rect
+><rect x="14" y="14" width="7" height="7" rx="1"
+></rect
+><rect x="3" y="14" width="7" height="7" rx="1"
+></rect
+></svg>Network health</a
+><hr class="cs-divider" style="margin: 7px 12px;"
+><a class="cs-nav-item" href="e6-analysis-results.html"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M22 12h-4l-3 9L9 3l-3 9H2"
+></path
+></svg>Analyses</a
+><a class="cs-nav-item" href="e7-approvals.html"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m9 11 3 3L22 4"
+></path
+><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+></path
+></svg>Approvals<span class="cs-nav-count">3</span
+></a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><rect x="2" y="4" width="20" height="16" rx="2"
+></rect
+><path d="m22 7-10 6L2 7"
+></path
+></svg>Email agent</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+></path
+><path d="M14 2v6h6"
+></path
+><path d="M16 13H8"
+></path
+><path d="M16 17H8"
+></path
+></svg>Reports</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M8 3 4 7l4 4"
+></path
+><path d="M4 7h16"
+></path
+><path d="m16 21 4-4-4-4"
+></path
+><path d="M20 17H4"
+></path
+></svg>Changes</a
+><hr class="cs-divider" style="margin: 7px 12px;"
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+></path
+></svg>Ask CellScribe</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"
+></path
+><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"
+></path
+></svg>Knowledge base</a
+><span class="rail-push" style="flex: 1 1 0%;"
+></span
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 4h-7"
+></path
+><path d="M10 4H3"
+></path
+><path d="M21 12h-9"
+></path
+><path d="M8 12H3"
+></path
+><path d="M21 20h-5"
+></path
+><path d="M12 20H3"
+></path
+><path d="M14 2v4"
+></path
+><path d="M8 10v4"
+></path
+><path d="M16 18v4"
+></path
+></svg>Settings</a
+></nav
+><div style="flex: 999 1 560px; min-width: 0px; display: flex; flex-direction: column;"
+><header class="cs-topbar" style="height: auto; min-height: 64px; padding: 12px 28px; flex-wrap: wrap;"
+><button class="cs-ws" type="button" aria-haspopup="menu"
+><span class="cs-ws-mark">N</span>North region<svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text-muted);"
+><path d="m7 15 5 5 5-5"
+></path
+><path d="m7 9 5-5 5 5"
+></path
+></svg
+></button
+><span style="flex: 1 1 0%;"
+></span
+><button class="cs-iconbtn" type="button" aria-label="Help"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"
+></path
+><path d="M12 17h.01"
+></path
+></svg
+></button
+><button class="cs-iconbtn" type="button" aria-label="Notifications, 2 unread"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"
+></path
+><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"
+></path
+></svg
+><span class="cs-dot"
+></span
+></button
+><button class="cs-iconbtn" type="button" aria-label="Your account" style="width: 44px;"
+><span class="cs-avatar">MA</span
+></button
+></header
+><main style="width: 100%; max-width: 1180px; margin: 0px auto; padding: 24px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;"
+><div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;"
+><div style="display: flex; flex-direction: column; gap: 2px;"
+><h1 style="font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em;">Good morning, Muhammad</h1
+><p class="cs-muted cs-num" style="font-size: 13px; line-height: 20px;">Wednesday 18 Nov 2026 · data for 17 Nov arrived at 06:12</p
+></div
+><div style="display: flex; flex-wrap: wrap; gap: 8px;"
+><button class="cs-btn cs-btn--secondary" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+></path
+><path d="m17 8-5-5-5 5"
+></path
+><path d="M12 3v12"
+></path
+></svg>Upload files</button
+><a class="cs-btn cs-btn--primary" href="#"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+></path
+><path d="M14 2v6h6"
+></path
+><path d="M16 13H8"
+></path
+><path d="M16 17H8"
+></path
+></svg>Open today's report</a
+></div
+></div
+><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px;"
+><section class="cs-card" aria-labelledby="h-load" style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; min-height: 188px;"
+><div class="cs-card-head"
+><h2 class="cs-card-title" id="h-load">Today's load</h2
+><span class="cs-pill cs-pill--success"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="m9 12 2 2 4-4"
+></path
+></svg>Analysed 06:38</span
+></div
+><div style="display: flex; align-items: center; gap: 16px;"
+><div style="position: relative; width: 72px; height: 72px; flex: 0 0 auto;"
+><svg viewBox="0 0 72 72" width="72" height="72" role="img" aria-label="Data health 92 out of 100"
+><circle cx="36" cy="36" r="30" fill="none" stroke="var(--surface-3)" stroke-width="8" style="stroke: color-mix(in srgb, var(--text) 12%, transparent);"
+></circle
+><circle cx="36" cy="36" r="30" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="173.4 188.5" transform="rotate(-90 36 36)"
+></circle
+></svg
+><span class="cs-num" style="position: absolute; inset: 0px; display: grid; place-items: center; font-size: 20px; font-weight: 600;">92</span
+></div
+><div style="display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 20px;"
+><span style="font-weight: 600; font-size: 14px;">Data health 92 of 100</span
+><span class="cs-muted cs-num">17 Nov · 4 files · 956 cells</span
+><span class="cs-num">31 issues · <span style="color: var(--critical); font-weight: 500;">4 critical</span> · <span style="color: var(--warning); font-weight: 500;">11 major</span
+></span
+></div
+></div
+><div style="display: flex; gap: 4px; margin: auto 0px -6px -12px;"
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="e6-analysis-results.html">Open results<svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m9 18 6-6-6-6"
+></path
+></svg
+></a
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#">Data health</a
+></div
+></section
+><section class="cs-card cs-card--tint" aria-labelledby="h-wait" style="display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; min-height: 188px;"
+><div class="cs-card-head"
+><h2 class="cs-card-title" id="h-wait">Waiting for you</h2
+><span class="cs-figure-lg" style="font-size: 20px; line-height: 28px;">3</span
+></div
+><ul style="list-style: none; margin: 0px; padding: 0px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 20px;"
+><li style="display: flex; justify-content: space-between; gap: 12px;"
+><a href="d4-issue-analysis.html" style="text-decoration: none;"
+><span style="font-weight: 500;">Note</span> · NR_0412_2</a
+><span class="cs-muted cs-num">2 h</span
+></li
+><li style="display: flex; justify-content: space-between; gap: 12px;"
+><a href="f5-reply-review.html" style="text-decoration: none;"
+><span style="font-weight: 500;">External reply</span> · regulator desk</a
+><span class="cs-muted cs-num">40 min</span
+></li
+><li style="display: flex; justify-content: space-between; gap: 12px;"
+><a href="e7-approvals.html" style="text-decoration: none;"
+><span style="font-weight: 500;">Compliance pack</span> · week 46</a
+><span class="cs-muted cs-num">15 min</span
+></li
+></ul
+><div style="margin: auto 0px -6px -12px;"
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="e7-approvals.html">Open approvals<svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m9 18 6-6-6-6"
+></path
+></svg
+></a
+></div
+></section
+><section class="cs-card" aria-labelledby="h-report" style="display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; min-height: 188px;"
+><div class="cs-card-head"
+><h2 class="cs-card-title" id="h-report">Latest report</h2
+><span class="cs-muted cs-num" style="font-size: 12px;">Next: tomorrow 07:00</span
+></div
+><div style="display: flex; align-items: center; gap: 12px;"
+><span style="display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--primary-text); flex: 0 0 auto;"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+></path
+><path d="M14 2v6h6"
+></path
+><path d="M8 13h2"
+></path
+><path d="M14 13h2"
+></path
+><path d="M8 17h2"
+></path
+><path d="M14 17h2"
+></path
+></svg
+></span
+><span style="display: flex; flex-direction: column;"
+><span style="font-weight: 600;">Daily KPI report · 17 Nov</span
+><span class="cs-muted cs-num" style="font-size: 13px;">Sent 07:00 to the Optimisation team</span
+></span
+></div
+><div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto;"
+><button class="cs-btn cs-btn--secondary cs-btn--sm" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+></path
+><path d="m7 10 5 5 5-5"
+></path
+><path d="M12 15V3"
+></path
+></svg>Excel</button
+><button class="cs-btn cs-btn--secondary cs-btn--sm" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+></path
+><path d="m7 10 5 5 5-5"
+></path
+><path d="M12 15V3"
+></path
+></svg>PDF</button
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#">Preview</a
+></div
+></section
+></div
+><section aria-labelledby="h-kpis" style="display: flex; flex-direction: column; gap: 12px;"
+><div style="display: flex; align-items: center; gap: 8px;"
+><h2 id="h-kpis" style="font-size: 16px; line-height: 24px; font-weight: 600;">Key KPIs · North region</h2
+><span class="cs-tag">V1</span
+></div
+><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px;"
+><div class="cs-card" style="display: flex; flex-direction: column; gap: 4px; padding: 16px 18px;"
+><span class="cs-label" style="color: var(--text-muted);">Availability</span
+><div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;"
+><span class="cs-figure-lg">99.2%</span
+><svg class="cs-spark" viewBox="0 0 96 28" width="96" height="28" aria-hidden="true"
+><rect class="s-band" x="0" y="5" width="96" height="7"
+></rect
+><polygon class="s-area" points="0,8 8,7 16,8 24,7 32,8 40,7 48,8 56,7 64,8 72,8 80,7 88,8 96,9 96,28 0,28"
+></polygon
+><polyline class="s-line" points="0,8 8,7 16,8 24,7 32,8 40,7 48,8 56,7 64,8 72,8 80,7 88,8 96,9" style="stroke-width: 2;"
+></polyline
+></svg
+></div
+><span class="cs-muted cs-num" style="font-size: 12px; line-height: 16px;">Target 99.0%</span
+></div
+><div class="cs-card" style="display: flex; flex-direction: column; gap: 4px; padding: 16px 18px;"
+><span style="display: flex; justify-content: space-between; align-items: center; gap: 8px;"
+><span class="cs-label" style="color: var(--text-muted);">PSCell change success</span
+><span class="cs-pill cs-pill--critical" style="height: 20px; padding: 0px 6px; font-size: 11px;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px;"
+><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"
+></path
+><path d="M12 8v4"
+></path
+><path d="M12 16h.01"
+></path
+></svg>Critical</span
+></span
+><div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;"
+><span class="cs-figure-lg">51.5%</span
+><svg class="cs-spark" viewBox="0 0 96 28" width="96" height="28" aria-hidden="true"
+><rect class="s-band" x="0" y="6" width="96" height="7"
+></rect
+><polygon class="s-area" points="0,9 8,8 16,10 24,9 32,8 40,9 48,10 56,9 64,9 72,8 80,10 88,16 96,25 96,28 0,28"
+></polygon
+><polyline class="s-line" points="0,9 8,8 16,10 24,9 32,8 40,9 48,10 56,9 64,9 72,8 80,10 88,16 96,25" style="stroke-width: 2;"
+></polyline
+><circle class="s-dot" cx="96" cy="25" r="3"
+></circle
+></svg
+></div
+><span class="cs-muted cs-num" style="font-size: 12px; line-height: 16px;">vs 74.5% normal</span
+></div
+><div class="cs-card" style="display: flex; flex-direction: column; gap: 4px; padding: 16px 18px;"
+><span class="cs-label" style="color: var(--text-muted);">Downlink throughput</span
+><div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;"
+><span class="cs-figure-lg">41 <span style="font-size: 14px; font-weight: 500; color: var(--text-muted);">Mbps</span
+></span
+><svg class="cs-spark" viewBox="0 0 96 28" width="96" height="28" aria-hidden="true"
+><rect class="s-band" x="0" y="6" width="96" height="7"
+></rect
+><polygon class="s-area" points="0,9 8,10 16,9 24,10 32,11 40,10 48,12 56,12 64,13 72,14 80,14 88,15 96,16 96,28 0,28"
+></polygon
+><polyline class="s-line" points="0,9 8,10 16,9 24,10 32,11 40,10 48,12 56,12 64,13 72,14 80,14 88,15 96,16" style="stroke-width: 2;"
+></polyline
+></svg
+></div
+><span class="cs-muted cs-num" style="font-size: 12px; line-height: 16px;">vs 47 Mbps normal</span
+></div
+><div class="cs-card" style="display: flex; flex-direction: column; gap: 4px; padding: 16px 18px;"
+><span class="cs-label" style="color: var(--text-muted);">Call drop rate</span
+><div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;"
+><span class="cs-figure-lg">0.7%</span
+><svg class="cs-spark" viewBox="0 0 96 28" width="96" height="28" aria-hidden="true"
+><rect class="s-band" x="0" y="14" width="96" height="7"
+></rect
+><polygon class="s-area" points="0,18 8,17 16,18 24,17 32,18 40,17 48,16 56,17 64,16 72,15 80,15 88,14 96,13 96,28 0,28"
+></polygon
+><polyline class="s-line" points="0,18 8,17 16,18 24,17 32,18 40,17 48,16 56,17 64,16 72,15 80,15 88,14 96,13" style="stroke-width: 2;"
+></polyline
+></svg
+></div
+><span class="cs-muted cs-num" style="font-size: 12px; line-height: 16px;">vs 0.6% normal</span
+></div
+></div
+></section
+><div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch;"
+><section class="cs-card" aria-labelledby="h-issues" style="flex: 2 1 560px; min-width: 0px; display: flex; flex-direction: column; padding: 0px; overflow: hidden;"
+><div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 12px 20px;"
+><span style="display: flex; align-items: center; gap: 8px;"
+><h2 class="cs-card-title" id="h-issues">Top issues · 17 Nov</h2
+><span class="cs-tag">V1</span
+></span
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#">Open worklist<svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m9 18 6-6-6-6"
+></path
+></svg
+></a
+></div
+><div style="overflow-x: auto;"
+><table class="cs-table" style="min-width: 620px;"
+><thead
+><tr
+><th style="padding-left: 20px;">Cell</th
+><th>KPI</th
+><th class="num">Now vs normal</th
+><th>14 days</th
+><th>Likely cause</th
+><th>Severity</th
+></tr
+></thead
+><tbody
+><tr
+><td style="padding-left: 20px; font-weight: 500;"
+><a href="d4-issue-analysis.html" style="color: var(--primary-text);">NR_0412_2</a
+></td
+><td>PSCell change success</td
+><td class="num">51.5% <span class="cs-muted">vs 74.5%</span
+></td
+><td
+><svg class="cs-spark" viewBox="0 0 80 24" width="80" height="24" aria-hidden="true"
+><rect class="s-band" x="0" y="5" width="80" height="6"
+></rect
+><polyline class="s-line" points="0,8 7,7 14,9 21,8 28,7 35,8 42,9 49,8 56,8 63,7 70,10 75,15 80,21"
+></polyline
+></svg
+></td
+><td
+><span class="cs-conf"
+><span>Transport</span
+><span class="cs-muted cs-num">High · 82%</span
+></span
+></td
+><td
+><span class="cs-pill cs-pill--critical"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M7.9 2h8.2L22 7.9v8.2L16.1 22H7.9L2 16.1V7.9z"
+></path
+><path d="M12 8v4"
+></path
+><path d="M12 16h.01"
+></path
+></svg>Critical</span
+></td
+></tr
+><tr
+><td style="padding-left: 20px; font-weight: 500;">NR_0388_1</td
+><td>RRC setup success</td
+><td class="num">96.1% <span class="cs-muted">vs 99.2%</span
+></td
+><td
+><svg class="cs-spark" viewBox="0 0 80 24" width="80" height="24" aria-hidden="true"
+><rect class="s-band" x="0" y="5" width="80" height="6"
+></rect
+><polyline class="s-line" points="0,8 7,9 14,8 21,9 28,8 35,10 42,9 49,8 56,9 63,10 70,12 75,14 80,15"
+></polyline
+></svg
+></td
+><td
+><span class="cs-conf"
+><span>Interference</span
+><span class="cs-muted cs-num">Medium · 58%</span
+></span
+></td
+><td
+><span class="cs-pill cs-pill--warning"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"
+></path
+><path d="M12 9v4"
+></path
+><path d="M12 17h.01"
+></path
+></svg>Major</span
+></td
+></tr
+><tr
+><td style="padding-left: 20px; font-weight: 500;">NR_0291_3</td
+><td>Downlink throughput</td
+><td class="num">38 Mbps <span class="cs-muted">vs 61</span
+></td
+><td
+><svg class="cs-spark" viewBox="0 0 80 24" width="80" height="24" aria-hidden="true"
+><rect class="s-band" x="0" y="4" width="80" height="6"
+></rect
+><polyline class="s-line" points="0,7 7,8 14,7 21,9 28,10 35,9 42,11 49,12 56,12 63,14 70,15 75,16 80,18"
+></polyline
+></svg
+></td
+><td
+><span class="cs-conf"
+><span>Capacity</span
+><span class="cs-muted cs-num">Medium · 64%</span
+></span
+></td
+><td
+><span class="cs-pill cs-pill--warning"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"
+></path
+><path d="M12 9v4"
+></path
+><path d="M12 17h.01"
+></path
+></svg>Major</span
+></td
+></tr
+><tr
+><td style="padding-left: 20px; font-weight: 500;">NR_0107_2</td
+><td>Call drop rate</td
+><td class="num">1.9% <span class="cs-muted">vs 0.6%</span
+></td
+><td
+><svg class="cs-spark" viewBox="0 0 80 24" width="80" height="24" aria-hidden="true"
+><rect class="s-band" x="0" y="13" width="80" height="6"
+></rect
+><polyline class="s-line" points="0,17 7,16 14,17 21,16 28,17 35,16 42,15 49,13 56,11 63,9 70,7 75,6 80,5"
+></polyline
+></svg
+></td
+><td
+><span class="cs-pill cs-pill--outline"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="9" stroke-dasharray="3.5 3"
+></circle
+></svg>Not enough data</span
+></td
+><td
+><span class="cs-pill cs-pill--warning"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"
+></path
+><path d="M12 9v4"
+></path
+><path d="M12 17h.01"
+></path
+></svg>Major</span
+></td
+></tr
+><tr
+><td style="padding-left: 20px; font-weight: 500;">NR_0614_3</td
+><td>Handover success</td
+><td class="num">97.8% <span class="cs-muted">vs 98.9%</span
+></td
+><td
+><svg class="cs-spark" viewBox="0 0 80 24" width="80" height="24" aria-hidden="true"
+><rect class="s-band" x="0" y="5" width="80" height="6"
+></rect
+><polyline class="s-line" points="0,8 7,9 14,8 21,9 28,8 35,9 42,8 49,9 56,9 63,10 70,10 75,11 80,11"
+></polyline
+></svg
+></td
+><td
+><span class="cs-conf"
+><span>Mobility</span
+><span class="cs-muted cs-num">Low · 34%</span
+></span
+></td
+><td
+><span class="cs-pill cs-pill--neutral"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"
+></circle
+></svg>Minor</span
+></td
+></tr
+></tbody
+></table
+></div
+></section
+><section class="cs-card" aria-labelledby="h-health" style="flex: 1 1 300px; min-width: 0px; display: flex; flex-direction: column; gap: 12px; padding: 14px 18px 16px;"
+><div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;"
+><span style="display: flex; align-items: center; gap: 8px;"
+><h2 class="cs-card-title" id="h-health">Network health</h2
+><span class="cs-tag">V1</span
+></span
+><a class="cs-btn cs-btn--tertiary cs-btn--sm" href="#" style="margin-right: -8px;">Open map</a
+></div
+><p class="cs-muted" style="font-size: 12px; line-height: 16px;">Cells below their own normal, by group and day</p
+><div role="img" aria-label="Heatmap of six groups over 14 days. North and Central fell furthest below normal on 16 and 17 Nov, with critical days in both." style="display: flex; flex-direction: column; gap: 4px;"
+><div style="display: grid; grid-template-columns: 72px repeat(14, minmax(0px, 1fr)); gap: 3px; align-items: center;"
+><span class="cs-muted" style="font-size: 12px;">North</span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+><span class="hm hm3 hmc"
+></span
+><span class="hm hm3 hmc"
+></span
+></div
+><div style="display: grid; grid-template-columns: 72px repeat(14, minmax(0px, 1fr)); gap: 3px; align-items: center;"
+><span class="cs-muted" style="font-size: 12px;">South</span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm2"
+></span
+><span class="hm hm3"
+></span
+></div
+><div style="display: grid; grid-template-columns: 72px repeat(14, minmax(0px, 1fr)); gap: 3px; align-items: center;"
+><span class="cs-muted" style="font-size: 12px;">Central</span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+><span class="hm hm2"
+></span
+><span class="hm hm3 hmc"
+></span
+></div
+><div style="display: grid; grid-template-columns: 72px repeat(14, minmax(0px, 1fr)); gap: 3px; align-items: center;"
+><span class="cs-muted" style="font-size: 12px;">Coastal</span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+><span class="hm hm2"
+></span
+></div
+><div style="display: grid; grid-template-columns: 72px repeat(14, minmax(0px, 1fr)); gap: 3px; align-items: center;"
+><span class="cs-muted" style="font-size: 12px;">Industrial</span
+><span class="hm hm1"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+><span class="hm hm1"
+></span
+></div
+><div style="display: grid; grid-template-columns: 72px repeat(14, minmax(0px, 1fr)); gap: 3px; align-items: center;"
+><span class="cs-muted" style="font-size: 12px;">Airport</span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm0"
+></span
+><span class="hm hm1"
+></span
+></div
+><div style="display: grid; grid-template-columns: 72px minmax(0px, 1fr) minmax(0px, 1fr); gap: 3px; align-items: center; margin-top: 2px;"
+><span
+></span
+><span class="cs-muted cs-num" style="font-size: 11px;">4 Nov</span
+><span class="cs-muted cs-num" style="font-size: 11px; text-align: right;">17 Nov</span
+></div
+></div
+><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: auto; font-size: 12px; line-height: 16px; color: var(--text-muted);"
+><span style="display: inline-flex; align-items: center; gap: 6px;"
+><span class="hm hm0" style="width: 14px; height: 14px;"
+></span>Normal</span
+><span style="display: inline-flex; align-items: center; gap: 6px;"
+><span class="hm hm3" style="width: 14px; height: 14px;"
+></span>Far below normal</span
+><span style="display: inline-flex; align-items: center; gap: 6px;"
+><span class="hm hm3 hmc" style="width: 14px; height: 14px;"
+></span>Critical day</span
+></div
+></section
+></div
+></main
+></div
+></div>
+</body>
+</html>

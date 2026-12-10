@@ -1,0 +1,26 @@
+EpisodePage:
+  type: object
+  description: One page of a run's episodes, most severe first (inferred), cursor-paged (DID · Conventions).
+  required:
+    - data
+    - next_cursor
+    - checked_at
+  properties:
+    checked_at:
+      type: string
+      format: date-time
+      description: When the server read this answer, RFC 3339 in UTC; a card shows its stale state from it.
+      examples: ["2026-11-18T05:40:00Z"]
+    data:
+      type: array
+      description: The episodes on this page.
+      items:
+        $ref: ./episode.yaml#/Episode
+    next_cursor:
+      type:
+        - string
+        - "null"
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJzZXZlcml0eSI6Im1ham9yIn0]
+# The EpisodePage schema: a cursor page of episodes.

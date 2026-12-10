@@ -1,0 +1,17 @@
+MeUpdate:
+  type: object
+  description: >-
+    A change to the signed-in person's own profile (J1 §7): the name only; the work email cannot change
+    (P77). Inferred.
+  x-cellscribe-label: inferred
+  required: [display_name]
+  additionalProperties: false
+  properties:
+    display_name:
+      type: string
+      minLength: 2
+      maxLength: 80
+      pattern: '^\S(?:.*\S)?$'
+      description: The name, trimmed by the sender, 2 to 80 characters on one line (J1 §6, proposed); else 422 on `/display_name`.
+      examples: [Muhammad Aziz]
+# The MeUpdate schema: the signed-in person's new display name.

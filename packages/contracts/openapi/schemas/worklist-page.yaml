@@ -1,0 +1,119 @@
+WorklistPage:
+  type: object
+  description: >-
+    One page of D2's ranked list for a day, network-wide drops folded into episode rows, with the day's
+    marks and the filters in force (D2 §6; DID · Endpoints, Conventions). Paged by cursor both ways, with the
+    total for "Page {n} of {m}". Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, prev_cursor, total, day, analysed_days, run_id, cells_checked, report_id, group,
+    signature, ignored_filters, partial, stale, checked_at]
+  properties:
+    checked_at:
+      type: string
+      format: date-time
+      description: When the server read this answer, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:40:00Z"]
+    data:
+      type: array
+      description: The rows on this page, by rank.
+      items:
+        oneOf:
+          - $ref: ./worklist-row.yaml#/WorklistIssueRow
+          - $ref: ./worklist-row.yaml#/WorklistEpisodeRow
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJyYW5rIjoyNX0]
+    prev_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the page before; null on the first page (inferred, D2-Q10).
+      examples: [null]
+    total:
+      type: integer
+      minimum: 0
+      description: Rows in the whole list with these filters, an episode counting once, in issues.
+      examples: [312]
+    day:
+      type: string
+      format: date
+      description: >-
+        The day, YYYY-MM-DD in the workspace's zone; without `?day=`, the latest analysed day, or today when
+        none is.
+      examples: ["2026-11-17"]
+    analysed_days:
+      type: array
+      maxItems: 28
+      description: The latest analysed days, newest first, for the day menu, Previous day and Next day (proposed).
+      items:
+        type: string
+        format: date
+      examples:
+        - ["2026-11-17", "2026-11-16", "2026-11-15"]
+    run_id:
+      type: [string, "null"]
+      format: uuid
+      description: The day's daily run; null when none has finished ("No analysis for {day}").
+      examples: [019a8c3a-4e65-7f76-b087-c19daebfc005]
+    cells_checked:
+      type: [integer, "null"]
+      minimum: 0
+      description: The cells the run checked, in cells, for the quiet day's line; null without a run.
+      examples: [956]
+    report_id:
+      type: [string, "null"]
+      format: uuid
+      description: The day's report, for the quiet day's "Open the report"; null when none was built.
+      examples: [null]
+    group:
+      description: The group filter in force, for its chip; null without one.
+      oneOf:
+        - $ref: ./cause-brief.yaml#/GroupRef
+        - type: "null"
+    signature:
+      description: The fault signature filter in force (`?signature=`, from D7), for its chip; null without one.
+      oneOf:
+        - type: object
+          required: [id, family, name]
+          properties:
+            id:
+              type: string
+              format: uuid
+              description: The signature's ID.
+              examples: [019a6f60-3b4c-7d5e-8f60-718293a4b5c6]
+            family:
+              type: string
+              minLength: 1
+              description: Its family, display text.
+              examples: [Transport]
+            name:
+              type: string
+              minLength: 1
+              description: Its name, display text.
+              examples: [X2 degradation]
+        - type: "null"
+    ignored_filters:
+      type: array
+      uniqueItems: true
+      description: >-
+        Filters whose value matched nothing the workspace holds, left out of the answer, so the web shows
+        "Some filters in the address no longer apply" and drops them (O15 §8; proposed, O15-Q7).
+      items: { $ref: '#/IgnoredFilter' }
+      examples:
+        - []
+    partial:
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+    stale:
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+IgnoredFilter:
+  type: string
+  description: A filter parameter a list read ignored because its value matched nothing (O15-Q7; proposed).
+  x-cellscribe-label: proposed
+  enum: [group, band, severity, kpi, cause, signature]
+  examples: [group]
+# The WorklistPage and IgnoredFilter schemas: D2's folded, ranked page with its day, marks and filters in force.

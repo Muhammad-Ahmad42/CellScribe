@@ -1,0 +1,26 @@
+Confidence:
+  type: object
+  description: >-
+    How sure a verdict or an answer is, computed by code from the facts it rests on, never the model's own
+    rating (ARCH · Key decisions 10; D10-Q5, D11-Q7, proposed). Shown as "High · 94%" with the meter (02 · I9),
+    as a cause's `confidence_pct` and `confidence_word` are. Inferred.
+  x-cellscribe-label: inferred
+  required: [pct, word, basis]
+  properties:
+    pct:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: How sure, in per cent.
+      examples: [94]
+    word:
+      type: string
+      minLength: 1
+      description: The level as a word, "High", "Medium" or "Low", display text from the API.
+      examples: [High]
+    basis:
+      type: [string, "null"]
+      minLength: 1
+      description: What it was computed from, display text for the Mist line; null when the API gives none.
+      examples: [The leading cause's probability on 17 Nov]
+# The Confidence schema: how sure a verdict or an answer is, in per cent and as a word, with its basis.

@@ -1,0 +1,54 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: loadId
+    in: path
+    required: true
+    description: The load's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+get:
+  operationId: listLoadCells
+  summary: List the cells with findings over a load's days
+  description: >-
+    Inferred (E4 §6, Q6): the cells with missing days, outage days, "/0" or NIL over the load's days, most
+    missing days first, then outage days. E4 sends `limit=25`. Needs `loads.read`.
+  x-cellscribe-label: inferred
+  tags: [loads]
+  parameters:
+    - name: q
+      in: query
+      required: false
+      description: Part of a cell's name, matched without regard to case, E4's "Find a cell".
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+      example: NR_01
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of cells with findings.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/load-cell-page.yaml#/LoadCellPage
+          examples:
+            findings:
+              summary: The first two of 18 cells with findings on 17 Nov (loadCellsFixtures.findings)
+              value:
+                data:
+                  - { cell_id: 4107, name: NR_0107_2, days_expected: 1, days_reported: 0, missing_days: 1,
+                    outage_days: 0, slash_zero: 0, nil: 0 }
+                  - { cell_id: 4233, name: NR_0233_1, days_expected: 1, days_reported: 1, missing_days: 0,
+                    outage_days: 1, slash_zero: 3, nil: 0 }
+                next_cursor: eyJjZWxsIjoiTlJfMDIzM18xIn0
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The load cells path: a cursor page of the cells with findings over a load's days, with E4's search.

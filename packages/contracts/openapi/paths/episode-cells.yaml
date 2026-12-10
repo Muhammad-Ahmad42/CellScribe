@@ -1,0 +1,43 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-network.yaml#/Episode
+get:
+  operationId: listEpisodeCells
+  summary: List the cells an episode touched (V1)
+  description: >-
+    Inferred (D3 §6): each cell with its member issue, ranked by impact. Its own path, where D3 names
+    `GET /issues?episode_id=`, since D1's and E6's rows carry no cell ID or KPI code (proposed). Needs
+    `issues.read`.
+  x-cellscribe-label: inferred
+  tags: [worklist]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of cells, by impact.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/episode-cell-page.yaml#/EpisodeCellPage
+          example:
+            data:
+              - issue_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+                cell: { id: 4182, name: NR_0412_2, site: "0412", sector: 2, band: n78 }
+                kpi: { code: pscell_change_sr, name: PSCell change success, unit: "%", better: higher }
+                value: 51.5
+                normal: 74.5
+                missing_reason: null
+                impact_count: 4812
+                impact_unit: failed
+                severity: critical
+            next_cursor: null
+            total: 23
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The episode cells path: a cursor page of an episode's cells with their member issues (V1, inferred).

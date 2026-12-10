@@ -1,0 +1,105 @@
+{
+  "title": "Plan a visit",
+  "line": "It reaches the field engineer's phone at its next sync.",
+  "cancel": "Cancel",
+  "submit": "Plan visit",
+  "kind": {
+    "label": "Kind",
+    "issue": "Open issue",
+    "complaint": "Complaint",
+    "change": "Change validation",
+    "site": "Site visit"
+  },
+  "change": {
+    "label": "Change",
+    "first": "Choose a change",
+    "help": "Changes still waiting for their window.",
+    "reasonFill": "Change validation"
+  },
+  "cells": {
+    "label": "Cells",
+    "placeholder": "Find a cell",
+    "help": "Add the cells to test, all on one site.",
+    "list": "Matching cells",
+    "searching": "Searching the cells",
+    "none": "No cell matches {query}",
+    "failed": "Couldn't search the cells.",
+    "retry": "Retry",
+    "remove": "Remove {cell}",
+    "added": "{cell} added",
+    "removed": "{cell} removed",
+    "chosen": "Chosen cells"
+  },
+  "reason": {
+    "label": "Reason",
+    "placeholder": "For example, Open issue on NR_0412_2",
+    "help": "What the field engineer sees on the phone."
+  },
+  "day": { "label": "Day", "help": "In {zone}." },
+  "time": { "label": "Due by", "help": "In {zone}." },
+  "assignee": {
+    "label": "Field engineer (optional)",
+    "later": "Assign later",
+    "none": "No field engineers in this workspace yet. Plan the visit now and assign it once someone joins."
+  },
+  "testPlan": { "label": "Test plan" },
+  "where": {
+    "label": "Where to test",
+    "points": "At points",
+    "route": "Along a route"
+  },
+  "points": {
+    "label": "Test points",
+    "count": {
+      "one": "{count} test point proposed",
+      "other": "{count} test points proposed"
+    },
+    "caption": "Proposed test points",
+    "headers": { "point": "Point", "cell": "Near cell", "place": "Place" },
+    "failed": "Couldn't load the test points.",
+    "retry": "Retry",
+    "loading": "Loading the test points",
+    "noCells": "Add the cells to test, and the points near them show here."
+  },
+  "notEnough": {
+    "title": "Not enough data",
+    "description": "{count} of these cells have no coordinates or azimuth on record, so CellScribe can't place points near them.",
+    "action": "Open sites and cells"
+  },
+  "problems": {
+    "change": "Choose the change.",
+    "cells": "Add at least one cell.",
+    "oneSite": "Keep the cells to one site.",
+    "unknownCell": "No cell called {name} in this workspace.",
+    "reason": "Say why the visit is needed.",
+    "reasonLong": "Keep it to 120 characters.",
+    "day": "Enter the day of the visit.",
+    "dayPast": "Choose today or a later day.",
+    "time": "Enter the time, such as 09:30.",
+    "plan": "Choose a test plan.",
+    "assignee": "{name} isn't a field engineer here any more. Choose someone else."
+  },
+  "banner": {
+    "lead": "Couldn't plan the visit.",
+    "timeout": "The request timed out.",
+    "failed": "CellScribe didn't answer.",
+    "kept": "Nothing was lost, and your entries are kept.",
+    "forbidden": "You can't plan visits.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds."
+  },
+  "toasts": {
+    "planned": "Visit planned · Site {code}, {day}",
+    "plannedFor": "Visit planned · Site {code}, {day}. {name} gets it at the next sync."
+  },
+  "changeCard": {
+    "title": "Test points for this change",
+    "summary": "{ref} · {summary}",
+    "open": "Open the change",
+    "mist": "Proposed around the change's cells. Test the same points before the change and after it.",
+    "noCells": "Add the cells to test, and the points near them show here."
+  },
+  "changeClosed": {
+    "lead": "That change isn't open for field tests.",
+    "body": "It no longer exists, or its verdict is in. Choose another change."
+  }
+}

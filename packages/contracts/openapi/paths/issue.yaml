@@ -1,0 +1,82 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: issueId
+    in: path
+    required: true
+    description: The issue's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+get:
+  operationId: getIssue
+  summary: Get one issue
+  description: >-
+    The source's issue read (DID · Endpoints, Examples; 04 §4) as D4 shows it, the API composing names
+    from the cell and KPI tables and the causes, evidence and signature from analysis. Its note
+    (`note_id`) and its series are read on their own. Needs `issues.read`.
+  tags: [worklist]
+  responses:
+    "200":
+      description: The issue.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/issue.yaml#/Issue
+          examples:
+            nr04122:
+              $ref: ../examples/issue-nr04122.yaml#/IssueNr04122
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+patch:
+  operationId: updateIssueTriage
+  summary: Assign, watch or dismiss one issue (V1)
+  description: >-
+    The source's issue write (DID · Endpoints; 04 §4, V1; D2 §6, O16 §6); the body is inferred. Stores the
+    whole triage, so Undo sends the earlier one. `If-Match` carries `triage.version` (D2-Q10; proposed). A
+    superseded issue answers 409. Needs `issues.triage` and the action in `triage.allowed_actions`. Writes
+    the audit event `issue.triaged` with the old and new triage (07 §9; the name inferred).
+  tags: [worklist]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/issue-triage.yaml#/IssueTriageUpdate
+        example: { state: assigned, assignee_id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, dismiss_reason: null }
+  responses:
+    "200":
+      description: The issue's new triage.
+      headers:
+        ETag:
+          description: The triage's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"4"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/issue-triage.yaml#/IssueTriage
+          example:
+            issue_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+            state: assigned
+            assignee: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+            dismiss_reason: null
+            version: 4
+            allowed_actions: [assign, watch]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-writes.yaml#/IssueSuperseded }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The issue path: one issue with its cell, KPI, figures, causes, evidence and signature, and its triage write.

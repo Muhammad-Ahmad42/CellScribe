@@ -1,0 +1,183 @@
+ForecastPage:
+  type: object
+  description: >-
+    One page of cells by weeks until congestion, soonest first, those with no projection last, 50 a page,
+    from analysis.forecast (04b; D8 §6). Each row carries its trend and projection (D8-Q6; proposed). Every
+    figure is computed by code. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total, as_of_day, granularity, latest_load_id, group, stale, partial,
+    withheld_actions]
+  properties:
+    data:
+      type: array
+      description: The forecasts on this page.
+      items: { $ref: '#/Forecast' }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJ3ZWVrcyI6OX0]
+    total:
+      type: integer
+      minimum: 0
+      description: Cells with a forecast row, in cells.
+      examples: [60]
+    as_of_day:
+      type: [string, "null"]
+      format: date
+      description: The daily load the forecast is from; null before the first.
+      examples: ["2026-11-17"]
+    granularity: { $ref: ./cell-state.yaml#/DataGrain }
+    latest_load_id:
+      type: [string, "null"]
+      format: uuid
+      description: The latest load, for "Open data health"; null before the first.
+      examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
+    group:
+      description: The group filter in force; null without one.
+      oneOf:
+        - $ref: ./cause-brief.yaml#/GroupRef
+        - type: "null"
+    stale:
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+    partial:
+      description: Set when some cells have no recent data, "{count} cells have no recent data."; else null.
+      oneOf:
+        - type: object
+          required: [missing_cells]
+          properties:
+            missing_cells:
+              type: integer
+              minimum: 1
+              description: Cells with no recent data, in cells.
+              examples: [4]
+        - type: "null"
+    withheld_actions:
+      type: array
+      description: The page's actions the caller may not take, `open_cell` without `cells.read`.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+Forecast:
+  type: object
+  description: One cell's capacity outlook, "4 weeks · around 15 Dec 2026", "38 Mbps vs 30 Mbps".
+  required: [cell, kpi, weeks_to_congestion, congestion_on, reason, last_data_on, now, limit, change_per_week,
+    trend, projection, next_hour]
+  properties:
+    cell:
+      type: object
+      required: [id, name, site, band, groups]
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          description: The cell's compact key, `?cell=`.
+          examples: [4120]
+        name:
+          type: string
+          minLength: 1
+          description: The cell's name.
+          examples: [NR_0291_3]
+        site:
+          type: string
+          minLength: 1
+          description: The site's code.
+          examples: ["0291"]
+        band:
+          type: [string, "null"]
+          minLength: 1
+          description: The band; null when unknown.
+          examples: [n78]
+        groups:
+          type: array
+          description: Its groups, for the trend card's line.
+          items: { $ref: ./cause-brief.yaml#/GroupRef }
+    kpi:
+      type: object
+      description: The KPI that defines congestion for this cell (D8-Q1).
+      required: [code, name, unit, direction]
+      properties:
+        code:
+          type: string
+          pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+          description: The KPI's code.
+          examples: [dl_throughput]
+        name:
+          type: string
+          minLength: 1
+          description: The KPI's name.
+          examples: [Downlink throughput]
+        unit:
+          type: string
+          minLength: 1
+          description: The unit of every figure in the row.
+          examples: [Mbps]
+        direction:
+          type: string
+          enum: [rising, falling]
+          description: Whether congestion comes as the KPI rises or falls.
+          examples: [falling]
+    weeks_to_congestion:
+      type: [number, "null"]
+      minimum: 0
+      description: Weeks until the limit, in weeks; 0 "At its limit"; null with `reason`.
+      examples: [4]
+    congestion_on:
+      type: [string, "null"]
+      format: date
+      description: The expected day, "around 15 Dec 2026"; null with `reason`.
+      examples: ["2026-12-15"]
+    reason:
+      description: Why there is no projection; null with one.
+      oneOf:
+        - $ref: ./forecast-parts.yaml#/ForecastReason
+        - type: "null"
+    last_data_on:
+      type: [string, "null"]
+      format: date
+      description: The cell's last day with data, for "No data since {day}"; null without any.
+      examples: ["2026-11-17"]
+    now:
+      type: [number, "null"]
+      description: The latest value, in the KPI's unit.
+      examples: [38]
+    limit:
+      type: [number, "null"]
+      description: The limit, in the KPI's unit (D8-Q1).
+      examples: [30]
+    change_per_week:
+      type: [number, "null"]
+      description: The trend's change, in the KPI's unit a week; negative when falling.
+      examples: [-2.1]
+    trend:
+      type: object
+      required: [grain, points]
+      properties:
+        grain:
+          type: string
+          enum: [day, week]
+          description: One point per day or per week.
+          examples: [week]
+        points:
+          type: array
+          description: The past points, oldest first.
+          items: { $ref: ./forecast-parts.yaml#/ForecastPoint }
+    projection:
+      type: array
+      description: The projected points to the limit, oldest first; empty with no projection.
+      items: { $ref: ./forecast-parts.yaml#/ForecastPoint }
+    next_hour:
+      description: The risk now and for the next hour (hourly data only); null on daily data.
+      oneOf:
+        - type: object
+          required: [now, next, hour_start]
+          properties:
+            now: { $ref: ./forecast-parts.yaml#/CongestionState }
+            next: { $ref: ./forecast-parts.yaml#/CongestionState }
+            hour_start:
+              type: string
+              format: date-time
+              description: The next hour's start, RFC 3339 in UTC, "Next hour from 15:00".
+              examples: ["2026-11-18T12:00:00Z"]
+        - type: "null"
+# The ForecastPage and Forecast schemas: D8's cells by weeks until congestion.

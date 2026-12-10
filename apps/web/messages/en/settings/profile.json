@@ -1,0 +1,49 @@
+{
+  "title": "Profile",
+  "line": "Your account in CellScribe",
+  "loading": "Loading your profile",
+  "errorTitle": "Couldn't load your profile",
+  "details": {
+    "heading": "Details",
+    "name": "Your name",
+    "email": "Work email",
+    "emailHelp": "This is the email you sign in with.",
+    "language": "Language",
+    "english": "English",
+    "languageHelp": "CellScribe is available in English only.",
+    "save": "Save changes",
+    "savedLine": "Saved to your account",
+    "saving": "Saving your profile"
+  },
+  "appearance": {
+    "heading": "Appearance",
+    "theme": "Theme",
+    "themeHelp": "Dark is Midnight. Light is Daylight. Kept in this browser.",
+    "light": "Light",
+    "dark": "Dark",
+    "solid": "Solid surfaces",
+    "solidHelp": "Use plain panels instead of glass and the background image. Kept in this browser."
+  },
+  "signIn": {
+    "heading": "How you sign in",
+    "password": "Password",
+    "passwordLine": "You sign in with your email and password. Changing it signs you out on your other devices.",
+    "change": "Change password",
+    "opening": "Opening the password page"
+  },
+  "problems": {
+    "nameMissing": "Enter your name",
+    "nameLength": "Use 2 to 80 characters"
+  },
+  "banners": {
+    "saveFailed": "Couldn't save your profile. Your input is kept. Try again.",
+    "timeout": "The request timed out. Try again; nothing will be saved twice.",
+    "forbidden": "You can't change this account.",
+    "passwordFailed": "Couldn't open the password page. Try again."
+  },
+  "toasts": {
+    "saved": "Profile saved",
+    "passwordChanged": "Password changed. Your other sessions were signed out.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds."
+  }
+}

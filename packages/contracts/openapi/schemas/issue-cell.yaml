@@ -1,0 +1,38 @@
+IssueCell:
+  type: object
+  description: >-
+    The cell an issue is on: "NR_0412_2", then "site 0412, sector 2 · n78" (D4 §6; DID · Examples).
+    `sector` and `band` come from the minimal site upload (inferred, P27).
+  required:
+    - id
+    - name
+    - site
+    - sector
+    - band
+  properties:
+    id:
+      type: integer
+      minimum: 1
+      description: The cell's compact key (net.cell), the `cellId` of its series.
+      examples: [4182]
+    name:
+      type: string
+      minLength: 1
+      description: The cell's name, as the OSS spells it.
+      examples: [NR_0412_2]
+    site:
+      type: string
+      minLength: 1
+      description: The site's code.
+      examples: ["0412"]
+    sector:
+      type: [integer, "null"]
+      minimum: 0
+      description: The sector on the site; null when the site upload does not give it (inferred).
+      examples: [2]
+    band:
+      type: [string, "null"]
+      minLength: 1
+      description: The frequency band; null when unknown (inferred).
+      examples: [n78]
+# The IssueCell schema: an issue's cell with its site, sector and band.

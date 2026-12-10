@@ -1,0 +1,19 @@
+NotificationKind:
+  type: string
+  description: >-
+    What a notification is about, one value per kind of O3 §6.1; the values follow J2's `event_kind`
+    where they overlap. Inferred (O3; ADR 0010 O3-Q4).
+  enum:
+    - approval_requested
+    - alert
+    - report_sent
+    - analysis_finished
+    - quarantine_held
+    - service_alert
+    - reply_send_failed
+    - report_not_built
+    - hand_over
+    - audit_chain_broken
+  examples:
+    - approval_requested
+# The NotificationKind enum: the ten kinds of in-app notification in O3.

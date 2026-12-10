@@ -1,0 +1,41 @@
+LiveEvent:
+  type: object
+  description: >-
+    One message on the event stream: a type, a resource reference and a version, never content. Clients
+    refetch through the API, so its read checks stay the only gate (ADR 0007 B7; 06 §6.5).
+  required:
+    - type
+    - resource_type
+    - resource_id
+    - version
+  properties:
+    type:
+      $ref: ./live-event-type.yaml#/LiveEventType
+    resource_type:
+      type:
+        - string
+        - "null"
+      description: >-
+        The kind of resource that changed, such as `approval`, `membership`, `notification`, or `run`,
+        `file` and `load` on `job.progress`; from V1 also `change` (a comparison, D10), `question` (an
+        answer's steps, D11) and `knowledge_document` (indexing, D12) on `job.progress`. Null on `reset`
+        (inferred).
+      examples:
+        - approval
+    resource_id:
+      type:
+        - string
+        - "null"
+      description: The ID of the resource that changed. Null on `reset` (inferred).
+      examples:
+        - 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+    version:
+      type:
+        - string
+        - "null"
+      description: >-
+        The resource's version after the change, the value of its ETag without the quotes (ADR 0007 B8);
+        a store that already holds it skips the refetch. Null on `reset` (inferred).
+      examples:
+        - "4"
+# The LiveEvent schema: the data of one Server-Sent Events message.

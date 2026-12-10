@@ -1,0 +1,88 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getFileRules
+  summary: Get the attachment rules
+  description: >-
+    Inferred (J10 §6; 07b §1 intake.file_rule): the types the gate lets through, their largest size and the
+    fixed archive limits. Needs `agent_settings.read`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  responses:
+    "200":
+      description: The attachment rules.
+      headers:
+        ETag:
+          description: The rules' version, `"<version>"`, for If-Match on PUT.
+          schema: { type: string }
+          example: '"2"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/file-rules.yaml#/FileRules
+          examples:
+            defaults:
+              summary: XLSX, CSV and ZIP at 25 MB (fileRulesFixtures.defaults)
+              value:
+                rules:
+                  - { media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+                      label: Excel workbook, extension: .xlsx, allowed: true, max_bytes: 25000000 }
+                  - { media_type: text/csv, label: CSV file, extension: .csv, allowed: true, max_bytes: 25000000 }
+                  - { media_type: application/zip, label: Zip archive, extension: .zip, allowed: true, max_bytes: 25000000 }
+                archive_limits: { max_depth: 2, max_files: 50, max_ratio: 100 }
+                version: 2
+                allowed_actions: [edit]
+                withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+put:
+  operationId: replaceFileRules
+  summary: Replace the attachment rules
+  description: >-
+    Inferred (J10 §6.1): every type with its Switch and size. Needs `agent_settings.manage`. Writes the audit
+    event `file_rules.changed` with the old and new values (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/file-rules-update.yaml#/FileRulesUpdate
+        example:
+          rules:
+            - { media_type: text/csv, allowed: true, max_bytes: 10000000 }
+  responses:
+    "200":
+      description: The rules after the change.
+      headers:
+        ETag:
+          description: The rules' new version, `"<version>"`.
+          schema: { type: string }
+          example: '"3"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/file-rules.yaml#/FileRules
+          example:
+            rules:
+              - { media_type: text/csv, label: CSV file, extension: .csv, allowed: true, max_bytes: 10000000 }
+            archive_limits: { max_depth: 2, max_files: 50, max_ratio: 100 }
+            version: 3
+            allowed_actions: [edit]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The file rules path: read the gate's attachment rules, and replace them with If-Match.

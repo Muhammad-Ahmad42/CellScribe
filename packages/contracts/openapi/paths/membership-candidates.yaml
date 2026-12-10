@@ -1,0 +1,57 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: listMembershipCandidates
+  summary: Find people who can be added to a workspace
+  description: >-
+    Inferred (I2 §6): people active in the organisation who hold no current role in the workspace, by
+    name, matching `q` on name or email. Needs `members.manage` (org); read through the same definer
+    function as the list (0010 · R7).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - name: workspace
+      in: query
+      required: true
+      description: The workspace chosen in the form.
+      schema:
+        type: string
+        format: uuid
+      example: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35
+    - name: q
+      in: query
+      required: false
+      description: What was typed in the Person select; left out, the first people by name.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 80
+      example: Lay
+    - name: limit
+      in: query
+      required: false
+      description: How many people to return, 1 to 50.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+      example: 20
+  responses:
+    "200":
+      description: The matching people.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/membership-candidates.yaml#/MembershipCandidates
+          example:
+            data:
+              - { id: 019a8c62-3c4d-7e5f-8a61-728394a5b6c7, display_name: Bilal Ahmed, email: bilal.ahmed@example.com }
+              - { id: 019a6e8c-2f47-7b81-9d36-6a1e4c8b5f72, display_name: Layla Haddad, email: layla.haddad@example.com }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The membership candidates path: the people I2's form can add to a workspace (inferred).

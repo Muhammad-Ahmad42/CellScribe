@@ -1,0 +1,24 @@
+PersonContact:
+  type: object
+  description: >-
+    A person with their sign-in address, shown only in member administration (I2, J3), never elsewhere
+    (0009 · C5). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, display_name, email]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The person's user ID; the web compares it with the session's to add " · you".
+      examples: [019a6e8c-2f47-7b81-9d36-6a1e4c8b5f72]
+    display_name:
+      type: string
+      minLength: 1
+      description: The person's display name.
+      examples: [Layla Haddad]
+    email:
+      type: string
+      format: email
+      description: The person's sign-in address.
+      examples: [layla.haddad@example.com]
+# The PersonContact schema: a person's ID, name and email for member administration.

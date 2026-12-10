@@ -1,0 +1,85 @@
+EmailSummary:
+  type: object
+  description: >-
+    F1's day of incoming email, composed by the agent module: the count, the seven types with their release
+    rules, the four outcomes, the oldest waiting email and the agent's level (0010 · F1-Q2). The day is cut
+    in the workspace's zone. Inferred: no source counts emails.
+  x-cellscribe-label: inferred
+  required: [day, total, by_type, outcomes, oldest_waiting_since, autonomy, has_any_email, stale, checked_at]
+  properties:
+    day:
+      type: string
+      format: date
+      description: The day counted, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-18"]
+    total:
+      type: integer
+      minimum: 0
+      description: Emails received on the day, in emails.
+      examples: [10]
+    by_type:
+      type: array
+      minItems: 7
+      maxItems: 7
+      description: One entry per type, in F2's type order; 0 is a real count.
+      items:
+        type: object
+        required: [email_type, count, rule_label]
+        properties:
+          email_type: { $ref: ./email-type.yaml#/EmailType }
+          count:
+            type: integer
+            minimum: 0
+            description: Emails of the type received on the day, in emails.
+            examples: [4]
+          rule_label:
+            type: string
+            minLength: 1
+            description: The type's release rule from J10, display text (07b · agent.release_rule; 0010 · E7-Q2).
+            examples: ["Routine internal reply: sent on its own"]
+    outcomes:
+      type: object
+      description: The day's emails in four of F2's states; `sent_on_its_own` counts only those released by rule.
+      required: [sent_on_its_own, waiting, quarantined, failed]
+      properties:
+        sent_on_its_own:
+          type: integer
+          minimum: 0
+          description: Sent with no approval, in emails.
+          examples: [2]
+        waiting:
+          type: integer
+          minimum: 0
+          description: Waiting for an approval, in emails.
+          examples: [1]
+        quarantined:
+          type: integer
+          minimum: 0
+          description: Held in quarantine, in emails.
+          examples: [1]
+        failed:
+          type: integer
+          minimum: 0
+          description: Failed, nothing sent, in emails.
+          examples: [1]
+    oldest_waiting_since:
+      type: [string, "null"]
+      format: date-time
+      description: Since when the oldest waiting email waits, RFC 3339 in UTC; null when none waits.
+      examples: ["2026-11-18T04:40:00Z"]
+    autonomy: { $ref: ./agent-autonomy.yaml#/AgentAutonomy }
+    has_any_email:
+      type: boolean
+      description: Whether the workspace ever received an email, for F1's two empty states.
+      examples: [true]
+    stale:
+      description: Set when no file arrived within the stale limit, for F1's stale banner (02 · N17).
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+    checked_at:
+      type: string
+      format: date-time
+      description: When the API composed the summary, RFC 3339 in UTC, set by the server.
+      examples: ["2026-11-18T05:40:00Z"]
+# The EmailSummary schema: a day's incoming email by type and outcome, with the agent's level.

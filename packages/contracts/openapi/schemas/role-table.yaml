@@ -1,0 +1,119 @@
+RoleTable:
+  type: object
+  description: >-
+    What each role can do, from the capability registry in `core.authz` (07b §4), as display text in the
+    request's locale (J4 §3). Rows follow the organisation's release tier (0010 · J4-Q2). Inferred.
+  x-cellscribe-label: inferred
+  required: [roles, groups, integration_keys]
+  properties:
+    roles:
+      type: array
+      minItems: 1
+      description: The roles in the API's order; also the table's columns.
+      items:
+        $ref: '#/RoleSummary'
+    groups:
+      type: array
+      description: The permission groups in the API's order, "Organisation" first.
+      items:
+        $ref: '#/PermissionGroup'
+    integration_keys:
+      description: The integration-key line (V1, `integrations`); null in the MVP.
+      oneOf:
+        - $ref: '#/IntegrationKeyLine'
+        - type: "null"
+RoleSummary:
+  type: object
+  description: One role with its "Can" and "Can't" lines.
+  required: [key, label, scope, can, cannot]
+  properties:
+    key:
+      type: string
+      pattern: '^[a-z]+(?:_[a-z]+)*$'
+      description: Keeps a column's cells in line; never compared with anyone's role (0009 · C13).
+      examples: [manager]
+    label:
+      type: string
+      minLength: 1
+      description: The role's name, display text.
+      examples: [Manager]
+    scope:
+      $ref: ./role-scope.yaml#/RoleScope
+    can:
+      type: string
+      minLength: 1
+      description: What it can do, display text.
+      examples: [Approve external replies and compliance packs; see everything in the workspace]
+    cannot:
+      type: string
+      minLength: 1
+      description: What it cannot do, display text.
+      examples: [Change data sources]
+PermissionGroup:
+  type: object
+  description: A group of rows, opened by its label.
+  required: [label, rows]
+  properties:
+    label:
+      type: string
+      minLength: 1
+      description: The group's label, display text.
+      examples: [Approvals]
+    rows:
+      type: array
+      minItems: 1
+      description: The group's rows in the API's order.
+      items:
+        $ref: '#/PermissionRow'
+PermissionRow:
+  type: object
+  description: One capability and each role's access to it.
+  required: [capability, label, cells]
+  properties:
+    capability:
+      $ref: ./capability.yaml#/Capability
+    label:
+      type: string
+      minLength: 1
+      description: The permission's label, display text.
+      examples: [Decide a complaint reply]
+    cells:
+      type: array
+      description: One cell per role, in the order of `roles`.
+      items:
+        $ref: '#/AccessCell'
+AccessCell:
+  type: object
+  description: One role's access to one capability.
+  required: [access, limit_label]
+  properties:
+    access:
+      $ref: ./role-access.yaml#/RoleAccess
+    limit_label:
+      type: [string, "null"]
+      minLength: 1
+      description: >-
+        The limit, display text, shown in the row's Mist line and the cell's name, such as "when named in
+        Email agent settings"; null when there is none.
+      examples: [when named in Email agent settings]
+IntegrationKeyLine:
+  type: object
+  description: What an integration key can and cannot do (V1).
+  required: [label, can, cannot]
+  properties:
+    label:
+      type: string
+      minLength: 1
+      description: The line's name, display text.
+      examples: [Integration keys]
+    can:
+      type: string
+      minLength: 1
+      description: What it can do.
+      examples: [Use only the scopes it was granted]
+    cannot:
+      type: string
+      minLength: 1
+      description: What it cannot do.
+      examples: [Sign in to the interface]
+# The RoleTable schemas: the roles, their permission rows and access cells, and the integration-key line, for J4.

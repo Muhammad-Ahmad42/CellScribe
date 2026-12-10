@@ -1,0 +1,65 @@
+ComplaintCell:
+  type: object
+  description: >-
+    One cell serving a complaint's place and what the check found on it, in words (`cells_near`,
+    `explain_cell`, `kpi_trend`, 07 §10). The figures are sent only to a caller who may read KPIs, and left
+    out for the others (0010 · F8-Q7). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, name, site_label, result, result_label]
+  properties:
+    id:
+      type: integer
+      minimum: 1
+      description: The cell's ID in the workspace.
+      examples: [4182]
+    name:
+      type: string
+      minLength: 1
+      description: The cell's name.
+      examples: [NR_0412_2]
+    site_label:
+      type: string
+      minLength: 1
+      description: Its site and sector, display text.
+      examples: [site 0412 · sector 2]
+    result:
+      type: string
+      enum: [below_normal, outage, normal, no_data]
+      description: Below its normal, an outage, normal, or no KPI data for the days, shown as a dash, never 0.
+      examples: [below_normal]
+    result_label:
+      type: string
+      minLength: 1
+      description: The result in words, display text.
+      examples: [Below its normal since 15 Nov]
+    figures:
+      type: array
+      description: The KPI figures behind the result; absent without `kpis.read`.
+      items:
+        type: object
+        required: [kpi_name, day, value, normal, unit]
+        properties:
+          kpi_name:
+            type: string
+            minLength: 1
+            description: The KPI's name, display text.
+            examples: [PSCell change success]
+          day:
+            type: string
+            format: date
+            description: The day, YYYY-MM-DD in the workspace's zone.
+            examples: ["2026-11-17"]
+          value:
+            type: [number, "null"]
+            description: The day's value in `unit`; null when missing, never 0.
+            examples: [51.5]
+          normal:
+            type: [number, "null"]
+            description: The cell's normal for the KPI in `unit`; null when none is known.
+            examples: [74.5]
+          unit:
+            type: string
+            minLength: 1
+            description: The KPI's unit.
+            examples: ["%"]
+# The ComplaintCell schema: a cell serving a complaint's place, its result and, for KPI readers, its figures.

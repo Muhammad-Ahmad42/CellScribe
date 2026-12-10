@@ -1,0 +1,94 @@
+ServiceHealth:
+  type: object
+  description: >-
+    J21's one composed read (0010 · J21-Q5, R3): each part has 2 s to answer and carries its own status, so the
+    read answers 200 when any part loads. Composed by the admin module. Inferred.
+  x-cellscribe-label: inferred
+  required: [generated_at, alerts, mailbox, reports, queue, data_health, ai_spend]
+  properties:
+    generated_at:
+      type: string
+      format: date-time
+      description: When the API composed the read, "Checked 08:40", RFC 3339 in UTC.
+      examples: ["2026-11-18T05:40:00Z"]
+    alerts:
+      type: array
+      description: The active alerts, critical first, then warning, in the API's order.
+      items:
+        $ref: ./health-alert.yaml#/HealthAlert
+    mailbox:
+      allOf:
+        - $ref: '#/HealthPartMeta'
+        - type: object
+          required: [value]
+          properties:
+            value:
+              oneOf:
+                - $ref: ./mailbox.yaml#/Mailbox
+                - type: "null"
+              description: The hosted mailbox; null when the part is unavailable.
+    reports:
+      allOf:
+        - $ref: '#/HealthPartMeta'
+        - type: object
+          required: [value]
+          properties:
+            value:
+              type: [array, "null"]
+              description: Each daily report the API expects, by source; null when the part is unavailable.
+              items:
+                $ref: ./health-parts.yaml#/ReportArrival
+    queue:
+      allOf:
+        - $ref: '#/HealthPartMeta'
+        - type: object
+          required: [value]
+          properties:
+            value:
+              oneOf:
+                - $ref: ./jobs-summary.yaml#/JobsSummary
+                - type: "null"
+              description: F4's summary; null when the part is unavailable.
+    data_health:
+      allOf:
+        - $ref: '#/HealthPartMeta'
+        - type: object
+          required: [value]
+          properties:
+            value:
+              oneOf:
+                - $ref: ./health-parts.yaml#/DataHealthTrend
+                - type: "null"
+              description: The last 14 days' scores; null when the part is unavailable.
+    ai_spend:
+      allOf:
+        - $ref: '#/HealthPartMeta'
+        - type: object
+          required: [value]
+          properties:
+            value:
+              oneOf:
+                - $ref: ./health-parts.yaml#/AiSpend
+                - type: "null"
+              description: Today's AI spend against the budget; null when the part is unavailable.
+HealthPartMeta:
+  type: object
+  description: Whether one part of the read answered in time, and when.
+  required: [status, checked_at, trace_id]
+  properties:
+    status:
+      type: string
+      enum: [ok, unavailable]
+      description: '`unavailable` when the part failed or took over 2 s; its card shows its own error.'
+      examples: [ok]
+    checked_at:
+      type: string
+      format: date-time
+      description: When the part was checked, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:40:00Z"]
+    trace_id:
+      type: [string, "null"]
+      minLength: 1
+      description: For an unavailable part, the trace ID shown as its reference; null otherwise.
+      examples: [null]
+# The ServiceHealth and HealthPartMeta schemas: J21's composed health read, each part with its own status.

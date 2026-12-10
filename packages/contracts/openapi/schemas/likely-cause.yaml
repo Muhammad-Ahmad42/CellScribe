@@ -1,0 +1,56 @@
+LikelyCause:
+  type: object
+  description: >-
+    An issue's leading cause in a list row: "Transport" then "High · 82%", the word from the API, whose
+    cut-offs are not agreed (02 · I9). The row's cause cell opens O8 for it (E6-Q2). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - code
+    - family
+    - name
+    - confidence_pct
+    - confidence_word
+    - allowed_actions
+    - withheld_actions
+  properties:
+    code:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The cause's code, as `causes[].code` in the source's example (DID · Examples).
+      examples: [x2_link_fault]
+    family:
+      type: string
+      minLength: 1
+      description: The cause's family, display text, as the rows on D1 and E6 show it.
+      examples: [Transport]
+    name:
+      type: string
+      minLength: 1
+      description: The cause itself, display text, as D4 shows it after the family.
+      examples: [X2 link degraded]
+    confidence_pct:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: How likely the cause is, in per cent.
+      examples: [82]
+    confidence_word:
+      type: string
+      minLength: 1
+      description: The confidence as a word, display text from the API.
+      examples: [High]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do with the cause now, over `issues.label`.
+      items:
+        type: string
+        enum: [accept, reject]
+      examples:
+        - [accept, reject]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason.
+      items:
+        $ref: ./withheld-action.yaml#/WithheldAction
+# The LikelyCause schema: an issue row's leading cause with its confidence and allowed actions.

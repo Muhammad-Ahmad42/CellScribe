@@ -1,0 +1,21 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-admin-field.yaml#/ApiKey
+delete:
+  operationId: revokeApiKey
+  summary: Revoke an integration key (V1)
+  description: >-
+    The source's `DELETE /api-keys/{id}` (DID · Endpoints), after O13's long form with the key's name typed
+    (J15 §9). Anything using it stops at once; an unknown, revoked or expired key then gets the same answer
+    (0009 · C3). A key already revoked answers 404. Needs `api_keys.manage`. Writes the audit event
+    `api_key.revoked` (07 §9; the name inferred).
+  tags: [settings]
+  responses:
+    "204":
+      description: The key is revoked.
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The API key path: revoke one integration key (V1).

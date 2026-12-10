@@ -1,0 +1,31 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listWorkspaceInvitations
+  summary: List a workspace's invitations
+  description: >-
+    Inferred (B6 §6, B6-Q5): this workspace's invitations only (B6-Q4), newest first, 50 a page. Needs
+    membership of the workspace and `users.manage` in its organisation; emails stay behind member
+    administration (0009 · C5). No event names invitations, so B6 reloads after O12 sends (O12 §6).
+  x-cellscribe-label: inferred
+  tags: [invitations]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of invitations.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/workspace-invitation-page.yaml#/WorkspaceInvitationPage
+          examples:
+            setup:
+              $ref: ../examples/invitations-setup.yaml#/InvitationsSetup
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The workspace's invitations path: the list B6 shows, cursor-paged (inferred).

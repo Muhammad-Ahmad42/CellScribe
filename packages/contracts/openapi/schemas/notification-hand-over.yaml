@@ -1,0 +1,26 @@
+NotificationHandOver:
+  description: >-
+    The email agent handed an email to a person (O3 §6.1; P70; F3). Inferred.
+  allOf:
+    - $ref: ./notification-common.yaml#/NotificationCommon
+    - type: object
+      required:
+        - kind
+        - params
+      properties:
+        kind:
+          type: string
+          const: hand_over
+          examples:
+            - hand_over
+        params:
+          type: object
+          description: The parts of the item's line.
+          additionalProperties: false
+          required:
+            - email_type
+          properties:
+            email_type:
+              $ref: ./email-type.yaml#/EmailType
+              description: The type of the email handed over.
+# The NotificationHandOver schema: a hand_over notification with its line's parts.

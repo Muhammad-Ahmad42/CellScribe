@@ -1,0 +1,162 @@
+{
+  "title": "Changes",
+  "line": "Registered changes and their before-and-after verdicts. Times in {zone}.",
+  "register": "Register a change",
+  "registerReason": "Engineers register changes",
+  "error": "Couldn't load the changes",
+  "chips": {
+    "label": "Verdict",
+    "all": "All",
+    "waiting": "Waiting",
+    "pass": "Passed",
+    "fail": "Failed",
+    "not_enough_data": "Not enough data"
+  },
+  "caption": "Registered changes",
+  "columns": {
+    "change": "Change",
+    "cells": "Cells",
+    "done": "Done",
+    "window": "Window",
+    "verdict": "Verdict"
+  },
+  "origin": {
+    "fromEmail": "from the",
+    "fromEmailStart": "From the",
+    "emailLink": "change email",
+    "byPerson": "by {name}",
+    "byPersonStart": "By {name}",
+    "agent": "CellScribe"
+  },
+  "cells": {
+    "many": "{count} cells",
+    "andMore": "and {count} more"
+  },
+  "when": {
+    "at": "{day} · {time}",
+    "plannedFor": "Planned for {day} · {time}",
+    "planned": "Planned",
+    "cancelled": "Cancelled",
+    "notDone": "Not done yet",
+    "dash": "—"
+  },
+  "window": {
+    "days": { "one": "{count} day", "other": "{count} days" },
+    "to": "to {day} · {time}"
+  },
+  "verdicts": {
+    "waiting_for_window": "Waiting for the window",
+    "checking": "Checking",
+    "pass": "Passed",
+    "fail": "Failed",
+    "not_enough_data": "Not enough data",
+    "judged": "Judged {day} · {time}",
+    "accepted": "Accepted",
+    "notAccepted": "Not accepted yet"
+  },
+  "card": {
+    "done": "done {day} · {time}",
+    "window": "Window {count} days · to {day}",
+    "windowOpen": "Window {count} days"
+  },
+  "foot": {
+    "showing": "Showing {shown} of {total} changes",
+    "more": "Show more",
+    "moreFailed": "Couldn't load more changes.",
+    "retry": "Retry"
+  },
+  "announce": {
+    "count": { "one": "{count} change", "other": "{count} changes" },
+    "more": {
+      "one": "{count} more change loaded",
+      "other": "{count} more changes loaded"
+    },
+    "added": "{cellName} added",
+    "removed": "{cellName} removed"
+  },
+  "judging": {
+    "title": "How a change is judged",
+    "line": "The same rules for every change, from the email or this page.",
+    "rules": {
+      "before": "Before",
+      "beforeValue": "The same hours, 7 days before",
+      "after": "After",
+      "afterValue": "3 days, unless set",
+      "rates": "Rates",
+      "ratesValue": "Ratio of sums, two-proportion test",
+      "levels": "Levels",
+      "levelsValue": "Mann–Whitney test on hourly values",
+      "few": "Too few samples",
+      "fewValue": "Not enough data"
+    },
+    "pass": "Pass",
+    "passRule": "when the KPI it should improve improves or holds, and no guard KPI worsens beyond its tolerance.",
+    "field": "Field results at the same points join the verdict.",
+    "foot": "CellScribe changes nothing on the network. It judges changes made elsewhere."
+  },
+  "form": {
+    "title": "Register a change",
+    "line": "CellScribe judges it after the window, against the same hours over the 7 days before.",
+    "summary": "What changed",
+    "summaryPlaceholder": "For example, Tilt +2° on NR_0291_3",
+    "summaryHelp": "A few words, as in the change request.",
+    "cells": "Cells",
+    "cellsPlaceholder": "Find a cell",
+    "cellsHelp": "Add every cell the change touched.",
+    "date": "Date",
+    "time": "Time",
+    "whenHelp": "When the change was made, or will be made, in {zone}.",
+    "window": "Window",
+    "windowSuffix": "days",
+    "windowHelp": "Days after the change before CellScribe judges it.",
+    "rollback": "Rollback plan (optional)",
+    "rollbackHelp": "How to undo the change if it fails. It shows with a failed verdict.",
+    "rollbackCount": "{count} of 2,000 characters",
+    "reference": "Change reference (optional)",
+    "referencePlaceholder": "For example, CR-2291",
+    "referenceHelp": "The change request or ticket number.",
+    "kpi": "KPI it should improve (optional)",
+    "kpiNone": "None",
+    "kpiHelp": "Without one, the change passes when no guard KPI worsens beyond its tolerance.",
+    "cancel": "Cancel",
+    "submit": "Register change",
+    "fieldLine": "With the field app, CellScribe proposes test points around these cells."
+  },
+  "problems": {
+    "summaryMissing": "Say what changed.",
+    "summaryLong": "Keep it to 200 characters.",
+    "cellsMissing": "Add at least one cell.",
+    "unknownCell": "No cell called {name} in this workspace.",
+    "dateMissing": "Enter the date of the change.",
+    "timeMissing": "Enter the time of the change, such as 14:00.",
+    "window": "Enter a whole number of days from 1 to 30.",
+    "rollbackLong": "Keep the plan to 2,000 characters.",
+    "referenceLong": "Keep the reference to 60 characters."
+  },
+  "picker": {
+    "noMatch": "No cell matches \"{query}\".",
+    "error": "Couldn't search the cells.",
+    "retry": "Retry",
+    "remove": "Remove {cellName}",
+    "chosen": "Chosen cells",
+    "searching": "Searching the cells"
+  },
+  "failed": {
+    "lead": "Couldn't register the change.",
+    "timeout": "The request timed out.",
+    "server": "The server couldn't answer.",
+    "network": "The connection was lost.",
+    "forbidden": "Your role no longer allows registering changes.",
+    "kept": "Nothing was lost, and your entries are kept.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds."
+  },
+  "toast": "Change registered · {summary}",
+  "empty": {
+    "title": "No changes registered yet",
+    "line": "Register a change here, or send the change email to the workspace mailbox. CellScribe judges each one after its window.",
+    "action": "Register a change",
+    "filteredTitle": "No changes with this verdict",
+    "filteredLine": "Pick another verdict, or show them all.",
+    "filteredAction": "Show all changes"
+  }
+}

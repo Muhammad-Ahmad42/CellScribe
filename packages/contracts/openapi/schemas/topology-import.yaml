@@ -1,0 +1,97 @@
+TopologyImport:
+  type: object
+  description: >-
+    One upload of the site and cell list (J7 §6; P27, P78): rows are added or updated by site code and cell
+    name, and nothing is deleted. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, file_name, size_bytes, state, started_at, finished_at, imported_by, sites, cells, groups,
+    rows_rejected, reason]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The import's ID, for its rejected rows.
+      examples: [019a8d43-4d5e-7f6a-8b7c-8d9e0f1a2b34]
+    file_name:
+      type: string
+      minLength: 1
+      description: The file's name.
+      examples: [sites-north.xlsx]
+    size_bytes:
+      type: integer
+      minimum: 0
+      description: The file's size, in bytes.
+      examples: [1153434]
+    state:
+      type: string
+      enum: [checking, imported, failed]
+      description: Being scanned and checked, imported, or refused as a whole.
+      examples: [imported]
+    started_at:
+      type: string
+      format: date-time
+      description: When the file arrived, RFC 3339 in UTC.
+      examples: ["2026-11-18T04:55:00Z"]
+    finished_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was imported or failed, "Last import · 18 Nov 2026 · 07:55"; null while checking.
+      examples: ["2026-11-18T04:55:40Z"]
+    imported_by:
+      $ref: ./person-ref.yaml#/PersonRef
+    sites:
+      type: [integer, "null"]
+      minimum: 0
+      description: Sites added or updated, in sites; null until imported.
+      examples: [318]
+    cells:
+      type: [integer, "null"]
+      minimum: 0
+      description: Cells added or updated, in cells; null until imported.
+      examples: [956]
+    groups:
+      type: [integer, "null"]
+      minimum: 0
+      description: Groups named, in groups; null until imported.
+      examples: [6]
+    rows_rejected:
+      type: [integer, "null"]
+      minimum: 0
+      description: Rows that failed the checks, in rows; null until imported.
+      examples: [0]
+    reason:
+      type: [string, "null"]
+      minLength: 1
+      description: Why a failed import failed, display text; null otherwise.
+      examples: [null]
+    sites_added:
+      type: [integer, "null"]
+      minimum: 0
+      description: Of `sites`, the new ones, in sites, J9's "{n} sites added"; null until imported (V1, optional).
+      examples: [2]
+    cells_updated:
+      type: [integer, "null"]
+      minimum: 0
+      description: Of `cells`, those that were already held, in cells, "{n} cells updated"; null until imported (V1, optional).
+      examples: [954]
+TopologyTotals:
+  type: object
+  description: What CellScribe holds now, "318 sites · 956 cells · 6 groups", whatever the last import was.
+  required: [sites, cells, groups]
+  properties:
+    sites:
+      type: integer
+      minimum: 0
+      description: Sites in the workspace, in sites.
+      examples: [318]
+    cells:
+      type: integer
+      minimum: 0
+      description: Cells in the workspace, in cells.
+      examples: [956]
+    groups:
+      type: integer
+      minimum: 0
+      description: Cell groups in the workspace, in groups.
+      examples: [6]
+# The TopologyImport and TopologyTotals schemas: one site list upload with its counts, and the workspace's totals.

@@ -1,0 +1,33 @@
+FlagName:
+  type: string
+  description: >-
+    A release flag, from the route map's flags table (06b, proposed). Flags hide what a release does not
+    hold; they are not entitlements, which arrive as capabilities (ADR 0009 C12). `single_sign_on`,
+    `self_hosted` and `plans_and_licence` are organisation flags, read from `organisations[].flags`; the
+    others are workspace flags. `energy_advisor`, `change_proposals`, `field_kit`, `anomaly_detection` and
+    `white_label` are V2; the rest are V1.
+  enum:
+    - web_workspace
+    - alarms
+    - hourly_data
+    - changes
+    - ask
+    - knowledge_base
+    - manager_pages
+    - compliance_packs
+    - p1_tickets
+    - external_sends
+    - single_sign_on
+    - sites_and_cells
+    - integrations
+    - field
+    - self_hosted
+    - plans_and_licence
+    - energy_advisor
+    - change_proposals
+    - field_kit
+    - anomaly_detection
+    - white_label
+  examples:
+    - web_workspace
+# The FlagName enum: every release flag in the 06b flags table.

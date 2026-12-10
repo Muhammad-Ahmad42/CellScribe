@@ -1,0 +1,104 @@
+SourceTest:
+  type: object
+  description: >-
+    A test parse of a source's last file, with the saved map or a draft one; nothing is written to `kpi`
+    (0010 · J7-Q6, J8-Q6). J7's "Last test" row and J8's result banner. Its rejected rows are a page of their
+    own. Inferred.
+  x-cellscribe-label: inferred
+  required: [id, draft, state, step, started_at, finished_at, file_name, columns_found, columns_mapped,
+    rows_read, rows_rejected, cells, days, reason]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The test's ID, for GET /sources/{sourceId}/tests/{testId}.
+      examples: [019a8d40-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    draft:
+      type: boolean
+      description: Whether it tested a draft map from J8 rather than the saved one.
+      examples: [false]
+    state:
+      type: string
+      enum: [running, passed, problems, failed]
+      description: Running, passed, found problems (columns not mapped or rows rejected), or could not read the file.
+      examples: [passed]
+    step:
+      type: [string, "null"]
+      enum: [checking_file, checking_columns, reading_rows, null]
+      description: The step while running, "Testing · Checking columns"; null once finished.
+      examples: [null]
+    started_at:
+      type: string
+      format: date-time
+      description: When the test started, RFC 3339 in UTC.
+      examples: ["2026-11-12T06:40:00Z"]
+    finished_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it finished, RFC 3339 in UTC; null while running.
+      examples: ["2026-11-12T06:40:20Z"]
+    file_name:
+      type: string
+      minLength: 1
+      description: The file tested, the source's last file.
+      examples: [KPI_NR_17Nov.xlsx]
+    columns_found:
+      type: [integer, "null"]
+      minimum: 0
+      description: Columns in the file, in columns; null before the columns are read.
+      examples: [16]
+    columns_mapped:
+      type: [integer, "null"]
+      minimum: 0
+      description: Columns the map covers, in columns, "16 of 16 columns mapped".
+      examples: [16]
+    rows_read:
+      type: [integer, "null"]
+      minimum: 0
+      description: Rows read, in rows; null before the rows are read.
+      examples: [12082]
+    rows_rejected:
+      type: [integer, "null"]
+      minimum: 0
+      description: Rows that would be rejected, in rows.
+      examples: [0]
+    cells:
+      type: [integer, "null"]
+      minimum: 0
+      description: Cells found, in cells.
+      examples: [956]
+    days:
+      oneOf:
+        - type: object
+          required: [first, last]
+          properties:
+            first:
+              type: string
+              format: date
+              description: The first day in the file, YYYY-MM-DD in the workspace's zone.
+              examples: ["2026-11-17"]
+            last:
+              type: string
+              format: date
+              description: The last day in the file.
+              examples: ["2026-11-17"]
+        - type: "null"
+      description: The days the file covers; null before the rows are read.
+    reason:
+      oneOf:
+        - type: object
+          required: [code, text]
+          properties:
+            code:
+              type: string
+              enum: [no_cell_column, no_date_column, no_kpi_column, file_unreadable]
+              description: Why it failed (J8 §8, proposed reasons).
+              examples: [no_cell_column]
+            text:
+              type: string
+              minLength: 1
+              description: The reason, display text in the request's locale.
+              examples: [No column is mapped to the cell name.]
+        - type: "null"
+      description: Why a failed test failed; null otherwise.
+# The SourceTest schema: a test parse of a source's last file, with its step, counts and failure reason.

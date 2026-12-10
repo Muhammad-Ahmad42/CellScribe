@@ -1,0 +1,50 @@
+ReplyFigure:
+  type: object
+  description: >-
+    One figure in a reply with its sources, for "Figures and their sources" (F5 §6; the facts packet,
+    07 §10). Each source opens O5 with its own fact ID. Inferred.
+  x-cellscribe-label: inferred
+  required: [fact_id, label, value, unit, sources, no_cause]
+  properties:
+    fact_id:
+      type: string
+      pattern: '^[a-z_]+\.[A-Za-z0-9_-]+$'
+      description: The figure's opaque fact ID (0010 · O5-Q3).
+      examples: [aggregate.Wk46Av99]
+    label:
+      type: string
+      minLength: 1
+      description: What the figure is, display text.
+      examples: ["Availability, North"]
+    value:
+      type: [number, "null"]
+      description: The figure, in `unit`; null when missing, never 0.
+      examples: [99.31]
+    unit:
+      type: string
+      minLength: 1
+      description: The figure's unit, such as "%" or "cells".
+      examples: ["%"]
+    sources:
+      type: array
+      minItems: 1
+      description: Where it comes from, each a SourceLink; V1 adds alarm rows and change records.
+      items:
+        type: object
+        required: [fact_id, label]
+        properties:
+          fact_id:
+            type: string
+            pattern: '^[a-z_]+\.[A-Za-z0-9_-]+$'
+            description: The source line's own fact ID, which O5 opens.
+            examples: [aggregate.Wk46Av99]
+          label:
+            type: string
+            minLength: 1
+            description: The source, display text.
+            examples: [kpi_weekly_wk46.csv · 956 rows]
+    no_cause:
+      type: boolean
+      description: Set when the files hold no cause for it, shown as "No cause in the files".
+      examples: [false]
+# The ReplyFigure schema: a figure in a reply with its sources.

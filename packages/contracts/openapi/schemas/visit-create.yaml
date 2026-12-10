@@ -1,0 +1,75 @@
+VisitCreate:
+  type: object
+  description: >-
+    K13's plan form (K13 §6; K13-Q4, proposed): one site's cells, a reason, the due time, the engineer or
+    none, the test plan and where; with a change, the change and its test points. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [kind, reason, cell_ids, due_at, assignee_id, test_plan_id, where, change_id, test_point_ids]
+  properties:
+    kind: { $ref: ./visit.yaml#/VisitKind }
+    reason:
+      type: string
+      minLength: 1
+      maxLength: 120
+      description: The reason, "Say why the visit is needed." and "Keep it to 120 characters."
+      examples: [Open issue on NR_0412_2]
+    cell_ids:
+      type: array
+      minItems: 1
+      maxItems: 50
+      uniqueItems: true
+      description: >-
+        The cells, all on one site, "Add at least one cell." and "Keep the cells to one site."; an unknown cell
+        is refused at `/cell_ids/{n}` with the code `unknown_cells`.
+      items:
+        type: integer
+        minimum: 1
+        examples: [4182]
+    due_at:
+      type: string
+      format: date-time
+      description: The day and time read in the workspace's zone, sent in UTC; from now on, "Choose today or a later day."
+      examples: ["2026-11-18T06:30:00Z"]
+    assignee_id:
+      type: [string, "null"]
+      format: uuid
+      description: A field engineer, or null for "Assign later"; someone who no longer is one is refused at `/assignee_id`.
+      examples: [019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01]
+    test_plan_id:
+      type: string
+      format: uuid
+      description: A plan from `listTestPlans`, "Choose a test plan."
+      examples: [019a9a50-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    where:
+      type: string
+      enum: [points, route]
+      description: At points or along a route.
+      examples: [points]
+    change_id:
+      type: [string, "null"]
+      format: uuid
+      description: The change for kind `change`, "Choose the change."; null for other kinds.
+      examples: [null]
+    test_point_ids:
+      type: array
+      maxItems: 12
+      uniqueItems: true
+      description: The proposed points kept, for kind `change`; empty otherwise or when none could be placed.
+      items:
+        type: string
+        format: uuid
+        examples: [019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+VisitAssignment:
+  type: object
+  description: K13's Assign or Reassign, the engineer chosen in the "Assign to" menu. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [assignee_id]
+  properties:
+    assignee_id:
+      type: string
+      format: uuid
+      description: A field engineer of the workspace.
+      examples: [019a6e92-4d5e-7f6a-9b7c-8d9e0f1a2b02]
+# The VisitCreate and VisitAssignment schemas: K13's plan form and its assign menu.

@@ -1,0 +1,45 @@
+RunPage:
+  type: object
+  description: >-
+    One page of analysis runs, newest first by `started_at`, cursor-paged at 50 (DID · Conventions;
+    0010 · E1-Q2), with the list's stale mark and the page's own action, start (E1 §6, §7). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - data
+    - next_cursor
+    - stale
+    - allowed_actions
+    - withheld_actions
+  properties:
+    data:
+      type: array
+      description: The runs on this page.
+      items:
+        $ref: ./run-list-item.yaml#/RunListItem
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJzdGFydGVkX2F0IjoiMjAyNi0xMS0xN1QwMzoxMjowMFoifQ]
+    stale:
+      description: Set when no file arrived within the stale limit, for E1's banner.
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: Whether the caller may start an analysis, over `analyses.run` (07b §4).
+      items:
+        type: string
+        enum: [start]
+      examples:
+        - [start]
+    withheld_actions:
+      type: array
+      description: >-
+        `start` when the caller lacks `analyses.run`, with its reason and `required_roles`, for E1's
+        disabled "Start analysis".
+      items:
+        $ref: ./withheld-action.yaml#/WithheldAction
+# The RunPage schema: a cursor page of runs with the stale mark and whether the caller may start one.

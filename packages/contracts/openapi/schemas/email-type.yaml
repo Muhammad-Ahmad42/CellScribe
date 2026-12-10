@@ -1,0 +1,15 @@
+EmailType:
+  type: string
+  description: >-
+    The seven types of incoming email (F2 §6; INV F1, inferred names), shared by F1 to F3, F7 and O3.
+  enum:
+    - kpi_report
+    - analysis_request
+    - complaint
+    - alarm_notice
+    - change_completed
+    - management_request
+    - unknown
+  examples:
+    - alarm_notice
+# The EmailType enum: the seven types of incoming email.

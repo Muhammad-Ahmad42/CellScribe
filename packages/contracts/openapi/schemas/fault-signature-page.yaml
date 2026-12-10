@@ -1,0 +1,111 @@
+FaultSignaturePage:
+  type: object
+  description: >-
+    One page of the workspace's fault signatures, retired rules left out (D7 §6, Q4), with when the counts
+    were made and the stale mark. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, as_of, stale]
+  properties:
+    data:
+      type: array
+      description: The rules on this page, in the order `sort` asks.
+      items:
+        $ref: '#/FaultSignature'
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJmaXJlZCI6MCwiY29kZSI6InBvd2VyX2xvc3MifQ]
+    as_of:
+      type: string
+      format: date-time
+      description: What the counts are counted to, RFC 3339 in UTC, "Counts to 17 Nov 2026 · 23:00".
+      examples: ["2026-11-17T20:00:00Z"]
+    stale:
+      description: Set when the data is older than the stale limit, for D7's banner.
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+FaultSignature:
+  type: object
+  description: >-
+    One multi-KPI rule, an analysis.fault_signature row with its counts over analysis.cause (07b §1, §2;
+    D7 §6). The real rules wait for backlog B14 (N15). Inferred.
+  required: [id, code, family, name, kpis, fired_cells_today, fired_90d, last_fired_day, counts_missing,
+    version]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The rule's ID, the `signature_id` of a cause.
+      examples: [019a6f60-3b4c-7d5e-8f60-718293a4b5c6]
+    code:
+      type: string
+      pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      description: The rule's code, for the row's ID.
+      examples: [x2_degradation]
+    family:
+      $ref: '#/FaultFamily'
+    name:
+      type: string
+      minLength: 1
+      description: The rule's name, display text, "Transport · X2 degradation".
+      examples: [X2 degradation]
+    kpis:
+      type: array
+      minItems: 1
+      description: The KPIs the rule reads, in its order, each with its condition, the analysis module's text.
+      items:
+        type: object
+        required: [kpi_name, condition]
+        properties:
+          kpi_name:
+            type: string
+            minLength: 1
+            description: The KPI's name, display text.
+            examples: [X2 setup success]
+          condition:
+            type: string
+            minLength: 1
+            description: The condition in words, display text in the request's locale.
+            examples: [Below 95%]
+    fired_cells_today:
+      type: [integer, "null"]
+      minimum: 0
+      description: Cells it fired on today, in cells; 0 is a true count; null with `counts_missing`.
+      examples: [23]
+    fired_90d:
+      type: [integer, "null"]
+      minimum: 0
+      description: Times it fired in the last 90 days, in times; null with `counts_missing`.
+      examples: [4]
+    last_fired_day:
+      type: [string, "null"]
+      format: date
+      description: The last day it fired, YYYY-MM-DD in the workspace's zone; null when it has not fired.
+      examples: ["2026-11-17"]
+    counts_missing:
+      description: Why its counts are missing, `not_counted`; null with counts (D7's partial state).
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    version:
+      type: integer
+      minimum: 1
+      description: The rule's version (07b §1); read only here.
+      examples: [3]
+FaultFamily:
+  type: string
+  description: The eight families of fault signatures (PLAN · Functionality map; 07b §1).
+  enum:
+    - capacity
+    - interference
+    - coverage
+    - mobility
+    - accessibility
+    - retainability
+    - transport
+    - power
+  examples:
+    - transport
+# The FaultSignaturePage, FaultSignature and FaultFamily schemas: the workspace's multi-KPI rules with their counts.

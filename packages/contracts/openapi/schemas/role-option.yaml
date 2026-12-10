@@ -1,0 +1,18 @@
+RoleOption:
+  type: object
+  description: A workspace role a person can be given (I2 §6; O12 §6).
+  required: [key, label]
+  properties:
+    key:
+      type: string
+      pattern: '^[a-z]+(?:_[a-z]+)*$'
+      description: >-
+        The role's key, sent back as given; the web never compares it (0009 · C13). Never the organisation
+        admin, since an invitation names a workspace role (B6-Q6).
+      examples: [engineer]
+    label:
+      type: string
+      minLength: 1
+      description: The role's name, display text in the request's locale.
+      examples: [Engineer]
+# The RoleOption schema: a workspace role's key and its display text.

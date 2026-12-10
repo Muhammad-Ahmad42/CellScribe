@@ -1,0 +1,59 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: stepKey
+    in: path
+    required: true
+    description: The step's key; an unknown one, or one whose flag is off, gets 404 (07 §5 step 7).
+    schema:
+      $ref: ../schemas/setup-step-key.yaml#/SetupStepKey
+    example: action_library
+patch:
+  operationId: updateSetupStep
+  summary: Skip an optional setup step or undo the skip
+  description: >-
+    Inferred (B5 §7, B5-Q3): the answer is the whole setup, whose version the skip moves on (07 §5, an
+    aggregate's version sits on its root). Needs `settings.manage` and `skip` or `unskip` in the step's
+    `allowed_actions`; a required step answers 422 on `/skipped`. Writes the audit event
+    `setup.step_skipped` or `setup.step_restored`, in the change's transaction, as an admin action
+    (B5 §7; 07 §9; the names inferred).
+  x-cellscribe-label: inferred
+  tags: [setup]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/setup-step-update.yaml#/SetupStepUpdate
+        examples:
+          skip:
+            summary: Skip "Review the action library"
+            value: { skipped: true }
+          undo:
+            summary: Put it back on the checklist
+            value: { skipped: false }
+  responses:
+    "200":
+      description: The setup after the change.
+      headers:
+        ETag:
+          description: The new version, `"<version>"`.
+          schema: { type: string }
+          example: '"2"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/setup.yaml#/Setup
+          examples:
+            halfway:
+              $ref: ../examples/setup-halfway.yaml#/SetupHalfway
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The setup step path: skip an optional step or undo the skip, with If-Match (inferred).

@@ -1,0 +1,59 @@
+ReportsLatestDaily:
+  summary: The daily report for 17 Nov, sent at 07:00 (reportsFixtures.latestDaily)
+  value:
+    data:
+      - id: 019a8c5a-1b32-7c43-8d54-9e65af7b8c90
+        title: Daily KPI report · 17 Nov
+        kind: daily
+        period: { from: "2026-11-17", to: "2026-11-17" }
+        scope: { kind: all }
+        status: sent
+        created_at: "2026-11-18T03:38:00Z"
+        built_at: "2026-11-18T03:44:00Z"
+        sent_at: "2026-11-18T04:00:00Z"
+        failed_at: null
+        failure: null
+        recipient_list: { name: Optimisation team }
+        approver_label: null
+        waiting_since: null
+        approval: null
+        data_changed_after_sending: false
+        next_due_at: "2026-11-19T04:00:00Z"
+        health_score: 92
+        health_reason: null
+        partial: null
+        counts: { issues: 31, critical: 4, major: 11, minor: 16, approved_notes: 9, pending_notes: 6, episodes: 2,
+          episode_cells: 32 }
+    next_cursor: eyJidWlsdF9hdCI6IjIwMjYtMTEtMThUMDM6NDU6MDBaIn0
+    checked_at: "2026-11-18T05:40:00Z"
+    stale: null
+ReportsFailedDelivery:
+  summary: The 14 Nov daily report, its delivery failed (reportsFixtures.list, filtered to failed)
+  value:
+    data:
+      - id: 019a7e2c-6a10-7b21-8c32-4d5e6f7a8b90
+        title: Daily KPI report · 14 Nov
+        kind: daily
+        period: { from: "2026-11-14", to: "2026-11-14" }
+        scope: { kind: all }
+        status: failed
+        created_at: "2026-11-15T03:38:00Z"
+        built_at: "2026-11-15T03:44:00Z"
+        sent_at: null
+        failed_at: "2026-11-15T04:05:00Z"
+        failure: { stage: delivery, at: "2026-11-15T04:05:00Z", reason: The email service didn't accept it. }
+        recipient_list: { name: Optimisation team }
+        approver_label: null
+        waiting_since: null
+        approval: null
+        data_changed_after_sending: false
+        next_due_at: "2026-11-19T04:00:00Z"
+        health_score: 90
+        health_reason: null
+        partial: null
+        counts: { issues: 28, critical: 3, major: 10, minor: 15, approved_notes: 8, pending_notes: 5, episodes: 1,
+          episode_cells: 12 }
+    next_cursor: null
+    checked_at: "2026-11-18T05:40:00Z"
+    stale: null
+# The reports list examples: the sent daily report for 17 Nov and the failed delivery of 14 Nov.

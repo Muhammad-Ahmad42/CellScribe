@@ -1,0 +1,14 @@
+MembershipOptions:
+  type: object
+  description: >-
+    The organisation's workspaces and their roles, for I2's and O12's forms, one read for both
+    (0010 · O12-Q5). A fixed, minimal shape: it holds no member and no workspace data (0010 · R7). Inferred.
+  x-cellscribe-label: inferred
+  required: [workspaces]
+  properties:
+    workspaces:
+      type: array
+      description: Every workspace of the organisation, by name.
+      items:
+        $ref: ./workspace-role-options.yaml#/WorkspaceRoleOptions
+# The MembershipOptions schema: the workspaces and roles an organisation admin can choose from.

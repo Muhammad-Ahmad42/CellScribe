@@ -1,0 +1,71 @@
+RunStep:
+  type: object
+  description: >-
+    One of a run's eight steps as E5's Timeline shows it, composed by the API from the run's jobs and their
+    `step` (07 §7; 07b §2; 0010 · E5-Q1). Steps change only when an event or a read says so. Inferred.
+  x-cellscribe-label: inferred
+  required: [key, state, started_at, finished_at, done_by_load, figure, warnings, reason]
+  properties:
+    key:
+      $ref: '#/RunStepKey'
+    state:
+      $ref: '#/RunStepState'
+    started_at:
+      type: [string, "null"]
+      format: date-time
+      description: When the step started, RFC 3339 in UTC; null while it waits or when it did not run.
+      examples: ["2026-11-18T03:15:00Z"]
+    finished_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it ended, done or failed, RFC 3339 in UTC; null otherwise.
+      examples: ["2026-11-18T03:20:00Z"]
+    done_by_load:
+      type: boolean
+      description: >-
+        True for "Read the files" and "Check data health" when the files' load did them, shown done at the
+        load's times with "Loaded {date} · {time}" (E5 §6).
+      examples: [true]
+    figure:
+      description: The step's figure once done, such as "Data health 92 of 100"; null when it has none.
+      oneOf:
+        - $ref: ./run-step-parts.yaml#/StepFigure
+        - type: "null"
+    warnings:
+      type: array
+      description: What the done step warns of; the run goes on. Empty for none.
+      items:
+        $ref: ./run-step-parts.yaml#/StepWarning
+    reason:
+      description: Why the step failed; null unless `state` is `failed`.
+      oneOf:
+        - $ref: ./run-step-parts.yaml#/StepFailure
+        - type: "null"
+RunStepKey:
+  type: string
+  description: The eight steps, in their order (INV · E5; board glass). Inferred.
+  enum:
+    - read_files
+    - check_data_health
+    - compare_baselines
+    - match_signatures
+    - rank_impact
+    - find_causes
+    - write_notes
+    - check_numbers
+  examples:
+    - match_signatures
+RunStepState:
+  type: string
+  description: >-
+    Where a step stands; `not_run` for a step after a failure or a cancel, which keeps the to-do ring
+    (E5 §5, P64). Inferred.
+  enum:
+    - waiting
+    - running
+    - done
+    - failed
+    - not_run
+  examples:
+    - running
+# The RunStep schema with its key and state enums: one step of a run with its times, figure, warnings and failure.

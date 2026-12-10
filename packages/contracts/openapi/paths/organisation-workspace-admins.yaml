@@ -1,0 +1,72 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+  - name: workspaceId
+    in: path
+    required: true
+    description: >-
+      One of the organisation's workspaces; the caller need not be a member of it (0009 · C4). A workspace of
+      another organisation answers 404.
+    schema:
+      type: string
+      format: uuid
+    example: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35
+post:
+  operationId: assignWorkspaceAdmin
+  summary: Make someone the workspace's admin
+  description: >-
+    Inferred (I1 §6.1; 0010 · I1-Q4): the API checks `core.is_org_admin`, then runs the audited definer
+    function `core.assign_workspace_admin`, which makes the person the workspace's admin member (a member
+    already gets the Workspace admin role) without reading the workspace's data. Needs `members.manage`
+    (org), `assign_me_admin` in the row's `allowed_actions` and a two-step check from the last 10 minutes,
+    else 403 `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Values: role changes; S1); on I1
+    the person is always the caller. The key is made once per click and reused on retries. Writes the
+    audit event `workspace.admin_assigned` on
+    the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred),
+    notifies the workspace's admins, and raises `membership.changed`. Answers the workspace's row as I1
+    lists it, now with the caller as a member.
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/workspace-admin-request.yaml#/WorkspaceAdminRequest
+        example:
+          user_id: 019a6e8c-2f47-7b81-9d36-6a1e4c8b5f72
+  responses:
+    "200":
+      description: The workspace's row, its load now readable.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organisation-workspace.yaml#/OrganisationWorkspace
+          example:
+            id: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35
+            name: South region
+            operator_name: Sample Telecom
+            region: South
+            time_zone: Asia/Riyadh
+            people_count: 3
+            admin_count: 2
+            is_member: true
+            load:
+              state: analysed
+              day: "2026-11-17"
+              finished_at: "2026-11-18T03:38:00Z"
+              files_loaded: 4
+              files_expected: 4
+              last_day: "2026-11-17"
+            load_unavailable: null
+            allowed_actions: []
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/MfaRequired }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-access.yaml#/AlreadyWorkspaceAdmin }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The workspace admins path: make a person the workspace's admin, audited on both chains (inferred).

@@ -1,0 +1,90 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listReplies
+  summary: List sent replies, newest first
+  description: >-
+    Inferred (F6 §6; 0010 · F6-Q3 (a)): delivery.outbound has no endpoint (04 §9.3); the collection is F5's
+    `/replies`. Sent replies only, newest first by `sent_at`, cursor-paged at 50. Recipients of complaint
+    replies are masked (F6-Q1). Needs `replies.read`; a care agent reads only their assigned complaints'
+    replies (0010 · E7-Q4).
+  x-cellscribe-label: inferred
+  tags: [replies]
+  parameters:
+    - name: state
+      in: query
+      required: true
+      description: Which replies; `sent` is the only list a spec reads.
+      schema:
+        type: string
+        enum: [sent]
+      example: sent
+    - name: release
+      in: query
+      required: false
+      description: Sent on their own, or after approval, edited or not; left out for both.
+      schema:
+        type: string
+        enum: [on_its_own, after_approval]
+      example: on_its_own
+    - name: kind
+      in: query
+      required: false
+      description: One or more kinds, comma-separated; `external_reply` is V1. Left out for all.
+      style: form
+      explode: false
+      schema:
+        type: array
+        uniqueItems: true
+        items:
+          $ref: ../schemas/reply-kind.yaml#/ReplyKind
+      example: [reply, complaint_reply]
+    - name: day
+      in: query
+      required: false
+      description: The day sent, YYYY-MM-DD in the workspace's zone; left out for any day.
+      schema:
+        type: string
+        format: date
+      example: "2026-11-18"
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of sent replies.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/sent-reply-page.yaml#/SentReplyPage
+          examples:
+            list:
+              summary: The daily report's reply and an approved one of 18 Nov (sentRepliesFixtures.list)
+              value:
+                data:
+                  - id: 019a8d2e-6e7f-7a8b-8c9d-0e1f2a3b4c01
+                    subject: "Re: South region analysis request"
+                    thread_subject: South region analysis request
+                    kind: reply
+                    recipients: [{ kind: person, label: noc.shift@operator.example, count: 1 }]
+                    release: approved
+                    approver: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                    sent_at: "2026-11-18T04:41:00Z"
+                    email_id: 019a8d2e-5d6e-7f7a-9b8c-9d0e1f2a3b02
+                  - id: 019a8d22-3c4d-7e5f-8a6b-7c8d9e0f1a01
+                    subject: "Re: Daily KPI report, North region"
+                    thread_subject: Daily KPI report, North region
+                    kind: reply
+                    recipients: [{ kind: list, label: Optimisation team, count: 6 }]
+                    release: on_its_own
+                    approver: null
+                    sent_at: "2026-11-18T03:41:00Z"
+                    email_id: 019a8d20-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                next_cursor: eyJzZW50X2F0IjoiMjAyNi0xMS0xOFQwMzo0MTowMFoifQ
+                stale: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The replies path: sent replies filtered by release, kind and day, newest first (inferred).

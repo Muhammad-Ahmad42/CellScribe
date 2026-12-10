@@ -1,0 +1,26 @@
+MembershipCreate:
+  type: object
+  description: >-
+    Give a person already in the organisation a role in one of its workspaces (I2 §6.1). The role must be
+    one of the workspace's `role_options`, else 422 on `/role`. Inferred.
+  x-cellscribe-label: inferred
+  required: [workspace_id, user_id, role]
+  additionalProperties: false
+  properties:
+    workspace_id:
+      type: string
+      format: uuid
+      description: The workspace.
+      examples: [019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35]
+    user_id:
+      type: string
+      format: uuid
+      description: The person, one of the candidates.
+      examples: [019a6e8c-2f47-7b81-9d36-6a1e4c8b5f72]
+    role:
+      type: string
+      pattern: '^[a-z]+(?:_[a-z]+)*$'
+      maxLength: 40
+      description: A role key from the workspace's `role_options`, sent back as given.
+      examples: [viewer]
+# The MembershipCreate schema: the workspace, person and role of a new membership.

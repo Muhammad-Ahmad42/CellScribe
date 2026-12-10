@@ -1,0 +1,37 @@
+EpisodeRef:
+  type: object
+  description: >-
+    The episode an issue is part of: "part of episode R-12", with the chart's shading (D4 §6; DID ·
+    Examples). `name` and `network_wide` are inferred (DM4).
+  required:
+    - id
+    - name
+    - started_on
+    - network_wide
+    - cell_count
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The episode's ID (D3 in V1).
+      examples: [019a8c37-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    name:
+      type: string
+      minLength: 1
+      description: The episode's short name, display text.
+      examples: [R-12]
+    started_on:
+      type: string
+      format: date
+      description: The episode's first day, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-16"]
+    network_wide:
+      type: boolean
+      description: Whether it is a network-wide episode (analysis.episode_group) or this cell's own.
+      examples: [true]
+    cell_count:
+      type: integer
+      minimum: 1
+      description: The cells in the episode, in cells.
+      examples: [23]
+# The EpisodeRef schema: an issue's episode with its first day and reach.

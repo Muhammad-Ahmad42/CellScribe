@@ -1,0 +1,31 @@
+NotificationTarget:
+  type: object
+  description: >-
+    Where a notification leads: a navigation ID of the web app with its route params and query, which
+    `hrefFor` turns into a path, as E7's `target` (O3 §6; E7 §6). Inferred.
+  required:
+    - nav_id
+    - params
+  properties:
+    nav_id:
+      type: string
+      minLength: 1
+      description: The web app's navigation ID of the page to open.
+      examples:
+        - worklist.issue
+    params:
+      type: object
+      description: The route params of that page, by name.
+      additionalProperties:
+        type: string
+      examples:
+        - workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+          issueId: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+    query:
+      type: object
+      description: Query parameters of that page by name, such as `group`, `email`, `change` or `pack`.
+      additionalProperties:
+        type: string
+      examples:
+        - email: 019a8d41-6a2c-7e15-8b3f-2c9d4e1a7b60
+# The NotificationTarget schema: a navigation ID with its params and query.

@@ -1,0 +1,52 @@
+AgentRunBudgets:
+  type: object
+  description: >-
+    What the run used of its limits, the limits from agent.setting (DID · Mail and the agent; 07b §1):
+    "3 of 12", "11,820 of 30,000".
+  required: [tool_calls, tokens_in, tokens_out]
+  properties:
+    tool_calls:
+      $ref: '#/BudgetUse'
+      description: Tool calls, in calls; 12 at most by default.
+    tokens_in:
+      $ref: '#/BudgetUse'
+      description: Input tokens, in tokens; 30,000 at most by default.
+    tokens_out:
+      $ref: '#/BudgetUse'
+      description: Output tokens, in tokens; 4,000 at most by default.
+BudgetUse:
+  type: object
+  description: How much of a limit was used; the unit is the field's.
+  required: [used, limit]
+  properties:
+    used:
+      type: integer
+      minimum: 0
+      description: How much was used.
+      examples: [3]
+    limit:
+      type: integer
+      minimum: 1
+      description: The limit that applied to the run.
+      examples: [12]
+AgentRunVersions:
+  type: object
+  description: The prompt, tool schema and model versions the run used (`versions jsonb`, DID · Mail and the agent).
+  required: [prompt, tools, model]
+  properties:
+    prompt:
+      type: string
+      minLength: 1
+      description: The prompt's version.
+      examples: [reply-3]
+    tools:
+      type: string
+      minLength: 1
+      description: The tool schemas' version.
+      examples: ["14"]
+    model:
+      type: string
+      minLength: 1
+      description: The model's name and version, display text.
+      examples: [Gemini Flash-Lite]
+# The AgentRunBudgets and AgentRunVersions schemas: what a run used of its limits, and its versions.

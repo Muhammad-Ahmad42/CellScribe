@@ -1,0 +1,27 @@
+GoneProblem:
+  description: >-
+    A 410 problem: the resource existed and was removed after retention, with when (O5 §8; 0010 · O5-Q4).
+    Inferred.
+  x-cellscribe-label: inferred
+  allOf:
+    - $ref: ./problem.yaml#/Problem
+    - type: object
+      required:
+        - removed_at
+      properties:
+        type:
+          type: string
+          format: uri-reference
+          description: The problem type, `/problems/fact-removed` for a fact.
+          examples: [/problems/fact-removed]
+        title:
+          type: string
+          minLength: 1
+          description: A short summary of the problem type.
+          examples: [No longer kept]
+        removed_at:
+          type: string
+          format: date-time
+          description: When it was removed, RFC 3339 in UTC, for "Its facts were removed on {date}".
+          examples: ["2026-11-10T00:00:00Z"]
+# The GoneProblem schema: problem details for a removed resource, with when it was removed.

@@ -1,0 +1,78 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getTeamWorkload
+  summary: Get the team's workload (V1)
+  description: >-
+    Inferred (H2 §6): counts of `workflow` issue triage and approvals per person, not paged. "Reassign" is
+    D2's PATCH /issues/{issueId} and the menu D2's GET /assignees. Behind `manager_pages`; with it off, 404.
+    Needs `manager_views.read`. The store follows `approval.requested`, `approval.decided`, `issue.created`
+    and `reset`.
+  x-cellscribe-label: inferred
+  tags: [manager]
+  parameters:
+    - name: sort
+      in: query
+      required: false
+      description: >-
+        One sorted column (proposed), longest wait first by default; a leading minus sorts high to low.
+        "Not assigned" stays last.
+      schema:
+        type: string
+        enum: [-longest_wait, longest_wait, person, -person, -open_issues, open_issues, -notes, notes,
+          -approvals, approvals, -turnaround, turnaround]
+        default: -longest_wait
+      example: -longest_wait
+  responses:
+    "200":
+      description: The workload.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/team-workload.yaml#/TeamWorkload
+          example:
+            rows:
+              - kind: person
+                person: { id: 019a6e8c-52e3-7b7d-9f26-0d4a3c8e5b71, name: Omer Farooq }
+                open_issues: 6
+                notes_waiting: 1
+                approvals_waiting: 0
+                longest_wait: { since: "2026-11-16T05:40:00Z", kind: issue }
+                approval_turnaround_min: null
+              - kind: person
+                person: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                open_issues: 0
+                notes_waiting: 0
+                approvals_waiting: 3
+                longest_wait: { since: "2026-11-18T03:40:00Z", kind: approval }
+                approval_turnaround_min: 60
+              - kind: not_assigned
+                person: null
+                open_issues: 18
+                notes_waiting: 0
+                approvals_waiting: 0
+                longest_wait: { since: "2026-11-17T05:40:00Z", kind: issue }
+                approval_turnaround_min: null
+            totals:
+              open_issues: 31
+              unassigned_issues: 18
+              approvals_waiting: 3
+              oldest_approval_since: "2026-11-18T03:40:00Z"
+              approval_turnaround_min: 45
+            window_days: 14
+            partial: null
+            stale: null
+            allowed_actions: []
+            withheld_actions:
+              - action: reassign
+                code: missing_capability
+                reason: Reassigning needs permission to triage issues.
+                required_roles: [Engineer]
+            checked_at: "2026-11-18T05:40:00Z"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The team workload path: H2's people with their open work and waits, sorted by one column (V1, inferred).

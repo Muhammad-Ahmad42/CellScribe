@@ -1,0 +1,37 @@
+AgentRunDraft:
+  description: >-
+    The run's draft as F3 shows it: F5's draft with its reply's ID and kind, and what the reply drew on,
+    left unchecked and could not support (agent.draft, 07b §1; PLAN · Reply format). F3 names the held
+    figures `held[]`; they are the number check's `mismatches`, as F5 has them. Inferred.
+  x-cellscribe-label: inferred
+  allOf:
+    - $ref: ./reply-draft.yaml#/ReplyDraft
+    - type: object
+      required: [reply_id, kind, data_used, not_checked, not_enough_data]
+      properties:
+        reply_id:
+          type: string
+          format: uuid
+          description: The reply F5 opens for review and edits.
+          examples: [019a8d22-3c4d-7e5f-8a6b-7c8d9e0f1a01]
+        kind: { $ref: ./reply-kind.yaml#/ReplyKind }
+        data_used:
+          type: [string, "null"]
+          minLength: 1
+          description: What the reply drew on, display text; null when it drew on nothing.
+          examples: ["Daily KPI files, 17 Nov · each cell's normal"]
+        not_checked:
+          type: array
+          description: What the reply leaves unchecked, each display text.
+          items:
+            type: string
+            minLength: 1
+            examples: ["Busy hour: no hourly data in these files"]
+        not_enough_data:
+          type: array
+          description: Each claim the files cannot support, display text, for the "Not enough data" Pill.
+          items:
+            type: string
+            minLength: 1
+            examples: ["Evening pattern: only daily data in these files, so the reply says it can't be confirmed yet."]
+# The AgentRunDraft schema: a run's draft reply with what it drew on and what it could not check.

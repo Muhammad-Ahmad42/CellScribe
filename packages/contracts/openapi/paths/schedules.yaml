@@ -1,0 +1,143 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listSchedules
+  summary: List the workspace's report schedules
+  description: >-
+    Inferred (J12 §6; 07b §1 delivery.schedule): active schedules by their next send, then paused ones, with
+    the count for the tab. O10's schedule lists here too. Needs `schedules.read`.
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of schedules.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/schedule-page.yaml#/SchedulePage
+          example:
+            data:
+              - id: 019a7a10-1b2c-7d3e-8f4a-5b6c7d8e9f01
+                name: Daily KPI report
+                cadence: daily
+                at_local: "07:00"
+                weekday: null
+                month_day: null
+                scope: { groups: all, kpis: all }
+                recipient_list: { id: 019a6f50-1a2b-7c3d-8e4f-5a6b7c8d9e01, name: Optimisation team }
+                formats: [xlsx, pdf]
+                pdf_theme: light
+                wait_sources:
+                  - { id: 019a6f31-3c4d-7e5f-8a6b-7c8d9e0f1a23, name: Watched mailbox }
+                wait_minutes: 90
+                next_due_at: "2026-11-19T04:00:00Z"
+                paused_at: null
+                paused_by: null
+                last_report: { id: 019a8c5a-1b32-7c43-8d54-9e65af7b8c90, sent_at: "2026-11-18T04:00:00Z" }
+                version: 3
+                allowed_actions: [edit, pause]
+                withheld_actions: []
+              - id: 019a7a10-1b2c-7d3e-8f4a-5b6c7d8e9f04
+                name: North cluster weekly
+                cadence: weekly
+                at_local: "08:00"
+                weekday: 7
+                month_day: null
+                scope:
+                  groups:
+                    - { id: 019a6f40-7c21-7d3e-9a4b-1c2d3e4f5a60, name: North cluster }
+                  kpis: all
+                recipient_list: { id: 019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12, name: RAN optimisation }
+                formats: [xlsx]
+                pdf_theme: light
+                wait_sources: []
+                wait_minutes: 90
+                next_due_at: null
+                paused_at: "2026-11-10T06:00:00Z"
+                paused_by: { id: 019a6e8e-74a5-7d9f-9b48-2f6c5e0a7d93, name: Ali Example }
+                last_report: { id: 019a7e2c-6a10-7b21-8c32-4d5e6f7a8b90, sent_at: "2026-11-08T05:00:00Z" }
+                version: 2
+                allowed_actions: [edit, resume]
+                withheld_actions: []
+            next_cursor: null
+            total: 4
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+post:
+  operationId: createSchedule
+  summary: Create a report schedule
+  description: >-
+    Inferred (J12 §6.1): the API works out `next_due_at` in the workspace's zone. An active schedule marks
+    B5's "Set the schedule" done (P49). Needs `schedules.manage`. Writes the audit event `schedule.created`
+    (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/schedule-create.yaml#/ScheduleCreate
+        example:
+          name: Daily KPI report
+          cadence: daily
+          weekday: null
+          month_day: null
+          at_local: "07:00"
+          group_ids: null
+          kpi_slots: null
+          recipient_list_id: 019a6f50-1a2b-7c3d-8e4f-5a6b7c8d9e01
+          formats: [xlsx, pdf]
+          pdf_theme: light
+          wait_source_ids: [019a6f31-3c4d-7e5f-8a6b-7c8d9e0f1a23]
+          wait_minutes: 90
+  responses:
+    "201":
+      description: The schedule, with its next send.
+      headers:
+        ETag:
+          description: The schedule's version, `"<version>"`.
+          schema: { type: string }
+          example: '"1"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/schedule.yaml#/Schedule
+          example:
+            id: 019a7a10-1b2c-7d3e-8f4a-5b6c7d8e9f01
+            name: Daily KPI report
+            cadence: daily
+            at_local: "07:00"
+            weekday: null
+            month_day: null
+            scope: { groups: all, kpis: all }
+            recipient_list: { id: 019a6f50-1a2b-7c3d-8e4f-5a6b7c8d9e01, name: Optimisation team }
+            formats: [xlsx, pdf]
+            pdf_theme: light
+            wait_sources:
+              - { id: 019a6f31-3c4d-7e5f-8a6b-7c8d9e0f1a23, name: Watched mailbox }
+            wait_minutes: 90
+            next_due_at: "2026-11-19T04:00:00Z"
+            paused_at: null
+            paused_by: null
+            last_report: null
+            version: 1
+            allowed_actions: [edit, pause]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The schedules path: list the report schedules, and create one.

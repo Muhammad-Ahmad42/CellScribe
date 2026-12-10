@@ -1,0 +1,31 @@
+OrganisationProvisioned:
+  summary: As the CellScribe team created it, with no type, country or workspace (organisationProvisioned)
+  value:
+    id: 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+    name: Sample Telecom
+    kind: null
+    country: null
+    version: 1
+    workspace_count: 0
+    mailbox_domain: mail.cellscribe.example
+OrganisationDetailsSaved:
+  summary: After B2, an operator in Saudi Arabia (organisationDetailsSaved)
+  value:
+    id: 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+    name: Sample Telecom
+    kind: operator
+    country: SA
+    version: 2
+    workspace_count: 0
+    mailbox_domain: mail.cellscribe.example
+OrganisationWithWorkspaces:
+  summary: Already set up, with North region and South region (organisationWithWorkspaces)
+  value:
+    id: 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+    name: Sample Telecom
+    kind: operator
+    country: SA
+    version: 2
+    workspace_count: 2
+    mailbox_domain: mail.cellscribe.example
+# The organisation examples of B1 and B2: provisioned, saved, and with two workspaces.

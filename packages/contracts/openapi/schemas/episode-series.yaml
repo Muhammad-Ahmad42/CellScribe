@@ -1,0 +1,85 @@
+EpisodeSeries:
+  type: object
+  description: >-
+    One KPI across an episode's cells, by day, over the 14 days to its last day, or to the latest analysed
+    day while it lasts, each value by the KPI's rule, as a ratio of sums (04 §7; D3 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [episode_id, kpi, cell_count, normal, points]
+  properties:
+    episode_id:
+      type: string
+      format: uuid
+      description: The episode's ID.
+      examples: [019a8c37-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    kpi: { $ref: ./kpi-ref.yaml#/KpiRef }
+    cell_count:
+      type: integer
+      minimum: 1
+      description: The cells the line is taken across, in cells.
+      examples: [12]
+    normal:
+      description: The normal for these cells, for the headline; null without a baseline.
+      oneOf:
+        - type: object
+          required: [median, low, high]
+          properties:
+            median:
+              type: number
+              description: The normal, in the KPI's unit.
+              examples: [74.5]
+            low:
+              type: number
+              description: The bottom of the normal range, in the KPI's unit.
+              examples: [71.8]
+            high:
+              type: number
+              description: The top of the normal range, in the KPI's unit.
+              examples: [77.2]
+        - type: "null"
+    points:
+      type: array
+      description: One point per day, oldest first.
+      items:
+        type: object
+        required: [day, value, low, high, coverage, missing_reason]
+        properties:
+          day:
+            type: string
+            format: date
+            description: The day, YYYY-MM-DD in the workspace's zone.
+            examples: ["2026-11-17"]
+          value:
+            type: [number, "null"]
+            description: The value across the cells, in the KPI's unit; null when missing, never 0.
+            examples: [51.5]
+          low:
+            type: [number, "null"]
+            description: The bottom of the normal range that day; null without a baseline.
+            examples: [71.8]
+          high:
+            type: [number, "null"]
+            description: The top of the normal range that day; null without a baseline.
+            examples: [77.2]
+          coverage:
+            description: The hours the day's facts cover, for the table's "Coverage"; null on daily data.
+            oneOf:
+              - type: object
+                required: [hours, of]
+                properties:
+                  hours:
+                    type: integer
+                    minimum: 0
+                    description: Hours with data, in hours.
+                    examples: [24]
+                  of:
+                    type: integer
+                    minimum: 1
+                    description: Hours in the day, in hours.
+                    examples: [24]
+              - type: "null"
+          missing_reason:
+            description: Why `value` is missing; null when present.
+            oneOf:
+              - $ref: ./missing-reason.yaml#/MissingReason
+              - type: "null"
+# The EpisodeSeries schema: one KPI across an episode's cells, by day, with the normal for these cells.

@@ -1,0 +1,68 @@
+SentReply:
+  type: object
+  description: >-
+    One sent reply as F6 lists it, composed from the draft, its approval and delivery.outbound, which has no
+    endpoint (04 §9.3). `id` is the reply F5 opens. Recipients of complaint replies are masked by the API
+    (F6-Q1). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, subject, thread_subject, kind, recipients, release, approver, sent_at, email_id]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The reply's ID, the `replyId` F5 opens.
+      examples: [019a8d22-3c4d-7e5f-8a6b-7c8d9e0f1a01]
+    subject:
+      type: string
+      minLength: 1
+      description: The reply's subject.
+      examples: ["Re: Daily KPI report, North region"]
+    thread_subject:
+      type: string
+      description: The thread's subject, for the sub-line; untrusted text from the incoming email.
+      examples: ["Daily KPI report, North region"]
+    kind: { $ref: ./reply-kind.yaml#/ReplyKind }
+    recipients:
+      type: array
+      minItems: 1
+      description: Who it went to, lists showing their names.
+      items:
+        type: object
+        required: [kind, label, count]
+        properties:
+          kind:
+            type: string
+            enum: [list, person]
+            description: A recipient list (07 §10) or one address.
+            examples: [list]
+          label:
+            type: string
+            minLength: 1
+            description: The list's name or the address, masked as on screen, display text.
+            examples: [Optimisation team]
+          count:
+            type: integer
+            minimum: 1
+            description: How many people it reached, in people; 1 for an address.
+            examples: [6]
+    release:
+      type: string
+      enum: [on_its_own, approved, edited_and_approved]
+      description: Sent on its own by rule, after approval, or edited then approved (workflow.approval.decision).
+      examples: [on_its_own]
+    approver:
+      description: Who approved it; null when it went on its own. The web says "You" for the caller's ID.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    sent_at:
+      type: string
+      format: date-time
+      description: When it was sent, RFC 3339 in UTC.
+      examples: ["2026-11-18T03:41:00Z"]
+    email_id:
+      type: string
+      format: uuid
+      description: The incoming email it answers, the `emailId` F3 opens.
+      examples: [019a8d20-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+# The SentReply schema: one sent reply with its kind, recipients, release and approver.

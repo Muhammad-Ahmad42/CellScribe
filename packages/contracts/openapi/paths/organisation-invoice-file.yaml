@@ -1,0 +1,30 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+  - $ref: ../parameters-admin-field.yaml#/Invoice
+get:
+  operationId: downloadInvoice
+  summary: Download an invoice as PDF (V1)
+  description: >-
+    Inferred (J18 §6; J18-Q5 (a), proposed: the provider's PDF, passed through). A download changes
+    nothing, so it writes no audit event. Needs `billing.manage` (org). Flag `plans_and_licence`.
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  responses:
+    "200":
+      description: The invoice file, with its name in Content-Disposition.
+      headers:
+        Content-Disposition:
+          description: An attachment with the file's name.
+          schema: { type: string }
+          example: attachment; filename="INV-2026-011.pdf"
+      content:
+        application/pdf:
+          schema:
+            type: string
+            contentMediaType: application/pdf
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The invoice file path: one invoice's PDF as the payment provider issued it (V1).

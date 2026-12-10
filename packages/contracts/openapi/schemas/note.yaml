@@ -1,0 +1,85 @@
+Note:
+  type: object
+  description: >-
+    An issue's note as D4 reads it: the checked text, who wrote it, the number check, the data used, its
+    state and approval, the suggested actions and what the caller may do (D4 §6; 04b ai.note). Its ETag is
+    `"<version>"` (0007 · B8). Inferred: the source has only PATCH /notes/{id}.
+  x-cellscribe-label: inferred
+  required: [id, issue_id, version, state, none_reason, body, written_by, written_at, number_check, data_used,
+    not_checked, fallback, approval, actions, allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The note's ID.
+      examples: [019a8c41-7b22-7c33-8d44-9e55af66b701]
+    issue_id:
+      type: string
+      format: uuid
+      description: The issue it is about.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    version:
+      type: integer
+      minimum: 1
+      description: The note's version, sent as the strong ETag and checked by If-Match on every write.
+      examples: [3]
+    state: { $ref: ./note-state.yaml#/NoteState }
+    none_reason:
+      type: [string, "null"]
+      enum: [not_enough_data, minor, null]
+      description: Why no note is written, when `state` is `none` (P62); null otherwise.
+      examples: [null]
+    body:
+      type: array
+      description: The text as runs; empty when `state` is `none` or the fallback stands in.
+      items: { $ref: ./segment.yaml#/Segment }
+    written_by: { $ref: ./author.yaml#/Author }
+    written_at:
+      type: string
+      format: date-time
+      description: When the current text was written, RFC 3339 in UTC.
+      examples: ["2026-11-18T03:40:00Z"]
+    number_check: { $ref: ./number-check.yaml#/NumberCheck }
+    data_used:
+      type: array
+      description: What the note was written from, joined with " · " (07 §10).
+      items: { type: string, minLength: 1 }
+      examples:
+        - - Daily KPI file, 17 Nov
+          - alarm log, 17 Nov
+          - this cell's 8-week normal
+    not_checked:
+      type: array
+      description: What the note could not check, joined with " · " (07 §10).
+      items: { type: string, minLength: 1 }
+      examples:
+        - [Transport counters from the backhaul team; they were not in today's files]
+    fallback:
+      description: The fixed sentence and facts after two failed checks; null otherwise.
+      oneOf:
+        - $ref: ./fallback.yaml#/Fallback
+        - type: "null"
+    approval:
+      description: The note's approval; null when none was asked for.
+      oneOf:
+        - $ref: ./note-approval.yaml#/NoteApproval
+        - type: "null"
+    actions:
+      type: array
+      description: Suggested actions from the library, in its order (ai.action, 07b §1).
+      items: { $ref: ./suggested-action.yaml#/SuggestedAction }
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: >-
+        What the caller may do now; the API withholds `approve` while a figure is held back (P61).
+      items:
+        type: string
+        enum: [edit, approve, reject, select_actions]
+      examples:
+        - [edit, approve, reject, select_actions]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The Note schema: an issue's checked note with its approval, suggested actions and allowed actions.

@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "Couldn't show this page",
+    "description": "Something went wrong while showing it. Nothing was lost."
+  },
+  "section": {
+    "title": "Couldn't show this part",
+    "description": "Something went wrong while showing it. Nothing was lost."
+  },
+  "cause": {
+    "timeout": "The request timed out. Nothing was lost.",
+    "network": "The connection dropped. Nothing was lost.",
+    "server": "The server ran into a problem. Nothing was lost.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds."
+  },
+  "reference": "Reference {traceId}",
+  "retry": "Retry",
+  "signOut": "Sign out",
+  "fatal": {
+    "title": "CellScribe couldn't load",
+    "description": "Something went wrong. Reload to try again.",
+    "reload": "Reload"
+  },
+  "toasts": {
+    "label": "Message",
+    "region": "Messages ({hotkey})"
+  },
+  "accessDenied": {
+    "title": "You can't open this page",
+    "roleOne": "Opening {page} needs the {roles} role in {scope}.",
+    "roleMany": "Opening {page} needs one of these roles in {scope}: {roles}.",
+    "noRoles": "You don't have access to {page} in {scope}.",
+    "admin": "Ask {admin} to give you access.",
+    "noAdmin": "Ask your admin to give you access.",
+    "thisPage": "this page",
+    "switchWorkspace": "Switch workspace",
+    "roles": "See what each role can do",
+    "noMembership": {
+      "title": "You're not in a workspace yet",
+      "description": "Your account isn't in any workspace.",
+      "admin": "Ask {admin} to add you.",
+      "noAdmin": "Ask your admin to add you."
+    },
+    "checking": "Checking your access",
+    "errorTitle": "Couldn't check your access"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "There is no page at this address, or it isn't available to you.",
+    "address": "Address you tried",
+    "home": "Go to Home",
+    "chooseWorkspace": "Choose a workspace"
+  },
+  "start": {
+    "opening": "Opening your workspace",
+    "errorTitle": "Couldn't load your workspaces"
+  },
+  "unsaved": {
+    "stay": "Stay",
+    "leave": {
+      "title": "Leave without saving?",
+      "body": "What you typed is kept in this tab until you sign out or switch workspace.",
+      "confirm": "Leave"
+    },
+    "signOut": {
+      "title": "Sign out without saving?",
+      "body": "What you typed on this page will be lost.",
+      "confirm": "Sign out"
+    },
+    "switch": {
+      "title": "Switch workspace without saving?",
+      "body": "What you typed on this page will be lost.",
+      "confirm": "Switch workspace"
+    }
+  }
+}

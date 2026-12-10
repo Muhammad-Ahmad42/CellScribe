@@ -1,0 +1,63 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-v1.yaml#/Change
+get:
+  operationId: listTestPoints
+  summary: List the test points proposed around a change's cells (V1)
+  description: >-
+    Inferred (K13 §6; 0010 · K13-Q7): read from field.test_point, made when the change is registered.
+    Needs `changes.read` and `cells.read`. A change that no longer takes a visit (gone, or its verdict in)
+    answers 404, K13's warning banner. Flags `field` and `changes`.
+  x-cellscribe-label: inferred
+  tags: [field]
+  parameters:
+    - name: cells
+      in: query
+      required: false
+      description: >-
+        The chosen cells, comma-separated IDs in one parameter, `cells=4741,4742`; left out for all the
+        change's cells. Cells not in the change are left out.
+      style: form
+      explode: false
+      schema:
+        type: array
+        maxItems: 50
+        items:
+          type: integer
+          minimum: 1
+      example: [4741, 4742, 4743]
+  responses:
+    "200":
+      description: The proposed points.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/test-plan.yaml#/TestPointList
+          examples:
+            site0174:
+              summary: Four points at Site 0174 (testPointsR12Site0174)
+              value:
+                change_id: 019a8e10-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                data:
+                  - { id: 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01, name: Point 1, lat: 24.7012, lon: 46.662,
+                      near_cell: { id: 4741, name: NR_0174_1 } }
+                  - { id: 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e02, name: Point 2, lat: 24.6995, lon: 46.6648,
+                      near_cell: { id: 4742, name: NR_0174_2 } }
+                  - { id: 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e03, name: Point 3, lat: 24.6981, lon: 46.6604,
+                      near_cell: { id: 4743, name: NR_0174_3 } }
+                  - { id: 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e04, name: Point 4, lat: 24.6996, lon: 46.6621,
+                      near_cell: { id: 4742, name: NR_0174_2 } }
+                not_enough: null
+            noPlace:
+              summary: Two cells with no coordinates (testPointsNoPlace)
+              value:
+                change_id: 019a8e10-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                data: []
+                not_enough: { cells_without_place: 2 }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The change test points path: the points proposed around a change's chosen cells for a validation visit (V1).

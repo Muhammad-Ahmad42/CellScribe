@@ -1,0 +1,102 @@
+AlreadyWorkspaceAdmin:
+  description: The person is already the workspace's admin (I1 §7); the web reloads the row. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/already-workspace-admin
+        title: Already the workspace admin
+        status: 409
+        detail: You're already the admin of South region.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+MembershipExists:
+  description: >-
+    The person already holds a role in that workspace (I2 §6.1); `errors[]` points at `/user_id`, where
+    the web puts its message. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/membership-exists
+        title: Already has a role here
+        status: 409
+        detail: Muhammad Aziz already has a role in South region.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        errors:
+          - pointer: /user_id
+            detail: Muhammad Aziz already has a role in South region.
+LastWorkspaceAdmin:
+  description: >-
+    The change would leave the workspace with no admin, checked inside the definer function with a lock on
+    the workspace row (0010 · I2-Q4). `detail` is the reason to show. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/last-workspace-admin
+        title: The workspace needs an admin
+        status: 409
+        detail: Every workspace keeps a workspace admin. Make someone else its admin first.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+InvitationNotOpen:
+  description: The invitation was already accepted or withdrawn (J3 §6.3); the web reloads the list. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/invitation-not-open
+        title: This invitation is no longer open
+        status: 409
+        detail: This invitation was already accepted.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+DeactivateRefused:
+  description: >-
+    The account cannot be deactivated (J3 §6.3; P75; S5 of the batch 3.6 security review):
+    `/problems/already-deactivated` when it already is; `/problems/own-account` for the caller's own account;
+    `/problems/organisation-admin` for an organisation admin, whom the CellScribe team manages in the MVP.
+    The last two match the row's withheld codes `own_account` and `organisation_admin`, so a direct request
+    gets the same reason; show `detail`. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        alreadyDeactivated:
+          summary: Already deactivated
+          value:
+            type: /problems/already-deactivated
+            title: Already deactivated
+            status: 409
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        ownAccount:
+          summary: The caller's own account (usersFixtures, own_account)
+          value:
+            type: /problems/own-account
+            title: Your own account
+            status: 409
+            detail: You can't deactivate your own account.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        organisationAdmin:
+          summary: An organisation admin, Noor Siddiqui (usersFixtures, organisation_admin)
+          value:
+            type: /problems/organisation-admin
+            title: An organisation admin
+            status: 409
+            detail: The CellScribe team manages organisation admins.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+AlreadyActive:
+  description: The account is already active in this organisation (J3 §6.3). Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/already-active
+        title: Already active
+        status: 409
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+# The problem+json responses of access administration: admins, memberships, invitations and account states.

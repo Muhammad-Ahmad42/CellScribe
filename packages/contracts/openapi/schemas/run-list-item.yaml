@@ -1,0 +1,75 @@
+RunListItem:
+  type: object
+  description: >-
+    One run in E1's table: its label's parts, trigger, scope, files, data health, issues and state, without
+    the read's steps or composed summary (E1 §6; 0010 · E1-Q2). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, kind, day, trigger, scope, started_at, finished_at, state, file_count, health_score,
+    health_missing, issue_counts, issues_missing, superseded_by, superseded_by_started_at, partial]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The run's ID, the `runId` that E5 and E6 open.
+      examples: [019a8c3a-4e65-7f76-b087-c19daebfc005]
+    kind: { $ref: ./run-kind.yaml#/RunKind }
+    day:
+      type: string
+      format: date
+      description: The day analysed, YYYY-MM-DD in the workspace's zone, for "Daily load · 17 Nov".
+      examples: ["2026-11-17"]
+    trigger: { $ref: ./run-trigger.yaml#/RunTrigger }
+    scope: { $ref: ./run-scope.yaml#/RunScopeSummary }
+    started_at:
+      type: string
+      format: date-time
+      description: When it started, RFC 3339 in UTC; the list is newest first by it.
+      examples: ["2026-11-18T03:12:00Z"]
+    finished_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it ended, RFC 3339 in UTC; null while it runs.
+      examples: ["2026-11-18T03:38:00Z"]
+    state: { $ref: ./run-state.yaml#/RunState }
+    file_count:
+      type: integer
+      minimum: 0
+      description: Files it reads, in files; with `partial`, "3 of 4 files".
+      examples: [4]
+    health_score:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 100
+      description: The data-health score it used, in points of 100; null with `health_missing`.
+      examples: [92]
+    health_missing:
+      description: Why there is no score, `not_scored_yet` or `file_unreadable`; null with a score.
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    issue_counts:
+      description: The issues it found, by severity; null until ranked, with `issues_missing`.
+      oneOf:
+        - $ref: ./severity-counts.yaml#/SeverityCounts
+        - type: "null"
+    issues_missing:
+      description: Why there are no counts, `not_ranked_yet` or `stopped_before_ranking`; null with counts.
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+    superseded_by:
+      type: [string, "null"]
+      format: uuid
+      description: The newer run that replaced it; null unless `state` is `superseded`.
+      examples: [019a8c50-2d3e-7f40-8a51-b6c7d8e9f001]
+    superseded_by_started_at:
+      type: [string, "null"]
+      format: date-time
+      description: When that newer run started, for "Replaced by a later run on {date}"; null otherwise.
+      examples: ["2026-11-18T04:55:00Z"]
+    partial:
+      description: Set when it reads fewer files than expected, "3 of 4 files".
+      oneOf:
+        - $ref: ./partial-mark.yaml#/PartialMark
+        - type: "null"
+# The RunListItem schema: one run in E1's list with its trigger, scope, files, data health, issues and state.

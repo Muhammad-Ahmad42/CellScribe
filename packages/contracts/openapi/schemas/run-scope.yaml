@@ -1,0 +1,72 @@
+RunScope:
+  type: object
+  description: >-
+    What a run covers, as it was asked for, so E5's side card shows it and E2's `?run=` copies it
+    (E5 §6, §7; E2 §3). Inferred.
+  x-cellscribe-label: inferred
+  required: [cells, group_name, excluded_cell_ids, cell_count, kpi_slots, kpi_count]
+  properties:
+    cells:
+      $ref: ./run-cells.yaml#/RunCells
+    group_name:
+      type: [string, "null"]
+      minLength: 1
+      description: The group's name when `cells` is a group, display text; null otherwise.
+      examples: [North cluster]
+    excluded_cell_ids:
+      type: array
+      uniqueItems: true
+      description: Cells left out after the data health check (E4), by their compact key; "3 left out".
+      items:
+        type: integer
+        minimum: 1
+      examples:
+        - [4107, 4233, 4291]
+    cell_count:
+      type: integer
+      minimum: 0
+      description: Cells the run covers, after those left out, in cells.
+      examples: [956]
+    kpi_slots:
+      type: [array, "null"]
+      uniqueItems: true
+      description: The KPIs chosen, by catalogue slot; null for all KPIs.
+      items:
+        type: integer
+        minimum: 1
+      examples:
+        - [4, 5, 6]
+    kpi_count:
+      type: [integer, "null"]
+      minimum: 1
+      description: KPIs chosen, in KPIs, for "3 KPIs"; null for "All KPIs".
+      examples: [3]
+RunScopeSummary:
+  type: object
+  description: >-
+    A run's scope in short, for E1's line "North cluster · 214 cells · 3 KPIs" or "All cells · all KPIs"
+    (E1 §6 `scope`). Inferred.
+  x-cellscribe-label: inferred
+  required: [cells, group_name, cell_count, kpi_count]
+  properties:
+    cells:
+      type: string
+      enum: [all, group, list]
+      description: All cells, one group, or cells named.
+      examples: [group]
+    group_name:
+      type: [string, "null"]
+      minLength: 1
+      description: The group's name when `cells` is `group`, display text; null otherwise.
+      examples: [North cluster]
+    cell_count:
+      type: integer
+      minimum: 0
+      description: Cells the run covers, in cells.
+      examples: [214]
+    kpi_count:
+      type: [integer, "null"]
+      minimum: 1
+      description: KPIs chosen, in KPIs; null for all KPIs.
+      examples: [3]
+# The RunScope and RunScopeSummary schemas: what a run covers, in full for E5 and E2, in short for E1.

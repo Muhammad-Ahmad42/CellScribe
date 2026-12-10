@@ -1,0 +1,65 @@
+KpiSummary:
+  type: object
+  description: >-
+    Home's "Key KPIs · {workspace}" (V1, flag `web_workspace`): each key KPI's latest value against its
+    target or its normal, with a 14-day trend (D1 §6). Inferred; which KPIs and who picks them is D1-Q7.
+  x-cellscribe-label: inferred
+  required: [day, data, checked_at]
+  properties:
+    checked_at:
+      type: string
+      format: date-time
+      description: When the server read this answer, RFC 3339 in UTC; a card shows its stale state from it.
+      examples: ["2026-11-18T05:40:00Z"]
+    day:
+      type: string
+      format: date
+      description: The day the values are for, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-17"]
+    data:
+      type: array
+      description: The key KPIs, in the order the workspace sets.
+      items:
+        type: object
+        required: [kpi_code, kpi_name, value, unit, comparison, severity, trend]
+        properties:
+          kpi_code:
+            type: string
+            pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+            description: The KPI's code.
+            examples: [availability]
+          kpi_name:
+            type: string
+            minLength: 1
+            description: The KPI's name, display text.
+            examples: [Availability]
+          value:
+            type: [number, "null"]
+            description: The day's value for the workspace, in `unit`; null when missing.
+            examples: [99.2]
+          unit:
+            type: string
+            minLength: 1
+            description: The KPI's unit.
+            examples: ["%"]
+          comparison:
+            type: object
+            description: What the value is read against, "Target 99.0%" or "vs 74.5% normal".
+            required: [kind, value]
+            properties:
+              kind:
+                type: string
+                enum: [target, normal]
+                description: The KPI's target (kpi.definition.target), or its normal.
+                examples: [target]
+              value:
+                type: number
+                description: The target or the normal, in `unit`.
+                examples: [99.0]
+          severity:
+            description: Set when the value is an issue, such as "Critical"; null otherwise.
+            oneOf:
+              - $ref: ./severity.yaml#/Severity
+              - type: "null"
+          trend: { $ref: ./spark.yaml#/Spark }
+# The KpiSummary schema: the workspace's key KPIs against their target or normal (V1).

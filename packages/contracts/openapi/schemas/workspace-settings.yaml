@@ -1,0 +1,75 @@
+WorkspaceSettings:
+  type: object
+  description: >-
+    J6's two cards: the workspace's details on core.workspace and its data-health limits in
+    `core.workspace.settings` (07b §2; P72, P73; 02b §3). `data_region` comes from the deployment and is never
+    sent. `time_zone` is the latest zone set; a change takes effect at the next local midnight, days already
+    loaded keep their dates and the day of the change is partial (0010 · J6-Q6). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, name, operator_name, region, time_zone, data_health_threshold, stale_after_hours, version,
+    allowed_actions, withheld_actions]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The Workspace ID, shown in full and read only, for support (P73).
+      examples: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
+    name:
+      type: string
+      minLength: 2
+      maxLength: 80
+      description: The workspace's name, shown in the top bar and on every report.
+      examples: [North region]
+    operator_name:
+      type: string
+      minLength: 2
+      maxLength: 120
+      description: The network operator whose KPI files this workspace reads (B3; P52).
+      examples: [Sample Telecom]
+    region:
+      type: string
+      minLength: 2
+      maxLength: 80
+      description: The part of the network the workspace covers, open text (P48).
+      examples: [North]
+    time_zone:
+      type: string
+      minLength: 1
+      maxLength: 64
+      description: The IANA zone local days and report times follow; the web formats its offset.
+      examples: [Asia/Riyadh]
+    data_health_threshold:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: The data-health score below which E4 flags a file and M10 goes out, in points of 100 (P73).
+      examples: [80]
+    stale_after_hours:
+      type: integer
+      minimum: 24
+      maximum: 72
+      description: Hours since the last file before pages show the stale banner, in hours (P73; 02 · N17).
+      examples: [26]
+    version:
+      type: integer
+      minimum: 1
+      description: core.workspace.version, sent as the strong ETag and checked by If-Match (07b §2).
+      examples: [4]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: >-
+        `edit_details` (name, operator, region) and `edit_limits` (the two data-health fields) over
+        `settings.manage`; `edit_time_zone` over `workspaces.manage` (org) (P72).
+      items:
+        type: string
+        enum: [edit_details, edit_time_zone, edit_limits]
+      examples:
+        - [edit_details, edit_limits]
+    withheld_actions:
+      type: array
+      description: >-
+        The same actions withheld with their reason, such as `edit_time_zone` with "Set by your organisation
+        admin." and `required_roles` [Organisation admin].
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+# The WorkspaceSettings schema: a workspace's details, zone and data-health limits, with its version, for J6.

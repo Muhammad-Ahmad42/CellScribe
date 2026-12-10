@@ -1,0 +1,76 @@
+QuarantineChecks:
+  type: object
+  description: >-
+    The gate's checks on a held email, each passed, failed or not checked, with the raw authentication
+    results as the check wrote them (`auth jsonb`, `gate`, DID · Mail and the agent; F7 §8.1). Inferred.
+  x-cellscribe-label: inferred
+  required: [allowlist, authentication, attachments, rate_limit]
+  properties:
+    allowlist: { $ref: '#/QuarantineCheck' }
+    authentication:
+      allOf:
+        - $ref: '#/QuarantineCheck'
+        - type: object
+          required: [results]
+          properties:
+            results:
+              description: SPF, DKIM and DMARC as the check wrote them; null when not checked.
+              oneOf:
+                - type: object
+                  required: [spf, dkim, dmarc]
+                  properties:
+                    spf: { $ref: '#/AuthResult' }
+                    dkim: { $ref: '#/AuthResult' }
+                    dmarc: { $ref: '#/AuthResult' }
+                - type: "null"
+    attachments: { $ref: '#/QuarantineCheck' }
+    rate_limit: { $ref: '#/QuarantineCheck' }
+QuarantineCheck:
+  type: object
+  description: One check's result.
+  required: [result]
+  properties:
+    result:
+      type: string
+      enum: [passed, failed, not_checked]
+      description: How the check ended; one not reached is `not_checked`.
+      examples: [failed]
+AuthResult:
+  type: string
+  description: One authentication result, the values of RFC 8601's methods.
+  enum: [pass, fail, softfail, neutral, none, temperror, permerror, policy]
+  examples:
+    - softfail
+QuarantineAttachment:
+  type: object
+  description: >-
+    One file of a held email with the gate's verdict; never opened, previewed or downloaded from F7. The
+    name is untrusted text, its control characters escaped (F7 §6.2).
+  required: [name, media_type, size_bytes, verdict, threat_name]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      description: The file's name as sent, untrusted text.
+      examples: [week46_kpis.zip]
+    media_type:
+      type: string
+      minLength: 1
+      description: The media type the gate identified, not the one the email claimed.
+      examples: [application/zip]
+    size_bytes:
+      type: integer
+      minimum: 0
+      description: The file's size, in bytes; shown in decimal MB.
+      examples: [2400000]
+    verdict:
+      type: string
+      enum: [allowed, type_not_allowed, too_large, infected, archive_limits, not_checked]
+      description: The gate's verdict on the file.
+      examples: [infected]
+    threat_name:
+      type: [string, "null"]
+      minLength: 1
+      description: The scanner's name for the threat, for "Infected · {threat_name}"; null unless infected.
+      examples: [Eicar-Test-Signature]
+# The QuarantineChecks and QuarantineAttachment schemas: a held email's gate checks and its files' verdicts.

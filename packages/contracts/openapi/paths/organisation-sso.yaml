@@ -1,0 +1,134 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: getSsoSettings
+  summary: Get the organisation's company sign-in (V1)
+  description: >-
+    Inferred (J5 §6; 04 §9.3 names none): the settings, mappings and last test, never the client secret.
+    Needs `sso.manage` (org). Flag `single_sign_on`, an organisation flag; with it off, 404.
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  responses:
+    "200":
+      description: The company sign-in settings.
+      headers:
+        ETag:
+          description: The settings' version, `"<version>"`, for If-Match on PUT.
+          schema: { type: string }
+          example: '"4"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/sso-settings.yaml#/SsoSettings
+          examples:
+            configured:
+              summary: OIDC with two mappings, last test passed (ssoFixtures.configured)
+              value:
+                enabled: true
+                protocol: oidc
+                provider_url: https://login.example.com/realms/ops
+                client_id: cellscribe-sample-telecom
+                secret_set: true
+                redirect_url: https://auth.cellscribe.example/realms/cellscribe/broker/sample-telecom/endpoint
+                domains: [sampletelecom.example]
+                mappings:
+                  - { group: CellScribe-Engineers, role: { key: engineer, label: Engineer },
+                      workspace: { id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, name: North region } }
+                  - { group: CellScribe-Managers, role: { key: manager, label: Manager },
+                      workspace: { id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, name: North region } }
+                role_options:
+                  - { key: engineer, label: Engineer }
+                  - { key: manager, label: Manager }
+                  - { key: viewer, label: Viewer }
+                workspace_options:
+                  - { id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, name: North region }
+                  - { id: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35, name: South region }
+                last_test: { result: passed, tested_at: "2026-11-20T03:02:00Z", reason: null, group_count: 6 }
+                version: 4
+            notConfigured:
+              summary: Nothing set up yet (ssoFixtures.notConfigured)
+              value:
+                enabled: false
+                protocol: oidc
+                provider_url: null
+                client_id: null
+                secret_set: false
+                redirect_url: https://auth.cellscribe.example/realms/cellscribe/broker/sample-telecom/endpoint
+                domains: []
+                mappings: []
+                role_options: [{ key: engineer, label: Engineer }]
+                workspace_options: [{ id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, name: North region }]
+                last_test: null
+                version: 1
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+put:
+  operationId: saveSsoSettings
+  summary: Save the organisation's company sign-in (V1)
+  description: >-
+    Inferred (J5 §7): replaces the settings and mappings with If-Match. Needs `sso.manage` (org) and a
+    two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10`
+    (0010 · Values: company sign-in settings). Turning it on or changing the provider needs a passing test
+    of the same values in the last 10 minutes, else 409 (J5-Q4 (a), proposed). Saving ends no session.
+    Writes the audit event `sso.settings_changed` on the organisation's chain, without the secret (07 §9;
+    J5-Q6; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/sso-settings-update.yaml#/SsoSettingsUpdate
+        example:
+          enabled: true
+          protocol: oidc
+          provider_url: https://login.example.com/realms/ops
+          client_id: cellscribe-sample-telecom
+          domains: [sampletelecom.example]
+          mappings:
+            - { group: CellScribe-Engineers, role: engineer, workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10 }
+            - { group: CellScribe-Managers, role: manager, workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10 }
+  responses:
+    "200":
+      description: The settings after the change.
+      headers:
+        ETag:
+          description: The settings' new version, `"<version>"`.
+          schema: { type: string }
+          example: '"5"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/sso-settings.yaml#/SsoSettings
+          example:
+            enabled: true
+            protocol: oidc
+            provider_url: https://login.example.com/realms/ops
+            client_id: cellscribe-sample-telecom
+            secret_set: true
+            redirect_url: https://auth.cellscribe.example/realms/cellscribe/broker/sample-telecom/endpoint
+            domains: [sampletelecom.example]
+            mappings:
+              - { group: CellScribe-Engineers, role: { key: engineer, label: Engineer },
+                  workspace: { id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, name: North region } }
+            role_options: [{ key: engineer, label: Engineer }, { key: manager, label: Manager }]
+            workspace_options: [{ id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, name: North region }]
+            last_test: { result: passed, tested_at: "2026-11-20T03:02:00Z", reason: null, group_count: 6 }
+            version: 5
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/MfaRequired }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-admin-field.yaml#/SsoNotTested }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The single sign-on path: read the organisation's company sign-in, and save it with If-Match and a fresh check (V1).

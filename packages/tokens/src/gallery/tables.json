@@ -1,0 +1,17 @@
+{
+  "--doc-tables-toolbar-height": "40px",
+  "--doc-tables-find-width": "240px",
+  "--doc-tables-inline-gap": "6px",
+  "--doc-tables-episode-line": "18px",
+  "--doc-tables-footer-height": "52px",
+  "--doc-tables-pager-pad": "6px",
+  "--doc-tables-pager-disabled": "0.45",
+  "--doc-tables-bulk-bottom": "2px",
+  "--doc-tables-panel-height": "280px",
+  "--doc-tables-rule-value": "150px",
+  "--doc-tables-rule-row": "54px",
+  "--doc-tables-rule-inline": "20px",
+  "--doc-tables-phone-width": "300px",
+  "--doc-tables-phone-gap": "6px",
+  "--doc-tables-phone-inline": "14px"
+}

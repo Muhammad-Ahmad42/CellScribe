@@ -1,0 +1,126 @@
+{
+  "title": "Action library",
+  "line": "Actions CellScribe suggests on notes for each likely cause, agreed with your senior engineer",
+  "add": "Add an action",
+  "addFor": "Add an action for {cause}",
+  "backToSetup": "Back to setup",
+  "loading": "Loading the action library",
+  "errorTitle": "Couldn't load the action library",
+  "viewOnly": {
+    "lead": "View only.",
+    "line": "Ask your workspace admin to add or change actions."
+  },
+  "toolbar": {
+    "families": "Cause family",
+    "all": "All causes · {count}",
+    "allName": "All causes, {actions}",
+    "family": "{family} · {count}",
+    "familyName": "{family}, {actions}",
+    "actionsOne": "{count} action",
+    "actionsOther": "{count} actions",
+    "retired": "Show retired actions",
+    "noRetired": "No retired actions.",
+    "shownOne": "{count} action shown",
+    "shownOther": "{count} actions shown"
+  },
+  "card": {
+    "title": "{family} · {cause}",
+    "countNone": "No actions",
+    "countOne": "{count} action",
+    "countOther": "{count} actions",
+    "none": "No actions for this cause yet.",
+    "orphanTitle": "Causes no longer listed",
+    "orphanCode": "Cause {code}"
+  },
+  "row": {
+    "ownerLine": "{owner} · {reference}",
+    "hint": "{parameter}: {text}",
+    "added": "Added by {name} on {date}",
+    "changed": "Changed by {name} on {date}",
+    "retiredLine": "Retired by {name} on {date}",
+    "you": "you",
+    "retired": "Retired",
+    "edit": "Edit",
+    "editName": "Edit {title}",
+    "retire": "Retire",
+    "retireName": "Retire {title}"
+  },
+  "empty": {
+    "title": "No actions yet",
+    "line": "Add the actions your senior engineer recommends for each cause. CellScribe suggests them on notes."
+  },
+  "noCauses": {
+    "title": "No causes yet",
+    "line": "Causes appear here once this workspace's cause list is set up. Then you can add actions for each one."
+  },
+  "form": {
+    "newTitle": "New action",
+    "editTitle": "Edit action",
+    "editName": "Edit action {title}",
+    "cause": "Cause",
+    "causeOption": "{family} · {cause}",
+    "choose": "Choose a cause",
+    "action": "Action",
+    "actionHelp": "What to do, starting with a verb. Notes show it as written.",
+    "owner": "Owner",
+    "ownerHelp": "The team or person who does it, such as Transport team.",
+    "reference": "Reference (optional)",
+    "referenceHelp": "A procedure or document, such as procedure TR-07.",
+    "hints": "Parameter hints (optional)",
+    "hintsHelp": "Say how far to change a setting, or what to check first.",
+    "parameter": "Parameter",
+    "hint": "Hint",
+    "removeHint": "Remove the {parameter} hint",
+    "addHint": "Add a parameter hint",
+    "preview": "On a note: {line}",
+    "add": "Add the action",
+    "save": "Save the action",
+    "cancel": "Cancel"
+  },
+  "parameters": {
+    "tilt": "Tilt",
+    "power": "Power",
+    "handover_offset": "Handover offset",
+    "load_balancing": "Load balancing",
+    "carrier_aggregation": "Carrier aggregation"
+  },
+  "rules": {
+    "causeMissing": "Choose the cause this action is for.",
+    "actionMissing": "Write the action.",
+    "actionShort": "Write at least 3 characters.",
+    "actionLong": "Keep the action under 120 characters.",
+    "ownerMissing": "Name the team or person who does it.",
+    "ownerLong": "Keep the owner under 80 characters.",
+    "referenceLong": "Keep the reference under 80 characters.",
+    "hintMissing": "Write the hint, or remove the row.",
+    "hintLong": "Keep the hint under 200 characters.",
+    "hintRepeated": "Each parameter can have one hint.",
+    "titleTaken": "This cause already has an action with this title."
+  },
+  "conflict": {
+    "lead": "This action changed since you opened it.",
+    "line": "The latest version is shown; your input is kept. Save again to keep yours."
+  },
+  "retire": {
+    "title": "Retire this action?",
+    "body": "{title} stops being suggested on new notes. Notes that already list it keep it. A retired action can't be brought back; add a new one instead.",
+    "confirm": "Retire the action",
+    "keep": "Cancel",
+    "openFailed": "Couldn't open the confirmation. Try again."
+  },
+  "toasts": {
+    "added": "Action added · {title}",
+    "saved": "Action saved · {title}",
+    "retired": "Action retired · {title}",
+    "addFailed": "Couldn't add the action. {cause}",
+    "saveFailed": "Couldn't save the action. {cause}",
+    "retireFailed": "Couldn't retire the action. {cause}",
+    "timeout": "The request timed out.",
+    "network": "The connection dropped.",
+    "server": "The server ran into a problem.",
+    "retry": "Retry",
+    "gone": "This action no longer exists. The list is up to date.",
+    "forbidden": "You don't have access to change the action library.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds."
+  }
+}

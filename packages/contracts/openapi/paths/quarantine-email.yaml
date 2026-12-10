@@ -1,0 +1,63 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: emailId
+    in: path
+    required: true
+    description: The held email's inbound message ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01
+get:
+  operationId: getQuarantinedEmail
+  summary: Get one held email as masked text
+  description: >-
+    Inferred (F7 §6; 0010 · F7-Q5 (a), F7-Q6 (b)): the held email's checks, files, verdicts and actions.
+    Held mail is text only (P66): the body arrives as masked plain text in `body_text`, never as HTML, and
+    only to a caller who may release it. Every string is untrusted, control characters escaped; nothing from
+    it reaches logs (07 §15). A released one answers 200 with its `status` until it leaves the list. Needs
+    `quarantine.read`.
+  x-cellscribe-label: inferred
+  tags: [quarantine]
+  responses:
+    "200":
+      description: The held email.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/quarantined-email.yaml#/QuarantinedEmail
+          examples:
+            accountStatement:
+              $ref: ../examples/quarantine-details.yaml#/QuarantineAccountStatement
+            infected:
+              $ref: ../examples/quarantine-details.yaml#/QuarantineInfected
+            viewOnly:
+              $ref: ../examples/quarantine-details.yaml#/QuarantineViewOnly
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+delete:
+  operationId: deleteQuarantinedEmail
+  summary: Delete a held email and its files
+  description: >-
+    Inferred (F7 §6.1): the raw message and its attachments leave storage; the hold keeps who deleted it
+    (07b · intake.hold) and the audit event stays. Sent after O13 confirms. Needs `quarantine.delete` and
+    `delete` in `allowed_actions`; an email no longer held answers 409. The key is made once per press and
+    reused on retries. Writes the audit event `quarantine.deleted` with the message ID and hold reasons,
+    never the text (F7 §6.2; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [quarantine]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "204":
+      description: Deleted.
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-email-agent.yaml#/QuarantineConflict }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The held email path: read one held email as masked text, and delete it with its files (inferred).

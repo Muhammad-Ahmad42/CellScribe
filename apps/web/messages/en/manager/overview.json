@@ -1,0 +1,57 @@
+{
+  "title": "Manager overview",
+  "line": "{date} · {workspace} · data for {day}",
+  "lineNoDay": "{date} · {workspace}",
+  "workload": "Team workload",
+  "operations": "Operations",
+  "loadFailed": "Couldn't load the manager overview",
+  "dash": "—",
+  "zone": {
+    "tip": "Times in {zone} ({offset})",
+    "hidden": ", times in {zone}"
+  },
+  "health": {
+    "heading": "Workspace health",
+    "hint": "14 days to {day}",
+    "hintShort": "{n} of 14 days",
+    "viewName": "Health view",
+    "cards": "Cards",
+    "table": "Table",
+    "error": "Couldn't load workspace health",
+    "notEnough": "Not enough data"
+  },
+  "cards": {
+    "availability": "Availability",
+    "critical": "Critical issues",
+    "major": "Major issues",
+    "users": "Users affected",
+    "attempts": "Attempts affected",
+    "target": "Target {target}",
+    "ofIssues": "of {total} issues",
+    "belowTarget": "Below target",
+    "criticalPill": "Critical",
+    "majorPill": "Major",
+    "trend": "Trend over {n} days"
+  },
+  "table": {
+    "caption": "Workspace health, {from} to {to}",
+    "day": "Day"
+  },
+  "banners": {
+    "partialLead": "Partial data.",
+    "partialBody": "{loaded} of {expected} files loaded for {day}; the figures may change.",
+    "partialAction": "Open data health",
+    "staleLead": "Stale data.",
+    "staleBody": "The last file arrived {time}.",
+    "staleAction": "Check data sources"
+  },
+  "empty": {
+    "title": "No data yet",
+    "line": "Workspace health appears here after the first analysis.",
+    "action": "Open analyses"
+  },
+  "viewOnly": {
+    "lead": "View only.",
+    "body": "Ask an admin for the manager role to approve."
+  }
+}

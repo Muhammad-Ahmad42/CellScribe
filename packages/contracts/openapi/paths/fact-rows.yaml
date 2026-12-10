@@ -1,0 +1,55 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: factId
+    in: path
+    required: true
+    description: The opaque fact ID with its kind's prefix (0010 · O5-Q3).
+    schema:
+      type: string
+      pattern: '^[a-z_]+\.[A-Za-z0-9_-]+$'
+      maxLength: 64
+    example: count.Np5Xc1Ve
+get:
+  operationId: listFactRows
+  summary: List more of a fact's source rows
+  description: >-
+    Inferred (O5 §6, §7): "Show more rows" pages on from the fact read's `rows.next_cursor`; O5 sends
+    `limit=25`. The same read check as the fact. Needs the opener's capability, as GET /facts/{factId}.
+  x-cellscribe-label: inferred
+  tags: [facts]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of source rows.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/fact-row-page.yaml#/FactRowPage
+          examples:
+            episodeCells:
+              summary: The second page of the 22 cells of episode R-12 (factsFixtures.episodeCells17Nov)
+              value:
+                columns:
+                  - { key: cell, unit: null, numeric: false }
+                  - { key: pscell_change_sr, unit: "%", numeric: true }
+                  - { key: normal, unit: "%", numeric: true }
+                data:
+                  - file_row: 14205
+                    load_id: 019a8c39-6a87-7198-a2a9-e3b4c5d6e7f8
+                    values: { cell: NR_0433_1, pscell_change_sr: null, normal: 73.9 }
+                    missing: { pscell_change_sr: zero_division }
+                    marks: [partial_hour]
+                total: 22
+                next_cursor: null
+                removed_at: null
+                kept_for_days: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "410": { $ref: ../responses-analyses.yaml#/FactGone }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The fact rows path: a cursor page of a fact's source rows, for O5's "Show more rows".

@@ -1,0 +1,58 @@
+CompliancePackPage:
+  type: object
+  description: >-
+    One page of compliance packs for G3's Packs card, newest first, 20 a page (G3 §6, proposed). A pack is a
+    delivery.report of kind `compliance_pack` (07b §2; P231). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, default_pack_id, stale]
+  properties:
+    data:
+      type: array
+      description: The packs on this page.
+      items: { $ref: '#/CompliancePackRow' }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page, "Show more packs"; null on the last page.
+      examples: [null]
+    default_pack_id:
+      type: [string, "null"]
+      format: uuid
+      description: The pack G3 opens without `?pack=`, the newest waiting for approval, else the newest; null with none.
+      examples: [019a8e50-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    stale:
+      description: The stale mark; null when fresh.
+      oneOf:
+        - $ref: ./stale-mark.yaml#/StaleMark
+        - type: "null"
+CompliancePackRow:
+  type: object
+  description: One pack in the Packs card, its label, period and state pill.
+  required: [id, label, period, state, built_at]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The pack's ID, its report's ID, G3's `?pack=`.
+      examples: [019a8e50-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    label:
+      type: string
+      minLength: 1
+      description: The pack's label, display text.
+      examples: [Week 46 · availability and call drops for the regulator]
+    period: { $ref: ./report-period.yaml#/ReportPeriod }
+    state: { $ref: '#/CompliancePackState' }
+    built_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was built, RFC 3339 in UTC; null while generating or after a failed build.
+      examples: ["2026-11-18T03:45:00Z"]
+CompliancePackState:
+  type: string
+  description: >-
+    Where a pack stands (G3 §6; G3-Q3 (a), proposed), read from the report's status and its approval's state
+    (0010 · R13): being built, a draft to check, waiting for approval, sent, rejected, expired without a
+    decision, or failed.
+  enum: [generating, draft, waiting, sent, rejected, expired, failed]
+  examples: [waiting]
+# The CompliancePackPage schema: G3's packs, newest first, with the pack to open by default and their states.

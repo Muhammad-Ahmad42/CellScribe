@@ -1,0 +1,157 @@
+Report:
+  type: object
+  description: >-
+    A built report, as Home's and E6's report cards show it: its title, how its sending stands and its next
+    send (D1 §6; E6 §6; 07b §2 delivery.report). The fields beyond `id` and `status` are inferred (02 · N16); G1 reads them all (G1 §6).
+  x-cellscribe-label: inferred
+  required: [id, title, kind, period, scope, status, created_at, built_at, sent_at, failed_at, failure,
+    recipient_list, approver_label, waiting_since, approval, data_changed_after_sending, next_due_at,
+    health_score, health_reason, partial, counts]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The report's ID, the `reportId` that G2 opens.
+      examples: [019a8c5a-1b32-7c43-8d54-9e65af7b8c90]
+    title:
+      type: string
+      minLength: 1
+      description: The report's title, display text.
+      examples: [Daily KPI report · 17 Nov]
+    kind: { $ref: ./report-kind.yaml#/ReportKind }
+    period: { $ref: ./report-period.yaml#/ReportPeriod }
+    scope: { $ref: ./report-scope.yaml#/ReportScope }
+    created_at:
+      type: string
+      format: date-time
+      description: When it was asked for, RFC 3339 in UTC; G1 lists newest first by it (inferred, G1 §6).
+      examples: ["2026-11-18T03:30:00Z"]
+    built_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was built, RFC 3339 in UTC; null while generating or after a failed build (G2 §6).
+      examples: ["2026-11-18T03:44:00Z"]
+    status:
+      type: string
+      enum: [generating, built, waiting_for_approval, sent, failed]
+      description: >-
+        How it stands (07b §2): being built (proposed, D1 §8), built and not sent, held for its approver
+        (02 · N1), sent, or failed.
+      examples: [sent]
+    sent_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it was sent, RFC 3339 in UTC; null until sent.
+      examples: ["2026-11-18T04:00:00Z"]
+    failed_at:
+      type: [string, "null"]
+      format: date-time
+      description: When delivery failed, RFC 3339 in UTC; set only when `status` is `failed`.
+      examples: ["2026-11-18T04:05:00Z"]
+    failure:
+      description: Why it failed, its stage and reason (G1-Q1); null unless `status` is `failed`.
+      oneOf:
+        - $ref: ./report-failure.yaml#/ReportFailure
+        - type: "null"
+    recipient_list:
+      description: The recipient list it goes to; null when it has none.
+      oneOf:
+        - type: object
+          required: [name]
+          properties:
+            name:
+              type: string
+              minLength: 1
+              description: The list's name, display text.
+              examples: [Optimisation team]
+        - type: "null"
+    approver_label:
+      type: [string, "null"]
+      minLength: 1
+      description: Who a held report waits for, display text from workflow (0010 · E7-Q2); null unless held.
+      examples: [the assigned reviewer]
+    waiting_since:
+      type: [string, "null"]
+      format: date-time
+      description: >-
+        When a held report started waiting, RFC 3339 in UTC, for "Waiting for … since 06:52" (inferred,
+        D1 §8); null unless held.
+      examples: ["2026-11-18T03:52:00Z"]
+    approval:
+      description: The report's approval (07 §11); null when none was asked for.
+      oneOf:
+        - $ref: ./report-approval.yaml#/ReportApproval
+        - type: "null"
+    health_score:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 100
+      description: Data health in points of 100 (PLAN · Functionality map); null with `health_reason`.
+      examples: [92]
+    health_reason:
+      type: [string, "null"]
+      enum: [not_scored_yet, not_built, null]
+      description: >-
+        Why there is no score, "Not scored yet" or "Not scored: the report couldn't be built" (inferred,
+        G1 §6); null when scored.
+      examples: [null]
+    partial:
+      description: The partial mark (06 §6.4); null when every input arrived.
+      oneOf:
+        - $ref: ./report-partial.yaml#/ReportPartial
+        - type: "null"
+    data_changed_after_sending:
+      type: boolean
+      description: Whether its data changed after it was sent (03 §5).
+      examples: [false]
+    next_due_at:
+      type: [string, "null"]
+      format: date-time
+      description: The next send of its schedule, RFC 3339 in UTC (07b §1 delivery.schedule); null with none.
+      examples: ["2026-11-19T04:00:00Z"]
+    counts:
+      type: object
+      description: What the report holds (E6 §6).
+      required: [issues, critical, major, minor, approved_notes, pending_notes, episodes, episode_cells]
+      properties:
+        issues:
+          type: integer
+          minimum: 0
+          description: Issues in it, in issues.
+          examples: [31]
+        critical:
+          type: integer
+          minimum: 0
+          description: Critical issues, in issues (G2 §6, inferred).
+          examples: [4]
+        major:
+          type: integer
+          minimum: 0
+          description: Major issues, in issues (G2 §6, inferred).
+          examples: [11]
+        minor:
+          type: integer
+          minimum: 0
+          description: Minor issues, in issues (G2 §6, inferred).
+          examples: [16]
+        approved_notes:
+          type: integer
+          minimum: 0
+          description: Approved notes in it, in notes.
+          examples: [9]
+        pending_notes:
+          type: integer
+          minimum: 0
+          description: Notes marked "pending review", in notes (02 · N1).
+          examples: [6]
+        episodes:
+          type: integer
+          minimum: 0
+          description: Episodes in it, in episodes (G2 §6, inferred).
+          examples: [2]
+        episode_cells:
+          type: integer
+          minimum: 0
+          description: Cells in those episodes, in cells (G2 §6, inferred).
+          examples: [32]
+# The Report schema: a report's kind, period, scope, state, approval, data health, recipients and counts.

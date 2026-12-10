@@ -1,0 +1,13 @@
+InvitationsSent:
+  type: object
+  description: The invitations a send created, one per person and workspace (O12 §6; A2-Q5). Inferred.
+  x-cellscribe-label: inferred
+  required: [data]
+  properties:
+    data:
+      type: array
+      minItems: 1
+      description: The invitations created, in the request's order.
+      items:
+        $ref: ./invitation.yaml#/Invitation
+# The InvitationsSent schema: the invitations one send created.

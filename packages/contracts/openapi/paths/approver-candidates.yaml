@@ -1,0 +1,37 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listApproverCandidates
+  summary: List who may be named for one approval type
+  description: >-
+    Inferred (J10 §6): the API says who may decide (0009 · C13). `complaint_assignee` lists the care agents
+    for the rota. Needs `approvers.manage`.
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - name: subject_type
+      in: query
+      required: true
+      description: An approval type, or `complaint_assignee` for the rota.
+      schema:
+        type: string
+        enum: [note, reply, complaint_reply, report, external_reply, compliance_pack, ticket, change_draft,
+          complaint_assignee]
+      example: note
+  responses:
+    "200":
+      description: The candidates.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/approver-candidates.yaml#/ApproverCandidates
+          example:
+            data:
+              - { user_id: 019a6e8c-52e3-7b7d-9f26-0d4a3c8e5b71, name: Omer Farooq, role_label: Reviewer }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The approver candidates path: who may be named for one approval type, or for the complaint rota.

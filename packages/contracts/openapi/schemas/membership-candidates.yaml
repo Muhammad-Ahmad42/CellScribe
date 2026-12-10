@@ -1,0 +1,14 @@
+MembershipCandidates:
+  type: object
+  description: >-
+    The people I2's Person select offers: active in the organisation and holding no current role in the
+    chosen workspace, by name, at most `limit` (I2 §6). Not paged: typing narrows it. Inferred.
+  x-cellscribe-label: inferred
+  required: [data]
+  properties:
+    data:
+      type: array
+      description: The matching people; empty shows "Everyone in {organisation} already has a role in {workspace}."
+      items:
+        $ref: ./person-contact.yaml#/PersonContact
+# The MembershipCandidates schema: the people who can be added to a workspace.

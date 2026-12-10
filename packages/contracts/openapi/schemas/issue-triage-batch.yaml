@@ -1,0 +1,97 @@
+IssueTriageBatch:
+  type: object
+  description: >-
+    One triage for the bulk bar's selection (D2 §6, D2-Q10; proposed): the issues with the versions the
+    page holds, and the episode rows, each reaching its member issues (D2-Q4 (a)). At least one issue or
+    episode, else 422.
+  x-cellscribe-label: proposed
+  additionalProperties: false
+  required: [items, episode_ids, change]
+  properties:
+    items:
+      type: array
+      maxItems: 100
+      description: The selected issue rows, each with its triage `version`.
+      items:
+        type: object
+        additionalProperties: false
+        required: [issue_id, version]
+        properties:
+          issue_id:
+            type: string
+            format: uuid
+            description: The issue's ID.
+            examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+          version:
+            type: integer
+            minimum: 1
+            description: The triage version the row holds; a newer one fails that issue with `content-changed`.
+            examples: [3]
+    episode_ids:
+      type: array
+      uniqueItems: true
+      maxItems: 25
+      description: The selected episode rows; empty when none is selected.
+      items:
+        type: string
+        format: uuid
+      examples:
+        - [019a8c37-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    change:
+      $ref: ./issue-triage.yaml#/IssueTriageUpdate
+IssueTriageResults:
+  type: object
+  description: >-
+    Each issue's result, so a partial failure shows "Assigned {done} of {total}." and the failed rows stay
+    selected (D2 §7). An episode's members are listed one by one.
+  x-cellscribe-label: proposed
+  required: [done, failed, results]
+  properties:
+    done:
+      type: integer
+      minimum: 0
+      description: Issues changed, in issues.
+      examples: [24]
+    failed:
+      type: integer
+      minimum: 0
+      description: Issues not changed, in issues.
+      examples: [1]
+    results:
+      type: array
+      description: One result per issue, in the request's order, then the episodes' members.
+      items:
+        $ref: '#/IssueTriageResult'
+IssueTriageResult:
+  type: object
+  description: One issue's result, its new triage or the problem that stopped it.
+  required: [issue_id, episode_id, outcome, triage, problem]
+  properties:
+    issue_id:
+      type: string
+      format: uuid
+      description: The issue's ID.
+      examples: [019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01]
+    episode_id:
+      type: [string, "null"]
+      format: uuid
+      description: The selected episode the issue was reached through; null for an issue row.
+      examples: [null]
+    outcome:
+      type: string
+      enum: [done, failed]
+      description: Whether the issue changed.
+      examples: [done]
+    triage:
+      description: The issue's new triage; null when it failed.
+      oneOf:
+        - $ref: ./issue-triage.yaml#/IssueTriage
+        - type: "null"
+    problem:
+      description: >-
+        Why it failed, a problem object: `/problems/content-changed`, `/problems/issue-superseded`,
+        `/problems/forbidden` or `/problems/not-found`; null when it changed.
+      oneOf:
+        - $ref: ./problem.yaml#/Problem
+        - type: "null"
+# The IssueTriageBatch, IssueTriageResults and IssueTriageResult schemas: the bulk bar's triage and each issue's result.

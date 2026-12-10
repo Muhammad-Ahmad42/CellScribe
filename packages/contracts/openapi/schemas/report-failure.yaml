@@ -1,0 +1,24 @@
+ReportFailure:
+  type: object
+  description: >-
+    Why a report failed: its build or its delivery, when, and the owning module's text (G1 §6; G2 §6;
+    P111). Set only when `status` is `failed`. Inferred (G1-Q1).
+  x-cellscribe-label: inferred
+  required: [stage, at, reason]
+  properties:
+    stage:
+      type: string
+      enum: [build, delivery]
+      description: What failed, the build or the delivery.
+      examples: [delivery]
+    at:
+      type: string
+      format: date-time
+      description: When it failed, RFC 3339 in UTC.
+      examples: ["2026-11-15T04:05:00Z"]
+    reason:
+      type: string
+      minLength: 1
+      description: Why, display text in the request's locale.
+      examples: [The email service didn't accept it.]
+# The ReportFailure schema: a report's failed stage, its time and its reason.

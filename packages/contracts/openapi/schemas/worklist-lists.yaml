@@ -1,0 +1,36 @@
+AssigneeList:
+  type: object
+  description: >-
+    The people an issue can be assigned to, the holders of `issues.triage`, by name, for the Assign menu (D2
+    §6; O16 §6). Not paged: a workspace's triage team is small, and `truncated` says when 200 were cut. Inferred.
+  x-cellscribe-label: inferred
+  required: [data, truncated]
+  properties:
+    data:
+      type: array
+      maxItems: 200
+      description: The people, by name, names through core.member_names (07b §3).
+      items:
+        $ref: ./person-ref.yaml#/PersonRef
+    truncated:
+      type: boolean
+      description: Whether more people hold the capability than the list holds.
+      examples: [false]
+BandList:
+  type: object
+  description: >-
+    The distinct bands of the workspace's cells (net.cell.band), in the order of their technology then name,
+    for O15's "Band" (O15 §6; O15-Q6). Not paged. Inferred.
+  x-cellscribe-label: inferred
+  required: [data]
+  properties:
+    data:
+      type: array
+      maxItems: 100
+      description: The bands, as the site upload spells them; empty before the first import.
+      items:
+        type: string
+        minLength: 1
+      examples:
+        - [n78, n41, n28]
+# The AssigneeList and BandList schemas: the Assign menu's people and O15's bands.

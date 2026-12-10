@@ -1,0 +1,19 @@
+OrganisationWorkspacePage:
+  type: object
+  description: >-
+    One page of the organisation's workspaces, by name A to Z, 50 a page (DID · Conventions; I1 §4,
+    proposed order). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor]
+  properties:
+    data:
+      type: array
+      description: The workspaces on this page.
+      items:
+        $ref: ./organisation-workspace.yaml#/OrganisationWorkspace
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJuYW1lIjoiU291dGggcmVnaW9uIn0]
+# The OrganisationWorkspacePage schema: a cursor page of the organisation's workspaces.

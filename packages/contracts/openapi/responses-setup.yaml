@@ -1,0 +1,17 @@
+MailboxAddressTaken:
+  description: >-
+    The mailbox address is in use (P47; B3 §6); nothing was created. `errors[]` points at the field. The
+    problem type is inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/mailbox-address-taken
+        title: Address in use
+        status: 409
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        errors:
+          - pointer: /mailbox_local_part
+            detail: That address is taken. Try another.
+# The problem+json responses of first-time setup: a mailbox address already in use.

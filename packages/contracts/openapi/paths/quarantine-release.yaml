@@ -1,0 +1,46 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: emailId
+    in: path
+    required: true
+    description: The held email's inbound message ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01
+post:
+  operationId: releaseQuarantinedEmail
+  summary: Release a held email for processing
+  description: >-
+    Inferred (F7 §6.1; 0010 · F7-Q5 (a)): records who released it on the hold, keeps the gate verdict as
+    written (07b §2) and queues the run; an email held after sorting goes to a person and no tools run
+    (F7-Q4). An email with an infected file is never released (P66): the API withholds `release` and answers
+    409 `/problems/quarantine-infected`. One no longer held answers 409. Needs `quarantine.release` and
+    `release` in `allowed_actions`. The key is made once per press and reused on retries. Writes the audit
+    event `quarantine.released` with the message ID and hold reasons, never the text (the name inferred).
+  x-cellscribe-label: inferred
+  tags: [quarantine]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "202":
+      description: Released; its run is queued, which F3 follows.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/quarantine-outcomes.yaml#/QuarantineReleaseAccepted
+          examples:
+            released:
+              summary: The account statement released by the workspace admin (quarantineFixtures.released)
+              value:
+                email_id: 019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01
+                released_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                released_at: "2026-11-18T05:31:00Z"
+                job: { id: "1852" }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-email-agent.yaml#/QuarantineConflict }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The release path: release a held email for processing, never one with an infected file (inferred).

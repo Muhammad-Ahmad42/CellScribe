@@ -1,0 +1,61 @@
+MembershipsSampleTelecom:
+  summary: >-
+    Sample Telecom's current access (membershipsFixtures.sampleTelecom); South region's only admin stands in
+    for the faker person and shows the last-admin reasons
+  value:
+    data:
+      - id: 019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e01
+        user: { id: 019a8c62-3c4d-7e5f-8a61-728394a5b6c7, display_name: Bilal Ahmed, email: bilal.ahmed@example.com }
+        workspace: &north { id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, name: North region }
+        role: { key: manager, label: Manager }
+        started_at: "2026-11-18T08:20:00Z"
+        version: "1"
+        devices: []
+        allowed_actions: [change_role, end]
+        withheld_actions: []
+      - id: 019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e02
+        user: { id: 019a6e8c-2f47-7b81-9d36-6a1e4c8b5f72, display_name: Layla Haddad, email: layla.haddad@example.com }
+        workspace: *north
+        role: { key: workspace_admin, label: Workspace admin }
+        started_at: "2026-11-02T06:00:00Z"
+        version: "1"
+        devices: []
+        allowed_actions: [change_role, end]
+        withheld_actions: []
+      - id: 019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e03
+        user: &aziz { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, display_name: Muhammad Aziz, email: muhammad.aziz@example.com }
+        workspace: *north
+        role: { key: manager, label: Manager }
+        started_at: "2026-11-03T06:00:00Z"
+        version: "1"
+        devices: []
+        allowed_actions: [change_role, end]
+        withheld_actions: []
+      - id: 019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e04
+        user: *aziz
+        workspace: &south { id: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35, name: South region }
+        role: { key: viewer, label: Viewer }
+        started_at: "2026-11-10T06:00:00Z"
+        version: "1"
+        devices: []
+        allowed_actions: [change_role, end]
+        withheld_actions: []
+      - id: 019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e05
+        user: { id: 019a8c63-4d5e-7f60-9b72-8394a5b6c7d8, display_name: Sami Rahman, email: sami.rahman@example.com }
+        workspace: *south
+        role: { key: workspace_admin, label: Workspace admin }
+        started_at: "2026-11-09T06:00:00Z"
+        version: "1"
+        devices: []
+        allowed_actions: []
+        withheld_actions:
+          - action: change_role
+            code: last_workspace_admin
+            reason: Every workspace keeps a workspace admin. Make someone else its admin first.
+            required_roles: []
+          - action: end
+            code: last_workspace_admin
+            reason: Every workspace keeps a workspace admin. Make someone else its admin first.
+            required_roles: []
+    next_cursor: null
+# The memberships example: who holds which role in Sample Telecom's two workspaces.

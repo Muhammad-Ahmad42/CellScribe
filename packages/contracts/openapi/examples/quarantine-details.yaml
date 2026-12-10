@@ -1,0 +1,97 @@
+QuarantineAccountStatement:
+  summary: The account statement, sender not on the allowlist, read by a workspace admin (quarantineFixtures.detail)
+  value:
+    id: 019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01
+    from: { address: billing@unknown-sender.example, display_name: null }
+    subject: Account statement
+    received_at: "2026-11-18T03:12:00Z"
+    held_at: gate
+    reasons: [sender_not_allowed]
+    attachment_count: 1
+    checks:
+      allowlist: { result: failed }
+      authentication: { result: not_checked, results: null }
+      attachments: { result: not_checked }
+      rate_limit: { result: not_checked }
+    attachments:
+      - name: statement.pdf
+        media_type: application/pdf
+        size_bytes: 240000
+        verdict: not_checked
+        threat_name: null
+    body_text: "Dear customer, your statement for [name] is attached. Call [phone number] with questions."
+    sender_allowed: false
+    status: held
+    released_by: null
+    released_at: null
+    allowed_actions: [release, delete, allow_sender]
+    withheld_actions: []
+QuarantineInfected:
+  summary: The week 46 export with an infected archive, never released (quarantineFixtures.detail)
+  value:
+    id: 019a8d2d-4b5c-7d6e-8f7a-8b9c0d1e2f01
+    from: { address: r.engineer@example.com, display_name: null }
+    subject: Week 46 KPI export
+    received_at: "2026-11-18T04:30:00Z"
+    held_at: gate
+    reasons: [infected]
+    attachment_count: 1
+    checks:
+      allowlist: { result: passed }
+      authentication: { result: passed, results: { spf: pass, dkim: pass, dmarc: pass } }
+      attachments: { result: failed }
+      rate_limit: { result: passed }
+    attachments:
+      - name: week46_kpis.zip
+        media_type: application/zip
+        size_bytes: 2400000
+        verdict: infected
+        threat_name: Eicar-Test-Signature
+    body_text: "Here is the week 46 export. [name]"
+    sender_allowed: true
+    status: held
+    released_by: null
+    released_at: null
+    allowed_actions: [delete]
+    withheld_actions:
+      - action: release
+        code: infected_attachment
+        reason: An attachment failed the virus scan, so this email can't be released.
+        required_roles: []
+QuarantineViewOnly:
+  summary: The account statement read by the Manager, who may not release, so no text (quarantineFixtures.detail, meFixtures.twoWorkspaces)
+  value:
+    id: 019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01
+    from: { address: billing@unknown-sender.example, display_name: null }
+    subject: Account statement
+    received_at: "2026-11-18T03:12:00Z"
+    held_at: gate
+    reasons: [sender_not_allowed]
+    attachment_count: 1
+    checks:
+      allowlist: { result: failed }
+      authentication: { result: not_checked, results: null }
+      attachments: { result: not_checked }
+      rate_limit: { result: not_checked }
+    attachments:
+      - { name: statement.pdf, media_type: application/pdf, size_bytes: 240000, verdict: not_checked, threat_name: null }
+    body_text: null
+    sender_allowed: false
+    status: held
+    released_by: null
+    released_at: null
+    allowed_actions: []
+    withheld_actions:
+      - action: release
+        code: missing_capability
+        reason: Workspace admins can release held emails.
+        required_roles: [Workspace admin]
+      - action: delete
+        code: missing_capability
+        reason: Workspace admins can delete held emails.
+        required_roles: [Workspace admin]
+      - action: allow_sender
+        code: missing_capability
+        reason: Workspace admins can change the allowlist.
+        required_roles: [Workspace admin]
+# Examples of a held email: an admin's read, an infected one that is never released, and a read with no text.

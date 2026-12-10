@@ -1,0 +1,43 @@
+ApprovalRules:
+  type: object
+  description: >-
+    "Who approves what" and the email agent's level, composed by the API from the agent's and workflow's
+    settings (E7 §6; 02 · N3; 0010 · R3). Inferred (E7-Q7).
+  x-cellscribe-label: inferred
+  required:
+    - autonomy
+    - rules
+  properties:
+    autonomy:
+      type: string
+      enum:
+        - observe
+        - advise
+        - act_with_approval
+      description: The email agent's level (agent.setting, 07b §1); `act_with_approval` is V1.
+      examples: [advise]
+    rules:
+      type: array
+      description: One row per rule the API returns, in its order.
+      items:
+        type: object
+        required:
+          - subject_type
+          - label
+          - approver_label
+        properties:
+          subject_type:
+            $ref: ./approval-subject-type.yaml#/ApprovalSubjectType
+          label:
+            type: string
+            minLength: 1
+            description: What the rule covers, display text from its owner (0010 · R4).
+            examples: [Notes on critical and major issues]
+          approver_label:
+            type:
+              - string
+              - "null"
+            minLength: 1
+            description: Who approves, display text; null when the items go out on their own.
+            examples: [Assigned reviewer]
+# The ApprovalRules schema: the email agent's level and who approves each type.

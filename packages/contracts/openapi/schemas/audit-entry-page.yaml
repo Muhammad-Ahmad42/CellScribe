@@ -1,0 +1,74 @@
+AuditEntryPage:
+  type: object
+  description: >-
+    One page of audit entries, newest first, with how many match the filter (F3 §6; J14 §6). Inferred: the
+    source names `GET /audit` with no shape.
+  x-cellscribe-label: inferred
+  required:
+    - data
+    - total
+    - next_cursor
+  properties:
+    data:
+      type: array
+      description: The entries on this page.
+      items:
+        $ref: '#/AuditEntry'
+    total:
+      type: integer
+      minimum: 0
+      description: How many entries match the filter, in entries.
+      examples: [9]
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJzZXEiOjQxMjB9]
+    actor_label:
+      type: [string, "null"]
+      minLength: 1
+      description: >-
+        For an `actor` of one person or one run, its label for J14's "Only {label}" chip; null otherwise. Sent
+        on every page; optional only while F3's fixtures leave it out.
+      examples: [Email agent · Daily KPI report, 18 Nov]
+AuditEntry:
+  type: object
+  description: >-
+    One entry of the audit log (DID · Audit chain): when, and what happened as display text from the owning
+    module, which never holds an email's text (07 §15); then J14's place on the chain, actor, kind and target.
+    Every field is sent on every entry; the J14 fields are optional only while F3's fixtures leave them out.
+  required:
+    - id
+    - at
+    - label
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The entry's ID.
+      examples: [019a8d24-5e6f-7a7b-8c8d-9e0f1a2b3c01]
+    at:
+      type: string
+      format: date-time
+      description: When it was written, RFC 3339 in UTC, with microseconds where the chain has them.
+      examples: ["2026-11-18T03:41:00Z"]
+    label:
+      type: string
+      minLength: 1
+      description: What happened, display text in the request's locale; the raw `action` code is never shown.
+      examples: [Reply sent to the Optimisation team]
+    seq:
+      type: integer
+      minimum: 1
+      description: Its place on the workspace's chain, "48,236"; GET /audit/{seq} opens it.
+      examples: [48236]
+    actor:
+      $ref: ./audit-event.yaml#/AuditActor
+    kind:
+      $ref: ./audit-event.yaml#/AuditKind
+    target:
+      description: What it is about; null when it is about the whole workspace, "—" with its reason.
+      oneOf:
+        - $ref: ./audit-event.yaml#/AuditTarget
+        - type: "null"
+# The AuditEntryPage and AuditEntry schemas: a cursor page of audit entries with their place, actor, kind and target.

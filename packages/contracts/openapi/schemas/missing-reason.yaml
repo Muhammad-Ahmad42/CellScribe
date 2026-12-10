@@ -1,0 +1,47 @@
+MissingReason:
+  type: object
+  description: >-
+    Why a figure is missing, so the web shows a dash with its reason, never 0: a code to branch on and the
+    owning module's text in the request's locale beside it (0010 · R4; 05 §4.3). Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - code
+    - text
+  properties:
+    code:
+      $ref: '#/MissingCode'
+    text:
+      type: string
+      minLength: 1
+      description: The reason, display text in the request's locale, for the dash's tooltip and name.
+      examples: [Not scored yet]
+MissingCode:
+  type: string
+  description: >-
+    Why a figure is missing. A client that does not know a code shows the reason's text. Inferred, except
+    the four value codes of the source (DID · Missing values and outages).
+  enum:
+    - not_scored_yet
+    - file_unreadable
+    - not_ranked_yet
+    - stopped_before_ranking
+    - still_checking
+    - not_counted
+    - zero_division
+    - nil
+    - blank
+    - outage
+  x-enum-descriptions:
+    - The run has not scored data health yet (E1).
+    - A file could not be read, so nothing was scored (E1, E4).
+    - The run has not ranked its issues yet (E1).
+    - The run stopped before its ranking step (E1).
+    - The load is still being checked (E4).
+    - The rule's counts could not be computed (D7 partial).
+    - The source sent "/0" (O5).
+    - The source sent NIL (O5).
+    - The source left the value blank (O5).
+    - The cell was in outage, so the value is left out (O5).
+  examples:
+    - not_scored_yet
+# The MissingReason schema and MissingCode enum: why a figure is missing, a code with its text.

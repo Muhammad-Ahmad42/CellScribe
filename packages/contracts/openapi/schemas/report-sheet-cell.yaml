@@ -1,0 +1,99 @@
+ReportSheetCellType:
+  type: string
+  description: Which form a column's values take (G2 §6); the web formats each through `lib/format`. Inferred.
+  x-cellscribe-label: inferred
+  enum: [rank, cell, text, figure, versus, count, cause, severity, note, days]
+  examples: [versus]
+ReportSheetCell:
+  description: >-
+    One value of a sheet row, tagged with its column's type (G2 §6). A missing figure has a null value and
+    its reason, never 0; impact is a count with its noun, never the score (02 · N14). Inferred.
+  x-cellscribe-label: inferred
+  oneOf:
+    - type: object
+      additionalProperties: false
+      required: [type, value]
+      properties:
+        type: { type: string, const: rank, description: The value's form., examples: [rank] }
+        value: { type: integer, minimum: 1, description: The row's rank., examples: [1] }
+    - type: object
+      additionalProperties: false
+      required: [type, name, sub]
+      properties:
+        type: { type: string, const: cell, description: The value's form., examples: [cell] }
+        name: { type: string, minLength: 1, description: The cell's name., examples: [NR_0412_2] }
+        sub: { type: [string, "null"], minLength: 1, description: The line under it., examples: [Site 0412 · n78] }
+    - type: object
+      additionalProperties: false
+      required: [type, value]
+      properties:
+        type: { type: string, const: text, description: The value's form., examples: [text] }
+        value: { type: string, description: Display text., examples: [Transport] }
+    - type: object
+      additionalProperties: false
+      required: [type, value, unit, missing_reason]
+      properties:
+        type: { type: string, const: figure, description: The value's form., examples: [figure] }
+        value: { type: [number, "null"], description: The figure in `unit` or null when missing., examples: [51.5] }
+        unit: { type: string, minLength: 1, description: The unit., examples: ["%"] }
+        missing_reason:
+          oneOf:
+            - $ref: ./missing-reason.yaml#/MissingReason
+            - type: "null"
+    - type: object
+      additionalProperties: false
+      required: [type, value, normal, unit, missing_reason]
+      properties:
+        type: { type: string, const: versus, description: The value's form., examples: [versus] }
+        value: { type: [number, "null"], description: The day's figure in `unit`., examples: [51.5] }
+        normal: { type: [number, "null"], description: The cell's normal in `unit`., examples: [74.5] }
+        unit: { type: string, minLength: 1, description: The unit., examples: ["%"] }
+        missing_reason:
+          oneOf:
+            - $ref: ./missing-reason.yaml#/MissingReason
+            - type: "null"
+    - type: object
+      additionalProperties: false
+      required: [type, value, noun]
+      properties:
+        type: { type: string, const: count, description: The value's form., examples: [count] }
+        value: { type: integer, minimum: 0, description: The count in `noun`., examples: [4812] }
+        noun: { type: string, minLength: 1, description: What is counted as display text., examples: [failed] }
+    - type: object
+      additionalProperties: false
+      required: [type, family, confidence_word, confidence_pct]
+      properties:
+        type: { type: string, const: cause, description: The value's form., examples: [cause] }
+        family: { type: string, minLength: 1, description: The cause's family as display text., examples: [Transport] }
+        confidence_word: { type: string, minLength: 1, description: The word from the API (02 · I9)., examples: [High] }
+        confidence_pct: { type: integer, minimum: 0, maximum: 100, description: In per cent., examples: [82] }
+    - type: object
+      additionalProperties: false
+      required: [type, not_enough_data]
+      properties:
+        type: { type: string, const: cause, description: The value's form., examples: [cause] }
+        not_enough_data: { type: boolean, const: true, description: No cause for lack of data., examples: [true] }
+    - type: object
+      additionalProperties: false
+      required: [type, value]
+      properties:
+        type: { type: string, const: severity, description: The value's form., examples: [severity] }
+        value: { $ref: ./severity.yaml#/Severity }
+    - type: object
+      additionalProperties: false
+      required: [type, state]
+      properties:
+        type: { type: string, const: note, description: The value's form., examples: [note] }
+        state:
+          type: string
+          enum: [approved, pending_review, none_minor, none_not_enough_data]
+          description: The note's state in the report.
+          examples: [approved]
+    - type: object
+      additionalProperties: false
+      required: [type, from, to]
+      properties:
+        type: { type: string, const: days, description: The value's form., examples: [days] }
+        from: { type: string, format: date, description: The first day., examples: ["2026-11-15"] }
+        to: { type: [string, "null"], format: date, description: The last day; null while open., examples: [null] }
+# The ReportSheetCell schema: one tagged value of a sheet row, from a rank to a span of days.

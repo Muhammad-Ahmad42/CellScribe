@@ -1,0 +1,24 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getApprovalsCount
+  summary: Count the approvals waiting for the caller
+  description: >-
+    Inferred (C1 §6): no source has a count; it counts what GET /approvals lists for the caller
+    (07 §11), in approvals.
+  x-cellscribe-label: inferred
+  tags: [approvals]
+  responses:
+    "200":
+      description: The number of approvals waiting for the caller.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/count.yaml#/Count
+          example: { count: 3 }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The approvals count path: approvals waiting for the caller (inferred).

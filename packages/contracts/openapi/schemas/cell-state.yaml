@@ -1,0 +1,58 @@
+CellState:
+  type: string
+  description: >-
+    How a cell, or a site, stands on the latest analysed day: the worst severity of its issues, `normal`
+    without one ("Within normal"), `no_data` when its data is missing ("No data"); a site takes its worst
+    cell (D5 §6; D6 §6). Proposed, D5-Q2 and D6-Q2.
+  x-cellscribe-label: proposed
+  enum: [critical, major, minor, normal, no_data]
+  examples: [critical]
+Rat:
+  type: string
+  description: The cell's radio technology, net.cell's `rat` (DID · Network and KPI facts); J9 shows "5G NR", "LTE", "3G", "2G".
+  enum: [NR, LTE, UMTS, GSM]
+  examples: [NR]
+DataGrain:
+  type: string
+  description: >-
+    Whether the workspace sends hourly or daily data: hourly wakes D5's "By hour" and D8's next-hour risk
+    (02 · DM2; flag `hourly_data`). Inferred.
+  enum: [hourly, daily]
+  examples: [hourly]
+HeatmapGap:
+  type: string
+  description: >-
+    Why a heatmap day has no level, the missing square, never Normal (D6 §6): "No data", "Outage", "No
+    normal yet". Inferred.
+  enum: [no_data, outage, no_normal_yet]
+  examples: [no_normal_yet]
+CellSite:
+  type: object
+  description: >-
+    The site a cell sits on (net.site): "0412" and "24.7136, 46.6753" at four places. Coordinates may be
+    missing (D5 §6; J9 §6).
+  required: [id, code, lat, lon]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The site's ID.
+      examples: [019a6f45-1b2c-7d3e-8f4a-5b6c7d8e9f12]
+    code:
+      type: string
+      minLength: 1
+      description: The site's code.
+      examples: ["0412"]
+    lat:
+      type: [number, "null"]
+      minimum: -90
+      maximum: 90
+      description: Latitude, in degrees; null when none is on record ("No coordinates on record").
+      examples: [24.7136]
+    lon:
+      type: [number, "null"]
+      minimum: -180
+      maximum: 180
+      description: Longitude, in degrees; null when none is on record.
+      examples: [46.6753]
+# The CellState, Rat, DataGrain and CellSite schemas: a cell's state, technology, data grain and site.

@@ -1,0 +1,14 @@
+{
+  "name": "cellscribe-gan-presentation",
+  "private": true,
+  "type": "module",
+  "description": "Builds the KPI-GAN academic presentation for CellScribe: assets, slides, animations.",
+  "scripts": {
+    "assets": "node render-assets.mjs",
+    "deck": "node build-deck.mjs",
+    "build": "node render-assets.mjs && node build-deck.mjs"
+  },
+  "dependencies": {
+    "pptxgenjs": "4.0.1"
+  }
+}

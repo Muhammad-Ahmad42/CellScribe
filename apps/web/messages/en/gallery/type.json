@@ -1,0 +1,154 @@
+{
+  "eyebrow": "CellScribe · Design foundation · Phase 2",
+  "title": "Type",
+  "lead": "Inter for the interface, JetBrains Mono for codes and IDs, and Noto Sans Arabic beside Inter for Arabic. No heading in the app is larger than 20 px; only figures and live readings go bigger.",
+  "families": {
+    "title": "Families",
+    "inter": {
+      "sample": "Aa",
+      "name": "Inter",
+      "weights": "400 · 500 · 600",
+      "use": "Every label, heading and figure in the web app, the field app and reports. Tabular figures in tables: <num>0123456789</num>"
+    },
+    "mono": {
+      "sample": "pscell_change_sr",
+      "name": "JetBrains Mono",
+      "weights": "400 · 500",
+      "use": "KPI codes, IDs, file hashes and SQL only. Cell names such as NR_0412_2 stay in Inter."
+    },
+    "arabic": {
+      "sample": "التقرير اليومي",
+      "name": "Noto Sans Arabic",
+      "weights": "400 · 500 · 600",
+      "use": "Arabic text beside Inter, set right to left at the same sizes and weights."
+    }
+  },
+  "scale": {
+    "title": "Scale",
+    "head": {
+      "style": "Style",
+      "sample": "Sample",
+      "size": "Size / line",
+      "weight": "Weight",
+      "use": "Use"
+    },
+    "rows": {
+      "page-title": {
+        "sample": "Worklist",
+        "size": "20 / 28",
+        "weight": "600",
+        "use": "One per page, in the top bar"
+      },
+      "section-heading": {
+        "sample": "Likely causes",
+        "size": "16 / 24",
+        "weight": "600",
+        "use": "Sections inside a page or panel"
+      },
+      "card-heading": {
+        "sample": "NR_0412_2 · PSCell change success",
+        "size": "14 / 20",
+        "weight": "600",
+        "use": "Cards, panels and dialogs"
+      },
+      "body": {
+        "sample": "Draft ready for review. 2 notes need your approval.",
+        "size": "14 / 20",
+        "weight": "400",
+        "use": "Default text in the web app"
+      },
+      "body-mobile": {
+        "sample": "Run the same test at the same three points.",
+        "size": "16 / 24",
+        "weight": "400",
+        "use": "Phones and the field app"
+      },
+      "label": {
+        "sample": "Now vs normal",
+        "size": "12 / 16",
+        "weight": "500",
+        "use": "Labels, column headers, chips"
+      },
+      "meta": {
+        "sample": "Loaded 06:12 · 956 cells",
+        "size": "12 / 16",
+        "weight": "400",
+        "use": "Timestamps and counts, in Mist"
+      },
+      "figure-lg": {
+        "sample": "51.5%",
+        "size": "24 / 32",
+        "weight": "600",
+        "use": "The one headline value in a card"
+      },
+      "figure": {
+        "sample": "74.5% · 0.83 · 120,000",
+        "size": "14 / 20",
+        "weight": "500",
+        "use": "Numbers in tables, right-aligned"
+      },
+      "reading": {
+        "sample": "−98 <unit>dBm</unit>",
+        "size": "32 / 40",
+        "weight": "600",
+        "use": "Live readings in the field app"
+      },
+      "code": {
+        "sample": "pscell_change_sr · load 019a8c3e",
+        "size": "12 / 16",
+        "weight": "400",
+        "use": "Codes and IDs, in mono"
+      }
+    }
+  },
+  "numbers": {
+    "title": "Numbers",
+    "rows": {
+      "tabular": {
+        "rule": "Every table uses tabular figures, right-aligned",
+        "example": "74.5%<br></br>51.5%"
+      },
+      "unit": {
+        "rule": "The unit is always shown",
+        "example": "51.5% · 38 Mbps · −98 dBm"
+      },
+      "normal": {
+        "rule": "A value is shown against its normal",
+        "example": "51.5% <muted>vs 74.5%</muted>"
+      },
+      "missing": {
+        "rule": "Missing is a dash with its reason, never 0",
+        "example": "— <note>/0 in the source</note>"
+      },
+      "dates": {
+        "rule": "Dates short, times 24-hour in the workspace's zone",
+        "example": "17 Nov 2026 · 06:12"
+      }
+    }
+  },
+  "labels": {
+    "title": "Labels",
+    "rows": {
+      "case": {
+        "rule": "Sentence case everywhere, buttons and headings too",
+        "example": "Data health check"
+      },
+      "verb": {
+        "rule": "Buttons start with a verb and name the result",
+        "example": "Approve and send"
+      },
+      "short": {
+        "rule": "Confirmations are short: no \"please\" or \"successfully\"",
+        "example": "Reply sent · Optimisation team"
+      },
+      "errors": {
+        "rule": "Errors say what failed and offer the fix",
+        "example": "Couldn't load issues · Retry"
+      },
+      "confidence": {
+        "rule": "Confidence is a word with its percentage",
+        "example": "High · 82%"
+      }
+    }
+  }
+}

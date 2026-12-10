@@ -1,0 +1,38 @@
+post:
+  operationId: acceptInvitation
+  summary: Join the workspace an invitation names
+  description: >-
+    Inferred path (A2 §7) for a decided function: `core.accept_invitation` checks that the signed-in
+    person's email is verified and is the invited one, and that the token is unused and unexpired, then
+    consumes it and creates the membership in one step (0009 · C4). No capability applies. The key is made
+    once per press and reused on retries, so a retry after a lost answer gets the first one, not 409. Writes
+    the audit event `invitation.accepted` on the workspace's chain, in the same transaction (07 §9; the name
+    inferred).
+  x-cellscribe-label: inferred
+  tags: [invitations]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/invitation-token.yaml#/InvitationToken
+        example: { token: inv-new }
+  responses:
+    "200":
+      description: The person joined.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/invitation-accepted.yaml#/InvitationAccepted
+          example: { workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10 }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses-invitations.yaml#/InvitationRefused }
+    "404": { $ref: ../responses-invitations.yaml#/InvitationInvalid }
+    "409": { $ref: ../responses-invitations.yaml#/InvitationUsed }
+    "410": { $ref: ../responses-invitations.yaml#/InvitationExpired }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The invitation accept path: join a workspace with a token, safe to retry with its key (inferred).

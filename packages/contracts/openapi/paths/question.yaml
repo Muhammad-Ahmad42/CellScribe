@@ -1,0 +1,29 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-v1.yaml#/Question
+get:
+  operationId: getAnswer
+  summary: Read a question's answer as it stands (V1)
+  description: >-
+    Inferred (D11-Q8 (b), proposed): the answer the web reads again on each `job.progress` for
+    `resource_type` `question`, with only checked sentences in it. Only the person who asked may read it;
+    there is no list, since questions are not saved (N8), and its text is kept 90 days for the audit trail
+    (N18). Behind `ask`; with it off, 404. Needs `questions.ask`.
+  x-cellscribe-label: inferred
+  tags: [questions]
+  responses:
+    "200":
+      description: The answer.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/answer.yaml#/Answer
+          examples:
+            answered:
+              $ref: ../examples/answer-issue-nr04122.yaml#/AnswerIssueNr0412
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The question path: one answer for the person who asked, read again as its steps move on (V1, inferred).

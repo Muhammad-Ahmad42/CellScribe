@@ -1,0 +1,55 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getEmailSummary
+  summary: Count a day's incoming email by type and outcome
+  description: >-
+    Inferred (F1 §6; 0010 · F1-Q2 (a)): no source counts emails. Composed by the agent module for one day in
+    the workspace's zone: the total, the seven types with their release rules, the four outcomes, the oldest
+    waiting email and the agent's level. Needs `threads.read`. F1 reads it again on `approval.requested`,
+    `approval.decided` and `reset`; no source names an event for an email yet (F2-Q4).
+  x-cellscribe-label: inferred
+  tags: [emails]
+  parameters:
+    - name: day
+      in: query
+      required: false
+      description: The day, YYYY-MM-DD in the workspace's zone; left out for today there.
+      schema:
+        type: string
+        format: date
+      example: "2026-11-18"
+  responses:
+    "200":
+      description: The day's summary.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/email-summary.yaml#/EmailSummary
+          examples:
+            referenceMorning:
+              summary: 18 Nov at 08:40, ten emails (emailSummaryFixtures.referenceMorning)
+              value:
+                day: "2026-11-18"
+                total: 10
+                by_type:
+                  - { email_type: kpi_report, count: 1, rule_label: "Routine internal reply: sent on its own" }
+                  - { email_type: analysis_request, count: 4, rule_label: "Routine internal reply: sent on its own" }
+                  - { email_type: complaint, count: 1, rule_label: "Complaint replies: the care lead approves" }
+                  - { email_type: alarm_notice, count: 1, rule_label: Handed to a person }
+                  - { email_type: change_completed, count: 1, rule_label: Handed to a person }
+                  - { email_type: management_request, count: 1, rule_label: Handed to a person }
+                  - { email_type: unknown, count: 1, rule_label: Held in quarantine }
+                outcomes: { sent_on_its_own: 2, waiting: 1, quarantined: 1, failed: 1 }
+                oldest_waiting_since: "2026-11-18T04:40:00Z"
+                autonomy: advise
+                has_any_email: true
+                stale: null
+                checked_at: "2026-11-18T05:40:00Z"
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The email summary path: a day's incoming email by type and outcome, for the email agent overview (inferred).

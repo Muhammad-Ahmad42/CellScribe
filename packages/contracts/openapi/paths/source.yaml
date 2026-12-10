@@ -1,0 +1,65 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/Source
+patch:
+  operationId: updateSource
+  summary: Pause or resume a source, or set its usual arrival
+  description: >-
+    Inferred (J7 §7; approved, P78): `paused` pauses the mailbox, which keeps arriving mail and loads nothing
+    until it resumes, then loads in order; `usual_arrival` sets when the daily file is due, a file being late
+    30 minutes after it (0010 · E4-Q3). Needs `sources.manage`. Writes the audit event `source.updated` with
+    the old and new values (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/source-update.yaml#/SourceUpdate
+        example:
+          paused: true
+  responses:
+    "200":
+      description: The source after the change.
+      headers:
+        ETag:
+          description: The source's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"4"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/source.yaml#/Source
+          example:
+            id: 019a6f31-3c4d-7e5f-8a6b-7c8d9e0f1a23
+            kind: mailbox
+            name: Watched mailbox
+            state: paused
+            paused_at: "2026-11-18T05:20:00Z"
+            paused_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+            usual_arrival: "06:00"
+            last_file: null
+            last_test: null
+            mailbox:
+              id: 019a6f30-2b3c-7d4e-8f5a-6b7c8d9e0f12
+              address: kpi-reports@mail.cellscribe.example
+              kind: routing
+              state: paused
+              state_since: "2026-11-18T05:20:00Z"
+              last_received_at: "2026-11-18T03:10:00Z"
+            version: 4
+            allowed_actions: [test, resume, set_usual_arrival]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The source path: pause or resume a source, or set its usual arrival time, with If-Match.

@@ -1,0 +1,31 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: notificationId
+    in: path
+    required: true
+    description: The notification's ID.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c3f-1a20-7d3b-9e4c-5f6a7b8c9d01
+post:
+  operationId: markNotificationRead
+  summary: Mark one notification read
+  description: >-
+    Inferred (O3 §7): marks the caller's notification read; repeating it changes nothing. An item that
+    is not the caller's, or not in this workspace, answers 404. Sends `notification.read` to the
+    person's other tabs (07 §8).
+  x-cellscribe-label: inferred
+  tags: [notifications]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "204":
+      description: The notification is read.
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The mark-read path: one notification read, safe to repeat (inferred).

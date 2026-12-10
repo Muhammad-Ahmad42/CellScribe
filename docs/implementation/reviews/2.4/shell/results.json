@@ -1,0 +1,237 @@
+[
+  {
+    "file": "d1-home--midnight.png",
+    "decisions": [
+      "2.3 quirk",
+      "P136"
+    ],
+    "masked": 1760,
+    "route": "home.overview",
+    "sameSize": true,
+    "different": 0,
+    "compared": 306640,
+    "demoBadge": [
+      1359,
+      940,
+      1428,
+      960
+    ],
+    "share": 0,
+    "box": null,
+    "pass": true
+  },
+  {
+    "file": "d1-home--daylight.png",
+    "decisions": [
+      "2.3 quirk"
+    ],
+    "masked": 1760,
+    "route": "home.overview",
+    "sameSize": true,
+    "different": 5,
+    "compared": 306640,
+    "demoBadge": [
+      1359,
+      940,
+      1428,
+      960
+    ],
+    "share": 0.000016305765718758152,
+    "box": {
+      "left": 392,
+      "top": 32,
+      "right": 392,
+      "bottom": 36
+    },
+    "pass": true
+  },
+  {
+    "file": "e6-analysis-results--midnight.png",
+    "decisions": [
+      "2.3 quirk",
+      "P136"
+    ],
+    "masked": 1760,
+    "route": "analyses.results",
+    "sameSize": true,
+    "different": 0,
+    "compared": 455440,
+    "demoBadge": [
+      1359,
+      1560,
+      1428,
+      1580
+    ],
+    "share": 0,
+    "box": null,
+    "pass": true
+  },
+  {
+    "file": "e6-analysis-results--daylight.png",
+    "decisions": [
+      "2.3 quirk"
+    ],
+    "masked": 1760,
+    "route": "analyses.results",
+    "sameSize": true,
+    "different": 5,
+    "compared": 455440,
+    "demoBadge": [
+      1359,
+      1560,
+      1428,
+      1580
+    ],
+    "share": 0.000010978394519585456,
+    "box": {
+      "left": 392,
+      "top": 32,
+      "right": 392,
+      "bottom": 36
+    },
+    "pass": true
+  },
+  {
+    "file": "d4-issue-analysis--midnight.png",
+    "decisions": [
+      "2.3 quirk",
+      "P136"
+    ],
+    "masked": 1760,
+    "route": "worklist.issue",
+    "sameSize": true,
+    "different": 56,
+    "compared": 492400,
+    "demoBadge": [
+      1359,
+      1714,
+      1428,
+      1734
+    ],
+    "share": 0.00011372867587327376,
+    "box": {
+      "left": 294,
+      "top": 3,
+      "right": 1438,
+      "bottom": 64
+    },
+    "pass": true
+  },
+  {
+    "file": "d4-issue-analysis--daylight.png",
+    "decisions": [
+      "2.3 quirk"
+    ],
+    "masked": 1760,
+    "route": "worklist.issue",
+    "sameSize": true,
+    "different": 5,
+    "compared": 492400,
+    "demoBadge": [
+      1359,
+      1714,
+      1428,
+      1734
+    ],
+    "share": 0.000010154346060113728,
+    "box": {
+      "left": 392,
+      "top": 32,
+      "right": 392,
+      "bottom": 36
+    },
+    "pass": true
+  },
+  {
+    "file": "e7-approvals--midnight.png",
+    "decisions": [
+      "2.3 quirk",
+      "P136"
+    ],
+    "masked": 1760,
+    "route": "approvals.queue",
+    "sameSize": true,
+    "different": 0,
+    "compared": 325840,
+    "demoBadge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ],
+    "share": 0,
+    "box": null,
+    "pass": true
+  },
+  {
+    "file": "e7-approvals--daylight.png",
+    "decisions": [
+      "2.3 quirk"
+    ],
+    "masked": 1760,
+    "route": "approvals.queue",
+    "sameSize": true,
+    "different": 5,
+    "compared": 325840,
+    "demoBadge": [
+      1359,
+      1020,
+      1428,
+      1040
+    ],
+    "share": 0.000015344954578934447,
+    "box": {
+      "left": 392,
+      "top": 32,
+      "right": 392,
+      "bottom": 36
+    },
+    "pass": true
+  },
+  {
+    "file": "f5-reply-review--midnight.png",
+    "decisions": [
+      "2.3 quirk",
+      "P136"
+    ],
+    "masked": 1760,
+    "route": "emailAgent.reply",
+    "sameSize": true,
+    "different": 0,
+    "compared": 369040,
+    "demoBadge": [
+      1359,
+      1200,
+      1428,
+      1220
+    ],
+    "share": 0,
+    "box": null,
+    "pass": true
+  },
+  {
+    "file": "f5-reply-review--daylight.png",
+    "decisions": [
+      "2.3 quirk"
+    ],
+    "masked": 1760,
+    "route": "emailAgent.reply",
+    "sameSize": true,
+    "different": 5,
+    "compared": 369040,
+    "demoBadge": [
+      1359,
+      1200,
+      1428,
+      1220
+    ],
+    "share": 0.00001354866681118578,
+    "box": {
+      "left": 392,
+      "top": 32,
+      "right": 392,
+      "bottom": 36
+    },
+    "pass": true
+  }
+]

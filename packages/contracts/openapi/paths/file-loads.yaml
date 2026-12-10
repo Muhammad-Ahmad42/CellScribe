@@ -1,0 +1,38 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: fileId
+    in: path
+    required: true
+    description: A file the workspace received.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8d41-2b3c-7d4e-8f5a-6b7c8d9e0f12
+post:
+  operationId: loadFileAgain
+  summary: Load a file again with the saved map
+  description: >-
+    Inferred (J8 §7; approved, P78): once a mapping is fixed, the last failed file is read again as a new
+    load; the file is not uploaded again. Needs `sources.manage`. Writes the audit event `file.reloaded`
+    (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [loads]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "202":
+      description: The load is queued.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/file-load-accepted.yaml#/FileLoadAccepted
+          example:
+            file_id: 019a8d41-2b3c-7d4e-8f5a-6b7c8d9e0f12
+            load_id: 019a8d42-3c4d-7e5f-9a6b-7c8d9e0f1a23
+            job: { id: "1905" }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The file loads path: read a received file again as a new load with the saved map.

@@ -1,0 +1,16 @@
+{
+  "--doc-inputs-id-size": "13px",
+  "--doc-inputs-card-padding": "20px",
+  "--doc-inputs-card-gap": "20px",
+  "--doc-inputs-card-height": "300px",
+  "--doc-inputs-wide-height": "260px",
+  "--doc-inputs-menu-top": "70px",
+  "--doc-inputs-day-gap": "6px",
+  "--doc-inputs-disabled-opacity": "0.45",
+  "--doc-inputs-drop-padding": "18px",
+  "--doc-inputs-row-height": "44px",
+  "--doc-inputs-row-icon": "24px",
+  "--doc-inputs-row-status": "200px",
+  "--doc-inputs-file-gap": "6px",
+  "--doc-inputs-note-gap": "2px"
+}

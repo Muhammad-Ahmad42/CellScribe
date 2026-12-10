@@ -1,0 +1,1317 @@
+{
+  "complaints": {
+    "title": "Complaints",
+    "line": {
+      "assigned": "Complaints assigned to you, with what CellScribe found and a draft reply",
+      "all": "Complaints the email agent is handling, with what CellScribe found and a draft reply"
+    },
+    "heading": "Complaints · {total}",
+    "hint": "Times in {zone} · {offset}",
+    "error": "Couldn't load complaints",
+    "errorOne": "Couldn't load this complaint",
+    "cellsError": "Couldn't load the serving cells",
+    "loading": "Loading the complaints",
+    "loadingOne": "Loading the complaint",
+    "dash": "—",
+    "more": "Show more complaints",
+    "moreFailed": "Couldn't load more complaints",
+    "card": {
+      "label": "Complaint",
+      "received": "Received {time}",
+      "receivedOn": "Received {day} · {time}",
+      "from": "from {name}",
+      "you": "assigned to you",
+      "assigned": "assigned to {name}",
+      "unassigned": "not assigned",
+      "verdict": "Verdict",
+      "open": "Open",
+      "openName": "Open the complaint from {place}"
+    },
+    "states": {
+      "checking": "Checking",
+      "needs_reply": "Draft ready",
+      "waiting_for_approval": "Waiting for approval",
+      "returned": "Returned",
+      "sent": "Approved and sent",
+      "failed": "Couldn't finish"
+    },
+    "steps": {
+      "matching_place": "Find the serving cells",
+      "checking_cells": "Check KPIs and outages",
+      "writing_draft": "Write the draft",
+      "checking_figures": "Check the figures"
+    },
+    "verdicts": {
+      "degraded": "Degraded at that time",
+      "outage_restored": "Outage at that time, now restored",
+      "normal": "Network normal at that time",
+      "not_enough_data": "Not enough data",
+      "not_matched": "Place not matched"
+    },
+    "results": {
+      "below_normal": "Below normal",
+      "outage": "Outage",
+      "normal": "Normal",
+      "no_data": "No data"
+    },
+    "methods": {
+      "cell_name": "By cell name",
+      "site_name": "By site name",
+      "near_place": "Cells serving the place",
+      "none": "Couldn't match the place"
+    },
+    "side": {
+      "title": "How complaints are handled",
+      "line": "Set by your workspace admin",
+      "customer": "Customer details",
+      "customerValue": "Names and numbers masked",
+      "place": "Place",
+      "placeValue": "Matched to the cells serving it",
+      "checks": "Checks",
+      "checksValue": "KPIs and outages, from the KPI files",
+      "replies": "Replies",
+      "approves": "{approver} approves",
+      "note": "Nothing goes back to the sender until the reply is approved."
+    },
+    "empty": {
+      "assignedTitle": "No complaints assigned to you",
+      "assignedLine": "When a complaint is assigned to you, it shows here with what CellScribe found and a draft reply.",
+      "allTitle": "No complaints yet",
+      "allLine": "Complaints forwarded to the workspace mailbox show here."
+    },
+    "view": {
+      "meta": "Customer complaint · type confidence {pct}% · received {time}",
+      "review": "Review the reply",
+      "viewOnlyLead": "View only.",
+      "viewOnly": "Ask your admin for a role that can answer complaints.",
+      "banner": {
+        "nothingSent": "Nothing is sent until they approve.",
+        "returnedLead": "Returned by {name}: {reason}.",
+        "returned": "Edit the reply and send it again.",
+        "failedLead": "CellScribe couldn't finish the checks.",
+        "failed": "Nothing was sent. Ask your admin to run the email again.",
+        "sentLead": "Approved by {name} and sent at {time}."
+      },
+      "message": {
+        "masked": "Customer details masked",
+        "allowlisted": "Sender on the allowlist",
+        "authenticated": "Sender authenticated",
+        "none": "No attachments",
+        "attachments": {
+          "one": "{count} attachment checked",
+          "other": "{count} attachments checked"
+        }
+      },
+      "findings": {
+        "title": "What CellScribe found",
+        "checked": "Checked {days} · {cells}",
+        "cells": { "one": "{count} cell", "other": "{count} cells" },
+        "none": "No cells matched",
+        "notMatched": "CellScribe couldn't match \"{place}\" to a cell or site, so it checked no cells. The draft says so; edit it before you send.",
+        "notEnough": "Not enough data"
+      },
+      "partial": {
+        "lead": "Partial data.",
+        "line": "No KPI data for {missing} yet; the checks cover {covered}."
+      },
+      "stale": {
+        "lead": "Stale data.",
+        "body": "The last KPI file arrived {day} · {time}; the checks may miss what happened since."
+      },
+      "time": {
+        "range": "{from} to {to}",
+        "window": "{range} {year}",
+        "windowPart": "{window} · {part}"
+      },
+      "draft": {
+        "title": "Draft reply",
+        "writtenBy": "Written by CellScribe at {time}",
+        "editedBy": "Edited by {name} at {time}",
+        "you": "you",
+        "match": {
+          "one": "{matched} of {total} figure matches",
+          "other": "{matched} of {total} figures match"
+        },
+        "held": {
+          "one": "{count} figure doesn't match",
+          "other": "{count} figures don't match"
+        },
+        "heldLead": "A figure doesn't match its source.",
+        "heldRest": "Change it or remove it, then save.",
+        "subject": "Subject",
+        "to": "To",
+        "send": "Send for approval",
+        "saveFirst": "Save the reply first.",
+        "hint": "If you change a figure, CellScribe checks it again before the reply can go.",
+        "empty": "CellScribe hasn't written a draft yet."
+      },
+      "place": {
+        "title": "Place and time",
+        "place": "Place",
+        "matched": "Matched",
+        "when": "When",
+        "checked": "Checked"
+      },
+      "cells": {
+        "title": "Serving cells",
+        "figure": "{kpi} · {day}",
+        "against": "{value} against {normal} normal",
+        "outages": "Outages: checked from the KPI files; alarm data isn't connected."
+      },
+      "checking": {
+        "title": "Checking this complaint"
+      },
+      "release": {
+        "title": "Release",
+        "drafted": "Drafted",
+        "checked": "Number check",
+        "waiting": "Sent for approval",
+        "approved": "Approved",
+        "approvedBy": "Approved by {name}",
+        "rejected": "Returned",
+        "sent": "Sent",
+        "edited": "Edited by {name}",
+        "editedYou": "Edited by you"
+      },
+      "toasts": {
+        "sent": "Sent for approval · {place}",
+        "alreadySent": "Already sent for approval. The page is up to date.",
+        "sendFailed": "Couldn't send the reply for approval. {cause}",
+        "forbidden": "You don't have access to answer this complaint."
+      },
+      "announce": {
+        "ready": "Draft ready",
+        "failed": "CellScribe couldn't finish the checks.",
+        "sent": "Sent for approval.",
+        "steps": {
+          "matching_place": "Finding the serving cells",
+          "checking_cells": "Checking KPIs and outages",
+          "writing_draft": "Writing the draft",
+          "checking_figures": "Checking the figures"
+        }
+      }
+    }
+  },
+  "overview": {
+    "title": "Email agent",
+    "line": "{date} · {count}",
+    "count": {
+      "none": "no email today",
+      "one": "{count} email today",
+      "other": "{count} emails today"
+    },
+    "openEmails": "Open emails",
+    "error": "Couldn't load today's emails",
+    "dash": "—",
+    "noAccess": "Your role can't open this page.",
+    "outcomes": {
+      "heading": "Today's outcomes",
+      "hint": "Since 00:00 · times in {zone} · {offset}",
+      "linkName": "{link}, {count} today",
+      "figureName": "{label} today, {count}",
+      "sent": {
+        "label": "Sent on their own",
+        "meta": "Routine internal replies",
+        "link": "Open sent replies"
+      },
+      "waiting": {
+        "label": "Waiting for approval",
+        "meta": "Oldest since {time}",
+        "none": "Nothing waits",
+        "link": "Open waiting emails"
+      },
+      "quarantined": {
+        "label": "Quarantined",
+        "one": "No tools ran on it",
+        "other": "No tools ran on them",
+        "none": "None held today",
+        "link": "Open quarantine"
+      },
+      "failed": {
+        "label": "Failed",
+        "one": "Nothing was sent for it",
+        "other": "Nothing was sent for them",
+        "none": "None failed today",
+        "link": "Open failed emails"
+      }
+    },
+    "types": {
+      "title": "Today by type",
+      "caption": "Emails today by type",
+      "columns": {
+        "type": "Type",
+        "emails": "Emails",
+        "rule": "What the agent does"
+      },
+      "linkOne": "{type}, {count} email today",
+      "linkOther": "{type}, {count} emails today",
+      "error": "Couldn't load today's emails by type"
+    },
+    "empty": {
+      "title": "No emails yet",
+      "line": "Emails sent to {address} appear here as they arrive.",
+      "lineNoSources": "Emails sent to the workspace mailbox appear here as they arrive.",
+      "action": "Open data sources",
+      "noAccess": "Your role can't open data sources."
+    },
+    "mailbox": {
+      "title": "Mailbox and agent",
+      "rows": {
+        "mailbox": "Mailbox",
+        "address": "Address",
+        "lastEmail": "Last email",
+        "level": "Agent level"
+      },
+      "states": {
+        "connected": "Connected",
+        "paused": "Paused",
+        "disconnected": "Disconnected"
+      },
+      "lastEmailName": "{time}, {zone} time",
+      "noEmail": "None yet",
+      "none": "No mailbox is connected.",
+      "error": "Couldn't load the mailbox",
+      "settings": "Open email agent settings",
+      "sources": "Open data sources",
+      "noSettings": "Your role can't open the email agent settings."
+    },
+    "level": {
+      "lead": "The email agent is on ",
+      "observe": "Observe",
+      "advise": "Advise",
+      "act_with_approval": "Act with approval",
+      "observeLine": ": it sorts and logs each email and sends no replies.",
+      "adviseLine": ": routine internal replies go out on their own; the rest wait for the named approver.",
+      "act_with_approvalLine": ": it opens tickets and sends external replies once the named approver agrees."
+    },
+    "banners": {
+      "disconnectedLead": "Mailbox disconnected at {time}.",
+      "disconnected": "A workspace admin must reconnect it.",
+      "pausedLead": "Mailbox paused at {time}.",
+      "paused": "A workspace admin can resume it in data sources.",
+      "staleLead": "Stale data.",
+      "stale": "Last file {date} · {time}, usual time {usual}; the report will be late.",
+      "staleNoUsual": "Last file {date} · {time}; the report will be late.",
+      "sources": "Open data sources",
+      "checkSources": "Check data sources"
+    },
+    "pages": {
+      "title": "Email agent pages",
+      "emails": { "name": "Emails", "line": "Every email and its state" },
+      "jobs": {
+        "name": "Processing queue",
+        "line": "Jobs running and waiting"
+      },
+      "replies": {
+        "name": "Sent replies",
+        "line": "What went out, and who released it"
+      },
+      "quarantine": {
+        "name": "Quarantine",
+        "line": "Emails held at the gate"
+      },
+      "complaints": {
+        "name": "Complaints",
+        "line": "Complaints for care agents"
+      }
+    }
+  },
+  "emails": {
+    "title": "Emails",
+    "line": "Every email the workspace mailbox received",
+    "heading": "Emails",
+    "hint": "Times in {zone} · {offset}",
+    "caption": "Emails, newest first",
+    "typeLabel": "Type",
+    "stateLabel": "State",
+    "dayLabel": "Received on",
+    "allTypes": "All types",
+    "allStates": "All states",
+    "clear": "Clear the filters",
+    "error": "Couldn't load the emails",
+    "dash": "—",
+    "none": "None",
+    "unnamed": "No subject",
+    "receivedName": "Received, times in {zone}",
+    "columns": {
+      "received": "Received",
+      "from": "From",
+      "subject": "Subject",
+      "type": "Type",
+      "confidence": "Confidence",
+      "files": "Files",
+      "state": "State"
+    },
+    "day": {
+      "group": "Received on",
+      "any": "Any day",
+      "previous": "Previous day",
+      "next": "Next day",
+      "nextReason": "Today is the latest day you can choose",
+      "choose": "Choose a day, now {day}"
+    },
+    "time": { "earlier": "{day} · {time}" },
+    "types": {
+      "kpi_report": "Scheduled KPI report",
+      "analysis_request": "Analysis request",
+      "complaint": "Customer complaint",
+      "alarm_notice": "Alarm or outage notice",
+      "change_completed": "Change completed",
+      "management_request": "Management or regulator request",
+      "unknown": "Unknown"
+    },
+    "states": {
+      "processing": "Processing",
+      "sent": "Sent",
+      "waiting": "Waiting",
+      "quarantined": "Quarantined",
+      "failed": "Failed",
+      "asked_sender": "Asked the sender",
+      "handed_over": "Handed to a person"
+    },
+    "confidence": {
+      "value": "{word} · {pct}%",
+      "not_yet": "Not classified yet",
+      "held_at_gate": "Not classified: held at the gate"
+    },
+    "files": { "one": "{count} file", "other": "{count} files" },
+    "subject": {
+      "open": "{subject}, open the email run",
+      "noAccess": "Your role can't open the email run."
+    },
+    "from": "{name}, {address}",
+    "steps": {
+      "received": "Received",
+      "gating": "Gate checks",
+      "classifying": "Classifying",
+      "extracting": "Extracting fields",
+      "planning": "Planning tools",
+      "running_tools": "Running tools",
+      "waiting_for_analysis": "Waiting for the analysis",
+      "drafting": "Writing the reply",
+      "checking": "Checking every number",
+      "releasing": "Applying the release rule",
+      "sending": "Sending"
+    },
+    "holds": {
+      "sender_not_allowed": "Not on the allowlist",
+      "authentication_failed": "Failed authentication",
+      "type_not_allowed": "File not allowed",
+      "too_large": "File not allowed",
+      "archive_limits": "File not allowed",
+      "infected": "Infected file",
+      "sender_limit": "Too many emails",
+      "workspace_limit": "Too many emails",
+      "unknown_type": "Unknown type"
+    },
+    "failures": {
+      "delivery_failed": "Delivery failed",
+      "step_failed": "{step} failed",
+      "limit_reached": "Limit reached",
+      "needs_attention": "Needs attention"
+    },
+    "handed": {
+      "type_rule": "Rule for this type",
+      "observe_level": "Observe level",
+      "reply_rejected": "Reply rejected",
+      "approval_expired": "Approval expired"
+    },
+    "sent": {
+      "own": "Sent on its own at {time}",
+      "approved": "Approved and sent at {time}",
+      "approvedBy": "Approved by {name} and sent at {time}"
+    },
+    "waiting": {
+      "line": "{who} · {time}",
+      "you": "You",
+      "minutes": "{count} min",
+      "hours": "{count} h",
+      "days": "{count} d"
+    },
+    "released": "Released by {name}",
+    "card": {
+      "sender": "{sender} · {time}",
+      "type": "{type} · {confidence}",
+      "detail": "{files} · {detail}"
+    },
+    "foot": {
+      "showing": {
+        "one": "Showing {count} email",
+        "other": "Showing {count} emails"
+      },
+      "more": "Show more emails",
+      "moreFailed": "Couldn't load more emails",
+      "retry": "Retry"
+    },
+    "empty": {
+      "title": "No emails yet",
+      "line": "Emails sent to the workspace mailbox appear here as they arrive.",
+      "action": "Open data sources",
+      "noSources": "Your role can't open data sources.",
+      "filteredTitle": "No emails match these filters",
+      "filteredLine": "Try another type, state or day."
+    },
+    "announce": "{subject}, {state}"
+  },
+  "kinds": {
+    "reply": "Reply",
+    "complaint_reply": "Complaint reply",
+    "external_reply": "External reply"
+  },
+  "emailTypes": {
+    "kpi_report": "Scheduled KPI report",
+    "analysis_request": "Analysis request",
+    "complaint": "Complaint",
+    "alarm_notice": "Alarm notice",
+    "change_completed": "Change completed",
+    "management_request": "Management or regulator request",
+    "unknown": "Unknown type"
+  },
+  "header": {
+    "meta": "{type} · type confidence {pct}%",
+    "openRun": "Open the email run",
+    "noRun": "Your role can't open the email run."
+  },
+  "banner": {
+    "waitingLead": "{rule}.",
+    "waitingYou": "You are the named approver. Nothing is sent until you approve.",
+    "waitingOthers": "Waiting for {approver} since {time}. Nothing is sent until they approve.",
+    "sentLeadYou": "Approved by you and sent at {time}.",
+    "sentLead": "Approved by {name} and sent at {time}.",
+    "sent": "The reply and its sources are kept in the audit log.",
+    "sendingLeadYou": "Approved by you at {time}.",
+    "sendingLead": "Approved by {name} at {time}.",
+    "sending": "Sending the reply now.",
+    "failedLead": "Not sent.",
+    "failedYou": "Approved by you at {time}; delivery failed after three tries. The reply stays here.",
+    "failed": "Approved by {name} at {time}; delivery failed after three tries. The reply stays here.",
+    "openQueue": "Open the processing queue",
+    "rejectedLeadYou": "Rejected by you at {time} · {reason}.",
+    "rejectedLead": "Rejected by {name} at {time} · {reason}.",
+    "rejected": "Nothing was sent.",
+    "complaintBack": "It went back to {careAgent} to edit.",
+    "expiredLead": "Nobody decided this reply before its approval expired.",
+    "expired": "Nothing was sent."
+  },
+  "partial": {
+    "lead": "Partial data.",
+    "line": "{loaded} of {expected} files loaded for {day}; the reply is marked partial.",
+    "open": "Open data health"
+  },
+  "incoming": {
+    "today": "Today {time}",
+    "yesterday": "Yesterday {time}",
+    "dated": "{day} · {time}",
+    "timeName": "{date} · {time}, {zone} ({offset})",
+    "releasedBy": "Released from quarantine by {name}",
+    "bodyFailed": "Couldn't show this email. Reload the page before you decide."
+  },
+  "draft": {
+    "title": "Draft reply",
+    "writtenBy": "Written by CellScribe at {time} · linked figures open their source rows",
+    "editedBy": "Edited by {name} at {time} · linked figures open their source rows",
+    "you": "you",
+    "match": "{matched} of {total} figures match",
+    "subject": "Subject",
+    "attached": "Attached",
+    "hint": "If you change a figure, it is checked against the source rows again before the reply can go.",
+    "heldLead": "Number check:",
+    "held": "{matched} of {total} figures match the source rows.",
+    "heldOne": "Held back: {figure}; the source rows say {source}.",
+    "figureName": "{figure}, open its source",
+    "fact": "Fact",
+    "value": "Value"
+  },
+  "actions": {
+    "approve": "Approve and send",
+    "edit": "Edit",
+    "reject": "Reject",
+    "save": "Save the reply",
+    "cancel": "Cancel",
+    "needsRoles": "Needs the {roles} role.",
+    "sendHeld": "External replies can't be sent from here yet.",
+    "rejectLabel": "the {thread}"
+  },
+  "editor": {
+    "label": "Reply text",
+    "openFailed": "Couldn't open the editor. Try again.",
+    "help": "Figures are checked against the source rows again when you save.",
+    "missing": "Write the reply before you save it.",
+    "tooLong": "Shorten the reply to {max} characters or fewer.",
+    "saveFailedLead": "Couldn't save the reply.",
+    "saveForbidden": "You don't have access to edit this reply. Your text is kept.",
+    "saved": "Reply saved",
+    "savedAnnounce": "Reply saved. Number check: {matched} of {total} figures match.",
+    "changedLead": "This reply changed since you opened it.",
+    "changedSave": "Your text is kept; check the latest version, then save again.",
+    "changedDecide": "It now shows the latest version; review it before you decide."
+  },
+  "recipients": {
+    "title": "Recipients",
+    "from": "From",
+    "to": "To",
+    "cc": "Cc",
+    "outside": "Outside your company"
+  },
+  "release": {
+    "title": "Release",
+    "drafted": "Drafted",
+    "checked": "Number check passed",
+    "checkedFailed": "Number check held a figure back",
+    "edited": "Edited by {name}",
+    "editedYou": "Edited by you",
+    "waitingYou": "Waiting for you",
+    "waitingFor": "Waiting for {approver}",
+    "approvedYou": "Approved by you",
+    "approved": "Approved by {name}",
+    "rejectedYou": "Rejected by you",
+    "rejected": "Rejected by {name}",
+    "expired": "Expired",
+    "send": "Send",
+    "sending": "Sending",
+    "sent": "Sent",
+    "sendFailed": "Send failed",
+    "notSent": "Not sent",
+    "done": "done",
+    "current": "current",
+    "to_do": "not yet",
+    "failed": "failed",
+    "stopped": "stopped",
+    "timeName": "{time}, {zone} time"
+  },
+  "figures": {
+    "title": "Figures and their sources",
+    "noCause": "No cause in the files",
+    "sourceName": "Open the source rows: {label}"
+  },
+  "states": {
+    "loading": "Loading the reply",
+    "errorTitle": "Couldn't load this reply"
+  },
+  "toasts": {
+    "alreadyDecided": "Someone already decided this reply. It now shows the latest state.",
+    "failed": "Couldn't approve the reply. {cause}",
+    "forbidden": "You don't have access to approve this reply.",
+    "rejectForbidden": "You don't have access to reject this reply.",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+    "gone": "This reply no longer exists.",
+    "retry": "Retry",
+    "causes": {
+      "timeout": "The request timed out.",
+      "network": "The connection dropped.",
+      "server": "The server ran into a problem."
+    }
+  },
+  "announce": {
+    "sent": "Reply sent.",
+    "approved": "{name} approved this reply.",
+    "rejected": "{name} rejected this reply.",
+    "edited": "{name} edited this reply."
+  },
+  "time": {
+    "minutes": "{count} min",
+    "hours": "{count} h",
+    "days": "{count} d",
+    "minutesLong": {
+      "one": "{count} minute",
+      "other": "{count} minutes"
+    },
+    "hoursLong": {
+      "one": "{count} hour",
+      "other": "{count} hours"
+    },
+    "daysLong": {
+      "one": "{count} day",
+      "other": "{count} days"
+    }
+  },
+  "run": {
+    "header": {
+      "meta": "{type} · {word} · {pct}% · received {time}",
+      "metaHeld": "Not classified · received {time}",
+      "rerun": "Run again",
+      "openAnalysis": "Open the analysis",
+      "openAnalysisName": "Open the analysis {label}",
+      "noAnalysis": "You don't have access to analyses.",
+      "timeName": "{time}, {zone} time"
+    },
+    "analysis": {
+      "daily": "Daily load · {day}",
+      "adHoc": "Analysis · {day}",
+      "verification": "Verification · {day}"
+    },
+    "banner": {
+      "ownLead": "Sent on its own at {time}.",
+      "own": "A routine internal reply to {to}, in the same thread.",
+      "analysisLead": "Waiting for the analysis.",
+      "analysis": "CellScribe writes the reply once {analysis} finishes.",
+      "youLead": "{rule}.",
+      "you": "You are the named approver. Nothing is sent until you approve.",
+      "othersLead": "{rule}.",
+      "others": "Waiting for {approver} since {time}. Nothing is sent until they approve.",
+      "approvedLead": "Approved by {name} at {time}.",
+      "approvedLeadYou": "Approved by you at {time}.",
+      "approvedSending": "Sending the reply now.",
+      "sentLead": "Approved by {name} and sent at {time}.",
+      "sentLeadYou": "Approved by you and sent at {time}.",
+      "sent": "The reply and its sources are kept in the audit log.",
+      "notSentLead": "Not sent.",
+      "notSent": "Delivery failed after {attempts} tries at {time}. The reply stays here.",
+      "stepLead": "{step} failed.",
+      "step": "Nothing was sent; the step says why.",
+      "limitLead": "The run reached its limit of {limit}.",
+      "limit": "Nothing was sent.",
+      "attentionLead": "Needs attention.",
+      "attention": "CellScribe couldn't finish this email. Nothing was sent.",
+      "heldLead": "Held in quarantine at {time}.",
+      "held": "{reason} No tools ran on this email.",
+      "askedLead": "CellScribe asked the sender a question at {time}.",
+      "asked": "It was {pct}% sure what this email asks, below the {floor}% set in email agent settings. The answer arrives as a new email.",
+      "handedLead": "Handed to a person at {time}.",
+      "handed": "{rule} Nothing was sent.",
+      "observeLead": "Logged at Observe.",
+      "observe": "CellScribe sorted and logged this email and sent no reply.",
+      "rejectedLead": "Rejected by {name} at {time} · {reason}.",
+      "rejectedLeadYou": "Rejected by you at {time} · {reason}.",
+      "rejected": "Nothing was sent.",
+      "expiredLead": "Nobody decided this reply before its approval expired.",
+      "expired": "Nothing was sent.",
+      "openQuarantine": "Open in quarantine",
+      "openQueue": "Open the processing queue",
+      "openAnalysis": "Open the analysis"
+    },
+    "holds": {
+      "sender_not_allowed": "The sender is not on the allowlist.",
+      "authentication_failed": "The sender failed authentication.",
+      "type_not_allowed": "An attachment isn't allowed.",
+      "too_large": "An attachment isn't allowed.",
+      "archive_limits": "An attachment isn't allowed.",
+      "infected": "An attachment failed the virus scan.",
+      "sender_limit": "Too many emails came from this sender.",
+      "workspace_limit": "Too many emails came from this sender.",
+      "unknown_type": "CellScribe couldn't tell what this email asks."
+    },
+    "limits": {
+      "toolCalls": "{count} tool calls",
+      "tokensIn": "{count} input tokens",
+      "tokensOut": "{count} output tokens"
+    },
+    "message": {
+      "none": "No attachments",
+      "file": "{type} · {size} MB",
+      "health": "Data health {score} of 100",
+      "healthName": "Data health {score} of 100 for {name}",
+      "noHealth": "You can't open data health.",
+      "held": "This email is held. Its text shows only in quarantine, as plain text.",
+      "bodyNone": "No text to show.",
+      "senderNone": "Unknown sender",
+      "heldTitle": "Held email"
+    },
+    "gate": {
+      "title": "Gate checks",
+      "line": "Checked in code before any model saw the email",
+      "released": "Released for processing by {name} at {time}.",
+      "notChecked": "Not checked",
+      "allowlist": "Sender allowlist",
+      "authentication": "Sender authentication",
+      "files": "File type and size",
+      "scan": "Virus scan",
+      "allowlistPassed": "On the allowlist",
+      "authenticationPassed": "Authenticated",
+      "filesPassed": "Allowed",
+      "scanPassed": "Clean",
+      "allowlistFailed": "Not on the allowlist",
+      "authenticationFailed": "Failed authentication",
+      "filesFailed": "Not allowed",
+      "scanFailed": "Threat found",
+      "matches": "matches {pattern}",
+      "filesDetail": "{count} {type} files · {size} MB",
+      "filesNone": "No attachments",
+      "scanDetail": "{count} files scanned at {time}",
+      "scanNone": "Nothing to scan"
+    },
+    "fields": {
+      "title": "Type and fields",
+      "floor": "Below {floor}%, CellScribe asks the sender one question instead.",
+      "confidence": "{word} · {pct}%",
+      "cells": "Cells",
+      "dates": "Dates",
+      "kpis": "KPIs",
+      "places": "Places",
+      "none": "None named",
+      "dash": "—",
+      "notExtracted": "Not extracted: CellScribe asked the sender first."
+    },
+    "tools": {
+      "title": "Tools run",
+      "line": "Tools work on the fields above, never on the email's text",
+      "caption": "Tools run, in order",
+      "empty": "No tools ran.",
+      "ranOn": "Ran on {input}",
+      "result": "{result} · {time}",
+      "seconds": "{value} s",
+      "dash": "—",
+      "columns": {
+        "tool": "Tool",
+        "access": "Access",
+        "ranOn": "Ran on",
+        "result": "Result",
+        "time": "Time",
+        "state": "State"
+      },
+      "access": {
+        "read": "Read",
+        "internal_write": "Internal write",
+        "external_write": "External write"
+      },
+      "states": {
+        "waiting": "Waiting",
+        "running": "Running",
+        "done": "Done",
+        "failed": "Failed"
+      },
+      "names": {
+        "ingest_attachment": "Read the attachments",
+        "data_health": "Data health",
+        "rank_worst_cells": "Rank the worst cells",
+        "explain_cell": "Explain a cell",
+        "kpi_trend": "KPI trend",
+        "neighbour_check": "Neighbour check",
+        "what_changed": "What changed",
+        "cells_near": "Cells nearby",
+        "outage_status": "Outage status",
+        "compliance_pack": "Compliance pack",
+        "register_change": "Register a change",
+        "upsert_ticket": "Ticket",
+        "send_reply": "Send the reply",
+        "draft_parameter_change": "Draft a parameter change"
+      }
+    },
+    "draft": {
+      "dataUsed": "Data used",
+      "notChecked": "Not checked",
+      "notEnough": "Not enough data",
+      "later": "Shown once CellScribe gets there.",
+      "review": "Review the reply",
+      "reviewName": "Review the reply to {label}",
+      "approveName": "Approve and send the reply to {label}",
+      "rejectName": "Reject the reply to {label}",
+      "noReview": "You can't open replies.",
+      "waitsFor": "This reply waits for {approver}.",
+      "label": "the reply to {label}"
+    },
+    "release": {
+      "title": "Release and delivery",
+      "rule": "Release rule",
+      "approval": "Approval",
+      "to": "To",
+      "cc": "Cc",
+      "delivery": "Delivery",
+      "notNeeded": "Not needed",
+      "waitingYou": "Waiting for you since {time}",
+      "waitingFor": "Waiting for {approver} since {time}",
+      "approved": "Approved by {name}",
+      "approvedYou": "Approved by you",
+      "rejected": "Rejected by {name}",
+      "rejectedYou": "Rejected by you",
+      "expired": "Expired: nobody decided in time",
+      "sent": "Sent at {time}, in the same thread",
+      "question": "Question sent at {time}",
+      "sending": "Sending",
+      "notSent": "Not sent",
+      "failed": "Failed after {attempts} tries",
+      "none": "—",
+      "outside": "Outside your company"
+    },
+    "steps": {
+      "title": "Steps",
+      "paused": "Live updates paused at {time}.",
+      "pausedLine": "The steps may be behind.",
+      "refresh": "Refresh",
+      "waiting": "Waiting",
+      "running": "Running · since {time}",
+      "done": "Done · {time}",
+      "failed": "Failed · {time}",
+      "not_run": "Not run",
+      "stopped": "Stopped · {time}",
+      "approvalWaiting": "Waiting · since {time}",
+      "attempts": "This step stopped after {attempts} attempts. Reference {traceId}.",
+      "went": "Something went wrong in this step. Reference {traceId}.",
+      "names": {
+        "received": "Received",
+        "gating": "Gate checks",
+        "released": "Released from quarantine",
+        "classifying": "Classified",
+        "extracting": "Fields extracted",
+        "planning": "Tools planned",
+        "running_tools": "Tools run",
+        "drafting": "Drafted",
+        "checking": "Number check",
+        "releasing": "Release rule",
+        "approval": "Approval",
+        "asking": "Asked the sender",
+        "handing_over": "Handed to a person",
+        "sending": "Sent",
+        "closed": "Closed"
+      },
+      "lines": {
+        "received": "Stored with its hash",
+        "gating": "All four checks passed",
+        "gatingFailed": "Held in quarantine: {reason}",
+        "released": "By {name}",
+        "classifying": "{type} · {word} · {pct}%",
+        "classifyingLow": "{word} · {pct}%, below the {floor}% set in email agent settings",
+        "checking": "{matched} of {total} figures match the source rows",
+        "checkingFallback": "Failed twice; the fixed fallback is used",
+        "waitingFor": "Waiting for {analysis}",
+        "approvalYou": "Waiting for you · {rule}",
+        "approvalOthers": "Waiting for {approver} · {rule}",
+        "approved": "Approved by {name}",
+        "approvedYou": "Approved by you",
+        "rejected": "Rejected by {name} · {reason}",
+        "rejectedYou": "Rejected by you · {reason}",
+        "expired": "Expired: nobody decided in time",
+        "asking": "One question sent",
+        "rule": "{rule}",
+        "sendingNow": "Sending",
+        "sent": "To {recipients}, in the same thread",
+        "sendFailed": "Delivery failed after {attempts} tries",
+        "closed": "Audit record sealed"
+      },
+      "extracting": {
+        "one": "{count} field matched to the network",
+        "other": "{count} fields matched to the network"
+      },
+      "planning": {
+        "one": "{count} tool, within a limit of {limit}",
+        "other": "{count} tools, within a limit of {limit}"
+      },
+      "tools": {
+        "one": "{count} tool run",
+        "other": "{count} tools run"
+      },
+      "held": {
+        "one": "{count} figure held back",
+        "other": "{count} figures held back"
+      }
+    },
+    "summary": {
+      "title": "This run",
+      "level": "Agent level",
+      "attempt": "Attempt",
+      "started": "Started",
+      "finished": "Finished",
+      "calls": "Tool calls",
+      "tokensIn": "Tokens in",
+      "tokensOut": "Tokens out",
+      "versions": "Versions",
+      "analysis": "Analysis",
+      "of": "{used} of {limit}",
+      "versionLine": "prompt {prompt} · tools {tools} · {model}",
+      "zone": "Times in {zone} · {offset}",
+      "dash": "—",
+      "levels": {
+        "observe": "Observe",
+        "advise": "Advise",
+        "act_with_approval": "Act with approval"
+      }
+    },
+    "audit": {
+      "title": "Audit entries",
+      "line": "The agent's entries for this run, newest first",
+      "open": "Open in the audit log",
+      "empty": "No entries yet.",
+      "error": "Couldn't load the audit entries"
+    },
+    "states": {
+      "loading": "Loading the email run",
+      "email": "Couldn't load this email",
+      "run": "Couldn't load this run",
+      "page": "Email run"
+    },
+    "toasts": {
+      "failed": "Couldn't run the email again. {cause}",
+      "changed": "This run changed meanwhile. The page is up to date.",
+      "forbidden": "You don't have access to run this email again."
+    },
+    "announce": {
+      "stepDone": "{step} done. {next} running.",
+      "stepDoneLast": "{step} done.",
+      "sent": "Reply sent.",
+      "rerun": "Running again from the start.",
+      "approved": "{name} approved this reply.",
+      "rejected": "{name} rejected this reply."
+    }
+  },
+  "jobs": {
+    "title": "Processing queue",
+    "line": "Jobs running and waiting, the step each one is on, and the files in progress",
+    "heading": "Jobs",
+    "hint": "Times in {zone} · {offset}",
+    "caption": "Jobs: failed first, then running, then waiting",
+    "stateLabel": "State",
+    "states": {
+      "all": "All",
+      "running": "Running",
+      "waiting": "Waiting",
+      "failed": "Failed"
+    },
+    "columns": {
+      "job": "Job",
+      "step": "Step",
+      "state": "State",
+      "attempt": "Attempt",
+      "when": "When"
+    },
+    "dash": "—",
+    "notStarted": "Not started",
+    "attempt": "{count} of {max}",
+    "attemptLine": "Attempt {count} of {max}",
+    "stepLine": "{step} · {when}",
+    "when": {
+      "since": "since {time}",
+      "waiting": "waiting {duration}",
+      "retryAt": "retry at {time}",
+      "failed": "failed {time}",
+      "longWait": "Waiting over 10 minutes raises an alert.",
+      "longWaitMark": "Long wait"
+    },
+    "time": {
+      "minutes": "{count} min",
+      "hours": "{count} h",
+      "days": "{count} d",
+      "minutesLong": { "one": "{count} minute", "other": "{count} minutes" },
+      "hoursLong": { "one": "{count} hour", "other": "{count} hours" },
+      "daysLong": { "one": "{count} day", "other": "{count} days" }
+    },
+    "pills": {
+      "running": "Running",
+      "waiting": "Waiting",
+      "failed": "Failed"
+    },
+    "failure": {
+      "one": "Stopped after {count} attempt. Reference {traceId}.",
+      "other": "Stopped after {count} attempts. Reference {traceId}."
+    },
+    "retry": "Retry",
+    "retryName": "Retry {label}",
+    "needsRoles": "Retrying a job needs the {roles} role.",
+    "viewOnlyLead": "View only.",
+    "viewOnly": "Ask your admin for a role that can retry jobs.",
+    "foot": {
+      "showing": {
+        "one": "Showing {count} job",
+        "other": "Showing {count} jobs"
+      },
+      "more": "Show more jobs",
+      "moreFailed": "Couldn't load more jobs",
+      "retry": "Retry"
+    },
+    "banners": {
+      "failedLead": {
+        "one": "{count} job has stopped after 3 attempts.",
+        "other": "{count} jobs have stopped after 3 attempts."
+      },
+      "failed": "Retry a job to put it back in the queue.",
+      "pausedLead": "Live updates paused at {time}.",
+      "paused": "The queue may be behind.",
+      "refresh": "Refresh"
+    },
+    "empty": {
+      "title": "Nothing in the queue",
+      "line": "Jobs appear here while files are read, analysed and sent.",
+      "filteredTitle": {
+        "running": "No running jobs",
+        "waiting": "No waiting jobs",
+        "failed": "No failed jobs"
+      },
+      "filteredLine": "Choose All to see every job.",
+      "showAll": "Show all jobs"
+    },
+    "error": "Couldn't load the queue",
+    "side": {
+      "title": "Files in progress",
+      "line": "Files being read, loaded or scored",
+      "emptyTitle": "No files in progress",
+      "emptyLine": "Files being read, loaded or scored appear here.",
+      "row": "{step} · since {time}",
+      "error": "Couldn't load files in progress"
+    },
+    "toasts": {
+      "queued": "Retry queued · {label}",
+      "failed": "Couldn't retry {label}. {cause}",
+      "tryAgain": "Try again",
+      "notFailed": "{label} is no longer failed. The list is up to date.",
+      "gone": "{label} no longer exists. The list is up to date.",
+      "forbidden": "You don't have access to retry jobs.",
+      "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+      "causes": {
+        "timeout": "The request timed out.",
+        "network": "The connection dropped.",
+        "server": "The server ran into a problem."
+      }
+    },
+    "announce": "{label} {state}"
+  },
+  "quarantine": {
+    "title": "Quarantine",
+    "line": "Emails held back before processing. No tools have run on them.",
+    "settings": "Open email agent settings",
+    "heading": "Held emails · {count}",
+    "headingBare": "Held emails",
+    "hint": "Times in {zone} · {offset}",
+    "error": "Couldn't load held emails",
+    "noSubject": "(No subject)",
+    "shownAs": "Shown as \"{name}\"",
+    "listAnnounce": {
+      "one": "{count} new held email",
+      "other": "{count} new held emails"
+    },
+    "card": {
+      "why": "Why it's held",
+      "review": "Review",
+      "reviewName": "Review the email from {address}",
+      "linkName": "{subject}, from {address}",
+      "more": "+{count} more",
+      "tail": " · {time}",
+      "tailFiles": " · {time} · {attachments}",
+      "attachments": {
+        "one": "{count} attachment",
+        "other": "{count} attachments"
+      }
+    },
+    "foot": {
+      "more": "Show more held emails",
+      "moreFailed": "Couldn't load more held emails",
+      "retry": "Retry"
+    },
+    "reasons": {
+      "sender_not_allowed": "Sender not on the allowlist",
+      "authentication_failed": "Authentication failed",
+      "type_not_allowed": "Attachment type not allowed",
+      "too_large": "Attachment too large",
+      "infected": "Infected attachment",
+      "archive_limits": "Archive over the limits",
+      "sender_limit": "Over the sender limit",
+      "workspace_limit": "Over the workspace limit",
+      "unknown_type": "No known email type"
+    },
+    "sentences": {
+      "sender_not_allowed": "The sender isn't on the allowlist.",
+      "authentication_failed": "It failed sender authentication, so the sender may not be who they claim.",
+      "type_not_allowed": "An attachment's type isn't allowed.",
+      "too_large": "An attachment is over the size limit.",
+      "infected": "The virus scan found an infected attachment.",
+      "archive_limits": "An archive is nested too deep, holds too many files or unpacks too large.",
+      "sender_limit": "Too many emails came from this sender at once.",
+      "workspace_limit": "Too many emails came for this workspace at once.",
+      "unknown_type": "CellScribe couldn't tell what kind of email this is."
+    },
+    "checks": {
+      "allowlist": "Sender on the allowlist",
+      "authentication": "Sender authenticated",
+      "noAttachments": "No attachments",
+      "attachments": {
+        "one": "{count} attachment checked",
+        "other": "{count} attachments checked"
+      },
+      "limits": "Within the limits",
+      "authNotChecked": "Authentication not checked",
+      "notScanned": "Not scanned",
+      "limitsNotChecked": "Limits not checked",
+      "allowlistNotChecked": "Allowlist not checked",
+      "authLine": "SPF {spf} · DKIM {dkim} · DMARC {dmarc}"
+    },
+    "heldAt": {
+      "gate": "Held at the gate, before any model read it. No tools have run on it.",
+      "sorting": "Held after sorting: it passed the gate, but CellScribe couldn't tell what kind of email it is. No tools have run on it."
+    },
+    "banners": {
+      "authLead": "Authentication failed.",
+      "auth": "The sender may not be who they claim. Release it only after you've checked with them.",
+      "infectedLead": "Infected attachment.",
+      "infected": "Delete this email and ask the sender for a clean copy."
+    },
+    "panel": {
+      "title": "Held email",
+      "close": "Close the email",
+      "emptyTitle": "Choose an email",
+      "emptyLine": "Its checks, attachments and message show here.",
+      "checks": "Checks",
+      "attachments": "Attachments",
+      "message": "Message",
+      "messageNote": "Shown as plain text: links don't open and images don't load.",
+      "hidden": "Only people who can release held emails see the message.",
+      "allowedSince": "On the allowlist since {time}",
+      "error": "Couldn't load this email",
+      "notHeldTitle": "This email isn't held any more",
+      "notHeldLine": "{name} released it at {time}.",
+      "openRun": "Open the email run",
+      "notFoundTitle": "Email not found",
+      "notFoundLine": "It may have been deleted, or the link is wrong.",
+      "today": "Today {time}",
+      "yesterday": "Yesterday {time}",
+      "dated": "{day} · {time}",
+      "timeName": "{date} · {time}, {zone} ({offset})"
+    },
+    "files": {
+      "detail": "{type} · {size}",
+      "infected": "Infected · {threat}",
+      "verdicts": {
+        "allowed": "Allowed",
+        "type_not_allowed": "Type not allowed",
+        "too_large": "Too large",
+        "infected": "Infected",
+        "archive_limits": "Over the archive limits",
+        "not_checked": "Not scanned"
+      },
+      "size": "{size} MB",
+      "sizeSmall": "{size} KB"
+    },
+    "actions": {
+      "release": "Release for processing",
+      "allow": "Add the sender to the allowlist",
+      "delete": "Delete",
+      "deleteName": "Delete the email from {address}",
+      "infectedReason": "CellScribe doesn't release an email with an infected attachment.",
+      "allowedReason": "The sender is on the allowlist.",
+      "noReason": "You can't do this.",
+      "unauthenticatedReason": "This email failed authentication, so its sender can't be trusted."
+    },
+    "allow": {
+      "title": "Add this sender to the allowlist?",
+      "body": "Future emails from {address} skip the allowlist check. They still go through the other checks.",
+      "keep": "Don't add",
+      "confirm": "Add sender",
+      "openFailed": "Couldn't open the dialog. Try again."
+    },
+    "delete": {
+      "title": "Delete this email?",
+      "body": "The email from {address} and its attachments are removed from CellScribe. This can't be undone. The audit log keeps a record that you deleted it.",
+      "keep": "Keep the email",
+      "confirm": "Delete email",
+      "openFailed": "Couldn't open the dialog. Try again."
+    },
+    "empty": {
+      "title": "No emails held",
+      "line": "Emails that fail a check before processing wait here for a workspace admin."
+    },
+    "states": {
+      "viewOnlyLead": "View only.",
+      "viewOnly": "Ask your admin for a role that can release or delete held emails."
+    },
+    "toasts": {
+      "released": "Email released · {address}",
+      "openRun": "Open the email run",
+      "allowed": "Sender added to the allowlist · {address}",
+      "releaseThis": "Release this email",
+      "deleted": "Email deleted · {address}",
+      "failedRelease": "Couldn't release the email. {cause}",
+      "failedDelete": "Couldn't delete the email. {cause}",
+      "failedAllow": "Couldn't add the sender. {cause}",
+      "retry": "Retry",
+      "forbiddenRelease": "You don't have access to release held emails.",
+      "forbiddenDelete": "You don't have access to delete held emails.",
+      "forbiddenAllow": "You don't have access to change the allowlist.",
+      "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+      "handled": "Already handled: someone released or deleted this email. The list is up to date.",
+      "infected": "CellScribe doesn't release an email with an infected attachment.",
+      "causes": {
+        "timeout": "The request timed out.",
+        "network": "The connection dropped.",
+        "server": "The server ran into a problem."
+      }
+    }
+  },
+  "sent": {
+    "title": "Sent replies",
+    "line": "Replies the email agent sent, on its own or after approval",
+    "heading": "Replies",
+    "hint": "Times in {zone} · {offset}",
+    "caption": "Sent replies, newest first",
+    "clear": "Clear the filters",
+    "error": "Couldn't load the sent replies",
+    "dash": "—",
+    "dashReason": "Sent on its own: no approval needed",
+    "you": "You",
+    "unnamed": "No subject",
+    "sentName": "Sent, {zone} time",
+    "sentAt": "{day} · {time}",
+    "export": {
+      "button": "Export the list",
+      "busy": "Exporting…",
+      "empty": "No replies match these filters.",
+      "done": "Export ready · {count} replies",
+      "heard": "Export ready, {count} replies.",
+      "failed": "Couldn't export the replies.",
+      "tooLarge": "Too many replies to export at once. Choose a shorter period."
+    },
+    "columns": {
+      "reply": "Reply",
+      "to": "To",
+      "released": "Released",
+      "approvedBy": "Approved by",
+      "sent": "Sent"
+    },
+    "kinds": {
+      "reply": "Routine internal reply",
+      "complaint_reply": "Complaint reply",
+      "external_reply": "External reply"
+    },
+    "kindChips": {
+      "reply": "Routine",
+      "complaint_reply": "Complaint",
+      "external_reply": "External"
+    },
+    "release": {
+      "group": "Release",
+      "all": "All",
+      "on_its_own": "On their own",
+      "after_approval": "After approval"
+    },
+    "kind": { "group": "Kind of reply" },
+    "day": {
+      "group": "Day",
+      "label": "Sent on",
+      "any": "Any day",
+      "previous": "Previous day",
+      "next": "Next day",
+      "nextReason": "Today is the latest day you can choose",
+      "choose": "Choose a day, now {day}"
+    },
+    "released": {
+      "on_its_own": "Sent on its own",
+      "approved": "Approved and sent",
+      "edited_and_approved": "Edited and sent"
+    },
+    "row": {
+      "thread": "In thread: {thread}",
+      "more": "+{count}",
+      "run": "Email run",
+      "runFor": "Email run for {subject}",
+      "noRun": "Your role can't open email runs.",
+      "people": { "one": "{count} person", "other": "{count} people" }
+    },
+    "card": { "to": "To {to}", "approvedBy": "Approved by {name}" },
+    "foot": {
+      "more": "Show more replies",
+      "moreFailed": "Couldn't load more replies",
+      "showing": {
+        "one": "Showing {count} reply",
+        "other": "Showing {count} replies"
+      }
+    },
+    "empty": {
+      "title": "No replies sent yet",
+      "line": "Replies appear here once the email agent sends them, on its own or after approval.",
+      "action": "Open the emails",
+      "noEmails": "Your role can't open the emails.",
+      "filteredTitle": "No replies match these filters",
+      "filteredLine": "Try another type, release or day."
+    },
+    "stale": {
+      "lead": "Stale data.",
+      "body": "Last file {day} · {time}, usual time {usual}; the report will be late."
+    }
+  }
+}

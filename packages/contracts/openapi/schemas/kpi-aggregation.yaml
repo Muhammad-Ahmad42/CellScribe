@@ -1,0 +1,15 @@
+KpiAggregation:
+  type: string
+  description: >-
+    How a KPI is worked out across cells and days, J8's "Kind" (07b §2 `agg`; DID · Aggregation rules): Rate,
+    Volume, Level, Peak, Minimum, Availability.
+  enum:
+    - ratio
+    - sum
+    - mean
+    - max
+    - min
+    - availability
+  examples:
+    - ratio
+# The KpiAggregation enum: how a KPI is aggregated across cells and days.

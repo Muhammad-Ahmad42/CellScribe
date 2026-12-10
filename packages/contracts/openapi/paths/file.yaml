@@ -1,0 +1,67 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: fileId
+    in: path
+    required: true
+    description: The file's ID, from the upload's 202.
+    schema:
+      type: string
+      format: uuid
+    example: 019a8c38-4e65-7f76-8087-c1d2e3f4a5b6
+get:
+  operationId: getFile
+  summary: Get a received file's state, step and load
+  description: >-
+    Inferred (E3 §6; O11 §6): the source has POST /files only. E3 and O11 read it again on each
+    `job.progress` event whose resource is the file. Once loaded it names its load and data health; a file
+    that failed names why. Needs `loads.read`.
+  x-cellscribe-label: inferred
+  tags: [loads]
+  responses:
+    "200":
+      description: The file as it stands.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/file-status.yaml#/FileStatus
+          examples:
+            loaded:
+              summary: Loaded with data health 92 for 17 Nov (filesFixtures.loaded)
+              value:
+                id: 019a8c38-4e65-7f76-8087-c1d2e3f4a5b6
+                name: KPI_NR_17Nov.xlsx
+                size_bytes: 4404019
+                sha256: 3f7a9c2e5b8d1f4a6c0e9b2d7f5a3c8e1b6d4f9a2c7e5b0d8f3a6c1e9b4d7f2a
+                received_at: "2026-11-18T03:12:00Z"
+                state: loaded
+                step: null
+                load_id: 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
+                health_score: 92
+                days: { first: "2026-11-17", last: "2026-11-17" }
+                reason: null
+                replaces_load_id: null
+            rowsRejected:
+              summary: The file would not parse, 214 rows rejected (filesFixtures.rowsRejected)
+              value:
+                id: 019a8c63-2e3f-7a41-9b52-c6d7e8f9a013
+                name: KPI_NR_17Nov-bad-rows.xlsx
+                size_bytes: 3984588
+                sha256: 8c1e4b7d2a5f9c3e6b0d4a8f1c5e9b3d7a2f6c0e4b8d1a5f9c3e7b2d6a0f4c8e
+                received_at: "2026-11-18T05:33:00Z"
+                state: failed
+                step: null
+                load_id: 019a8c64-3f40-7b52-8c63-d7e8f9a0b124
+                health_score: null
+                days: { first: "2026-11-17", last: "2026-11-17" }
+                reason:
+                  code: rows_rejected
+                  text: "The file couldn't be read: 214 rows were rejected."
+                  rows_rejected: 214
+                  trace_id: null
+                replaces_load_id: null
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The file path: a received file's state, server step, load and data health, for E3 and O11.

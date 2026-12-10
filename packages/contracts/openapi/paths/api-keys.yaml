@@ -1,0 +1,104 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: listApiKeys
+  summary: List the workspace's integration keys (V1)
+  description: >-
+    The source's `GET /api-keys` (DID · Endpoints); the row's fields beyond scopes and expiry are inferred
+    (J15 §6.2). Newest first. Needs `api_keys.manage`; without it the card is not shown. Flag
+    `integrations`; with it off, 404.
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of keys.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/api-key-page.yaml#/ApiKeyPage
+          examples:
+            sample:
+              summary: One key with three scopes (apiKeysSample)
+              value:
+                data:
+                  - id: 019a9a20-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                    name: Operations agent platform
+                    scopes:
+                      - { scope: "issues:read", label: Read issues }
+                      - { scope: "tickets:write", label: Write tickets }
+                      - { scope: "mcp:read", label: Read through MCP }
+                    expires_at: "2027-02-20T00:00:00Z"
+                    state: active
+                    created_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+                    created_at: "2026-11-18T05:30:00Z"
+                    allowed_actions: [revoke]
+                    withheld_actions: []
+                next_cursor: null
+                allowed_actions: [create]
+                withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+post:
+  operationId: createApiKey
+  summary: Create an integration key, shown once (V1)
+  description: >-
+    The source's `POST /api-keys` (DID · Endpoints; DID · Authentication "shown once"). The API stores the
+    key's hash, its scopes and expiry; the value is in this answer only, and a replay of the key answers
+    with `secret` null (proposed). A key opens the API and the MCP server and never signs in to the
+    interface. Needs `api_keys.manage` and a two-step check from the last 10 minutes, else 403
+    `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Security, the same as J5's save; batch 3.8
+    security review S3): a key is a lasting credential that outlives the session, so a stolen or unattended
+    session cannot mint one. Writes the audit event `api_key.created`, without the value (07 §9; the name
+    inferred).
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/api-key-create.yaml#/ApiKeyCreate
+        example:
+          name: Operations agent platform
+          scopes: ["issues:read", "mcp:read"]
+          expires_on: "2027-02-20"
+  responses:
+    "201":
+      description: The key, with its value this once.
+      headers:
+        Cache-Control:
+          description: The answer holds a secret, so nothing keeps it.
+          schema: { type: string, const: no-store }
+          example: no-store
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/api-key-create.yaml#/ApiKeyCreated
+          example:
+            key:
+              id: 019a9a20-1a2b-7c3d-8e4f-5a6b7c8d9e02
+              name: Operations agent platform
+              scopes:
+                - { scope: "issues:read", label: Read issues }
+                - { scope: "mcp:read", label: Read through MCP }
+              expires_at: "2027-02-20T00:00:00Z"
+              state: active
+              created_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+              created_at: "2026-11-20T05:40:00Z"
+              allowed_actions: [revoke]
+              withheld_actions: []
+            secret: cs_example_7Hq2Lw9Xk4Rt8Vb3Nz6Pd1Jm5Sf0Gc2A
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/MfaRequired }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The API keys path: J15's integration keys, and creating one whose value is returned once (V1).

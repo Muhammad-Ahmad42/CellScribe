@@ -1,0 +1,52 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/RecipientListChange
+post:
+  operationId: withdrawRecipientListChange
+  summary: Withdraw a waiting recipient list change
+  description: >-
+    Inferred (J11 §6.1; approved, P80): its author withdraws a pending change; the approval closes as
+    `expired`, with no decision, and `approval.decided` goes out, so C1's count and E7 follow. The list is unchanged. A change already decided,
+    expired or withdrawn answers 409. Needs the change's `withdraw`. Writes the audit event
+    `recipient_list.change_withdrawn` (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [reports]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  responses:
+    "200":
+      description: The change, withdrawn.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/recipient-list-change.yaml#/RecipientListChange
+          example:
+            id: 019a8d60-3d4e-7f5a-8b6c-7d8e9f0a1b01
+            list_id: 019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12
+            list_name: RAN optimisation
+            state: withdrawn
+            base_version: 2
+            rename: null
+            adds:
+              - { address: hina.example@example.com, name: Hina Example }
+            removes: [bilal.ahmed@example.com]
+            proposed_by: { id: 019a6e8e-74a5-7d9f-9b48-2f6c5e0a7d93, name: Ali Example }
+            requested_at: "2026-11-18T05:12:00Z"
+            closed_at: "2026-11-18T05:30:00Z"
+            content_hash: sha256:9b74c9897bac770ffc029102a200c5de
+            approval:
+              id: 019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c01
+              status: expired
+              decided_by: null
+              decided_at: null
+              reason_label: null
+              approver_count: 1
+            allowed_actions: []
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-writes.yaml#/AlreadyDecided }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The recipient list change withdraw path: the author withdraws a waiting change; the list stays as it is.

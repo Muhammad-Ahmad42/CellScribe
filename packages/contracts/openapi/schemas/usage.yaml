@@ -1,0 +1,90 @@
+UsageReport:
+  type: object
+  description: >-
+    One month's metered usage by workspace (J18 §6; commercial.usage_day, 04b), counted nightly; not paged.
+    "Active cells" is the API's figure (J18-Q9). A missing figure is null with its reason, never 0. Inferred
+    path (the source names `GET /usage`).
+  required: [period, periods, data, totals, complete, counted_to]
+  properties:
+    period:
+      type: string
+      pattern: '^[0-9]{4}-(?:0[1-9]|1[0-2])$'
+      description: The month shown, YYYY-MM, `?period=`.
+      examples: [2026-11]
+    periods:
+      type: array
+      description: The months with usage, newest first, the Period select's options.
+      items:
+        type: string
+        pattern: '^[0-9]{4}-(?:0[1-9]|1[0-2])$'
+        examples: [2026-11]
+    data:
+      type: array
+      description: One row per workspace, by name.
+      items: { $ref: '#/UsageRow' }
+    totals: { $ref: '#/UsageTotals' }
+    complete:
+      type: boolean
+      description: Whether every day of the month so far is counted; false shows the partial banner.
+      examples: [true]
+    counted_to:
+      type: [string, "null"]
+      format: date
+      description: The latest day counted, YYYY-MM-DD, "Usage for {date} isn't counted yet."; null before any.
+      examples: ["2026-11-17"]
+UsageRow:
+  type: object
+  description: One workspace's usage in the month.
+  required: [workspace_id, workspace_name, active_cells, reports, model_tokens, missing_reason]
+  properties:
+    workspace_id:
+      type: string
+      format: uuid
+      description: The workspace's ID.
+      examples: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
+    workspace_name:
+      type: string
+      minLength: 1
+      description: The workspace's name.
+      examples: [North region]
+    active_cells:
+      type: [integer, "null"]
+      minimum: 0
+      description: Active cells, in cells; null when not counted.
+      examples: [956]
+    reports:
+      type: [integer, "null"]
+      minimum: 0
+      description: Reports built, in reports; null when not counted.
+      examples: [31]
+    model_tokens:
+      type: [integer, "null"]
+      minimum: 0
+      description: Model tokens used, in tokens; null when not counted.
+      examples: [184200]
+    missing_reason:
+      description: Why a figure is null; null when all are counted.
+      oneOf:
+        - $ref: ./missing-reason.yaml#/MissingReason
+        - type: "null"
+UsageTotals:
+  type: object
+  description: The totals row, "Total", over the counted rows.
+  required: [active_cells, reports, model_tokens]
+  properties:
+    active_cells:
+      type: integer
+      minimum: 0
+      description: Active cells, in cells.
+      examples: [1596]
+    reports:
+      type: integer
+      minimum: 0
+      description: Reports, in reports.
+      examples: [52]
+    model_tokens:
+      type: integer
+      minimum: 0
+      description: Model tokens, in tokens.
+      examples: [301400]
+# The UsageReport schema: J18's month of usage by workspace, its totals and whether it is fully counted.

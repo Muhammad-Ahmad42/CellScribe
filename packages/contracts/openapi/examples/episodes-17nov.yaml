@@ -1,0 +1,33 @@
+Episodes17Nov:
+  summary: The two network-wide episodes of the 17 Nov run (episodesFixtures.day17Nov)
+  value:
+    data:
+      - id: 019a8c37-1a2b-7c3d-8e4f-5a6b7c8d9e01
+        name: Transport drop · ring R-12
+        severity: critical
+        start: "2026-11-15T22:00:00Z"
+        end: null
+        cell_count: 23
+        site_count: 8
+        kpi_short_names: [PSCell change, SgNB addition, DL throughput]
+        cause: { family: Transport, confidence_pct: 82, confidence_word: High }
+        spark:
+          values: [74.2, 75.0, 74.6, 73.9, 74.8, 75.3, 74.4, 74.9, 73.8, 74.7, 75.1, 74.5, 63.8, 51.5]
+          band: { low: 71.8, high: 77.2 }
+          episode_from: "2026-11-16"
+      - id: 019a8c38-2b3c-7d4e-8f50-6b7c8d9e0f02
+        name: RRC setup dip · Central
+        severity: major
+        start: "2026-11-17T15:00:00Z"
+        end: "2026-11-17T20:00:00Z"
+        cell_count: 9
+        site_count: 4
+        kpi_short_names: [RRC setup success]
+        cause: { family: Interference, confidence_pct: 58, confidence_word: Medium }
+        spark:
+          values: [99.2, 99.3, 99.1, 99.2, 99.4, 99.2, 99.3, 99.1, 99.2, 99.3, 99.2, 99.1, 98.9, 96.1]
+          band: { low: 98.8, high: 99.6 }
+          episode_from: "2026-11-17"
+    next_cursor: null
+    checked_at: "2026-11-18T05:40:00Z"
+# The episodes example: ring R-12's transport drop and the Central RRC setup dip, as on the E6 board.

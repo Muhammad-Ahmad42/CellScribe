@@ -1,0 +1,83 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - name: cellId
+    in: path
+    required: true
+    description: The cell's compact key, `cell.id` on the issue.
+    schema:
+      type: integer
+      minimum: 1
+    example: 4182
+get:
+  operationId: getCellSeries
+  summary: Get one KPI's values for a cell over a period
+  description: >-
+    The source's cell series (DID · Endpoints; 04 §4); the query is inferred (D4 §6). D4 reads 14 days to
+    the issue's day, and from V1 the issue's day by hour (`grain=hour`, flag `hourly_data`). D5 reads 14, 28
+    or 90 days, and "By hour" one day with `grain=hour&from={day}&to={day}`, with the baseline's window, its
+    gap and the episodes. Needs `kpis.read`.
+  tags: [worklist]
+  parameters:
+    - name: kpi
+      in: query
+      required: true
+      description: The KPI's code.
+      schema:
+        type: string
+        pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
+      example: pscell_change_sr
+    - name: from
+      in: query
+      required: true
+      description: The first day, YYYY-MM-DD in the workspace's zone.
+      schema: { type: string, format: date }
+      example: "2026-11-04"
+    - name: to
+      in: query
+      required: true
+      description: The last day, YYYY-MM-DD in the workspace's zone.
+      schema: { type: string, format: date }
+      example: "2026-11-17"
+    - name: grain
+      in: query
+      required: false
+      description: By day, or by hour from V1.
+      schema: { type: string, enum: [day, hour], default: day }
+      example: day
+  responses:
+    "200":
+      description: The series, oldest first.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/cell-series.yaml#/CellSeries
+          examples:
+            nr04122Daily:
+              summary: NR_0412_2's PSCell change success, 4 to 17 Nov (seriesFixtures.nr04122Daily)
+              value:
+                cell_id: 4182
+                kpi_code: pscell_change_sr
+                unit: "%"
+                grain: day
+                points:
+                  - { day: "2026-11-04", hour: null, value: 74.2, low: 71.8, high: 77.2 }
+                  - { day: "2026-11-05", hour: null, value: 75.0, low: 71.8, high: 77.2 }
+                  - { day: "2026-11-06", hour: null, value: 74.6, low: 71.8, high: 77.2 }
+                  - { day: "2026-11-07", hour: null, value: 73.9, low: 71.8, high: 77.2 }
+                  - { day: "2026-11-08", hour: null, value: 74.8, low: 71.8, high: 77.2 }
+                  - { day: "2026-11-09", hour: null, value: 75.3, low: 71.8, high: 77.2 }
+                  - { day: "2026-11-10", hour: null, value: 74.4, low: 71.8, high: 77.2 }
+                  - { day: "2026-11-11", hour: null, value: 74.9, low: 71.8, high: 77.2 }
+                  - { day: "2026-11-12", hour: null, value: 73.8, low: 71.8, high: 77.2 }
+                  - { day: "2026-11-13", hour: null, value: 74.7, low: 71.8, high: 77.2 }
+                  - { day: "2026-11-14", hour: null, value: 75.1, low: 71.8, high: 77.2 }
+                  - { day: "2026-11-15", hour: null, value: 74.5, low: 71.8, high: 77.2 }
+                  - { day: "2026-11-16", hour: null, value: 63.8, low: 71.8, high: 77.2 }
+                  - { day: "2026-11-17", hour: null, value: 51.5, low: 71.8, high: 77.2 }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The cell series path: a cell's KPI values by day or hour with its normal range.

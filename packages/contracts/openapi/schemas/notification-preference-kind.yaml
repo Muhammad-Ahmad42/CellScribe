@@ -1,0 +1,15 @@
+NotificationPreferenceKind:
+  type: string
+  description: >-
+    An event whose email a person may choose, J2's rows in their fixed order (P77): approvals waiting (M8),
+    KPI alerts (M5), reports sent to a list (M4), held emails (M9), and service alerts (M10) for workspace
+    admins only, always on. The values are those of NotificationKind. Inferred.
+  enum:
+    - approval_requested
+    - alert
+    - report_sent
+    - quarantine_held
+    - service_alert
+  examples:
+    - approval_requested
+# The NotificationPreferenceKind enum: the five events J2 lets a person choose.

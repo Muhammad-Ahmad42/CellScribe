@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>F5 · Reply review</title>
+<link rel="stylesheet" href="../cs-foundation.css">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+body{margin:0}
+a{color:inherit}
+.home-image{background-image:url("../assets/background.jpg")}
+@media (max-width:800px){
+.home-rail{max-width:none!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;border-right:0!important;border-bottom:1px solid var(--rail-border)}
+.home-rail .rail-push,.home-rail .cs-divider{display:none}
+}
+.fref{display:inline;padding:0 4px;margin:0 1px;border:0;border-radius:5px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--text);font:600 14px/22px var(--font-sans);font-variant-numeric:tabular-nums;cursor:pointer;box-shadow:inset 0 -1.5px 0 var(--primary-text)}
+.fref:hover{background:color-mix(in srgb,var(--accent) 26%,transparent)}
+.src{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid var(--border-strong);border-radius:6px;background:transparent;color:var(--primary-text);font:500 11px/16px var(--font-mono);cursor:pointer;white-space:nowrap}
+.src:hover{background:var(--surface-2)}
+.frow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--border)}
+.frow:first-of-type{border-top:0;padding-top:0}
+.step{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:13px;line-height:20px}
+.step-dot{width:20px;height:20px;border-radius:999px;display:grid;place-items:center}
+</style>
+</head>
+<body>
+<div class="cs cs-on-image home-image" data-theme="dark" style="position: relative; min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch; background-color: var(--bg); color: var(--text); font-family: var(--font-sans);"
+><nav class="cs-rail home-rail" aria-label="Main" style="flex: 1 1 240px; max-width: 240px; padding: 16px 12px;"
+><a href="d1-home.html" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0px 8px; margin-bottom: 10px; text-decoration: none;"
+><span style="display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--primary); color: var(--on-primary);"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width: 2.5;"
+><path d="M6 18v-4"
+></path
+><path d="M12 18V9"
+></path
+><path d="M18 18V5"
+></path
+></svg
+></span
+><span style="font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--rail-text-strong);">CellScribe</span
+></a
+><a class="cs-nav-item" href="d1-home.html"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M3 10.5 12 3l9 7.5"
+></path
+><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"
+></path
+></svg>Home</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M8 6h13"
+></path
+><path d="M8 12h13"
+></path
+><path d="M8 18h13"
+></path
+><path d="M3 6h.01"
+></path
+><path d="M3 12h.01"
+></path
+><path d="M3 18h.01"
+></path
+></svg>Worklist</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><rect x="3" y="3" width="7" height="7" rx="1"
+></rect
+><rect x="14" y="3" width="7" height="7" rx="1"
+></rect
+><rect x="14" y="14" width="7" height="7" rx="1"
+></rect
+><rect x="3" y="14" width="7" height="7" rx="1"
+></rect
+></svg>Network health</a
+><hr class="cs-divider" style="margin: 7px 12px;"
+><a class="cs-nav-item" href="e6-analysis-results.html"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M22 12h-4l-3 9L9 3l-3 9H2"
+></path
+></svg>Analyses</a
+><a class="cs-nav-item" href="e7-approvals.html"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m9 11 3 3L22 4"
+></path
+><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+></path
+></svg>Approvals<span class="cs-nav-count">3</span
+></a
+><a class="cs-nav-item" href="#" aria-current="page"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><rect x="2" y="4" width="20" height="16" rx="2"
+></rect
+><path d="m22 7-10 6L2 7"
+></path
+></svg>Email agent</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+></path
+><path d="M14 2v6h6"
+></path
+><path d="M16 13H8"
+></path
+><path d="M16 17H8"
+></path
+></svg>Reports</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M8 3 4 7l4 4"
+></path
+><path d="M4 7h16"
+></path
+><path d="m16 21 4-4-4-4"
+></path
+><path d="M20 17H4"
+></path
+></svg>Changes</a
+><hr class="cs-divider" style="margin: 7px 12px;"
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+></path
+></svg>Ask CellScribe</a
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"
+></path
+><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"
+></path
+></svg>Knowledge base</a
+><span class="rail-push" style="flex: 1 1 0%;"
+></span
+><a class="cs-nav-item" href="#"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 4h-7"
+></path
+><path d="M10 4H3"
+></path
+><path d="M21 12h-9"
+></path
+><path d="M8 12H3"
+></path
+><path d="M21 20h-5"
+></path
+><path d="M12 20H3"
+></path
+><path d="M14 2v4"
+></path
+><path d="M8 10v4"
+></path
+><path d="M16 18v4"
+></path
+></svg>Settings</a
+></nav
+><div style="flex: 999 1 560px; min-width: 0px; display: flex; flex-direction: column;"
+><header class="cs-topbar" style="height: auto; min-height: 64px; padding: 12px 28px; flex-wrap: wrap;"
+><button class="cs-ws" type="button" aria-haspopup="menu"
+><span class="cs-ws-mark">N</span>North region<svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text-muted);"
+><path d="m7 15 5 5 5-5"
+></path
+><path d="m7 9 5-5 5 5"
+></path
+></svg
+></button
+><span style="flex: 1 1 0%;"
+></span
+><button class="cs-iconbtn" type="button" aria-label="Help"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"
+></path
+><path d="M12 17h.01"
+></path
+></svg
+></button
+><button class="cs-iconbtn" type="button" aria-label="Notifications, 2 unread"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"
+></path
+><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"
+></path
+></svg
+><span class="cs-dot"
+></span
+></button
+><button class="cs-iconbtn" type="button" aria-label="Your account" style="width: 44px;"
+><span class="cs-avatar">MA</span
+></button
+></header
+><main style="width: 100%; max-width: 1180px; margin: 0px auto; padding: 20px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px;"
+><div style="display: flex; flex-direction: column; gap: 8px;"
+><nav class="cs-crumbs" aria-label="Breadcrumb"
+><a href="#">Email agent</a
+><span aria-hidden="true">/</span
+><a href="e7-approvals.html">Approvals</a
+><span aria-hidden="true">/</span
+><span aria-current="page">Regulator desk</span
+></nav
+><div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px;"
+><div style="display: flex; flex-direction: column; gap: 6px;"
+><h1 style="font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em;">Reply to the regulator desk</h1
+><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;"
+><span class="cs-pill cs-pill--outline"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m22 2-7 20-4-9-9-4Z"
+></path
+><path d="M22 2 11 13"
+></path
+></svg>External reply</span
+><span class="cs-tag">V1</span
+><span class="cs-muted cs-num" style="font-size: 13px; line-height: 20px;">Management or regulator request · type confidence 96%</span
+></div
+></div
+><a class="cs-btn cs-btn--tertiary" href="#">Open the email run<svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m9 18 6-6-6-6"
+></path
+></svg
+></a
+></div
+></div
+><div class="cs-banner cs-banner--info" role="status" style="align-items: center;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><rect x="3" y="11" width="18" height="11" rx="2"
+></rect
+><path d="M7 11V7a5 5 0 0 1 10 0v4"
+></path
+></svg
+><span
+><span style="font-weight: 600;">External reply: a manager approves.</span> You are the named approver. Nothing is sent until you approve.</span
+></div
+><div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start;"
+><div style="flex: 2 1 600px; min-width: 0px; display: flex; flex-direction: column; gap: 16px;"
+><article class="cs-card" aria-labelledby="h-in" style="display: flex; flex-direction: column; gap: 12px; padding: 18px 20px;"
+><div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px;"
+><div style="display: flex; align-items: center; gap: 12px;"
+><span class="cs-avatar" style="background: var(--surface-3); color: var(--text);">SQ</span
+><span style="display: flex; flex-direction: column;"
+><span style="font-weight: 600;">Service Quality Desk</span
+><span class="cs-muted" style="font-size: 13px; line-height: 20px;">quality.desk@regulator.example</span
+></span
+></div
+><span class="cs-muted cs-num" style="font-size: 13px; line-height: 20px;">Today 07:05</span
+></div
+><h2 id="h-in" style="font-size: 15px; line-height: 22px; font-weight: 600;">North region: service availability for week 46</h2
+><p style="font-size: 14px; line-height: 22px;">Please send the weekly service availability and dropped-call rate for the North region for week 46. List any cell below the 99.0% availability target and the reason for it.</p
+><div style="display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; border-top: 1px solid var(--border);"
+><span class="cs-pill cs-pill--neutral"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg>Sender on the allowlist</span
+><span class="cs-pill cs-pill--neutral"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg>Sender authenticated</span
+><span class="cs-pill cs-pill--neutral"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg>No attachments</span
+></div
+></article
+><article class="cs-card" aria-labelledby="h-draft" style="display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border-color: color-mix(in srgb, var(--primary) 45%, var(--border));"
+><div class="cs-card-head"
+><span style="display: flex; flex-direction: column;"
+><h2 class="cs-card-title" id="h-draft">Draft reply</h2
+><span class="cs-muted" style="font-size: 12px; line-height: 16px;">Written by CellScribe at 07:22 · linked figures open their source rows</span
+></span
+><span class="cs-pill cs-pill--success"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="m9 12 2 2 4-4"
+></path
+></svg>6 of 6 figures match</span
+></div
+><div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);"
+><span
+><span class="cs-muted">Subject</span>  Re: North region: service availability for week 46</span
+><span
+><span class="cs-muted">Attached</span>  North_week46_availability.xlsx</span
+></div
+><div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 22px;"
+><p>Dear Service Quality Desk,</p
+><p>For week 46 (9 to 15 Nov), service availability in the North region was <button class="fref" type="button">99.31%</button>, above the 99.0% target. The dropped-call rate was <button class="fref" type="button">0.62%</button>.</p
+><div style="display: flex; flex-direction: column; gap: 6px;"
+><p
+><button class="fref" type="button">3</button> cells were below the availability target during the week:</p
+><ul style="margin: 0px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px;"
+><li>NR_0174_1 at <button class="fref" type="button">97.8%</button>: a power outage on 12 Nov, restored the same day</li
+><li>NR_0233_2 at <button class="fref" type="button">98.4%</button>: planned maintenance on 13 Nov</li
+><li>NR_0390_3 at <button class="fref" type="button">98.9%</button>: the cause is still being investigated</li
+></ul
+></div
+><p>The cell-by-cell table is attached.</p
+><p>Kind regards,<br>North region network operations</p
+></div
+><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--border);"
+><button class="cs-btn cs-btn--primary" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m22 2-7 20-4-9-9-4Z"
+></path
+><path d="M22 2 11 13"
+></path
+></svg>Approve and send</button
+><button class="cs-btn cs-btn--secondary" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M12 20h9"
+></path
+><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"
+></path
+></svg>Edit</button
+><span style="flex: 1 1 0%;"
+></span
+><button class="cs-btn cs-btn--danger-quiet" type="button">Reject</button
+></div
+><span class="cs-muted" style="font-size: 12px; line-height: 16px; margin-top: -6px;">If you change a figure, it is checked against the source rows again before the reply can go.</span
+></article
+></div
+><aside style="flex: 1 1 320px; min-width: 0px; display: flex; flex-direction: column; gap: 16px;"
+><section class="cs-card" aria-labelledby="h-to" style="display: flex; flex-direction: column; gap: 10px; padding: 16px 20px;"
+><h2 class="cs-card-title" id="h-to">Recipients</h2
+><dl style="display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0px; font-size: 13px; line-height: 20px; align-items: center;"
+><dt class="cs-muted">From</dt
+><dd style="margin: 0px;">North operations mailbox</dd
+><dt class="cs-muted">To</dt
+><dd style="margin: 0px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;"
+><span style="overflow-wrap: anywhere;">quality.desk@regulator.example</span
+><span class="cs-pill cs-pill--warning" style="height: 20px; padding: 0px 6px; font-size: 11px;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px;"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="M2 12h20"
+></path
+><path d="M12 2a15 15 0 0 1 0 20"
+></path
+><path d="M12 2a15 15 0 0 0 0 20"
+></path
+></svg>Outside your company</span
+></dd
+><dt class="cs-muted">Cc</dt
+><dd style="margin: 0px;">North region operations team</dd
+></dl
+></section
+><section class="cs-card" aria-labelledby="h-rel" style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px;"
+><h2 class="cs-card-title" id="h-rel">Release</h2
+><div style="display: flex; flex-direction: column; gap: 10px;"
+><div class="step"
+><span class="step-dot" style="background: var(--success-soft); color: var(--success);"
+><svg class="cs-ic cs-ic--14" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg
+></span
+><span
+><span style="font-weight: 500;">Drafted</span> <span class="cs-muted cs-num">07:22</span
+><br
+><span class="cs-muted">Read-only queries on week 46 files</span
+></span
+></div
+><div class="step"
+><span class="step-dot" style="background: var(--success-soft); color: var(--success);"
+><svg class="cs-ic cs-ic--14" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg
+></span
+><span
+><span style="font-weight: 500;">Number check passed</span> <span class="cs-muted cs-num">07:22</span
+><br
+><span class="cs-muted">6 of 6 figures match the source rows</span
+></span
+></div
+><div class="step"
+><span class="step-dot" style="background: var(--primary-soft); color: var(--primary-text);"
+><svg class="cs-ic cs-ic--14" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="9"
+></circle
+><path d="M12 7v5l3 2"
+></path
+></svg
+></span
+><span
+><span style="font-weight: 500;">Waiting for you</span> <span class="cs-muted cs-num">40 min</span
+><br
+><span class="cs-muted">External reply: a manager approves</span
+></span
+></div
+><div class="step"
+><span class="step-dot" style="box-shadow: inset 0 0 0 1.5px var(--border-strong);"
+></span
+><span class="cs-muted">Send</span
+></div
+></div
+></section
+><section class="cs-card" aria-labelledby="h-figs" style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px;"
+><h2 class="cs-card-title" id="h-figs">Figures and their sources</h2
+><div style="display: flex; flex-direction: column;"
+><div class="frow"
+><span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 20px;"
+><span>Availability, North</span
+><span class="cs-num" style="font-weight: 600;">99.31%</span
+></span
+><span
+><button class="src" type="button">kpi_weekly_wk46.csv · 956 rows</button
+></span
+></div
+><div class="frow"
+><span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 20px;"
+><span>Dropped-call rate</span
+><span class="cs-num" style="font-weight: 600;">0.62%</span
+></span
+><span
+><button class="src" type="button">kpi_weekly_wk46.csv · 956 rows</button
+></span
+></div
+><div class="frow"
+><span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 20px;"
+><span>Cells below target</span
+><span class="cs-num" style="font-weight: 600;">3</span
+></span
+><span
+><button class="src" type="button">kpi_weekly_wk46.csv · 3 rows</button
+></span
+></div
+><div class="frow"
+><span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 20px;"
+><span>NR_0174_1</span
+><span class="cs-num" style="font-weight: 600;">97.8%</span
+></span
+><span style="display: flex; flex-wrap: wrap; gap: 6px;"
+><button class="src" type="button">kpi row 174</button
+><button class="src" type="button">alarms_wk46.csv · row 1,028</button
+></span
+></div
+><div class="frow"
+><span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 20px;"
+><span>NR_0233_2</span
+><span class="cs-num" style="font-weight: 600;">98.4%</span
+></span
+><span style="display: flex; flex-wrap: wrap; gap: 6px;"
+><button class="src" type="button">kpi row 233</button
+><button class="src" type="button">change CHG-2291</button
+></span
+></div
+><div class="frow"
+><span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 20px;"
+><span>NR_0390_3</span
+><span class="cs-num" style="font-weight: 600;">98.9%</span
+></span
+><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px;"
+><button class="src" type="button">kpi row 390</button
+><span class="cs-pill cs-pill--outline" style="height: 24px;"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="9" stroke-dasharray="3.5 3"
+></circle
+></svg>No cause in the files</span
+></span
+></div
+></div
+></section
+></aside
+></div
+></main
+></div
+></div>
+</body>
+</html>

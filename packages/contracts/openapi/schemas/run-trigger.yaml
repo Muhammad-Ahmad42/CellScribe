@@ -1,0 +1,14 @@
+RunTrigger:
+  type: string
+  description: >-
+    What started an analysis run, which E1 shows as "Scheduled", "From an email" or "By hand"; the API
+    decides it from `started_by` and the starting message (0010 · E1-Q2 (a); 07b §2). Inferred: the
+    source's `analysis.run` has no such column.
+  x-cellscribe-label: inferred
+  enum:
+    - schedule
+    - email
+    - manual
+  examples:
+    - schedule
+# The RunTrigger enum: a run started by the schedule, an email or a person.

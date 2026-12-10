@@ -1,0 +1,61 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters.yaml#/SupportGrant
+post:
+  operationId: extendSupportGrant
+  summary: Extend support access
+  description: >-
+    Inferred (J21 §6; P85; 0010 · J21-Q6): the new end counts from now and moves `ends_at`; an end before the
+    current one answers 422 on `/duration_hours`. Needs `support_grants.manage`, `extend` and, as a grant
+    does, a two-step check from the last 5 minutes, else 403 `/problems/mfa-required` with
+    `max_age_minutes: 5`, so a stale session cannot renew access (0010 · Values; S3). A grant that already
+    ended answers 409. Writes the audit event `support.extended` with both ends (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [settings]
+  parameters:
+    - $ref: ../parameters.yaml#/IfMatch
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/support-grant-page.yaml#/SupportGrantExtend
+        example:
+          duration_hours: 72
+  responses:
+    "200":
+      description: The grant with its new end.
+      headers:
+        ETag:
+          description: The grant's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"2"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/support-grant.yaml#/SupportGrant
+          example:
+            id: 019a8d50-1a2b-7c3d-8e4f-5a6b7c8d9e01
+            grantee: { id: 019a6e90-85b6-7eaf-8c59-3a7d6f1b8e04, display_name: Daniel Reyes, team_label: CellScribe support }
+            granted_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+            reason: Check why the 17 Nov file shows 12 missing cell-days
+            starts_at: "2026-11-18T05:10:00Z"
+            ends_at: "2026-11-21T05:40:00Z"
+            state: active
+            revoked_at: null
+            revoked_by: null
+            last_used_at: "2026-11-18T05:32:00Z"
+            version: 2
+            allowed_actions: [extend, end]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/MfaRequired }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-settings.yaml#/SupportGrantEnded }
+    "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The support grant extend path: extend an active grant from now, with If-Match.

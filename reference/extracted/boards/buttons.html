@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Buttons</title>
+<link rel="stylesheet" href="../cs-foundation.css">
+<link rel="stylesheet" href="../fonts.css">
+<style>
+body{margin:0}
+a{color:#1F5A40}a:hover{color:#0F2A1E}
+</style>
+</head>
+<body>
+<div class="cs doc" data-theme="dark" style="width: 1440px; height: 1240px;"
+><header class="doc-head"
+><p class="doc-eyebrow">CellScribe · Design foundation · Phase 2</p
+><h1 class="doc-title">Buttons</h1
+><p class="doc-lead">Four kinds and three sizes. One primary action per view, named with a verb.</p
+></header
+><section class="doc-section"
+><h2 class="doc-h2">Kinds and states</h2
+><div class="cs-card" style="padding: 24px;"
+><div style="display: grid; grid-template-columns: 160px repeat(6, minmax(0px, 1fr)); column-gap: 16px; align-items: center;"
+><span
+></span
+><span class="doc-note">Default</span
+><span class="doc-note">Hover</span
+><span class="doc-note">Focus</span
+><span class="doc-note">Pressed</span
+><span class="doc-note">Disabled</span
+><span class="doc-note">Loading</span
+></div
+><div style="display: grid; grid-template-columns: 160px repeat(6, minmax(0px, 1fr)); column-gap: 16px; align-items: center; height: 64px; border-bottom: 1px solid var(--border); margin-top: 8px;"
+><div style="display: flex; flex-direction: column;"
+><span class="doc-h3">Primary</span
+><span class="doc-note">Emerald, dark label</span
+></div
+><span
+><button class="cs-btn cs-btn--primary" type="button">Approve</button
+></span
+><span
+><button class="cs-btn cs-btn--primary is-hover" type="button">Approve</button
+></span
+><span
+><button class="cs-btn cs-btn--primary is-focus" type="button">Approve</button
+></span
+><span
+><button class="cs-btn cs-btn--primary is-pressed" type="button">Approve</button
+></span
+><span
+><button class="cs-btn cs-btn--primary" type="button" disabled="">Approve</button
+></span
+><span
+><button class="cs-btn cs-btn--primary is-loading" type="button" aria-busy="true"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 12a9 9 0 1 1-6.2-8.6"
+></path
+></svg>Sending</button
+></span
+></div
+><div style="display: grid; grid-template-columns: 160px repeat(6, minmax(0px, 1fr)); column-gap: 16px; align-items: center; height: 64px; border-bottom: 1px solid var(--border);"
+><div style="display: flex; flex-direction: column;"
+><span class="doc-h3">Secondary</span
+><span class="doc-note">White with a soft outline</span
+></div
+><span
+><button class="cs-btn cs-btn--secondary" type="button">Edit draft</button
+></span
+><span
+><button class="cs-btn cs-btn--secondary is-hover" type="button">Edit draft</button
+></span
+><span
+><button class="cs-btn cs-btn--secondary is-focus" type="button">Edit draft</button
+></span
+><span
+><button class="cs-btn cs-btn--secondary is-pressed" type="button">Edit draft</button
+></span
+><span
+><button class="cs-btn cs-btn--secondary" type="button" disabled="">Edit draft</button
+></span
+><span
+><button class="cs-btn cs-btn--secondary is-loading" type="button" aria-busy="true"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 12a9 9 0 1 1-6.2-8.6"
+></path
+></svg>Saving</button
+></span
+></div
+><div style="display: grid; grid-template-columns: 160px repeat(6, minmax(0px, 1fr)); column-gap: 16px; align-items: center; height: 64px; border-bottom: 1px solid var(--border);"
+><div style="display: flex; flex-direction: column;"
+><span class="doc-h3">Tertiary</span
+><span class="doc-note">Text only, for the quieter step</span
+></div
+><span
+><button class="cs-btn cs-btn--tertiary" type="button">View cell</button
+></span
+><span
+><button class="cs-btn cs-btn--tertiary is-hover" type="button">View cell</button
+></span
+><span
+><button class="cs-btn cs-btn--tertiary is-focus" type="button">View cell</button
+></span
+><span
+><button class="cs-btn cs-btn--tertiary is-pressed" type="button">View cell</button
+></span
+><span
+><button class="cs-btn cs-btn--tertiary" type="button" disabled="">View cell</button
+></span
+><span
+><button class="cs-btn cs-btn--tertiary is-loading" type="button" aria-busy="true"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 12a9 9 0 1 1-6.2-8.6"
+></path
+></svg>Loading</button
+></span
+></div
+><div style="display: grid; grid-template-columns: 160px repeat(6, minmax(0px, 1fr)); column-gap: 16px; align-items: center; height: 64px;"
+><div style="display: flex; flex-direction: column;"
+><span class="doc-h3">Destructive</span
+><span class="doc-note">Red, only after a confirm</span
+></div
+><span
+><button class="cs-btn cs-btn--danger" type="button">Revoke key</button
+></span
+><span
+><button class="cs-btn cs-btn--danger is-hover" type="button">Revoke key</button
+></span
+><span
+><button class="cs-btn cs-btn--danger is-focus" type="button">Revoke key</button
+></span
+><span
+><button class="cs-btn cs-btn--danger is-pressed" type="button">Revoke key</button
+></span
+><span
+><button class="cs-btn cs-btn--danger" type="button" disabled="">Revoke key</button
+></span
+><span
+><button class="cs-btn cs-btn--danger is-loading" type="button" aria-busy="true"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 12a9 9 0 1 1-6.2-8.6"
+></path
+></svg>Revoking</button
+></span
+></div
+></div
+></section
+><div style="display: grid; grid-template-columns: repeat(3, minmax(0px, 1fr)); gap: 24px;"
+><section class="doc-section"
+><h2 class="doc-h2">Sizes</h2
+><div class="cs-card" style="display: flex; flex-direction: column; gap: 16px; padding: 20px; height: 240px;"
+><div style="display: grid; grid-template-columns: 120px minmax(0px, 1fr); align-items: center; gap: 12px;"
+><div style="display: flex; flex-direction: column;"
+><span style="font-weight: 500;">Small · 32</span
+><span class="doc-note">Inside tables and cards</span
+></div
+><span
+><button class="cs-btn cs-btn--secondary cs-btn--sm" type="button">Assign</button
+></span
+></div
+><div style="display: grid; grid-template-columns: 120px minmax(0px, 1fr); align-items: center; gap: 12px;"
+><div style="display: flex; flex-direction: column;"
+><span style="font-weight: 500;">Medium · 40</span
+><span class="doc-note">The default on the web</span
+></div
+><span
+><button class="cs-btn cs-btn--primary" type="button">Re-run day</button
+></span
+></div
+><div style="display: grid; grid-template-columns: 120px minmax(0px, 1fr); align-items: center; gap: 12px;"
+><div style="display: flex; flex-direction: column;"
+><span style="font-weight: 500;">Large · 48</span
+><span class="doc-note">Touch and the field app</span
+></div
+><span
+><button class="cs-btn cs-btn--primary cs-btn--lg" type="button">Start the tests</button
+></span
+></div
+><div style="display: grid; grid-template-columns: 120px minmax(0px, 1fr); align-items: center; gap: 12px;"
+><div style="display: flex; flex-direction: column;"
+><span style="font-weight: 500;">Icon only</span
+><span class="doc-note">Labelled for screen readers</span
+></div
+><span style="display: flex; gap: 8px; align-items: center;"
+><button class="cs-iconbtn cs-iconbtn--sm cs-iconbtn--outline" type="button" aria-label="More actions"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="1"
+></circle
+><circle cx="19" cy="12" r="1"
+></circle
+><circle cx="5" cy="12" r="1"
+></circle
+></svg
+></button
+><button class="cs-iconbtn cs-iconbtn--outline" type="button" aria-label="Download"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+></path
+><path d="m7 10 5 5 5-5"
+></path
+><path d="M12 15V3"
+></path
+></svg
+></button
+><button class="cs-iconbtn" type="button" aria-label="Close"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M18 6 6 18"
+></path
+><path d="m6 6 12 12"
+></path
+></svg
+></button
+></span
+></div
+></div
+></section
+><section class="doc-section"
+><h2 class="doc-h2">With icons</h2
+><div class="cs-card" style="display: flex; flex-direction: column; gap: 14px; padding: 20px; height: 240px;"
+><div style="display: flex; flex-wrap: wrap; gap: 10px;"
+><button class="cs-btn cs-btn--primary" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m22 2-7 20-4-9-9-4z"
+></path
+><path d="M22 2 11 13"
+></path
+></svg>Approve and send</button
+><button class="cs-btn cs-btn--secondary" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
+></path
+><path d="m7 10 5 5 5-5"
+></path
+><path d="M12 15V3"
+></path
+></svg>Download Excel</button
+><button class="cs-btn cs-btn--secondary" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8"
+></path
+><path d="M21 3v5h-5"
+></path
+></svg>Re-run day</button
+><button class="cs-btn cs-btn--secondary" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M5 12h14"
+></path
+><path d="M12 5v14"
+></path
+></svg>Add filter</button
+><button class="cs-btn cs-btn--tertiary" type="button">Open the analysis<svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m9 18 6-6-6-6"
+></path
+></svg
+></button
+></div
+><p class="doc-note" style="margin-top: auto;">Icons are 16 px with a 1.75 stroke and lead the label. A chevron trails a label that moves you to another page.</p
+></div
+></section
+><section class="doc-section"
+><h2 class="doc-h2">Field app</h2
+><div class="cs-card" style="display: flex; justify-content: center; padding: 20px; height: 240px; background: var(--surface-2);"
+><div style="width: 300px; display: flex; flex-direction: column; gap: 10px;"
+><button class="cs-btn cs-btn--primary cs-btn--lg cs-btn--block" type="button"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M6 3l14 9-14 9z"
+></path
+></svg>Start the tests</button
+><button class="cs-btn cs-btn--secondary cs-btn--lg cs-btn--block" type="button"
+><svg class="cs-ic cs-ic--20" viewBox="0 0 24 24" aria-hidden="true"
+><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0"
+></path
+><circle cx="12" cy="10" r="3"
+></circle
+></svg>Mark a point</button
+><button class="cs-btn cs-btn--tertiary cs-btn--lg cs-btn--block" type="button">Sync now</button
+><p class="doc-note" style="text-align: center;">Full width, 48 px, reachable with one thumb.</p
+></div
+></div
+></section
+></div
+><div style="display: grid; grid-template-columns: minmax(0px, 1.4fr) minmax(0px, 1fr); gap: 24px;"
+><section class="doc-section"
+><h2 class="doc-h2">Decision bar</h2
+><div style="display: flex; flex-direction: column; gap: 12px;"
+><div class="cs-card" style="display: flex; align-items: center; gap: 16px; padding: 14px 16px;"
+><div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 0%; min-width: 0px;"
+><span style="display: flex; align-items: center; gap: 8px;"
+><span class="cs-pill cs-pill--warning"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"
+></path
+><path d="M12 9v4"
+></path
+><path d="M12 17h.01"
+></path
+></svg>External</span
+><span style="font-weight: 500;">A manager approves</span
+></span
+><span class="doc-note">Nothing leaves the company until it is approved.</span
+></div
+><button class="cs-btn cs-btn--danger-quiet" type="button">Reject</button
+><button class="cs-btn cs-btn--secondary" type="button">Edit</button
+><button class="cs-btn cs-btn--primary" type="button"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><path d="m22 2-7 20-4-9-9-4z"
+></path
+><path d="M22 2 11 13"
+></path
+></svg>Approve and send</button
+></div
+><div class="cs-card" style="display: flex; align-items: center; gap: 16px; padding: 14px 16px;"
+><div style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 0%; min-width: 0px;"
+><span style="display: flex; align-items: center; gap: 8px;"
+><span class="cs-pill cs-pill--neutral"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true"
+><circle cx="12" cy="12" r="10"
+></circle
+><path d="M12 6v6l4 2"
+></path
+></svg>Note</span
+><span style="font-weight: 500;">You approve as reviewer</span
+></span
+><span class="doc-note">Routine internal replies skip this bar and go out at once.</span
+></div
+><button class="cs-btn cs-btn--danger-quiet" type="button">Reject</button
+><button class="cs-btn cs-btn--secondary" type="button">Edit</button
+><button class="cs-btn cs-btn--primary" type="button">Approve note</button
+></div
+></div
+></section
+><section class="doc-section"
+><h2 class="doc-h2">Rules</h2
+><div class="cs-card" style="display: flex; flex-direction: column; gap: 10px; padding: 16px 20px;"
+><p class="doc-rule"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text-muted);"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg
+><span>One primary button per view; the rest are secondary or tertiary.</span
+></p
+><p class="doc-rule"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text-muted);"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg
+><span>Verb first, two or three words, naming the result. Never OK or Submit.</span
+></p
+><p class="doc-rule"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text-muted);"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg
+><span>Destructive actions confirm first and say what will be lost.</span
+></p
+><p class="doc-rule"
+><svg class="cs-ic" viewBox="0 0 24 24" aria-hidden="true" style="color: var(--text-muted);"
+><path d="M20 6 9 17l-5-5"
+></path
+></svg
+><span>A disabled button explains itself on hover, such as "Reviewers approve replies".</span
+></p
+></div
+></section
+></div
+></div>
+</body>
+</html>

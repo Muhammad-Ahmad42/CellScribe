@@ -1,0 +1,94 @@
+KnowledgeDocumentPage:
+  type: object
+  description: >-
+    One page of the knowledge base for D12, newest first, or best match first with `q`, 50 a page (D12 §6).
+    The page's `withheld_actions` carry `add` without `knowledge.manage`. Inferred: no source names an
+    endpoint for the knowledge base (04 · 9.3; D12-Q5).
+  x-cellscribe-label: inferred
+  required: [data, next_cursor, total, indexing, allowed_actions, withheld_actions]
+  properties:
+    data:
+      type: array
+      description: The documents on this page.
+      items: { $ref: '#/KnowledgeDocument' }
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for the next page; null on the last page.
+      examples: [eyJhZGRlZCI6IjIwMjYtMTEtMTAifQ]
+    total:
+      type: integer
+      minimum: 0
+      description: Documents matching `q` and `kind`, in documents, "{count} documents".
+      examples: [14]
+    indexing:
+      type: integer
+      minimum: 0
+      description: Documents still being read across the base, in documents; above 0 shows the banner.
+      examples: [0]
+    allowed_actions:
+      type: array
+      uniqueItems: true
+      description: What the caller may do on the page.
+      items:
+        type: string
+        enum: [add]
+      examples:
+        - [add]
+    withheld_actions:
+      type: array
+      description: Each action offered but not allowed, with its reason.
+      items: { $ref: ./withheld-action.yaml#/WithheldAction }
+KnowledgeDocument:
+  type: object
+  description: One document CellScribe searches when it writes a note (ai.kb_document, 04b; D12 §6). Inferred.
+  required: [id, title, kind, added_by, added_at, cited_count, passage, index_state]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The document's ID.
+      examples: [019a8e40-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    title:
+      type: string
+      minLength: 1
+      maxLength: 200
+      description: The document's title.
+      examples: [Transport fault handling procedure]
+    kind: { $ref: '#/KnowledgeKind' }
+    added_by:
+      description: Who added it; null when the person's name is no longer held.
+      oneOf:
+        - $ref: ./person-ref.yaml#/PersonRef
+        - type: "null"
+    added_at:
+      type: string
+      format: date-time
+      description: When it was added, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:20:00Z"]
+    cited_count:
+      type: integer
+      minimum: 0
+      description: Notes that cite it, in notes; 0 is a real zero, "Not cited yet".
+      examples: [6]
+    passage:
+      type: [string, "null"]
+      minLength: 1
+      description: The best-matching passage with `q`, two lines; null without a search.
+      examples: [null]
+    index_state: { $ref: '#/KnowledgeIndexState' }
+KnowledgeKind:
+  type: string
+  description: >-
+    What a document is, "Procedure", "Vendor guide", "Past resolution" (PLAN · Functionality map; D12-Q1,
+    settled: past ticket resolutions).
+  enum: [procedure, vendor_guide, past_resolution]
+  examples: [procedure]
+KnowledgeIndexState:
+  type: string
+  description: >-
+    Whether it can be searched yet (inferred): ready, still being read ("Indexing"), or unreadable ("Couldn't
+    read it"). It moves on `job.progress` for `resource_type` `knowledge_document`.
+  enum: [ready, indexing, failed]
+  examples: [ready]
+# The KnowledgeDocumentPage schema: D12's page of documents with their kind, citations and index state.

@@ -1,0 +1,28 @@
+[
+  {
+    "file": "dialogs-and-feedback--midnight.png",
+    "sameSize": true,
+    "different": 2943,
+    "share": 0.0014598214285714286,
+    "box": {
+      "left": 638,
+      "top": 506,
+      "right": 1341,
+      "bottom": 658
+    },
+    "pass": false
+  },
+  {
+    "file": "dialogs-and-feedback--daylight.png",
+    "sameSize": true,
+    "different": 2930,
+    "share": 0.0014533730158730158,
+    "box": {
+      "left": 638,
+      "top": 506,
+      "right": 1341,
+      "bottom": 658
+    },
+    "pass": false
+  }
+]

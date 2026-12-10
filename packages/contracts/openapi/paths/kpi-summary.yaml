@@ -1,0 +1,26 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getKpiSummary
+  summary: Get the workspace's key KPIs (V1)
+  description: >-
+    Inferred, V1 (D1 §6, D1-Q7): Home's "Key KPIs" for the latest day. Behind the flag `web_workspace`;
+    with it off the path answers 404 (0007 · F4). Needs `kpis.read`.
+  x-cellscribe-label: inferred
+  tags: [network]
+  responses:
+    "200":
+      description: The key KPIs.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/kpi-summary.yaml#/KpiSummary
+          examples:
+            northRegion:
+              $ref: ../examples/kpi-summary-north-region.yaml#/KpiSummaryNorthRegion
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The key KPIs path: the workspace's key KPIs against their target or normal (V1, inferred).

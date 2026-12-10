@@ -1,0 +1,75 @@
+parameters:
+  - $ref: ../parameters.yaml#/Organisation
+get:
+  operationId: listOrganisationWorkspaces
+  summary: List the organisation's workspaces
+  description: >-
+    Inferred (I1 §6): every workspace of the organisation, member or not (0009 · C4), by name, 50 a page.
+    The counts come from one aggregate call of the organisation memberships definer function (0010 ·
+    I1-Q5, R7); the latest load is read one workspace at a time, only for the caller's own workspaces, and
+    one that fails marks only its row (`load_unavailable: error`). Needs `workspaces.read` (org); someone in
+    the organisation without it gets 403.
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/Limit
+    - $ref: ../parameters.yaml#/Cursor
+  responses:
+    "200":
+      description: One page of workspaces.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/organisation-workspace-page.yaml#/OrganisationWorkspacePage
+          examples:
+            sampleTelecom:
+              $ref: ../examples/organisation-workspaces-sample-telecom.yaml#/OrganisationWorkspacesSampleTelecom
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+post:
+  operationId: createWorkspace
+  summary: Create a workspace with its hosted mailbox
+  description: >-
+    Inferred (B3 §7): one transaction creates the workspace, its hosted mailbox (intake.mailbox) and the
+    creator's admin membership (0009 · C4). The key is made once per click and reused on retries, so it is
+    never created twice. Needs `workspaces.manage`. A 422 names each bad field. Writes the audit event
+    `workspace.created` on the organisation's chain, in the same transaction (0009 · C7; 07 §9; the name
+    inferred).
+  x-cellscribe-label: inferred
+  tags: [organisations]
+  parameters:
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/workspace-create.yaml#/WorkspaceCreate
+        example:
+          name: North region
+          operator_name: Sample Telecom
+          region: North
+          time_zone: Asia/Riyadh
+          mailbox_local_part: kpi-reports
+  responses:
+    "201":
+      description: The workspace and its mailbox, ready to receive mail.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/workspace-created.yaml#/WorkspaceCreated
+          example:
+            workspace: { id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10 }
+            mailbox: { address: kpi-reports@mail.cellscribe.example }
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-setup.yaml#/MailboxAddressTaken }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The organisation's workspaces path: list them for I1, and create one with its mailbox, safe to retry (inferred).

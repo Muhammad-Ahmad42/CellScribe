@@ -1,0 +1,39 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+get:
+  operationId: getAuditChain
+  summary: Read the audit chain's summary and last check
+  description: >-
+    Inferred (J14 §6): the chain card's span, retention, archived years and last check, by a person or the
+    nightly run (0010 · J14-Q4). The retention values are the workspace's own (U12). Needs `audit.read`.
+  x-cellscribe-label: inferred
+  tags: [audit]
+  responses:
+    "200":
+      description: The chain's summary.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/audit-chain.yaml#/AuditChain
+          example:
+            first_seq: 1
+            last_seq: 48236
+            retention_years: 7
+            prompt_retention_days: 90
+            archived_years: []
+            last_check:
+              at: "2026-11-17T15:05:00Z"
+              by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
+              result: unbroken
+              events_checked: 48190
+              broken_at_seq: null
+            check_running: false
+            last_failure: null
+            allowed_actions: [verify]
+            withheld_actions: []
+    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The audit chain path: the chain card's summary, retention and last check.

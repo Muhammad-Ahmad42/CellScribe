@@ -1,0 +1,37 @@
+LiveEventType:
+  type: string
+  description: >-
+    What changed, named like the webhook events (07 §8). The stream will carry more types as their
+    features arrive; a client ignores a type it does not follow. The two notification events reach only
+    their user, on the person's own channel (07 §8).
+  enum:
+    - approval.requested
+    - approval.decided
+    - membership.changed
+    - notification.created
+    - notification.read
+    - reset
+    - job.progress
+    - load.failed
+    - issue.created
+    - cause.labelled
+    - report.ready
+    - report.sent
+    - reply.updated
+  x-enum-descriptions:
+    - An approval waits for someone (07 §8; DID Webhooks).
+    - An approval was decided (07 §8; DID Webhooks).
+    - A membership, role or capability changed; refetch GET /v1/me (ADR 0007 F3).
+    - Inferred (C1 §6; 07 §8 step 1C) a notification for the caller; sent only to that person.
+    - Inferred (O3; 07 §8 step 1C) the caller read a notification; sent only to that person.
+    - The Last-Event-ID is older than the replay window; refetch everything (ADR 0007 B7).
+    - A job moved on (07 §8); its resource is the run whose step moved (E1, E5, E6), the file being checked (E3, O11) or the load (E4).
+    - A load failed (07 §8; DID Webhooks; D1).
+    - A run found a new issue (07 §8; DID Webhooks; D1).
+    - Someone labelled a cause, so D4 shows it without a reload (07 §8; 0010 · O8-Q4).
+    - A report was built (07 §8; DID Webhooks; D1, E6).
+    - A report was sent (07 §8; DID Webhooks; D1, E6).
+    - Inferred (07 §8; F5 §6) a reply's draft, approval or delivery changed.
+  examples:
+    - approval.requested
+# The LiveEventType enum: the event types the app frame, its notifications and the batch 3.1 screens follow.

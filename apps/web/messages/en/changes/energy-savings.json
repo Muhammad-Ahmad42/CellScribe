@@ -1,0 +1,68 @@
+{
+  "title": "Energy-saving advisor",
+  "line": "Low-traffic windows and sleep-mode candidates, with the KPIs that must hold.",
+  "asOf": "Data to {day} · {time} {zone}.",
+  "caption": "Energy-saving candidates",
+  "error": "Couldn't load the candidates",
+  "columns": {
+    "cell": "Cell",
+    "window": "Window",
+    "candidate": "Candidate",
+    "guardrails": "Guardrails",
+    "action": "Action"
+  },
+  "kinds": {
+    "low_traffic_window": "Low-traffic window",
+    "sleep_mode": "Sleep-mode candidate"
+  },
+  "window": {
+    "format": "{start} to {end} · {days} {zone}",
+    "range": "{first} to {last}",
+    "dash": "—"
+  },
+  "states": {
+    "holds": "Holds",
+    "at_risk": "At risk",
+    "unknown": "Not measured",
+    "atRiskLine": "This KPI is near its limit.",
+    "unknownLine": "No data for this KPI."
+  },
+  "row": {
+    "review": "Review",
+    "waiting": "Waiting for approval",
+    "open": "Open proposal",
+    "openReason": "Your role can't open change proposals."
+  },
+  "review": {
+    "kpi": "KPI that must hold",
+    "limit": "Limit",
+    "now": "Now",
+    "send": "Send for approval",
+    "note": "Nothing is changed on the network. Approvers decide first.",
+    "showing": "Showing {cellName}",
+    "cellPage": "Open cell page"
+  },
+  "empty": {
+    "title": "No candidates yet",
+    "line": "CellScribe has not found a window where traffic is low enough."
+  },
+  "daily": {
+    "title": "Not enough data",
+    "line": "The advisor needs hourly data. Add hourly KPI exports to see candidates."
+  },
+  "stale": {
+    "lead": "Candidates may be out of date.",
+    "line": "The last data arrived {day} · {time} {zone}."
+  },
+  "toasts": {
+    "sent": "Sent for approval · {cellName}",
+    "failed": "Couldn't send for approval",
+    "retry": "Retry",
+    "rateLimited": "Too many requests. Try again in {seconds} seconds."
+  },
+  "exists": {
+    "line": "A proposal for this candidate already exists.",
+    "open": "Open proposal"
+  },
+  "loading": "Loading the candidates"
+}

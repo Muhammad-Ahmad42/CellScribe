@@ -1,0 +1,231 @@
+openapi: 3.1.1
+info:
+  title: CellScribe API
+  version: 0.1.0
+  summary: The one agreement between the CellScribe web app, the field app and the API.
+  description: >-
+    Written first, feature by feature, during the frontend phase; it holds only what a spec needs (ADR 0010 R19). Conventions
+    (DID Conventions): paths under /v1/workspaces/{ws} or /v1/organisations/{organisationId}; lists cursor-paged with `limit`,
+    `cursor` and `next_cursor`; an Idempotency-Key on every POST that creates or sends; If-Match against the ETag, 412 when
+    stale; 202 with a job link for long work; RFC 3339 times in UTC, days in the workspace's zone; RFC 9457 problem+json for
+    every error; 429 with Retry-After.
+servers:
+  - url: /api
+    description: The web tier's same-origin forwarder (ADR 0005 §3); it passes the headers and problem+json through unchanged.
+security: [{ session: [] }]
+tags: [{ name: session, description: The signed-in person and what they may do. },
+  { name: organisations, description: "An organisation's details, its new workspaces and the roles it offers." },
+  { name: invitations, description: "Inviting people, and joining with an invitation." }, { name: jobs, description: "The workspace's processing queue." },
+  { name: setup, description: "A workspace's setup checklist and what now runs." }, { name: approvals, description: Items waiting for a decision. },
+  { name: notifications, description: In-app notifications for the signed-in person. }, { name: events, description: Live updates over Server-Sent Events. },
+  { name: loads, description: "Uploads and the data that arrived, by day, with its data health." }, { name: notes, description: The grounded notes written on issues. },
+  { name: analyses, description: "Analysis runs, the episodes they found and the fault signatures they run." },
+  { name: worklist, description: "Ranked issues, their causes and their cells' series." }, { name: replies, description: "The email agent's replies: waiting for review, and sent." },
+  { name: reports, description: "Built reports, their sheets and files, the lists they go to, schedules, alert rules and compliance packs." },
+  { name: emails, description: "Incoming email, the mailboxes it arrives in, and the agent's runs on it." },
+  { name: quarantine, description: "Emails held before processing, as masked text only." }, { name: complaints, description: "Customer complaints the agent checked, and their replies." },
+  { name: audit, description: "The workspace's audit log, its chain check and its export." }, { name: catalogue, description: "The workspace's cell groups, KPI catalogue and cause list." },
+  { name: network, description: "Workspace-wide KPI views, cells and their sites, and capacity forecasts (V1)." },
+  { name: facts, description: "The computed facts behind figures, with their source rows." }, { name: changes, description: "Registered network changes and their verdicts (V1); energy candidates and change proposals (V2)." },
+  { name: settings, description: "A workspace's settings: details, sources and mapping, the email agent, the action library, branding and service health." },
+  { name: questions, description: "Ask CellScribe: questions answered from the workspace's data, with their facts (V1)." },
+  { name: knowledge, description: "The knowledge base notes cite (V1)." }, { name: manager, description: "The manager pages: health, team workload and operations (V1)." },
+  { name: field, description: "Field visits, their sessions, and the phones enrolled to take them (V1)." }]
+paths:
+  /v1/me: { $ref: ./paths/me.yaml }
+  /v1/invitations/preview: { $ref: ./paths/invitation-preview.yaml }
+  /v1/invitations/accept: { $ref: ./paths/invitation-accept.yaml }
+  /v1/devices: { $ref: ./paths/device-enrolment.yaml }
+  /v1/organisations/{organisationId}: { $ref: ./paths/organisation.yaml }
+  /v1/organisations/{organisationId}/workspaces: { $ref: ./paths/organisation-workspaces.yaml }
+  /v1/organisations/{organisationId}/workspaces/{workspaceId}/admins: { $ref: ./paths/organisation-workspace-admins.yaml }
+  /v1/organisations/{organisationId}/memberships: { $ref: ./paths/memberships.yaml }
+  /v1/organisations/{organisationId}/memberships/options: { $ref: ./paths/membership-options.yaml }
+  /v1/organisations/{organisationId}/memberships/candidates: { $ref: ./paths/membership-candidates.yaml }
+  /v1/organisations/{organisationId}/memberships/{membershipId}: { $ref: ./paths/membership.yaml }
+  /v1/organisations/{organisationId}/memberships/{membershipId}/end: { $ref: ./paths/membership-end.yaml }
+  /v1/organisations/{organisationId}/users: { $ref: ./paths/organisation-users.yaml }
+  /v1/organisations/{organisationId}/users/{userId}/deactivate: { $ref: ./paths/organisation-user-deactivate.yaml }
+  /v1/organisations/{organisationId}/users/{userId}/reactivate: { $ref: ./paths/organisation-user-reactivate.yaml }
+  /v1/organisations/{organisationId}/invitations: { $ref: ./paths/organisation-invitations.yaml }
+  /v1/organisations/{organisationId}/invitations/{invitationId}/resend: { $ref: ./paths/organisation-invitation-resend.yaml }
+  /v1/organisations/{organisationId}/invitations/{invitationId}/withdraw: { $ref: ./paths/organisation-invitation-withdraw.yaml }
+  /v1/organisations/{organisationId}/roles: { $ref: ./paths/organisation-roles.yaml }
+  /v1/organisations/{organisationId}/sso: { $ref: ./paths/organisation-sso.yaml }
+  /v1/organisations/{organisationId}/sso/test: { $ref: ./paths/organisation-sso-test.yaml }
+  /v1/organisations/{organisationId}/deployment: { $ref: ./paths/organisation-deployment.yaml }
+  /v1/organisations/{organisationId}/subscription: { $ref: ./paths/organisation-subscription.yaml }
+  /v1/organisations/{organisationId}/subscription/change: { $ref: ./paths/organisation-subscription-change.yaml }
+  /v1/organisations/{organisationId}/payment-method/session: { $ref: ./paths/organisation-payment-session.yaml }
+  /v1/organisations/{organisationId}/usage: { $ref: ./paths/organisation-usage.yaml }
+  /v1/organisations/{organisationId}/invoices: { $ref: ./paths/organisation-invoices.yaml }
+  /v1/organisations/{organisationId}/invoices/{invoiceId}/download: { $ref: ./paths/organisation-invoice-file.yaml }
+  /v1/organisations/{organisationId}/licence: { $ref: ./paths/organisation-licence.yaml }
+  /v1/workspaces/{ws}/notification-preferences: { $ref: ./paths/notification-preferences.yaml }
+  /v1/workspaces/{ws}/setup: { $ref: ./paths/setup.yaml }
+  /v1/workspaces/{ws}/setup/steps/{stepKey}: { $ref: ./paths/setup-step.yaml }
+  /v1/workspaces/{ws}/invitations: { $ref: ./paths/workspace-invitations.yaml }
+  /v1/workspaces/{ws}/approvals/count: { $ref: ./paths/approvals-count.yaml }
+  /v1/workspaces/{ws}/approvals/summary: { $ref: ./paths/approvals-summary.yaml }
+  /v1/workspaces/{ws}/approvals/rules: { $ref: ./paths/approvals-rules.yaml }
+  /v1/workspaces/{ws}/approvals/reasons: { $ref: ./paths/approvals-reasons.yaml }
+  /v1/workspaces/{ws}/approvals: { $ref: ./paths/approvals.yaml }
+  /v1/workspaces/{ws}/approvals/{approvalId}/decision: { $ref: ./paths/approval-decision.yaml }
+  /v1/workspaces/{ws}/approvals/{approvalId}/outgoing: { $ref: ./paths/approval-outgoing.yaml }
+  /v1/workspaces/{ws}/notifications/unread-count: { $ref: ./paths/notifications-unread-count.yaml }
+  /v1/workspaces/{ws}/notifications: { $ref: ./paths/notifications.yaml }
+  /v1/workspaces/{ws}/notifications/{notificationId}/read: { $ref: ./paths/notification-read.yaml }
+  /v1/workspaces/{ws}/notifications/read-all: { $ref: ./paths/notifications-read-all.yaml }
+  /v1/workspaces/{ws}/events: { $ref: ./paths/events.yaml }
+  /v1/workspaces/{ws}/files: { $ref: ./paths/files.yaml }
+  /v1/workspaces/{ws}/files/{fileId}: { $ref: ./paths/file.yaml }
+  /v1/workspaces/{ws}/load-days: { $ref: ./paths/load-days.yaml }
+  /v1/workspaces/{ws}/loads: { $ref: ./paths/loads.yaml }
+  /v1/workspaces/{ws}/loads/{loadId}: { $ref: ./paths/load.yaml }
+  /v1/workspaces/{ws}/loads/{loadId}/cells: { $ref: ./paths/load-cells.yaml }
+  /v1/workspaces/{ws}/loads/{loadId}/rejects: { $ref: ./paths/load-rejects.yaml }
+  /v1/workspaces/{ws}/runs: { $ref: ./paths/runs.yaml }
+  /v1/workspaces/{ws}/runs/{runId}: { $ref: ./paths/run.yaml }
+  /v1/workspaces/{ws}/runs/{runId}/cancel: { $ref: ./paths/run-cancel.yaml }
+  /v1/workspaces/{ws}/runs/{runId}/retry: { $ref: ./paths/run-retry.yaml }
+  /v1/workspaces/{ws}/episodes: { $ref: ./paths/episodes.yaml }
+  /v1/workspaces/{ws}/episodes/{episodeId}: { $ref: ./paths/episode.yaml }
+  /v1/workspaces/{ws}/episodes/{episodeId}/series: { $ref: ./paths/episode-series.yaml }
+  /v1/workspaces/{ws}/episodes/{episodeId}/cells: { $ref: ./paths/episode-cells.yaml }
+  /v1/workspaces/{ws}/fault-signatures: { $ref: ./paths/fault-signatures.yaml }
+  /v1/workspaces/{ws}/fault-signatures/{signatureId}/issues: { $ref: ./paths/fault-signature-issues.yaml }
+  /v1/workspaces/{ws}/issues: { $ref: ./paths/issues.yaml }
+  /v1/workspaces/{ws}/issues/triage: { $ref: ./paths/issues-triage.yaml }
+  /v1/workspaces/{ws}/issues/{issueId}: { $ref: ./paths/issue.yaml }
+  /v1/workspaces/{ws}/issues/{issueId}/labels: { $ref: ./paths/issue-labels.yaml }
+  /v1/workspaces/{ws}/worklist: { $ref: ./paths/worklist.yaml }
+  /v1/workspaces/{ws}/assignees: { $ref: ./paths/assignees.yaml }
+  /v1/workspaces/{ws}/cells: { $ref: ./paths/cells.yaml }
+  /v1/workspaces/{ws}/cells/{cellId}: { $ref: ./paths/cell.yaml }
+  /v1/workspaces/{ws}/cells/{cellId}/series: { $ref: ./paths/cell-series.yaml }
+  /v1/workspaces/{ws}/cells/{cellId}/issues: { $ref: ./paths/cell-issues.yaml }
+  /v1/workspaces/{ws}/cells/{cellId}/neighbours: { $ref: ./paths/cell-neighbours.yaml }
+  /v1/workspaces/{ws}/cells/{cellId}/events: { $ref: ./paths/cell-events.yaml }
+  /v1/workspaces/{ws}/facts/{factId}: { $ref: ./paths/fact.yaml }
+  /v1/workspaces/{ws}/facts/{factId}/rows: { $ref: ./paths/fact-rows.yaml }
+  /v1/workspaces/{ws}/notes: { $ref: ./paths/notes.yaml }
+  /v1/workspaces/{ws}/notes/{noteId}: { $ref: ./paths/note.yaml }
+  /v1/workspaces/{ws}/reports: { $ref: ./paths/reports.yaml }
+  /v1/workspaces/{ws}/reports/{reportId}: { $ref: ./paths/report.yaml }
+  /v1/workspaces/{ws}/reports/{reportId}/file: { $ref: ./paths/report-file.yaml }
+  /v1/workspaces/{ws}/reports/{reportId}/sheets/{sheetId}: { $ref: ./paths/report-sheet.yaml }
+  /v1/workspaces/{ws}/recipient-lists: { $ref: ./paths/recipient-lists.yaml }
+  /v1/workspaces/{ws}/recipient-lists/{listId}: { $ref: ./paths/recipient-list.yaml }
+  /v1/workspaces/{ws}/recipient-lists/{listId}/members: { $ref: ./paths/recipient-list-members.yaml }
+  /v1/workspaces/{ws}/recipient-lists/{listId}/changes: { $ref: ./paths/recipient-list-changes.yaml }
+  /v1/workspaces/{ws}/recipient-list-changes/{changeId}: { $ref: ./paths/recipient-list-change.yaml }
+  /v1/workspaces/{ws}/recipient-list-changes/{changeId}/withdraw: { $ref: ./paths/recipient-list-change-withdraw.yaml }
+  /v1/workspaces/{ws}/schedules: { $ref: ./paths/schedules.yaml }
+  /v1/workspaces/{ws}/schedules/{scheduleId}: { $ref: ./paths/schedule.yaml }
+  /v1/workspaces/{ws}/schedules/{scheduleId}/pause: { $ref: ./paths/schedule-pause.yaml }
+  /v1/workspaces/{ws}/schedules/{scheduleId}/resume: { $ref: ./paths/schedule-resume.yaml }
+  /v1/workspaces/{ws}/alert-rules: { $ref: ./paths/alert-rules.yaml }
+  /v1/workspaces/{ws}/alert-rules/{ruleId}: { $ref: ./paths/alert-rule.yaml }
+  /v1/workspaces/{ws}/alert-rules/{ruleId}/pause: { $ref: ./paths/alert-rule-pause.yaml }
+  /v1/workspaces/{ws}/alert-rules/{ruleId}/resume: { $ref: ./paths/alert-rule-resume.yaml }
+  /v1/workspaces/{ws}/replies: { $ref: ./paths/replies.yaml }
+  /v1/workspaces/{ws}/replies/export: { $ref: ./paths/replies-export.yaml }
+  /v1/workspaces/{ws}/replies/{replyId}: { $ref: ./paths/reply.yaml }
+  /v1/workspaces/{ws}/mailboxes: { $ref: ./paths/mailboxes.yaml }
+  /v1/workspaces/{ws}/emails/summary: { $ref: ./paths/emails-summary.yaml }
+  /v1/workspaces/{ws}/emails: { $ref: ./paths/emails.yaml }
+  /v1/workspaces/{ws}/emails/{emailId}: { $ref: ./paths/email.yaml }
+  /v1/workspaces/{ws}/agent-runs/{runId}: { $ref: ./paths/agent-run.yaml }
+  /v1/workspaces/{ws}/agent-runs/{runId}/rerun: { $ref: ./paths/agent-run-rerun.yaml }
+  /v1/workspaces/{ws}/jobs/summary: { $ref: ./paths/jobs-summary.yaml }
+  /v1/workspaces/{ws}/jobs: { $ref: ./paths/jobs.yaml }
+  /v1/workspaces/{ws}/jobs/{jobId}/retry: { $ref: ./paths/job-retry.yaml }
+  /v1/workspaces/{ws}/quarantine: { $ref: ./paths/quarantine.yaml }
+  /v1/workspaces/{ws}/quarantine/{emailId}: { $ref: ./paths/quarantine-email.yaml }
+  /v1/workspaces/{ws}/quarantine/{emailId}/release: { $ref: ./paths/quarantine-release.yaml }
+  /v1/workspaces/{ws}/quarantine/{emailId}/allow-sender: { $ref: ./paths/quarantine-allow-sender.yaml }
+  /v1/workspaces/{ws}/complaints: { $ref: ./paths/complaints.yaml }
+  /v1/workspaces/{ws}/complaints/{complaintId}: { $ref: ./paths/complaint.yaml }
+  /v1/workspaces/{ws}/complaints/{complaintId}/send-for-approval: { $ref: ./paths/complaint-send-for-approval.yaml }
+  /v1/workspaces/{ws}/audit: { $ref: ./paths/audit.yaml }
+  /v1/workspaces/{ws}/audit/chain: { $ref: ./paths/audit-chain.yaml }
+  /v1/workspaces/{ws}/audit/verify: { $ref: ./paths/audit-verify.yaml }
+  /v1/workspaces/{ws}/audit/export: { $ref: ./paths/audit-export.yaml }
+  /v1/workspaces/{ws}/audit/{seq}: { $ref: ./paths/audit-event.yaml }
+  /v1/workspaces/{ws}/library-actions: { $ref: ./paths/library-actions.yaml }
+  /v1/workspaces/{ws}/library-actions/{actionId}: { $ref: ./paths/library-action.yaml }
+  /v1/workspaces/{ws}/library-actions/{actionId}/retire: { $ref: ./paths/library-action-retire.yaml }
+  /v1/workspaces/{ws}/groups: { $ref: ./paths/groups.yaml }
+  /v1/workspaces/{ws}/kpis: { $ref: ./paths/kpis.yaml }
+  /v1/workspaces/{ws}/kpis/summary: { $ref: ./paths/kpi-summary.yaml }
+  /v1/workspaces/{ws}/causes: { $ref: ./paths/causes.yaml }
+  /v1/workspaces/{ws}/bands: { $ref: ./paths/bands.yaml }
+  /v1/workspaces/{ws}/network-health: { $ref: ./paths/network-health.yaml }
+  /v1/workspaces/{ws}/network-health/heatmap: { $ref: ./paths/network-health-heatmap.yaml }
+  /v1/workspaces/{ws}/network-health/sites: { $ref: ./paths/network-health-sites.yaml }
+  /v1/workspaces/{ws}/forecasts: { $ref: ./paths/forecasts.yaml }
+  /v1/workspaces/{ws}/changes: { $ref: ./paths/changes.yaml }
+  /v1/workspaces/{ws}/changes/{changeId}: { $ref: ./paths/change.yaml }
+  /v1/workspaces/{ws}/changes/{changeId}/verifications: { $ref: ./paths/change-verifications.yaml }
+  /v1/workspaces/{ws}/changes/{changeId}/test-points: { $ref: ./paths/change-test-points.yaml }
+  /v1/workspaces/{ws}/verifications/{verificationId}: { $ref: ./paths/verification.yaml }
+  /v1/workspaces/{ws}/verifications/{verificationId}/acceptance: { $ref: ./paths/verification-acceptance.yaml }
+  /v1/workspaces/{ws}/energy-savings: { $ref: ./paths/energy-savings.yaml }
+  /v1/workspaces/{ws}/change-proposals: { $ref: ./paths/change-proposals.yaml }
+  /v1/workspaces/{ws}/change-proposals/{proposalId}: { $ref: ./paths/change-proposal.yaml }
+  /v1/workspaces/{ws}/questions: { $ref: ./paths/questions.yaml }
+  /v1/workspaces/{ws}/questions/{questionId}: { $ref: ./paths/question.yaml }
+  /v1/workspaces/{ws}/knowledge/documents: { $ref: ./paths/knowledge-documents.yaml }
+  /v1/workspaces/{ws}/knowledge/documents/{documentId}/citations: { $ref: ./paths/knowledge-document-citations.yaml }
+  /v1/workspaces/{ws}/compliance-packs: { $ref: ./paths/compliance-packs.yaml }
+  /v1/workspaces/{ws}/compliance-packs/{packId}: { $ref: ./paths/compliance-pack.yaml }
+  /v1/workspaces/{ws}/compliance-packs/{packId}/cells: { $ref: ./paths/compliance-pack-cells.yaml }
+  /v1/workspaces/{ws}/compliance-packs/{packId}/approval: { $ref: ./paths/compliance-pack-approval.yaml }
+  /v1/workspaces/{ws}/compliance-packs/{packId}/cover-note: { $ref: ./paths/compliance-pack-cover-note.yaml }
+  /v1/workspaces/{ws}/manager/overview: { $ref: ./paths/manager-overview.yaml }
+  /v1/workspaces/{ws}/manager/workload: { $ref: ./paths/manager-workload.yaml }
+  /v1/workspaces/{ws}/manager/workload/{person}/queue: { $ref: ./paths/manager-workload-queue.yaml }
+  /v1/workspaces/{ws}/manager/operations: { $ref: ./paths/manager-operations.yaml }
+  /v1/workspaces/{ws}/settings: { $ref: ./paths/workspace-settings.yaml }
+  /v1/workspaces/{ws}/kpis/settings: { $ref: ./paths/kpi-settings.yaml }
+  /v1/workspaces/{ws}/kpis/{slot}: { $ref: ./paths/kpi.yaml }
+  /v1/workspaces/{ws}/sources: { $ref: ./paths/sources.yaml }
+  /v1/workspaces/{ws}/sources/{sourceId}: { $ref: ./paths/source.yaml }
+  /v1/workspaces/{ws}/sources/{sourceId}/test: { $ref: ./paths/source-test.yaml }
+  /v1/workspaces/{ws}/sources/{sourceId}/tests/{testId}: { $ref: ./paths/source-test-result.yaml }
+  /v1/workspaces/{ws}/sources/{sourceId}/tests/{testId}/rejects: { $ref: ./paths/source-test-rejects.yaml }
+  /v1/workspaces/{ws}/sources/{sourceId}/column-map: { $ref: ./paths/column-map.yaml }
+  /v1/workspaces/{ws}/files/{fileId}/loads: { $ref: ./paths/file-loads.yaml }
+  /v1/workspaces/{ws}/topology-imports: { $ref: ./paths/topology-imports.yaml }
+  /v1/workspaces/{ws}/topology-imports/{importId}/rejects: { $ref: ./paths/topology-import-rejects.yaml }
+  /v1/workspaces/{ws}/agent-settings: { $ref: ./paths/agent-settings.yaml }
+  /v1/workspaces/{ws}/approvers: { $ref: ./paths/approvers.yaml }
+  /v1/workspaces/{ws}/approvers/candidates: { $ref: ./paths/approver-candidates.yaml }
+  /v1/workspaces/{ws}/sender-allowlist: { $ref: ./paths/sender-allowlist.yaml }
+  /v1/workspaces/{ws}/sender-allowlist/{entryId}: { $ref: ./paths/sender-allowlist-entry.yaml }
+  /v1/workspaces/{ws}/file-rules: { $ref: ./paths/file-rules.yaml }
+  /v1/workspaces/{ws}/branding: { $ref: ./paths/branding.yaml }
+  /v1/workspaces/{ws}/branding/logo: { $ref: ./paths/branding-logo.yaml }
+  /v1/workspaces/{ws}/service-health: { $ref: ./paths/service-health.yaml }
+  /v1/workspaces/{ws}/support-staff: { $ref: ./paths/support-staff.yaml }
+  /v1/workspaces/{ws}/support-grants: { $ref: ./paths/support-grants.yaml }
+  /v1/workspaces/{ws}/support-grants/{grantId}/extend: { $ref: ./paths/support-grant-extend.yaml }
+  /v1/workspaces/{ws}/support-grants/{grantId}/end: { $ref: ./paths/support-grant-end.yaml }
+  /v1/workspaces/{ws}/integrations: { $ref: ./paths/integrations.yaml }
+  /v1/workspaces/{ws}/integrations/{integrationId}/test: { $ref: ./paths/integration-test.yaml }
+  /v1/workspaces/{ws}/api-keys: { $ref: ./paths/api-keys.yaml }
+  /v1/workspaces/{ws}/api-keys/scopes: { $ref: ./paths/api-key-scopes.yaml }
+  /v1/workspaces/{ws}/api-keys/{keyId}: { $ref: ./paths/api-key.yaml }
+  /v1/workspaces/{ws}/devices: { $ref: ./paths/devices.yaml }
+  /v1/workspaces/{ws}/devices/{deviceId}: { $ref: ./paths/device.yaml }
+  /v1/workspaces/{ws}/device-codes: { $ref: ./paths/device-codes.yaml }
+  /v1/workspaces/{ws}/members: { $ref: ./paths/members.yaml }
+  /v1/workspaces/{ws}/visits: { $ref: ./paths/visits.yaml }
+  /v1/workspaces/{ws}/visits/{visitId}: { $ref: ./paths/visit.yaml }
+  /v1/workspaces/{ws}/test-plans: { $ref: ./paths/test-plans.yaml }
+  /v1/workspaces/{ws}/sessions/{sessionId}: { $ref: ./paths/field-session.yaml }
+  /v1/workspaces/{ws}/sessions/{sessionId}/track: { $ref: ./paths/field-session-track.yaml }
+  /v1/workspaces/{ws}/sessions/{sessionId}/samples: { $ref: ./paths/field-session-samples.yaml }
+  /v1/workspaces/{ws}/sessions/{sessionId}/export: { $ref: ./paths/field-session-export.yaml }
+components: { securitySchemes: { session: { $ref: ./security.yaml#/session }, fieldSignIn: { $ref: ./security.yaml#/fieldSignIn } } }
+# The CellScribe OpenAPI 3.1 contract: every path and tag; schemas, parameters and responses are named by their files.

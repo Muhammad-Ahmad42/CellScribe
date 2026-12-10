@@ -1,0 +1,52 @@
+{
+  "workspaceId": "019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10",
+  "clock": "referenceMorning",
+  "captures": [
+    { "board": "a1-sign-in", "path": "/sign-in", "reducedMotion": true },
+    {
+      "board": "a1-sign-in", "state": "wrong-password", "path": "/sign-in", "reducedMotion": true,
+      "steps": [
+        { "do": "fill", "label": "Work email", "value": "name@company.com" },
+        { "do": "fill", "label": "Password", "value": "not-the-password" },
+        { "do": "click", "role": "button", "name": "Sign in", "exact": true },
+        { "do": "wait", "ms": 300 },
+        { "do": "fill", "label": "Work email", "value": "" },
+        { "do": "blur" }
+      ]
+    },
+    { "board": "d1-home", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10" },
+    { "board": "e6-analysis-results", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/analyses/019a8c3a-4e65-7f76-b087-c19daebfc005" },
+    { "board": "d4-issue-analysis", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/issues/019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01" },
+    {
+      "board": "d4-issue-analysis", "state": "reject-the-note", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/issues/019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01",
+      "steps": [
+        { "do": "click", "role": "button", "name": "Reject", "exact": true },
+        { "do": "click", "role": "radio", "name": "The cause is wrong", "exact": true }
+      ]
+    },
+    { "board": "e7-approvals", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/approvals", "variants": { "session": "designedShellChanges" } },
+    { "board": "e7-approvals", "state": "waiting-for-others", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/approvals?tab=waiting-for-others", "variants": { "session": "designedShellChanges" } },
+    { "board": "e7-approvals", "state": "decided-today", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/approvals?tab=decided-today", "variants": { "session": "designedShellChanges" } },
+    {
+      "board": "e7-approvals", "state": "reject-dialog", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/approvals", "variants": { "session": "designedShellChanges" },
+      "steps": [
+        { "do": "click", "role": "button", "name": "Reject the note on NR_0412_2", "exact": true },
+        { "do": "click", "role": "radio", "name": "A figure is wrong", "exact": true },
+        { "do": "wait", "ms": 600 }
+      ]
+    },
+    { "board": "f5-reply-review", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/email-agent/replies/019a8d12-4a5b-7c6d-8e7f-9a0b1c2d3e04" },
+    {
+      "board": "f5-reply-review", "state": "approved-and-sent", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/email-agent/replies/019a8d12-4a5b-7c6d-8e7f-9a0b1c2d3e04",
+      "variants": { "emailAgent": "regulatorDeskSent" }
+    },
+    {
+      "board": "f5-reply-review", "state": "reject-dialog", "path": "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10/email-agent/replies/019a8d12-4a5b-7c6d-8e7f-9a0b1c2d3e04",
+      "steps": [
+        { "do": "click", "role": "button", "name": "Reject", "exact": true },
+        { "do": "click", "role": "radio", "name": "Needs a person to answer", "exact": true },
+        { "do": "wait", "ms": 600 }
+      ]
+    }
+  ]
+}

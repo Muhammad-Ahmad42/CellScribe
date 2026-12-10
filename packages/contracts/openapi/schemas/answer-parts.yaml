@@ -1,0 +1,89 @@
+AnswerSegment:
+  description: >-
+    One run of an answer's text: a checked sentence's words, or a figure by its fact ID alone. A figure
+    carries no text of its own, so the web renders its value and unit from `facts` as a FigureLink and
+    never shows a number the model wrote (INV · E; D11 §3). The number checker refuses a sentence that
+    holds a number not given as a fact (07 §10), and only checked sentences are sent. Inferred.
+  x-cellscribe-label: inferred
+  oneOf:
+    - type: object
+      additionalProperties: false
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          description: Words of a checked sentence, written by the model, shown as given.
+          examples: ["PSCell change success on NR_0412_2 fell to "]
+    - type: object
+      additionalProperties: false
+      required: [fact_id]
+      properties:
+        fact_id:
+          type: string
+          pattern: '^[a-z_]+\.[A-Za-z0-9_-]+$'
+          maxLength: 64
+          description: The fact the figure shows, one of `facts[].id`.
+          examples: [kpi_value.Q2hYv7Lk]
+AnswerStep:
+  type: object
+  description: >-
+    One real step of the answer, for the Timeline (D11 §8; PLAN · Step by step): understood, a tool that
+    queried the data, writing, then the number check. The web words each by `kind` and `tool`.
+  required: [kind, tool, detail, rows, state]
+  properties:
+    kind:
+      type: string
+      enum: [understood, tool, writing, checking]
+      description: What the step is.
+      examples: [tool]
+    tool:
+      description: The read-only tool a `tool` step ran; null for the other kinds.
+      oneOf:
+        - $ref: '#/AnswerTool'
+        - type: "null"
+    detail:
+      type: [string, "null"]
+      minLength: 1
+      description: What the tool ran on, display text written by code, "4 to 17 Nov"; null when there is none.
+      examples: [4 to 17 Nov]
+    rows:
+      type: [integer, "null"]
+      minimum: 0
+      description: Rows the tool read, in rows, "{rows} rows"; null for the other kinds.
+      examples: [14]
+    state:
+      type: string
+      enum: [done, current, to_do]
+      description: Done, in progress, or still to do.
+      examples: [done]
+AnswerTool:
+  type: string
+  description: >-
+    The tools Ask may run, all read-only (PLAN · Guardrails; D11-Q6): the agent's nine read-only tools
+    (ARCH · Tool catalogue; DID · MCP) and, from V1, the knowledge-base search (inferred name).
+  enum: [data_health, rank_worst_cells, explain_cell, kpi_trend, neighbour_check, what_changed, cells_near,
+    outage_status, compliance_pack, search_knowledge]
+  examples: [explain_cell]
+AnswerUnderstood:
+  type: object
+  description: The question as typed fields, the first step's line "NR_0412_2 · PSCell change success · 17 Nov".
+  required: [cells, kpis, days]
+  properties:
+    cells:
+      type: array
+      description: The cells it names.
+      items: { $ref: ./cell-ref.yaml#/CellRef }
+    kpis:
+      type: array
+      description: The KPIs it names.
+      items: { $ref: ./kpi-ref.yaml#/KpiRef }
+    days:
+      type: array
+      description: The days it names, YYYY-MM-DD in the workspace's zone.
+      items:
+        type: string
+        format: date
+      examples:
+        - ["2026-11-17"]
+# The parts of an answer: its text segments, its steps, the tools Ask may run and the question as typed fields.

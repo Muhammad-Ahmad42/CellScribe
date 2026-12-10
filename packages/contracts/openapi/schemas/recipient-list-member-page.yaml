@@ -1,0 +1,47 @@
+RecipientListMemberPage:
+  type: object
+  description: One page of a list's approved members, by name then address, 50 a page (J11 §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [data, next_cursor]
+  properties:
+    data:
+      type: array
+      description: The members on this page.
+      items:
+        $ref: '#/RecipientListMember'
+    next_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: The cursor for "Show more members"; null on the last page.
+      examples: [null]
+RecipientListMember:
+  type: object
+  description: >-
+    An approved member (07b §1 delivery.recipient_list_member). Addresses show to every Reader (0010 · J11-Q5).
+    Inferred.
+  x-cellscribe-label: inferred
+  required: [address, name, added_at, opted_out]
+  properties:
+    address:
+      type: string
+      format: email
+      maxLength: 254
+      description: The email address.
+      examples: [ran.optimisation@operator.example]
+    name:
+      type: [string, "null"]
+      minLength: 1
+      description: The name shown beside it; null for "—" with "No name given".
+      examples: [RAN optimisation]
+    added_at:
+      type: string
+      format: date-time
+      description: When the address joined the list, RFC 3339 in UTC.
+      examples: ["2026-11-03T06:00:00Z"]
+    opted_out:
+      type: boolean
+      description: >-
+        True when the address is a workspace member who turned off report emails in J2, so the list's reports
+        skip it, "Opted out" (P125).
+      examples: [false]
+# The RecipientListMemberPage and RecipientListMember schemas: a page of a list's members with their opt-out.

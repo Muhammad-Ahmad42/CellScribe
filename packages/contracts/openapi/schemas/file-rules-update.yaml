@@ -1,0 +1,26 @@
+FileRulesUpdate:
+  type: object
+  description: J10's whole Attachments form (J10 §6.1); the archive limits are not sent. Inferred.
+  x-cellscribe-label: inferred
+  additionalProperties: false
+  required: [rules]
+  properties:
+    rules:
+      type: array
+      minItems: 1
+      maxItems: 3
+      description: Every type with its Switch and largest size.
+      items:
+        type: object
+        additionalProperties: false
+        required: [media_type, allowed, max_bytes]
+        properties:
+          media_type:
+            $ref: ./file-rules.yaml#/AttachmentMediaType
+          allowed:
+            type: boolean
+            description: Whether the gate lets it through.
+            examples: [true]
+          max_bytes:
+            $ref: ./file-rules.yaml#/AttachmentSize
+# The FileRulesUpdate schema: every attachment type with its Switch and largest size.
