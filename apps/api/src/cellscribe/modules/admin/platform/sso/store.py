@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
@@ -38,23 +38,4 @@ class SsoRecord:
         return (self.protocol, self.provider_url or "", self.client_id or "")
 
 
-@dataclass
-class SsoStore:
-    records: dict[UUID, SsoRecord] = field(default_factory=dict)
-
-    def read(self, organisation_id: UUID) -> SsoRecord:
-        return self.records.get(organisation_id, SsoRecord())
-
-    def save(self, organisation_id: UUID, record: SsoRecord) -> SsoRecord:
-        kept = replace(record, version=self.read(organisation_id).version + 1)
-        self.records[organisation_id] = kept
-        return kept
-
-    def note_test(self, organisation_id: UUID, check: ProviderCheck) -> None:
-        self.records[organisation_id] = replace(self.read(organisation_id), last_test=check)
-
-
-STORE = SsoStore()
-
-
-# The settings kept in this process until an organisation-level table exists: one record per organisation.
+# The shapes of one organisation's company sign-in settings, as the repository reads and writes them.

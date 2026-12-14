@@ -34,6 +34,7 @@ KEY_AT = text(
 )
 CURRENT_KEY = text("SELECT logo_key FROM delivery.branding WHERE workspace_id = core.current_workspace()")
 NAMES = text("SELECT user_id, display_name FROM core.member_names()")
+AUDIT = text("SELECT delivery.audit_branding(:action, :version)")
 
 
 @dataclass(frozen=True)
@@ -81,6 +82,10 @@ async def save(session: AsyncSession, state: NewState, details_json: str | None)
         "version": state.version,
     }
     await session.execute(SAVE, values)
+
+
+async def audit(session: AsyncSession, action: str, version: int) -> None:
+    await session.execute(AUDIT, {"action": action, "version": version})
 
 
 async def close_span(session: AsyncSession, version: int) -> None:

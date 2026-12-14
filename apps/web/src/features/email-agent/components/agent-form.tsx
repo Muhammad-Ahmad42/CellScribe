@@ -10,6 +10,7 @@ import type { AgentSettingsWords } from "../lib/agent-settings-words";
 import { editAccess } from "../lib/settings-access";
 import type { AgentSettings } from "../schemas/agent-settings-schema";
 import { AgentLevelCard } from "./agent-level-card";
+import { CompanyDomainsCard } from "./company-domains-card";
 import { ConfidenceCard } from "./confidence-card";
 import { ReleaseRulesCard } from "./release-rules-card";
 import { SettingsChangedBanner } from "./settings-changed-banner";
@@ -53,6 +54,12 @@ export function AgentForm(props: AgentFormProps) {
         reasonId={reason ? reasonId : undefined}
         workspaceId={workspaceId}
       />
+      <CompanyDomainsCard
+        {...shared}
+        errors={api.form.formState.errors.domains}
+        reasonId={reason ? reasonId : undefined}
+        onEdited={() => api.form.clearErrors("domains")}
+      />
       {reason ? (
         <span id={reasonId} hidden>
           {reason}
@@ -71,4 +78,4 @@ export function AgentForm(props: AgentFormProps) {
     </form>
   );
 }
-// J10's Agent tab form (J10 §4): the level, the floor and the release rules, the changed banner and the action row; Verify again signs in.
+// J10's Agent tab form (J10 §4): level, floor, release rules, company domains, the changed banner and actions.

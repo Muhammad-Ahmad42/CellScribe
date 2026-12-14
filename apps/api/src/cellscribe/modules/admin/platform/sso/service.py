@@ -7,20 +7,20 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cellscribe.core.access.organisation import OrganisationContext
-from cellscribe.core.etags import IfMatch, etag, require_match
+from cellscribe.core.etags import IfMatch, etag, require_match, require_updated
 from cellscribe.core.idempotency.service import Answer, RequestKey, run_once_as_person
 from cellscribe.core.problems import VALIDATION, FieldError, ProblemError, ProblemType
 from cellscribe.modules.admin.organisations import repository as organisations
 from cellscribe.modules.admin.organisations.shared import WorkspaceRef
 from cellscribe.modules.admin.platform import audit, crypt
-from cellscribe.modules.admin.platform.sso import provider
+from cellscribe.modules.admin.platform.sso import provider, repository
 from cellscribe.modules.admin.platform.sso.schemas import (
     SsoSettings,
     SsoSettingsUpdate,
     SsoTest,
     SsoTestRequest,
 )
-from cellscribe.modules.admin.platform.sso.store import STORE, MappingRow, ProviderCheck, SsoRecord
+from cellscribe.modules.admin.platform.sso.store import MappingRow, ProviderCheck, SsoRecord
 from cellscribe.modules.admin.platform.sso.view import ROLE_ORDER, settings_view
 
 SSO_NOT_TESTED = ProblemType("/problems/sso-not-tested", "Test it first", 409)
@@ -40,7 +40,8 @@ async def workspaces_of(session: AsyncSession, organisation_id: UUID) -> list[Wo
 async def read(context: OrganisationContext) -> SsoSettings:
     async with context.transaction() as session:
         found = await workspaces_of(session, context.organisation_id)
-    return settings_view(context.organisation_id, STORE.read(context.organisation_id), found)
+        saved = await repository.read(session, context.organisation_id)
+    return settings_view(context.organisation_id, saved, found)
 
 
 def check_mappings(body: SsoSettingsUpdate, known: list[WorkspaceRef]) -> tuple[MappingRow, ...]:
@@ -114,12 +115,15 @@ async def save(
 
     async def work(session: AsyncSession) -> Answer:
         known = await workspaces_of(session, organisation_id)
-        saved = STORE.read(organisation_id)
+        saved = await repository.read(session, organisation_id)
         require_match(expected, saved.version)
         mappings = check_mappings(body, known)
         check_enabled(body, saved)
         require_tested(body, saved, datetime.now(UTC))
-        kept = STORE.save(organisation_id, updated(saved, body, mappings))
+        fresh = updated(saved, body, mappings)
+        version = await repository.save(session, organisation_id, saved.version, fresh)
+        require_updated(0 if version is None else 1)
+        kept = replace(fresh, version=version or saved.version)
         target = f"core.organisation:{organisation_id}"
         await audit.organisation_event(
             session, organisation_id, "sso.settings_changed", target, change_detail(body, mappings)
@@ -139,7 +143,7 @@ async def run_test(context: OrganisationContext, asked: RequestKey, body: SsoTes
     organisation_id = context.organisation_id
 
     async def work(session: AsyncSession) -> Answer:
-        STORE.note_test(organisation_id, check)
+        await repository.note_test(session, organisation_id, check)
         target = f"core.organisation:{organisation_id}"
         await audit.organisation_event(session, organisation_id, "sso.tested", target, {"result": result})
         return Answer(200, SsoTest(result=result, tested_at=now, reason=reason, group_count=None))

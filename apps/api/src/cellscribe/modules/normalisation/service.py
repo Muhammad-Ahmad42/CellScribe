@@ -40,6 +40,7 @@ from cellscribe.modules.normalisation.network_reads import (
     known_bands,
     neighbours,
 )
+from cellscribe.modules.normalisation.places_published import CellPlace, cells_by_id
 from cellscribe.modules.normalisation.series.points import cell_series
 
 __all__ = [
@@ -48,6 +49,7 @@ __all__ = [
     "CellFilter",
     "CellFull",
     "CellName",
+    "CellPlace",
     "CellValues",
     "CellsByName",
     "CellsPage",
@@ -68,6 +70,7 @@ __all__ = [
     "cell_full",
     "cell_names",
     "cell_series",
+    "cells_by_id",
     "cells_by_name",
     "cells_matching",
     "check_file",

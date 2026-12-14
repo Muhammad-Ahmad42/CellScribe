@@ -27,7 +27,10 @@ from cellscribe.modules.admin.support.schemas import (
 TEAM_LABEL_VARIABLE = "CELLSCRIBE_SUPPORT_TEAM_LABEL"
 FALLBACK_TEAM_LABEL = "CellScribe support"
 FORMER_MEMBER = "Former member"
-WINDOW_MESSAGE = "support-grant-window"
+WINDOW_DETAILS = {
+    "support-grant-window": "would end access more than 7 days from now",
+    "support-grant-shorter": "That ends before the current end. Choose a longer time.",
+}
 CHANGED = "This item changed since you opened it."
 
 
@@ -144,10 +147,12 @@ async def extend_grant(
         version = await repository.extend(session, grant_id, body.duration_hours, row.version)
     except DBAPIError as error:
         cause = database_cause(error)
-        if cause is None or cause.diag.message_primary != WINDOW_MESSAGE:
+        detail = None if cause is None else WINDOW_DETAILS.get(cause.diag.message_primary or "")
+        if detail is None:
             raise
-        field = FieldError(pointer="/duration_hours", detail="would end access more than 7 days from now")
-        raise ProblemError(VALIDATION, errors=[field]) from error
+        raise ProblemError(
+            VALIDATION, errors=[FieldError(pointer="/duration_hours", detail=detail)]
+        ) from error
     if version is None:
         raise ProblemError(CONTENT_CHANGED, CHANGED)
     return await answer_for(session, grant_id, 200)

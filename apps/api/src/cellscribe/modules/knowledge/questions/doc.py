@@ -90,7 +90,7 @@ def final_doc(base: dict[str, Any], done: Finished, understood_line: str) -> dic
         "confidence": None if status != "answered" else confidence_of(done.packet),
         "not_enough_data": reason,
         "facts_only": held,
-        "citations": citations_of(work, done.passages),
+        "citations": citations_of(work, [] if status != "answered" else done.passages),
     }
 
 

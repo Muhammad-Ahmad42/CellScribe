@@ -6,7 +6,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from cellscribe.modules.admin.platform import outbound
-from cellscribe.modules.admin.platform.sso.store import STORE
 from cellscribe.tests.integration import platform_tools as tools
 from cellscribe.tests.integration.harness import Database
 
@@ -19,11 +18,6 @@ TYPED = "typed-in-the-form"
 def client(database: Database) -> Iterator[TestClient]:
     with pytest.MonkeyPatch.context() as patch:
         yield from tools.client_for(database, patch)
-
-
-@pytest.fixture(autouse=True)
-def empty_store() -> None:
-    STORE.records.clear()
 
 
 def directory(request: httpx2.Request) -> httpx2.Response:

@@ -6,7 +6,7 @@ from cellscribe.core.access.workspace import WorkspaceContext
 from cellscribe.core.authz.capabilities import Capability
 from cellscribe.core.authz.roles import Role
 from cellscribe.core.etags import IfMatch, require_match
-from cellscribe.core.problems import FORBIDDEN, NOT_FOUND, ProblemError
+from cellscribe.core.problems import FORBIDDEN, NOT_FOUND, VALIDATION, FieldError, ProblemError
 from cellscribe.modules.agent import announce, audit, complaint_flow, repository, settings
 from cellscribe.modules.agent import reply_repository as replies
 from cellscribe.modules.agent.hashing import content_hash
@@ -16,6 +16,7 @@ from cellscribe.modules.agent.schemas_replies import Reply, ReplyUpdate
 from cellscribe.modules.ai import service as ai
 from cellscribe.modules.workflow import service as workflow
 
+EMPTY = FieldError(pointer="/body", detail="The reply has no text left once links that are not allowed go.")
 LOCKED_TEXT = "This reply was already sent or withdrawn, so it can't be edited."
 
 
@@ -34,7 +35,9 @@ async def _checked(
     session: AsyncSession, draft: replies.DraftRow, body: str
 ) -> tuple[str, dict[str, object]]:
     found = await settings.ensure_settings(session)
-    written = strip_links(body, found.link_allowlist) or body.strip()
+    written = strip_links(body, found.link_allowlist)
+    if not written:
+        raise ProblemError(VALIDATION, errors=[EMPTY])
     packet = None if draft.facts_packet_id is None else await ai.read_packet(session, draft.facts_packet_id)
     result = ai.check_text(written, packet or ai.Packet(facts=()))
     check = {**draft.number_check, "ok": result.ok, "matched": result.matched, "total": result.total}

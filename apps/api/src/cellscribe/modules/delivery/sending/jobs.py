@@ -1,4 +1,5 @@
-from typing import cast
+from collections.abc import Mapping
+from typing import Any, cast
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -28,11 +29,22 @@ async def _end(session: AsyncSession, row_id: UUID, report: object, state: str, 
         await settle_report(session, UUID(str(report)))
 
 
+async def stop_before_send(session: AsyncSession, row_id: UUID, row: Mapping[str, Any] | None) -> bool:
+    if row is None:
+        return True
+    if row["state"] == "sending":
+        await _end(session, row_id, row["report_id"], "failed", "interrupted")
+        return True
+    return bool(row["state"] != "queued")
+
+
 async def _prepare(context: JobContext, row_id: UUID) -> tuple[MailMessage, object] | None:
     storage = cast(Storage, context.service(STORAGE_SERVICE))
     async with context.transaction() as session:
         row = await outbound.get(session, row_id)
-        if row is None or row["state"] not in ("queued", "sending"):
+        if await stop_before_send(session, row_id, row):
+            return None
+        if row is None:
             return None
         if await outbound.is_suppressed(session, str(row["address"])):
             await _end(session, row_id, row["report_id"], "suppressed", "suppressed")
@@ -50,7 +62,8 @@ async def _prepare(context: JobContext, row_id: UUID) -> tuple[MailMessage, obje
         except (ChangedReportError, LookupError, MailRefusedError):
             await _end(session, row_id, row["report_id"], "failed", "not_renderable")
             return None
-        await outbound.mark_sending(session, row_id)
+        if not await outbound.claim(session, row_id):
+            return None
         return message, row["report_id"]
 
 

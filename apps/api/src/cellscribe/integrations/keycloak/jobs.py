@@ -13,6 +13,8 @@ IDENTITY_SYNC = "identity_sync"
 KEYCLOAK_SERVICE = "keycloak"
 TARGET = text("SELECT issuer, subject, should_be_on FROM core.identity_target(:user)")
 
+AUDIT = text("SELECT core.audit_identity_sync(:user, :outcome, :enabled)")
+
 
 class BadPayloadError(ValueError):
     pass
@@ -34,20 +36,31 @@ def payload_user(context: JobContext) -> UUID:
         raise BadPayloadError from error
 
 
+async def record(context: JobContext, user: UUID, outcome: str, enabled: bool | None) -> None:
+    async with context.transaction() as session:
+        await session.execute(AUDIT, {"user": user, "outcome": outcome, "enabled": enabled})
+
+
 async def identity_sync(context: JobContext) -> None:
     user = payload_user(context)
     async with context.transaction() as session:
         target = (await session.execute(TARGET, {"user": user})).first()
     if target is None:
         logger.warning("identity_sync: person %s is gone", user)
+        await record(context, user, "person_gone", None)
         return
+    wanted = bool(target.should_be_on)
     client = keycloak_of(context)
     if target.issuer != client.issuer:
         logger.warning("identity_sync not_managed: person %s belongs to another issuer", user)
+        await record(context, user, "not_managed", wanted)
         return
-    outcome = await client.set_enabled(str(target.subject), bool(target.should_be_on))
+    outcome = await client.set_enabled(str(target.subject), wanted)
     if outcome == "account_missing":
         logger.warning("identity_sync account_missing: person %s has no Keycloak account", user)
+        await record(context, user, "account_missing", wanted)
+        return
+    await record(context, user, "applied", wanted)
 
 
 KINDS = (JobKind(IDENTITY_SYNC, "platform", identity_sync, "Update a sign-in account", timeout_seconds=120),)

@@ -1,5 +1,6 @@
 from collections.abc import Callable, Iterator
 from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from uuid import UUID
 
@@ -107,6 +108,51 @@ def test_an_admin_grants_extends_and_ends_and_support_reads_only_while_it_lasts(
     assert client.get(f"{base}/probe-jobs", headers=helper_headers).status_code == 404
     past = client.get(f"{base}/support-grants?state=past", headers=admin_headers).json()["data"]
     assert [each["revoked_by"] is not None for each in past] == [True]
+
+
+def grant_for(client: TestClient, database: Database, hours: int) -> tuple[str, dict[str, str], str]:
+    workspace = new_workspace(database)
+    admin_headers, _ = headers_for(database, workspace, "workspace_admin")
+    helper, _ = support_person(database)
+    base = f"/v1/workspaces/{workspace}/support-grants"
+    body = {"grantee_id": str(helper), "reason": "Check the missing cell-days", "duration_hours": hours}
+    return post(client, base, admin_headers, body).json()["id"], admin_headers, base
+
+
+def extend(client: TestClient, base: str, headers: dict[str, str], grant: str, hours: int) -> Response:
+    return post(client, f"{base}/{grant}/extend", headers, {"duration_hours": hours}, **{"If-Match": '"1"'})
+
+
+def test_an_extension_counts_from_now_up_to_the_cap_and_never_shortens(
+    client: TestClient, database: Database
+) -> None:
+    grant, headers, base = grant_for(client, database, 24)
+    moved = extend(client, base, headers, grant, 168)
+    ends = datetime.fromisoformat(moved.json()["ends_at"])
+    assert moved.status_code == 200
+    assert abs(ends - (datetime.now(UTC) + timedelta(hours=168))) < timedelta(minutes=2)
+    again = post(client, f"{base}/{grant}/extend", headers, {"duration_hours": 24}, **{"If-Match": '"2"'})
+    assert (again.status_code, again.json()["errors"][0]["pointer"]) == (422, "/duration_hours")
+    assert "ends before the current end" in again.json()["errors"][0]["detail"]
+    with database.admin() as admin:
+        row = admin.execute("SELECT version FROM core.support_grant WHERE id = %s", (grant,)).fetchone()
+    assert row == (2,)
+
+
+def test_a_longer_extension_replaces_the_end_and_is_audited_with_it(
+    client: TestClient, database: Database
+) -> None:
+    grant, headers, base = grant_for(client, database, 24)
+    moved = extend(client, base, headers, grant, 72)
+    ends = datetime.fromisoformat(moved.json()["ends_at"])
+    assert abs(ends - (datetime.now(UTC) + timedelta(hours=72))) < timedelta(minutes=2)
+    with database.admin() as admin:
+        event = admin.execute(
+            "SELECT detail ->> 'ends_at' FROM audit.event WHERE action = 'support.extended' AND target = %s",
+            (f"support_grant:{grant}",),
+        ).fetchone()
+    assert event is not None
+    assert datetime.fromisoformat(str(event[0])) == ends
 
 
 def test_support_without_a_second_factor_is_refused_and_another_workspace_stays_closed(

@@ -155,7 +155,7 @@ The 77 V1 operations of 3.15's screens are served from the API, and each one map
 | T2 | D6, D8 to D10 | `modules/network`, `modules/changes` | `p59_03` (network), `p59_04` and `p59_10` (changes), `p59_05` (forecasts) | `test_network_api`, `test_changes_api`, `test_network_changes_contract` |
 | T3 | D11, D12 | `modules/knowledge` | `p59_05` (knowledge) | `test_knowledge_*` |
 | T4 | H1 to H3 | `modules/manager` | Reads only | `test_manager_*` |
-| T5 | J5, J15, J17 to J19 | `modules/admin/platform`, `modules/commercial` | `p59_07` (platform), `p59_08` (commercial) | `test_platform_*`, `test_commercial_*` |
+| T5 | J5, J15, J17 to J19 | `modules/admin/platform`, `modules/commercial` | `p59_07` (platform), `p59_08` (commercial), `p59_13` (J5's `core.org_sso`, release backlog) | `test_platform_*`, `test_platform_sso_kept`, `test_commercial_*` |
 | T6 | J9, J16, K13, K14, and the phone's server side | `modules/field/web`, `modules/field/phone` | `p59_01`, `p59_02` (devices), `p59_06` and `p59_11` (field), `p59_12` (cells) | `test_field_*`, `test_devices_api` |
 | T7 | G3, O6 | `modules/delivery/packs`, `modules/delivery/outside` | `p59_09` (report kinds) | `test_packs_*`, `test_outside_send` |
 
@@ -163,6 +163,7 @@ The 77 V1 operations of 3.15's screens are served from the API, and each one map
 - In a live build, every screen reads its `*.http.ts` service. E1's `apps/web/e2e/live-v1-screens.spec.ts` opened the V1 screens on the live stack. None showed the error state, and no call failed. D3, D10 and K14 had no data, and O6 is behind `external_sends`.
 - B159's chain from a loaded day to an issue's evidence is tested in `test_loaded_day_to_evidence.py`.
 - The server runs at the V1 tier (ADR 0038 §10).
+- The release backlog (`briefs/release-backlog.md`, 14 Dec 2026) adds `p59_14`. J21's extension counts from now (`test_support_grants_api`), `identity_sync` is audited (`test_identity_sync`), and J20's changes write named audit events (`test_branding_api`). Sends are at most once (`test_delivery_send_once`, `test_agent_reply_once`). J10's Agent tab gains the company domains (`company-domains.test.tsx`).
 
 ## 4. Gaps
 

@@ -1,6 +1,7 @@
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import cast
 from uuid import UUID
 
 from sqlalchemy import bindparam, text
@@ -8,17 +9,9 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.types import Uuid
 
-from cellscribe.core.ids import uuid7
 from cellscribe.modules.analysis.v1.triage_schemas import DismissReason, TriageState
+from cellscribe.modules.workflow import service as wf
 
-STATES = text(
-    "SELECT issue_id, state, owner_id, dismissal_reason, version FROM workflow.issue_state "
-    "WHERE workspace_id = core.current_workspace() AND issue_id = ANY(:ids)"
-).bindparams(bindparam("ids", type_=ARRAY(Uuid())))
-LOCKED = text(
-    "SELECT issue_id, state, owner_id, dismissal_reason, version FROM workflow.issue_state "
-    "WHERE workspace_id = core.current_workspace() AND issue_id = :id FOR UPDATE"
-)
 INFO = text(
     "SELECT r.state AS run_state, r.superseded_by FROM analysis.issue i JOIN analysis.run r "
     "ON r.workspace_id = i.workspace_id AND r.id = i.run_id "
@@ -32,14 +25,6 @@ GROUPS = text(
     "SELECT id FROM analysis.episode_group WHERE workspace_id = core.current_workspace() AND id = ANY(:ids)"
 ).bindparams(bindparam("ids", type_=ARRAY(Uuid())))
 ROLES = text("SELECT user_id, role FROM core.membership WHERE ended_at IS NULL")
-SAVE = text(
-    "INSERT INTO workflow.issue_state (id, workspace_id, issue_id, state, owner_id, dismissal_reason, "
-    "version, updated_at, updated_by) VALUES (:id, core.current_workspace(), :issue, :state, :owner, "
-    ":reason, 2, now(), core.current_user_id()) ON CONFLICT (workspace_id, issue_id) DO UPDATE SET "
-    "state = EXCLUDED.state, owner_id = EXCLUDED.owner_id, dismissal_reason = EXCLUDED.dismissal_reason, "
-    "version = workflow.issue_state.version + 1, updated_at = now(), updated_by = EXCLUDED.updated_by "
-    "WHERE workflow.issue_state.version = :seen RETURNING version"
-)
 AUDIT = text(
     "INSERT INTO audit.event (workspace_id, actor, action, target, detail) "
     "VALUES (core.current_workspace(), COALESCE(core.current_user_id()::text, 'system'), 'issue.triaged', "
@@ -63,14 +48,19 @@ class IssueInfo:
     superseded: bool
 
 
+def as_state(row: wf.IssueStateRow) -> StateRow:
+    state, reason = cast(TriageState, row.state), cast(DismissReason | None, row.reason)
+    return StateRow(state, row.owner_id, reason, row.version)
+
+
 async def states_of(session: AsyncSession, ids: Sequence[UUID]) -> dict[UUID, StateRow]:
-    rows = (await session.execute(STATES, {"ids": list(ids)})).all()
-    return {r.issue_id: StateRow(r.state, r.owner_id, r.dismissal_reason, r.version) for r in rows}
+    held = await wf.issue_states(session, ids)
+    return {k: as_state(r) for k, r in held.items()}
 
 
 async def locked_state(session: AsyncSession, issue_id: UUID) -> StateRow:
-    row = (await session.execute(LOCKED, {"id": issue_id})).first()
-    return NEW if row is None else StateRow(row.state, row.owner_id, row.dismissal_reason, row.version)
+    row = await wf.lock_issue_state(session, issue_id)
+    return NEW if row is None else as_state(row)
 
 
 async def issue_info(session: AsyncSession, issue_id: UUID) -> IssueInfo | None:
@@ -94,16 +84,8 @@ async def roles_of(session: AsyncSession) -> dict[UUID, str]:
 
 
 async def save(session: AsyncSession, issue_id: UUID, new: StateRow, seen: int) -> int | None:
-    values = {
-        "id": uuid7(),
-        "issue": issue_id,
-        "state": new.state,
-        "owner": new.owner_id,
-        "reason": new.reason,
-        "seen": seen,
-    }
-    found = await session.scalar(SAVE, values)
-    return None if found is None else int(found)
+    row = wf.IssueStateRow(issue_id, new.state, new.owner_id, new.reason, new.version)
+    return await wf.save_issue_state(session, row, seen)
 
 
 async def audit(session: AsyncSession, issue_id: UUID, old: StateRow, new: StateRow) -> None:

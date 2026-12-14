@@ -29,7 +29,10 @@ LATER_ROW_AUDITED: Mapping[str, tuple[str, ...]] = {
     "intake.file_rule_set": ("workspace_id",),
     "workflow.approver_setting": ("workspace_id",),
 }
-ALL_ROW_AUDITED: Mapping[str, tuple[str, ...]] = {**ROW_AUDITED, **LATER_ROW_AUDITED}
+NAMED_AUDITED = frozenset({"delivery.branding"})
+ALL_ROW_AUDITED: Mapping[str, tuple[str, ...]] = {
+    table: keys for table, keys in {**ROW_AUDITED, **LATER_ROW_AUDITED}.items() if table not in NAMED_AUDITED
+}
 
 
 def append_only(table: str, scope_column: str) -> list[str]:

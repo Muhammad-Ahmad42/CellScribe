@@ -6,6 +6,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from cellscribe.core.access.workspace import WorkspaceContext
 from cellscribe.modules.analysis.catalogue import causes_by_family, ensure_catalogue, rule_set_version
+from cellscribe.modules.analysis.forecasts_published import (
+    ForecastCount,
+    ForecastRow,
+    count_forecasts,
+    latest_forecasts,
+)
 from cellscribe.modules.analysis.manager_reads import (
     DayFigures,
     RunIssue,
@@ -92,6 +98,8 @@ __all__ = [
     "CreatedRun",
     "DayFigures",
     "FinishResult",
+    "ForecastCount",
+    "ForecastRow",
     "IssueLine",
     "JobHealth",
     "NewRun",
@@ -108,6 +116,7 @@ __all__ = [
     "cause_codes",
     "cause_rows",
     "causes_by_family",
+    "count_forecasts",
     "create_runs",
     "day_figures",
     "day_run",
@@ -124,6 +133,7 @@ __all__ = [
     "job_health",
     "kpi_trend",
     "latest_day",
+    "latest_forecasts",
     "partial_mark",
     "rank_worst_cells",
     "retry_run",

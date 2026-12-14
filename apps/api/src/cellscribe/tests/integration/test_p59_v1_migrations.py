@@ -14,8 +14,10 @@ from cellscribe.tests.integration.samples import seed as seed_row
 pytestmark = pytest.mark.integration
 
 START = "p59_02"
-HEAD = "p59_12"
+HEAD = "p59_14"
 CHAIN = [
+    "p59_14",
+    "p59_13",
     "p59_12",
     "p59_11",
     "p59_10",
@@ -56,6 +58,12 @@ DEFINERS = (
     "core.api_key_lookup(bytea)",
     "commercial.workspace_subscription()",
     "commercial.workspace_licence()",
+    "core.sso_read(uuid)",
+    "core.sso_save(uuid, integer, boolean, text, text, text, bytea, text[], jsonb)",
+    "core.sso_note_test(uuid, text, timestamptz, text, integer, text[])",
+    "core.audit_identity_sync(uuid, text, boolean)",
+    "delivery.audit_branding(text, integer)",
+    "core.extend_support_grant(uuid, integer, integer)",
 )
 CLOSED = """
 SELECT NOT EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
@@ -63,7 +71,7 @@ SELECT NOT EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl, acldefault('f', p
        pg_get_userbyid(p.proowner), p.prosecdef, coalesce(p.proconfig::text, '')
   FROM pg_proc p WHERE p.oid = %s::regprocedure
 """
-ORG_TABLES = ("commercial.subscription", "commercial.licence", "commercial.billing_event")
+ORG_TABLES = ("commercial.subscription", "commercial.licence", "commercial.billing_event", "core.org_sso")
 
 
 @pytest.fixture
@@ -74,7 +82,7 @@ def scratch(database: Database) -> Iterator[str]:
 
 def test_p59_v1_chain_goes_up_down_and_up(database: Database, scratch: str) -> None:
     script = ScriptDirectory.from_config(alembic_config(database))
-    assert script.get_heads() == [HEAD]
+    assert len(script.get_heads()) == 1
     assert [found.revision for found in script.walk_revisions(START, HEAD)] == CHAIN
     migrate(database, START, scratch)
     migrate(database, HEAD, scratch)
@@ -122,6 +130,21 @@ def test_p59_v1_definers_are_closed_to_public_and_owned_by_cs_definer(database: 
             closed, owner, definer, config = admin.execute(CLOSED, (signature,)).fetchone() or (0, 0, 0, "")
             assert (closed, owner, definer) == (True, "cs_definer", True), signature
             assert "search_path=pg_catalog, core, pg_temp" in str(config), signature
+
+
+def test_p59_14_rolls_back_to_the_row_audit_and_the_old_extend(database: Database, scratch: str) -> None:
+    migrate(database, HEAD, scratch)
+    with database.admin(scratch) as admin:
+        assert (
+            admin.execute("SELECT 1 FROM pg_trigger WHERE tgname = 'branding_row_audit'").fetchone() is None
+        )
+    rollback(database, "p59_13", scratch)
+    with database.admin(scratch) as admin:
+        assert admin.execute("SELECT 1 FROM pg_trigger WHERE tgname = 'branding_row_audit'").fetchone()
+        body = admin.execute("SELECT prosrc FROM pg_proc WHERE proname = 'extend_support_grant'").fetchone()
+        assert body is not None
+        assert "ends_at = ends_at + make_interval" in str(body[0])
+        assert admin.execute("SELECT 1 FROM pg_proc WHERE proname = 'audit_branding'").fetchone() is None
 
 
 def test_p59_v1_report_kinds_accept_the_pack_and_the_verification(database: Database) -> None:

@@ -8,6 +8,8 @@ import {
 
 import * as z from "@/lib/zod";
 
+import { isHostName } from "../lib/domain-rules";
+
 export type AgentSettings = components["schemas"]["AgentSettings"];
 export type AgentSettingsUpdate = components["schemas"]["AgentSettingsUpdate"];
 export type ReleaseRule = components["schemas"]["ReleaseRule"];
@@ -55,6 +57,7 @@ export interface AgentFormValues {
   floor: string;
   listId: string;
   reviewerFirst: Record<string, boolean>;
+  domains: string[];
 }
 
 export const agentFormSchema = z
@@ -63,9 +66,19 @@ export const agentFormSchema = z
     floor: z.string(),
     listId: z.string(),
     reviewerFirst: z.record(z.string(), z.boolean()),
+    domains: z.array(z.string()),
   })
   .check(
     z.superRefine((values, context) => {
+      values.domains.forEach((domain, index) => {
+        if (isHostName(domain)) return;
+        context.issues.push({
+          code: "custom",
+          message: "domainInvalid",
+          path: ["domains", index],
+          input: domain,
+        });
+      });
       if (values.listId) return;
       context.issues.push({
         code: "custom",
@@ -86,6 +99,7 @@ export function agentValuesOf(saved: AgentSettings): AgentFormValues {
     floor: String(saved.confidence_floor_pct),
     listId: saved.kpi_report_list?.id ?? "",
     reviewerFirst,
+    domains: [...saved.inside_domains],
   };
 }
 
@@ -116,6 +130,9 @@ export function agentUpdateOf(
   }
   const rules = changedRules(saved, values);
   if (rules.length) update.release_rules = rules;
+  if (values.domains.join() !== saved.inside_domains.join()) {
+    update.inside_domains = values.domains;
+  }
   return update;
 }
 

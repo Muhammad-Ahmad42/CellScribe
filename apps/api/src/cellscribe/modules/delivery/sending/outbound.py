@@ -19,9 +19,9 @@ GET = text(
     "FROM delivery.outbound "
     "WHERE workspace_id = core.current_workspace() AND id = :id FOR UPDATE"
 )
-MARK_SENDING = text(
+CLAIM = text(
     "UPDATE delivery.outbound SET state = 'sending', attempts = attempts + 1 "
-    "WHERE workspace_id = core.current_workspace() AND id = :id"
+    "WHERE workspace_id = core.current_workspace() AND id = :id AND state = 'queued' RETURNING id"
 )
 MARK_SENT = text(
     "UPDATE delivery.outbound SET state = 'sent', sent_at = now(), message_id = :message, last_error = NULL "
@@ -95,8 +95,8 @@ async def get(session: AsyncSession, outbound_id: UUID) -> Mapping[str, Any] | N
     return None if row is None else dict(row)
 
 
-async def mark_sending(session: AsyncSession, outbound_id: UUID) -> None:
-    await session.execute(MARK_SENDING, {"id": outbound_id})
+async def claim(session: AsyncSession, outbound_id: UUID) -> bool:
+    return await session.scalar(CLAIM, {"id": outbound_id}) is not None
 
 
 async def mark_sent(session: AsyncSession, outbound_id: UUID, message_id: str) -> None:

@@ -5,6 +5,7 @@ import httpx2
 import pytest
 from pydantic import SecretStr
 
+from cellscribe.core.ids import uuid7
 from cellscribe.core.jobs.registry import JobRegistry
 from cellscribe.integrations.keycloak.client import KeycloakClient
 from cellscribe.integrations.keycloak.jobs import KEYCLOAK_SERVICE, KINDS
@@ -61,6 +62,15 @@ def deactivated_person(database: Database, *, issuer: str | None = None) -> tupl
     return str(user), subject
 
 
+def audited(database: Database, user: str) -> list[tuple[str, object]]:
+    with database.admin() as admin:
+        rows = admin.execute(
+            "SELECT action, detail FROM audit.platform_event WHERE target = %s ORDER BY seq",
+            (f"user:{user}",),
+        ).fetchall()
+    return [(str(action), detail) for action, detail in rows]
+
+
 def run(database: Database, user: str, client: KeycloakClient) -> tuple[bool, ...]:
     job = enqueue_platform(database, "identity_sync", json.dumps({"user_id": user, "enabled": False}))
     with database.admin() as admin:
@@ -83,6 +93,7 @@ def test_a_deactivated_person_is_disabled_then_logged_out(database: Database) ->
         ("POST", f"/admin/realms/cellscribe/users/{subject}/logout"),
     ]
     assert json.loads(calls[1][2]) == {"enabled": False}
+    assert audited(database, user) == [("identity_sync.applied", {"enabled": False})]
 
 
 def test_a_missing_account_ends_quietly_and_another_issuer_is_left_alone(database: Database) -> None:
@@ -90,10 +101,20 @@ def test_a_missing_account_ends_quietly_and_another_issuer_is_left_alone(databas
     user, _ = deactivated_person(database)
     assert run(database, user, client_with(calls, 404)) == (True, False)
     assert [method for method, _, _ in calls] == ["POST", "PUT"]
+    assert audited(database, user) == [("identity_sync.account_missing", {"enabled": False})]
     other: list[tuple[str, str, str]] = []
     foreign, _ = deactivated_person(database, issuer="https://elsewhere.example/realms/x")
     assert run(database, foreign, client_with(other, 204)) == (True, False)
     assert other == []
+    assert audited(database, foreign) == [("identity_sync.not_managed", {"enabled": False})]
+
+
+def test_a_person_who_is_gone_is_audited_without_calling_keycloak(database: Database) -> None:
+    calls: list[tuple[str, str, str]] = []
+    gone = str(uuid7())
+    assert run(database, gone, client_with(calls, 204)) == (True, False)
+    assert calls == []
+    assert audited(database, gone) == [("identity_sync.person_gone", {"enabled": None})]
 
 
 # identity_sync against a mock Keycloak: disable then logout, a missing account, and another issuer.

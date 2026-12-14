@@ -13,7 +13,7 @@ from cellscribe.modules.delivery.outside.message import render_pack
 from cellscribe.modules.delivery.outside.queue import KIND
 from cellscribe.modules.delivery.reports.files import ChangedReportError
 from cellscribe.modules.delivery.sending import outbound
-from cellscribe.modules.delivery.sending.jobs import MAX_ATTEMPTS, SendRetryError
+from cellscribe.modules.delivery.sending.jobs import MAX_ATTEMPTS, SendRetryError, stop_before_send
 from cellscribe.modules.delivery.sending.mail_source import sender_for
 from cellscribe.modules.delivery.sending.settle import settle_report
 
@@ -34,7 +34,7 @@ async def _prepare(context: JobContext, row_id: UUID) -> tuple[MailMessage, UUID
     storage = cast(Storage, context.service(STORAGE_SERVICE))
     async with context.transaction() as session:
         row = await outbound.get(session, row_id)
-        if row is None or row["state"] not in ("queued", "sending"):
+        if await stop_before_send(session, row_id, row) or row is None:
             return None
         report_id = UUID(str(row["report_id"]))
         if await outbound.is_suppressed(session, str(row["address"])):
@@ -49,7 +49,8 @@ async def _prepare(context: JobContext, row_id: UUID) -> tuple[MailMessage, UUID
         except (ChangedReportError, LookupError, MailRefusedError):
             await _end(session, row_id, report_id, "failed", "not_renderable")
             return None
-        await outbound.mark_sending(session, row_id)
+        if not await outbound.claim(session, row_id):
+            return None
         return MailMessage(
             str(row["address"]), shown.subject, shown.text, shown.html, shown.attachments
         ), report_id

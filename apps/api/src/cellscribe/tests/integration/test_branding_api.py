@@ -1,6 +1,7 @@
 import io
 from collections.abc import AsyncIterable, Iterator
 from pathlib import Path
+from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
@@ -58,6 +59,18 @@ def upload(client: TestClient, url: str, headers: dict[str, str], data: bytes, m
     return client.post(url, headers=sent, files={"logo": ("logo.bin", data, "image/png")})
 
 
+AUDITED = [("branding.updated", "2"), ("branding.logo_set", "3"), ("branding.logo_removed", "4")]
+
+
+def audit_rows(database: Database, workspace: UUID) -> list[tuple[str, str]]:
+    with database.admin() as admin:
+        events = admin.execute(
+            "SELECT action, detail ->> 'version' FROM audit.event WHERE workspace_id = %s ORDER BY seq",
+            (workspace,),
+        ).fetchall()
+    return [(str(action), str(version)) for action, version in events]
+
+
 def test_the_name_and_logo_keep_their_versions_and_an_old_version_is_still_served(
     client: TestClient, database: Database
 ) -> None:
@@ -95,6 +108,7 @@ def test_the_name_and_logo_keep_their_versions_and_an_old_version_is_still_serve
     )
     assert Image.open(io.BytesIO(old.content)).height == 200
     assert client.get(f"{base}/logo", headers=headers).status_code == 404
+    assert audit_rows(database, workspace) == AUDITED
 
 
 def test_the_upload_refuses_by_content_size_dimensions_virus_and_a_scanner_that_is_down(

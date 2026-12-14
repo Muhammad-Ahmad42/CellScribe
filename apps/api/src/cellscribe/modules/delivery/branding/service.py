@@ -78,6 +78,7 @@ async def rename(
         body.display_name, row.version + 1, context.user_id, row.logo, row.logo_key, row.logo_mail_key
     )
     await repository.save(session, state, None if row.logo is None else json.dumps(row.logo))
+    await repository.audit(session, "branding.updated", state.version)
     return view(context, await current(session))
 
 
@@ -103,6 +104,7 @@ async def replace_logo(
     await repository.close_span(session, row.version)
     await repository.open_span(session, keys[2], state, details)
     await repository.save(session, state, details)
+    await repository.audit(session, "branding.logo_set", state.version)
     return view(context, await current(session))
 
 
@@ -115,6 +117,7 @@ async def remove_logo(context: WorkspaceContext, expected: IfMatch) -> Branding:
         state = NewState(row.display_name, row.version + 1, context.user_id, None, None, None)
         await repository.close_span(session, row.version)
         await repository.save(session, state, None)
+        await repository.audit(session, "branding.logo_removed", state.version)
         return view(context, await current(session))
 
 

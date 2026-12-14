@@ -9,6 +9,7 @@ from cellscribe.core.jobs.context import JobContext
 from cellscribe.core.jobs.registry import JobKind
 from cellscribe.integrations.mail.interface import MailRefusedError, MailSendError
 from cellscribe.modules.agent import announce, audit, mailer, repository
+from cellscribe.modules.agent import reply_claim as claim
 from cellscribe.modules.agent import reply_repository as replies
 from cellscribe.modules.agent.reply_subject import DECISION_KIND
 from cellscribe.modules.intake import service as intake
@@ -88,13 +89,27 @@ async def _end(context: JobContext, reply: replies.ReplyRow, sent: str | None, c
         await announce.run_updated(session, reply.run_id)
 
 
-async def reply_send(context: JobContext) -> None:
+async def _start(
+    context: JobContext,
+) -> tuple[replies.ReplyRow, replies.DraftRow | None, intake.AgentMessage | None] | replies.ReplyRow | None:
     async with context.transaction() as session:
         reply = await replies.get_reply(session, _reply_id(context.payload), lock=True)
         if reply is None or reply.state != "sending":
-            return
+            return None
+        if not await claim.claim(session, reply):
+            return reply
         draft = await replies.latest_draft(session, reply.id)
-        message = await intake.read_message(session, reply.message_id)
+        return reply, draft, await intake.read_message(session, reply.message_id)
+
+
+async def reply_send(context: JobContext) -> None:
+    started = await _start(context)
+    if started is None:
+        return
+    if isinstance(started, replies.ReplyRow):
+        await _end(context, started, None, "interrupted")
+        return
+    reply, draft, message = started
     if draft is None or message is None:
         await _end(context, reply, None, "not_renderable")
         return
@@ -113,6 +128,8 @@ async def reply_send(context: JobContext) -> None:
         return
     except MailSendError as error:
         if not error.permanent:
+            async with context.transaction() as session:
+                await claim.give_back(session, reply, error.code)
             raise
         await _end(context, reply, None, error.code)
         return

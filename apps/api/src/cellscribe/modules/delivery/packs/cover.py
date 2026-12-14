@@ -5,6 +5,7 @@ from typing import Any
 from uuid import UUID
 
 from cellscribe.core.ids import uuid7
+from cellscribe.modules.agent.links import strip_links
 from cellscribe.modules.ai.service import Fact, Packet, check_text
 from cellscribe.modules.delivery.packs.calc import KpiResult
 
@@ -86,7 +87,7 @@ def packet_of(pack: Mapping[str, Any]) -> Packet:
 
 def check_edit(text: str, pack: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
     packet = packet_of(pack)
-    result = check_text(text, packet, hold=True)
+    result = check_text(strip_links(text, ()), packet, hold=True)
     rows = []
     for each in result.mismatches:
         fact = packet.fact(each.fact_key) if each.fact_key else None

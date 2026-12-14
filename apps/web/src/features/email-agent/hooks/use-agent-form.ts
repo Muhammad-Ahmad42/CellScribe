@@ -2,9 +2,11 @@
 
 import type { FormEvent } from "react";
 
+import type { AppError } from "@/lib/errors";
 import type { ResourceStore } from "@/lib/store";
 
 import type { AgentSettingsWords } from "../lib/agent-settings-words";
+import { refusedDomains } from "../lib/domain-rules";
 import { focusFirstInvalid } from "../lib/focus-invalid";
 import {
   type AgentSettings,
@@ -34,13 +36,19 @@ export function useAgentForm(options: AgentFormOptions) {
     saved: savedValues,
   });
   const save = useSettingsSave(words.form, store);
+  const onFields = (error: AppError) => {
+    for (const index of refusedDomains(error.fields)) {
+      api.form.setError(`domains.${index}`, { message: "domainRefused" });
+    }
+    focusFirstInvalid();
+  };
   const submit = (event: FormEvent<HTMLFormElement>) =>
     api.form.handleSubmit(
       (values) =>
         save.save({
           call: () =>
             saveAgentSettings(store, workspaceId, agentUpdateOf(saved, values)),
-          onFields: focusFirstInvalid,
+          onFields,
           onSaved: (data) => {
             if (data) api.settle(agentValuesOf(data));
           },

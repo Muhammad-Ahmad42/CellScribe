@@ -1,6 +1,7 @@
 import { appError } from "@/lib/errors";
 import { createMockIdempotency } from "@/lib/mock/mock-idempotency";
 
+import { isHostName } from "../lib/domain-rules";
 import type {
   AgentSettings,
   AgentSettingsUpdate,
@@ -94,6 +95,9 @@ function nextAgent(saved: AgentSettings, body: AgentSettingsUpdate) {
     ? saved.list_options.find(({ id }) => id === body.kpi_report_list_id)
     : saved.kpi_report_list;
   if (list === undefined) throw refused("kpi_report_list_id");
+  body.inside_domains?.forEach((domain, index) => {
+    if (!isHostName(domain)) throw refused(`/inside_domains/${index}`);
+  });
   return {
     ...saved,
     autonomy: body.autonomy ?? saved.autonomy,
