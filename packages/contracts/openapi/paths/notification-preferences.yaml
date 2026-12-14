@@ -58,7 +58,7 @@ put:
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The notification preferences path: read and replace a person's email choices in a workspace (inferred).

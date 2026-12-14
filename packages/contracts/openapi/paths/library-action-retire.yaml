@@ -7,7 +7,9 @@ post:
   description: >-
     Inferred (J13 §6; approved, P82): after O13's short form, the action stops being offered on new notes;
     notes that list it keep it, and the row stays for them and the audit log. Retiring is final: there is no
-    way back. An action already retired answers 404. Needs `library_actions.manage`. Writes the audit event
+    way back. An action already retired answers 404. Retiring does not move the version: it marks the
+    current version retired in place (`retired_at`, `retired_by`), as the table allows, so the answer carries
+    the same `version` and ETag that the request's If-Match named (batch 5.8). Needs `library_actions.manage`. Writes the audit event
     `library_action.retired` (07 §9; the name inferred).
   x-cellscribe-label: inferred
   tags: [settings]
@@ -19,9 +21,9 @@ post:
       description: The action, retired.
       headers:
         ETag:
-          description: The action's new version, `"<version>"`.
+          description: The action's version, unchanged by retiring, `"<version>"`.
           schema: { type: string }
-          example: '"2"'
+          example: '"1"'
       content:
         application/json:
           schema:
@@ -39,13 +41,14 @@ post:
             updated_at: null
             retired_at: "2026-11-15T06:00:00Z"
             retired_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
-            version: 2
+            version: 1
             allowed_actions: []
             withheld_actions: []
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }

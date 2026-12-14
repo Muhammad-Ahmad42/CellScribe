@@ -165,6 +165,17 @@ Only services import Axios. Only repositories run SQL. Store actions call servic
 - **Motion.** Short and functional, from the web's durations. With the system's reduce-motion setting, there is no movement beyond a fade.
 - **Copy.** The web's voice and rules. Strings sit in message files; the app follows the phone's language where a translation exists and is English only for now [MP 4].
 
+### 8.1 React Native layout rules (the user's instruction, 14 Dec 2026)
+
+Every screen and kit component follows these. With NativeWind they are written as classes where a class exists (`flex-1`, `shrink`), and every value comes from the tokens.
+
+1. Wrap every screen in `SafeAreaView` from `react-native-safe-area-context`, never the one from `react-native`.
+2. Lay out with flex. No hard-coded pixel widths.
+3. A `Text` inside a row (`flexDirection: 'row'`) gets `flex: 1` or `flexShrink: 1`, together with `numberOfLines`, so it never overflows.
+4. A screen with a `TextInput` sits in a `KeyboardAvoidingView` around a `ScrollView`, with `keyboardShouldPersistTaps="handled"`.
+5. Never nest a `FlatList` inside a `ScrollView`. Put the header content in `ListHeaderComponent` instead.
+6. Small icons are `Pressable` with a `hitSlop` that reaches the 48 dp target. Cards carry both the iOS shadow props and Android `elevation`, on a solid `backgroundColor`, with the shadow values taken from the tokens.
+
 ## 9. The form of a phone spec
 
 K1 to K12 keep the template's 13 sections, with these differences:

@@ -24,10 +24,12 @@ JobNotFailed:
         status: 409
         detail: This job is no longer failed.
         trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
-QuarantineConflict:
+QuarantineReleaseConflict:
   description: >-
-    The held email's state does not allow it: someone already released or deleted it (F7 §6.1), or it has
-    an infected file, so it is never released (P66). Inferred.
+    The held email's state does not allow its release: someone already released or deleted it (F7 §6.1);
+    it has an infected file, so it is never released (P66); or a part of it was never scanned, because the
+    virus scan could not run or it was held at the message limits, so it is not released either. An email
+    that was never scanned can still be deleted. Inferred.
   content:
     application/problem+json:
       schema:
@@ -48,6 +50,62 @@ QuarantineConflict:
             title: Can't release an infected email
             status: 409
             detail: The virus scan found an infected attachment. Delete this email and ask the sender for a clean copy.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        notScanned:
+          summary: A file the virus scan never ran on, not released (quarantineFixtures.notScanned, the week 47 export)
+          value:
+            type: /problems/quarantine-not-scanned
+            title: Not scanned
+            status: 409
+            detail: Some of this email was never scanned for viruses. Delete it and ask the sender to send it again.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+QuarantineDeleteConflict:
+  description: >-
+    The held email's state does not allow its deletion: someone already released or deleted it (F7 §6.1).
+    Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/quarantine-already-handled
+        title: Already handled
+        status: 409
+        detail: Ali Example already released this email.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+AllowSenderConflict:
+  description: >-
+    The held email's sender cannot be allowed now: someone already released or deleted the email (F7 §6.1),
+    or its sender did not pass authentication, or its address is longer than 254 characters, so the API
+    withholds `allow_sender` and never adds the address (P227; B132). The web reads the email again. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        alreadyHandled:
+          summary: Released elsewhere first (problemFixtures.quarantineAlreadyHandled)
+          value:
+            type: /problems/quarantine-already-handled
+            title: Already handled
+            status: 409
+            detail: Ali Example already released this email.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        notAuthenticated:
+          summary: The payment email, whose sender failed DMARC (quarantineFixtures.details, payment)
+          value:
+            type: /problems/sender-not-authenticated
+            title: Can't allow this sender
+            status: 409
+            detail: This email failed authentication, so its sender can't go on the allowlist.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        addressTooLong:
+          summary: A From address over 254 characters, which can never be allowed
+          value:
+            type: /problems/sender-address-too-long
+            title: Can't allow this sender
+            status: 409
+            detail: This sender's address is longer than 254 characters, so it can't go on the allowlist.
             trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
 AlreadySentForApproval:
   description: The complaint's reply was already sent for approval (F8 §6.1); the web reads the complaint again. Inferred.
@@ -75,4 +133,48 @@ ReplyExportTooLarge:
         status: 422
         detail: Too many replies to export at once. Choose a shorter period.
         trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
-# The problem+json responses of the email agent: run again, job retry, quarantine, send for approval and export conflicts.
+AgentSettingsRefused:
+  description: >-
+    The change is refused (batch 5.7; J10 §6.1): a reviewer-first change on a rule that is not `editable`,
+    `act_with_approval` while its flag is off, or a kpi report list that is not one of `list_options`;
+    `errors[]` points at the field. A body that breaks its schema, such as a domain that is not a plain host
+    name, answers as ValidationFailed does. Or the key came back with a different request, as
+    IdempotencyKeyReused. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        ruleNotEditable:
+          summary: Reviewer first on a complaint, which is fixed
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /release_rules/0/reviewer_first
+                detail: Reviewer first can't be changed for this type.
+        actNotAvailable:
+          summary: Act with approval while the flag is off
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /autonomy
+                detail: Act with approval is not available yet.
+        listNotOffered:
+          summary: A list that is not approved and internal
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /kpi_report_list_id
+                detail: Choose one of the approved internal lists.
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
+# The problem+json responses of the email agent: run again, job retry, quarantine, allow sender, approval and export conflicts.

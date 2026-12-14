@@ -20,7 +20,9 @@ RejectPage:
     total:
       type: integer
       minimum: 0
-      description: Rows rejected in the file, in rows.
+      description: >-
+        Rows rejected in the file, in rows. All are counted; the first 10,000 are kept and listed, so a page
+        can end below the total.
       examples: [214]
     data:
       type: array
@@ -57,12 +59,19 @@ RejectedRow:
           type: string
           enum: [unknown_cell, bad_date, outside_period, repeated_row]
           description: >-
-            Proposed first codes (E4 §6, Q6): the cell is not in the cell list; the date cannot be read; the
-            date is outside the file's period; the same cell and day appear twice.
+            Proposed codes (E4 §6, Q6; batch 5.2, decision 2). `unknown_cell`: the row has no cell name, or the
+            cell is new and the column map has no vendor pack to give its technology; a cell new to the
+            workspace is otherwise created from the file. `bad_date`: the date cannot be read.
+            `outside_period`: the date is after today in the workspace's zone, or before the oldest day kept.
+            `repeated_row`: the same cell and day appear twice.
           examples: [unknown_cell]
         text:
           type: string
           minLength: 1
-          description: The reason, display text in the request's locale.
-          examples: [The cell isn't in this workspace's cell list]
+          description: >-
+            The reason, display text in the request's locale. `unknown_cell` reads "The cell name is missing"
+            for a row with no name and "The cell is new and its technology isn't known" for a new cell with
+            no vendor pack; `bad_date` "The date can't be read"; `outside_period` "The date is in the future or
+            too old to keep"; `repeated_row` "The same cell and day appear twice".
+          examples: [The cell name is missing]
 # The RejectPage and RejectedRow schemas: a cursor page of a file's rejected rows with their reasons.

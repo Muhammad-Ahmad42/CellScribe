@@ -5,8 +5,9 @@ get:
   summary: List the people in the organisation
   description: >-
     Inferred (J3 §6.1; 04 names `GET /members` under a workspace path, which a non-member admin cannot
-    call): current members of the organisation's workspaces, its organisation admins and the people
-    deactivated here (J3-Q6a open), by name, 50 a page, with `total` for the tab. Memberships come from the
+    call): current members of the organisation's workspaces, its organisation admins, the people
+    deactivated here and the people with no current membership, listed with `memberships: []` (J3-Q6a; batch
+    5.8, decision 6), by name, 50 a page, with `total` for the tab. Memberships come from the
     organisation memberships definer function (0010 · J3-Q6, R7). Needs `users.manage` (org); someone in the
     organisation without it gets 403.
   x-cellscribe-label: inferred

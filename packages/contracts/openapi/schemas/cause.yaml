@@ -44,14 +44,20 @@ Cause:
       description: The fault signature behind it (analysis.cause.signature_id, 07b §2); null when none.
       examples: [019a6f60-3b4c-7d5e-8f60-718293a4b5c6]
     label:
-      description: The caller's latest verdict on it; null when they have given none (0010 · O8-Q4).
+      description: >-
+        The newest verdict on it by anyone in the workspace, with `by_you` saying whether the caller gave it
+        and `by_name` who did (P101; 0010 · O8-Q3, O8-Q4); null when nobody has given one, and until labels
+        exist (batch 5.5). Labels only add, so a null from a failed read hides nothing.
       oneOf:
         - $ref: ./cause-label.yaml#/CauseLabel
         - type: "null"
     allowed_actions:
       type: array
       uniqueItems: true
-      description: What the caller may do with it now, over `issues.label` (P60).
+      description: >-
+        What the caller may do with it now, over `issues.label` (P60): `accept` and `reject` for a caller who
+        holds it on a current run, offered from batch 5.3 although the labelling route (`labelIssueCause`)
+        waits for batch 5.5. Otherwise each is in `withheld_actions`.
       items:
         type: string
         enum: [accept, reject]
@@ -59,7 +65,9 @@ Cause:
         - [accept, reject]
     withheld_actions:
       type: array
-      description: Each action offered but not allowed, with its reason.
+      description: >-
+        Each action offered but not allowed, with its reason: `missing_capability` with `required_roles`, or
+        `superseded` when a newer run replaced the issue's run (D4 AC16).
       items:
         $ref: ./withheld-action.yaml#/WithheldAction
 # The Cause schema: one likely cause with its confidence, signature, label and allowed actions.

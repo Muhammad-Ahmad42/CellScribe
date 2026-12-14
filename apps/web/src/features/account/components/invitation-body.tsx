@@ -23,6 +23,11 @@ type InvitationBodyProps = {
 
 export function InvitationBody(props: InvitationBodyProps) {
   const { preview, viewer, mismatch, controls: c, words } = props;
+  const forOrganisation = preview.workspace_name === null;
+  const joinLabel = forOrganisation ? words.organisationJoin : words.join;
+  const joiningLabel = forOrganisation
+    ? words.organisationJoining
+    : words.joining;
   if (viewer && mismatch) {
     return (
       <InvitationActionBody
@@ -37,8 +42,8 @@ export function InvitationBody(props: InvitationBodyProps) {
     return (
       <InvitationActionBody
         text={fillWords(words.signedInAs, { email: viewer.email })}
-        label={words.join}
-        busyLabel={words.joining}
+        label={joinLabel}
+        busyLabel={joiningLabel}
         busy={c.busy === "join"}
         onPress={() => void c.join()}
       />

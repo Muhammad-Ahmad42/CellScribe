@@ -55,8 +55,16 @@ Run17Nov:
     summary:
       issues: { all: 31, critical: 4, major: 11, minor: 16 }
       episodes: { count: 2, cells: 32 }
-      notes: { waiting: 6, for_you: 1, for_others: 5, approved: 9 }
-      figures: { matched: 147, total: 148, held: 1 }
+      notes:
+        status: ok
+        checked_at: "2026-11-18T05:40:00Z"
+        trace_id: null
+        value: { waiting: 6, for_you: 1, for_others: 5, approved: 9 }
+      figures:
+        status: ok
+        checked_at: "2026-11-18T05:40:00Z"
+        trace_id: null
+        value: { matched: 147, total: 148, held: 1 }
     allowed_actions: []
     withheld_actions: []
     partial: null

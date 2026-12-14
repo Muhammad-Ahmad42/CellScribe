@@ -14,6 +14,7 @@ ROOT_TABLES = (
     "audit.org_event",
     "audit.platform_event",
     "audit.chain_head",
+    "audit.verified_position",
 )
 INTERNAL_FUNCTIONS = (
     "audit.append_event",
@@ -33,6 +34,12 @@ INTERNAL_FUNCTIONS = (
     "core.audit_invitation",
     "core.open_invitation",
     "core.new_invitation_token",
+    "core.open_jobs",
+    "audit.session_actor",
+    "audit.walk_event_chain",
+    "audit.walk_org_chain",
+    "audit.chain_scope",
+    "audit.row_hash",
 )
 OWN_POLICY_TABLES = ("core.job", "core.membership")
 LOGINS = ("cs_app", "cs_support", "cs_scheduler", "cs_operator", "cs_migrator")
@@ -44,7 +51,12 @@ AUDIT_WRITERS = {
         for role in ("cs_owner", "cs_definer")
         for table in ("event", "org_event", "platform_event")
     ),
-    *((role, "chain_head", verb) for role in ("cs_owner", "cs_definer") for verb in ("INSERT", "UPDATE")),
+    *(
+        (role, table, verb)
+        for role in ("cs_owner", "cs_definer")
+        for table in ("chain_head", "verified_position")
+        for verb in ("INSERT", "UPDATE")
+    ),
 }
 OWNER_OWNED_DEFINERS = {"core.create_partitions", "core.drop_expired_partitions"}
 SCHEMAS = list(OUR_SCHEMAS)

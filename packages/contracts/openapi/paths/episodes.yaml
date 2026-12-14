@@ -5,7 +5,10 @@ get:
   summary: List a run's network-wide episodes
   description: >-
     Inferred (E6 §6, E6-Q6): no source endpoint lists episodes (01 · 5.2); they come from
-    analysis.episode_group (07b §1). Most severe first. Needs `issues.read`.
+    analysis.episode_group (07b §1). Ordered by severity (critical first), then cells (most first), then
+    start (earliest first), then ID (proposed, batch 5.3), so the order is total. The cursor is an opaque
+    keyset position over that order, so a page never skips or repeats an episode while the list is read.
+    Days only in the MVP: `start` and `end` are dates (hourly instants come with V1). Needs `issues.read`.
   x-cellscribe-label: inferred
   tags: [analyses]
   parameters:
@@ -27,6 +30,8 @@ get:
           schema:
             $ref: ../schemas/episode-page.yaml#/EpisodePage
           examples:
+            day17NovMvp:
+              $ref: ../examples/episodes-17nov.yaml#/Episodes17NovMvp
             day17Nov:
               $ref: ../examples/episodes-17nov.yaml#/Episodes17Nov
     "401": { $ref: ../responses.yaml#/Unauthorized }

@@ -12,7 +12,9 @@ FileUpload:
       type: string
       format: binary
       contentMediaType: application/octet-stream
-      description: The file's bytes, CSV or XLSX, at most 52,428,800 bytes (50 MB, P63).
+      description: >-
+        The file's bytes, CSV or XLSX, at most 50,000,000 bytes (50 MB, P63; P236). The API judges the type from
+        these bytes only, never from the part's declared type or the file's extension.
     replaces_load_id:
       type: string
       format: uuid

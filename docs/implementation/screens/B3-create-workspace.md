@@ -53,7 +53,7 @@ Footer and ground as B1.
 | Operator name | string | — | open text, trimmed, 2 to 120 characters (approved, P52) | the same, `operator_name` | `workspaceCreateRequest` ("Sample Telecom") |
 | Region | string | — | open text, trimmed, 2 to 80 characters, approved (P48); `data_region` comes from the deployment and the contract | the same, `region` | `workspaceCreateRequest` ("North") |
 | Time zone | string, IANA zone | — | "Asia/Riyadh · UTC+03:00": the zone, then its offset today, from `lib/format` [board inputs] | the same, `time_zone` [DID · Tenancy] | `workspaceCreateRequest` ("Asia/Riyadh") |
-| Mailbox address, part before the @ | string | — | lowercase as typed; 3 to 40 letters, digits, dots or hyphens, starting and ending with a letter or digit (approved, P47) | the same, `mailbox_local_part` | `workspaceCreateRequest` ("kpi-reports") |
+| Mailbox address, part before the @ | string | — | lowercase as typed; 3 to 40 letters, digits, dots or hyphens, starting and ending with a letter or digit, with no two dots or hyphens in a row and not on the reserved list (`postmaster`, `abuse`, `admin`, `no-reply`; the API holds it; 422 on the field, code `reserved_name`) (approved, P47, P185) | the same, `mailbox_local_part` | `workspaceCreateRequest` ("kpi-reports") |
 | New workspace ID | uuid | — | builds the next address | 201 answer → `workspace.id` | `workspaceCreated` |
 | New mailbox address | string | — | shown on B5 and B7 | 201 answer → `mailbox.address` | `workspaceCreated` ("kpi-reports@mail.cellscribe.example") |
 | Problem with `errors[]` | problem+json | — | each error on its field | 409 for an address in use, 422 for other fields [DID · Conventions] | `mailboxAddressTaken` (409 on `mailbox_local_part`), `workspaceInvalid` (422) |
@@ -91,7 +91,7 @@ Footer and ground as B1.
 | Validation | Zod, a 409 (`mailboxAddressTaken`) or a 422 (`workspaceInvalid`) | The messages in section 6, under their fields; focus moves to the first invalid field |
 | Error on create | 5xx (error scenario on write) | Critical banner: "Couldn't create the workspace. Your input is kept. Try again." The retry reuses the `Idempotency-Key`, so the workspace is never created twice |
 | Error on create, time-out | no answer in time | Critical banner: "The request timed out. Try again; the workspace won't be created twice." |
-| Rate limited | 429 | Alert toast: "Too many requests. Try again in {seconds} seconds." |
+| Rate limited | 429 | Alert toast: "Too many requests. Try again in {seconds} seconds." Each person has a limit of tries, a refused or taken try included (P181), and past it the answer is 429 with Retry-After |
 | Working | the request is running | The button keeps its label and shows its loading form, as A1's; a status region says "Creating the workspace"; the fields are read-only until the answer |
 | No permission | `workspaces.manage` missing, or 403 (no-permission scenario) | Access denied (A8) in place |
 | Success | 201 | B5 of the new workspace opens; B5 shows the confirmation |

@@ -33,9 +33,12 @@ NumberCheck:
             description: The figure as written, with its unit.
             examples: ["0.62%"]
           source_value:
-            type: string
+            type: [string, "null"]
             minLength: 1
-            description: What the source rows say, with its unit.
+            description: >-
+              What the source rows say, with its unit; null when the figure matches no source row at all, as
+              a stray number in a person's edit does (batch 5.4). D4 then reads "Held back: {figure}; it
+              matches no source row."
             examples: ["0.64%"]
       examples:
         - []

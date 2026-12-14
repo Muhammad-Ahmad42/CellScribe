@@ -22,6 +22,7 @@ const northRegion = {
   time_zone: "Asia/Riyadh",
   role: "Manager",
   capabilities: ["approvals.read", "approvals.decide.reply"],
+  assigned_only: false,
   flags: { web_workspace: false },
   start_route: "/w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10",
 } satisfies Schemas["MeWorkspace"];
@@ -43,6 +44,7 @@ const me = {
     },
   ],
   workspaces: [northRegion],
+  support_grants: [],
 } satisfies Schemas["Me"];
 
 const reset = {

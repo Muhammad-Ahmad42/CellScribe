@@ -1,11 +1,11 @@
 import { brandingLogoMedia_typeValues } from "@cellscribe/contracts";
 
 export const LOGO_ACCEPT = [...brandingLogoMedia_typeValues].join(",");
-export const LOGO_MAX_BYTES = 2097152;
+export const LOGO_MAX_BYTES = 2_000_000;
 export const LOGO_MAX_SIDE = 2000;
 export const LOGO_MIN_HEIGHT = 80;
 
-const BYTES_IN_MB = 1024 * 1024;
+const BYTES_IN_MB = 1_000_000;
 
 export type LogoProblem =
   "wrongType" | "tooLarge" | "tooManyPixels" | "tooShort";
@@ -50,4 +50,4 @@ export function readImageSize(url: string): Promise<ImageSize | null> {
     image.src = url;
   });
 }
-// J20's checks in the browser before a logo is sent (J20 §6, P84): PNG or JPEG, 2 MB, 2,000 × 2,000 pixels, 80 high; the API checks again.
+// J20's browser checks before a logo is sent (P84): PNG or JPEG, 2 MB decimal, 2,000 × 2,000 pixels, 80 high; the API checks again.

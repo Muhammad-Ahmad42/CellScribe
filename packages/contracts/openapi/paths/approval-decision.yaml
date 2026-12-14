@@ -18,7 +18,13 @@ post:
     audit event. A rejection stores its reason code and note (0010 · O7-Q3). The key is made once per press
     and reused on retries. The guard against a changed item is `content_hash` in the body (07 §11 step 4;
     0010 · E7-Q5), so the decision takes no If-Match; D4 §6 and its AC8 still name one. Approving a
-    `change_draft` records the sign-off only; nothing is changed on the network (D14 §7, V2).
+    `change_draft` records the sign-off only; nothing is changed on the network (D14 §7, V2). The checks run
+    in this order: 404, 403, 409, 403 for a withheld action, 412, 422. A decided approval answers 409 before
+    any withheld check, since it has no actions left. A withheld action answers 403 with its own problem
+    type: `/problems/figure-held`, `/problems/author-cannot-approve`, `/problems/assigned-elsewhere` or
+    `/problems/approval-superseded`; 403 `/problems/forbidden` with `required_roles` is for a caller without
+    the type's capability. 422 names `/reason_code` for a reason outside the type's list and `/note` for
+    `other` without a note.
   tags: [approvals]
   parameters:
     - $ref: ../parameters.yaml#/IdempotencyKey
@@ -31,12 +37,12 @@ post:
         examples:
           approve:
             summary: Approve the note on NR_0412_2
-            value: { decision: approved, content_hash: "sha256:5d41402abc4b2a76b9719d911017c592" }
+            value: { decision: approved, content_hash: "sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b" }
           reject:
             summary: Reject it from O7, the cause being wrong
             value:
               decision: rejected
-              content_hash: sha256:5d41402abc4b2a76b9719d911017c592
+              content_hash: sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b
               reason_code: cause_wrong
               note: The transport team confirmed the ring was healthy overnight.
   responses:
@@ -66,7 +72,7 @@ post:
                 target:
                   nav_id: worklist.issue
                   params: { workspaceId: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, issueId: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01 }
-                content_hash: sha256:5d41402abc4b2a76b9719d911017c592
+                content_hash: sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b
                 status: decided
                 decision: approved
                 decided_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
@@ -74,11 +80,11 @@ post:
                 reason_label: null
                 sent_at: null
     "401": { $ref: ../responses.yaml#/Unauthorized }
-    "403": { $ref: ../responses.yaml#/Forbidden }
+    "403": { $ref: ../responses-decisions.yaml#/ApprovalWithheld }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-writes.yaml#/AlreadyDecided }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses-decisions.yaml#/DecisionRefused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The decision path: approve or reject one approval with the hash seen, safe to retry with its key.

@@ -11,7 +11,7 @@ from cellscribe.tests.integration.harness import Admin, Database
 
 pytestmark = pytest.mark.integration
 
-ACCEPT = "SELECT core.accept_invitation(:token)"
+ACCEPT = "SELECT target_id FROM core.accept_invitation(:token)"
 PROVISION = "SELECT core.provision_organisation(:name, :email)"
 OPERATOR = As(login="cs_operator")
 
@@ -70,7 +70,7 @@ def test_a_member_invitation_creates_the_membership(database: Database) -> None:
 
 @pytest.mark.parametrize(
     ("verified", "same_address", "expired", "expected"),
-    [(False, True, False, "CS404"), (True, False, False, "CS404"), (True, True, True, "CS410")],
+    [(False, True, False, "CS403"), (True, False, False, "CS403"), (True, True, True, "CS410")],
 )
 def test_acceptance_is_refused(
     database: Database, verified: bool, same_address: bool, expired: bool, expected: str

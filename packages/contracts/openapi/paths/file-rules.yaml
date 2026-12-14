@@ -5,7 +5,8 @@ get:
   summary: Get the attachment rules
   description: >-
     Inferred (J10 §6; 07b §1 intake.file_rule): the types the gate lets through, their largest size and the
-    fixed archive limits. Needs `agent_settings.read`.
+    fixed archive limits. The set has one version, whatever the number of types, and the ETag carries it.
+    Needs `agent_settings.read`.
   x-cellscribe-label: inferred
   tags: [settings]
   responses:
@@ -13,7 +14,7 @@ get:
       description: The attachment rules.
       headers:
         ETag:
-          description: The rules' version, `"<version>"`, for If-Match on PUT.
+          description: The rule set's one version, `"<version>"`, for If-Match on PUT.
           schema: { type: string }
           example: '"2"'
       content:
@@ -42,8 +43,12 @@ put:
   operationId: replaceFileRules
   summary: Replace the attachment rules
   description: >-
-    Inferred (J10 §6.1): every type with its Switch and size. Needs `agent_settings.manage`. Writes the audit
-    event `file_rules.changed` with the old and new values (07 §9; the name inferred).
+    Inferred (J10 §6.1): every one of the three types with its Switch and size, written as one set under
+    one If-Match, so two people editing different types still meet the 412; a body that leaves a type out or
+    repeats one answers 422 on `/rules`, and no type is dropped. The hosted mailbox cannot carry an
+    attachment of 25 or 50 MB (a message is at most 25 MiB, about 19.6 MB of attachment), so those sizes do
+    not bring in larger files by mail there (B132). Needs `agent_settings.manage`. Writes the audit event
+    `file_rules.changed` with the old and new values (07 §9; the name inferred).
   x-cellscribe-label: inferred
   tags: [settings]
   parameters:
@@ -57,13 +62,15 @@ put:
           $ref: ../schemas/file-rules-update.yaml#/FileRulesUpdate
         example:
           rules:
+            - { media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, allowed: true, max_bytes: 25000000 }
             - { media_type: text/csv, allowed: true, max_bytes: 10000000 }
+            - { media_type: application/zip, allowed: true, max_bytes: 25000000 }
   responses:
     "200":
       description: The rules after the change.
       headers:
         ETag:
-          description: The rules' new version, `"<version>"`.
+          description: The rule set's new version, `"<version>"`.
           schema: { type: string }
           example: '"3"'
       content:
@@ -72,7 +79,10 @@ put:
             $ref: ../schemas/file-rules.yaml#/FileRules
           example:
             rules:
+              - { media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
+                  label: Excel workbook, extension: .xlsx, allowed: true, max_bytes: 25000000 }
               - { media_type: text/csv, label: CSV file, extension: .csv, allowed: true, max_bytes: 10000000 }
+              - { media_type: application/zip, label: Zip archive, extension: .zip, allowed: true, max_bytes: 25000000 }
             archive_limits: { max_depth: 2, max_files: 50, max_ratio: 100 }
             version: 3
             allowed_actions: [edit]
@@ -81,7 +91,7 @@ put:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }

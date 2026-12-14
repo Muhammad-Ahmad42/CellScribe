@@ -14,7 +14,10 @@ get:
   summary: List more of a fact's source rows
   description: >-
     Inferred (O5 §6, §7): "Show more rows" pages on from the fact read's `rows.next_cursor`; O5 sends
-    `limit=25`. The same read check as the fact. Needs the opener's capability, as GET /facts/{factId}.
+    `limit=25`. The same read check as the fact: the capability of its owner, `issues.read` for an issue,
+    `reports.read` for a report, `replies.read` for a reply or `questions.ask` for an answer, and the same
+    404 for an unknown, foreign or unreadable fact. Rows of a reply (batch 5.7) and of an answer (batch 5.9)
+    answer 404 until their batch.
   x-cellscribe-label: inferred
   tags: [facts]
   parameters:

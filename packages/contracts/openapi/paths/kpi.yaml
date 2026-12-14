@@ -15,8 +15,10 @@ patch:
     Inferred (DID · Endpoints `PATCH /kpis/{slot}`; J6 §7; J8 §7): one request per changed KPI, each with its
     own If-Match. Needs `kpis.manage`. A formula change makes a new definition from the next load, and one
     job recomputes that KPI's rollups and baselines from stored inputs; finished runs, issues, notes and sent
-    reports never change (0010 · J8-Q7). Writes the audit event `kpi.updated` with the old and new values
-    (07 §9; the name inferred).
+    reports never change (0010 · J8-Q7). P73's rules answer 422 with a pointer on the field, such as
+    `/alarm_at`: a target or alarm level may be empty, a percentage stays within 0 to 100, the alarm level sits
+    on the worse side of the target, and the unit never changes (P78). Writes the audit event `kpi.updated`
+    with the old and new values (07 §9; the name inferred).
   x-cellscribe-label: inferred
   tags: [catalogue]
   parameters:
@@ -59,7 +61,7 @@ patch:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses-settings.yaml#/KpiSettingRefused }
     "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }

@@ -1,5 +1,7 @@
 packages:
   - "apps/web"
+  - "apps/mail-edge"
+  - "apps/field"
   - "packages/*"
 
 saveExact: true

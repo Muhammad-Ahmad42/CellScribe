@@ -19,7 +19,9 @@ TopologyImportPage:
       $ref: ./topology-import.yaml#/TopologyTotals
 TopologyImportUpload:
   type: object
-  description: The multipart body of POST /topology-imports, one CSV or XLSX file up to 50 MB (P78). Inferred.
+  description: >-
+    The multipart body of POST /topology-imports, one CSV or XLSX file up to 50,000,000 bytes (50 MB in
+    decimal MB, P78, P236). Inferred.
   x-cellscribe-label: inferred
   additionalProperties: false
   required: [file]
@@ -29,8 +31,12 @@ TopologyImportUpload:
       format: binary
       contentMediaType: application/octet-stream
       description: >-
-        The file's bytes, with the columns Site, Cell, Latitude, Longitude, Band, Sector, Azimuth (optional)
-        and Groups, at most 52,428,800 bytes.
+        The file's bytes, at most 50,000,000 bytes (50 MB in decimal MB, P236), with the columns Site, Cell,
+        Latitude, Longitude, Band, Sector, Azimuth (optional) and Groups. There is no technology column: it
+        comes from the band, `n` for NR, `L`, `B` or `E` for LTE, `U` or `W` for UMTS, `G`, `DCS` or `PCS` for
+        GSM, and any other band rejects the row as `unknown_band`. Groups are separated by `;`, each with an
+        optional `kind:` prefix of `region`, `cluster`, `vendor` or `custom`, `custom` when none, as in
+        `region:North;cluster:Harbour`. A row's groups add memberships and never remove one (proposed).
 TopologyImportAccepted:
   type: object
   description: The 202 of a site list upload, the import as received and its job. Inferred.

@@ -61,7 +61,7 @@ const rowSchema = z.object({
   values: z.record(z.string(), z.union([z.number(), z.string(), z.null()])),
   missing: z.record(
     z.string(),
-    z.enum(["zero_division", "nil", "blank", "outage"]),
+    z.enum(["zero_division", "nil", "blank", "not_a_number", "outage"]),
   ),
   marks: z.array(z.enum(["outage", "partial_hour", "corrected"])),
 });

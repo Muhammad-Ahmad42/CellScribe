@@ -71,7 +71,7 @@ Daylight keeps the geometry on solid surfaces [05 §7].
 | --- | --- | --- | --- | --- | --- | --- |
 | Choose a format | A radio row; the arrow keys move between rows | Sets the format; "PDF look" shows with PDF and hides with Excel; the primary's label follows | `reports.read` | none | The primary reads "Download PDF" or "Download Excel" | — |
 | Choose a look | A segment | Sets the look; the choice is kept while O9 stays open (inferred) | `reports.read` | none | The segment shows pressed | — |
-| Download | The primary | Section 6; the primary shows its loading form, and the dialog's other controls wait; on success the file saves, the dialog closes and focus returns to the trigger | `reports.read` | none: nothing changes in CellScribe | Toast "PDF downloaded · Daily KPI report · 17 Nov" or "Excel downloaded · Daily KPI report · 17 Nov" (G2's form) | The banner of section 8; the dialog stays open with the choices kept |
+| Download | The primary | Section 6; the primary shows its loading form, and the dialog's other controls wait; on success the file saves, the dialog closes and focus returns to the trigger | `reports.read` | none: nothing changes in CellScribe, though the download is audited as `report.downloaded` (P207) | Toast "PDF downloaded · Daily KPI report · 17 Nov" or "Excel downloaded · Daily KPI report · 17 Nov" (G2's form) | The banner of section 8; the dialog stays open with the choices kept |
 | Cancel, Close | Secondary "Cancel", the close button, Escape, the scrim | Closes the dialog; a download still waiting is cancelled and nothing saves (inferred) | — | none: nothing typed is lost | Focus returns to "Export PDF" (G2) or "PDF" (E6) | — |
 | Try again | The primary after a failure | Asks for the file again | `reports.read` | none | as Download | as Download |
 
@@ -157,7 +157,7 @@ Only 05 §8's presets (P42).
 **For a later step:**
 
 - **O9-Q2 · Contract (step 2.5):** the `format` and `theme` parameters on `GET /reports/{reportId}/file`; the file name in `Content-Disposition`; the problem types for 404 and 403 on the file.
-- **O9-Q3 · Security review (step 2.5):** whether a report download writes an audit event, as F6's export does under P68. No source asks for it; the recommendation is no event, since a download changes nothing, unless the security reviewer asks for one.
+- **O9-Q3 · Security review (step 2.5):** whether a report download writes an audit event, as F6's export does under P68. Settled by P207 (batch 5.6): each download writes `report.downloaded` with the workspace, report, format and person, never the file.
 
 **Built in batch 3.3** (26 Nov 2026):
 

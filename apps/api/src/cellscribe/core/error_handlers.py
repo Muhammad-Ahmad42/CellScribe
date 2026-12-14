@@ -1,3 +1,5 @@
+import logging
+
 import psycopg
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -19,6 +21,7 @@ from cellscribe.core.problems import (
 )
 
 PASSED_HEADERS = {"allow", "retry-after", "www-authenticate"}
+logger = logging.getLogger("cellscribe.errors")
 
 
 def problem_response(request: Request, error: ProblemError) -> JSONResponse:
@@ -34,6 +37,7 @@ def problem_response(request: Request, error: ProblemError) -> JSONResponse:
         errors=None if server_side else errors,
         required_roles=list(found.required_roles) if found.required_roles else None,
         max_age_minutes=found.max_age_minutes,
+        min_app_version=found.min_app_version,
     )
     body = problem.model_dump(mode="json", exclude_none=True)
     answer_headers = {**HARDENING_HEADERS, **error.headers}
@@ -63,11 +67,26 @@ async def handle_validation(request: Request, exc: Exception) -> JSONResponse:
     return problem_response(request, ProblemError(VALIDATION, errors=field_errors(raw)))
 
 
+def log_unexpected(request: Request, exc: BaseException) -> None:
+    route = getattr(request.scope.get("route"), "path", "unmatched")
+    context = {
+        "trace_id": trace_id_for(request),
+        "error_class": type(exc).__name__,
+        "method": request.method,
+        "route": str(route),
+    }
+    logger.error("unexpected error", extra=context)
+
+
 async def handle_database(request: Request, exc: Exception) -> JSONResponse:
-    return await handle_problem(request, problem_for_database_error(exc))
+    found = problem_for_database_error(exc)
+    if found.kind is INTERNAL:
+        log_unexpected(request, exc)
+    return await handle_problem(request, found)
 
 
 async def handle_unexpected(request: Request, exc: Exception) -> JSONResponse:
+    log_unexpected(request, exc)
     return problem_response(request, ProblemError(INTERNAL))
 
 

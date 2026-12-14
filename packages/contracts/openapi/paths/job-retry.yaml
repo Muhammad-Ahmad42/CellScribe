@@ -54,6 +54,7 @@ post:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-email-agent.yaml#/JobNotFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The job retry path: queue a failed job again, safe to retry with its key (inferred).

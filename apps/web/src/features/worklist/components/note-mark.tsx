@@ -18,6 +18,7 @@ type NoteMarkProps = {
 };
 
 export function noteWord(note: IssueRow["note"], words: SharedWords): string {
+  if (note === null) return words.note.unavailable;
   if (note.state === "waiting") {
     if (note.waiting_for_you) return words.note.waitingForYou;
     if (note.figure_held) return words.note.figureHeld;
@@ -32,6 +33,9 @@ export function noteWord(note: IssueRow["note"], words: SharedWords): string {
 export function NoteMark({ workspaceId, row, words }: NoteMarkProps) {
   const { note } = row;
   const word = noteWord(note, words);
+  if (note === null) {
+    return <span className="text-secondary text-text-muted">{word}</span>;
+  }
   if (note.state === "waiting" && note.waiting_for_you) {
     return (
       <IssueLink

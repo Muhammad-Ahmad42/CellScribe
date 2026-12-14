@@ -48,7 +48,7 @@ post:
             proposed_by: { id: 019a6e8e-74a5-7d9f-9b48-2f6c5e0a7d93, name: Ali Example }
             requested_at: "2026-11-18T05:12:00Z"
             closed_at: null
-            content_hash: sha256:9b74c9897bac770ffc029102a200c5de
+            content_hash: sha256:b04f77f605ec755626a28950534d2454de23e2e559468ae5017c03df5ed67385
             approval:
               id: 019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c01
               status: pending
@@ -71,7 +71,7 @@ post:
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-delivery.yaml#/ListChangeConflict }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }

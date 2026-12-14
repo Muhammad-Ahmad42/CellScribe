@@ -76,8 +76,8 @@ BrandingLogo:
     size_bytes:
       type: integer
       minimum: 1
-      maximum: 2097152
-      description: The uploaded file's size, in bytes.
+      maximum: 2000000
+      description: The uploaded file's size, in bytes, at most 2,000,000 (2 MB in decimal MB, P236).
       examples: [104858]
     uploaded_at:
       type: string

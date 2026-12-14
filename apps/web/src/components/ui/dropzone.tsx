@@ -15,6 +15,13 @@ import { Button } from "./button";
 import { Icon } from "./icon";
 import type { Glyph } from "@/components/ui/icons";
 
+export type DropPoint = { x: number; y: number };
+
+const pointIn = (event: DragEvent<HTMLDivElement>): DropPoint => {
+  const box = event.currentTarget.getBoundingClientRect();
+  return { x: event.clientX - box.left, y: event.clientY - box.top };
+};
+
 const dropzone = tv({
   base: "flex flex-col items-center justify-center gap-2 rounded-lg border-(length:--drop-edge) border-dashed border-border-control bg-surface-2 p-6 text-center transition-colors",
   variants: {
@@ -33,7 +40,8 @@ type DropzoneProps = Omit<
   accept?: string;
   multiple?: boolean;
   active?: boolean;
-  onFiles: (files: File[]) => void;
+  onAim?: (point: DropPoint | null) => void;
+  onFiles: (files: File[], point?: DropPoint) => void;
   children?: ReactNode;
 };
 
@@ -45,6 +53,7 @@ export function Dropzone({
   accept,
   multiple,
   active,
+  onAim,
   onFiles,
   className,
   children,
@@ -60,8 +69,9 @@ export function Dropzone({
   const drop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setOver(false);
+    onAim?.(null);
     const files = Array.from(event.dataTransfer.files);
-    if (files.length) onFiles(files);
+    if (files.length) onFiles(files, pointIn(event));
   };
   return (
     <div
@@ -69,10 +79,13 @@ export function Dropzone({
       onDragOver={(event) => {
         event.preventDefault();
         setOver(true);
+        onAim?.(pointIn(event));
       }}
       onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-          setOver(false);
+        if (event.currentTarget.contains(event.relatedTarget as Node | null))
+          return;
+        setOver(false);
+        onAim?.(null);
       }}
       onDrop={drop}
       className={dropzone({ active: active ?? over, className })}

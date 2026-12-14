@@ -29,17 +29,21 @@ NoteListItem:
       examples: [PSCell change]
     number_check: { $ref: ./number-check-summary.yaml#/NumberCheckSummary }
     approver_name:
-      type: string
+      type: [string, "null"]
       minLength: 1
-      description: Who it waits for, a person or a named group, display text.
+      description: >-
+        Who it waits for, a person or a named group, display text; null while no approval exists for the
+        note, which is every note until batch 5.5 builds approvals.
       examples: [Muhammad Aziz]
     waiting_for_you:
       type: boolean
-      description: Whether it waits for the caller, shown as "You".
+      description: >-
+        Whether it waits for the caller, shown as "You"; false while no approval exists for the note.
       examples: [true]
     requested_at:
-      type: string
+      type: [string, "null"]
       format: date-time
-      description: When its approval was asked for, RFC 3339 in UTC.
+      description: >-
+        When its approval was asked for, RFC 3339 in UTC; null while no approval exists for the note.
       examples: ["2026-11-18T03:40:00Z"]
 # The NoteListItem schema: a note waiting for review, for E6's notes table.

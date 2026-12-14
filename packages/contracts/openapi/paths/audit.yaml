@@ -9,6 +9,13 @@ get:
     page with `actor`, `kind`, `since` and `until`, both `agent` forms holding (02b §3). A filter the API does
     not know answers 422. Labels never hold an email's text (07 §15), and no prompt or output text is listed
     (P83). Reading the log writes no event. Needs `audit.read`.
+
+    The email agent's audit action names, listed once (batch 5.7). Its screens write `agent_run.rerun`,
+    `reply.edited`, `replies.exported`, `complaint.sent_for_approval`, `agent.settings_changed`,
+    `file_rules.changed`, `allowlist.sender_added`, `quarantine.released` and `quarantine.deleted`, each named
+    by its operation. The engine writes, as `agent:{runId}` and late in the transaction (B105), a state
+    change, a tool call and a model call: `agent_run.state_changed` and `agent_run.tool_called` (proposed
+    names), and `model.called` (batch 5.4), which holds versions and hashes and never text.
   tags: [audit]
   parameters:
     - $ref: ../parameters.yaml#/AuditActor
@@ -29,13 +36,44 @@ get:
               summary: The daily report run's newest entries, 9 in all (runAuditFixtures.dailyReport)
               value:
                 data:
-                  - { id: 019a8d24-5e6f-7a7b-8c8d-9e0f1a2b3c01, at: "2026-11-18T03:41:00Z", label: Audit record sealed }
-                  - { id: 019a8d24-5e6f-7a7b-8c8d-9e0f1a2b3c02, at: "2026-11-18T03:41:00Z", label: Reply sent to the Optimisation team }
-                  - { id: 019a8d24-5e6f-7a7b-8c8d-9e0f1a2b3c03, at: "2026-11-18T03:40:31Z", label: Release rule applied }
-                  - { id: 019a8d24-5e6f-7a7b-8c8d-9e0f1a2b3c04, at: "2026-11-18T03:40:30Z", label: 18 of 18 figures checked }
-                  - { id: 019a8d24-5e6f-7a7b-8c8d-9e0f1a2b3c05, at: "2026-11-18T03:40:00Z", label: Reply drafted }
+                  - id: 019a8d24-5e6f-7a7b-8c8d-9e0f1a2b3c01
+                    at: "2026-11-18T03:41:00Z"
+                    label: Audit record sealed
+                    seq: 4126
+                    actor: { kind: agent, id: 019a8d21-2b3c-7d4e-9f5a-6b7c8d9e0f01, label: Email agent, team_label: null }
+                    kind: step
+                    target: null
+                  - id: 019a8d24-5e6f-7a7b-8c8d-9e0f1a2b3c02
+                    at: "2026-11-18T03:41:00Z"
+                    label: Reply sent to the Optimisation team
+                    seq: 4125
+                    actor: { kind: agent, id: 019a8d21-2b3c-7d4e-9f5a-6b7c8d9e0f01, label: Email agent, team_label: null }
+                    kind: step
+                    target: null
+                  - id: 019a8d24-5e6f-7a7b-8c8d-9e0f1a2b3c03
+                    at: "2026-11-18T03:40:31Z"
+                    label: Release rule applied
+                    seq: 4124
+                    actor: { kind: agent, id: 019a8d21-2b3c-7d4e-9f5a-6b7c8d9e0f01, label: Email agent, team_label: null }
+                    kind: rules_and_models
+                    target: null
+                  - id: 019a8d24-5e6f-7a7b-8c8d-9e0f1a2b3c04
+                    at: "2026-11-18T03:40:30Z"
+                    label: 18 of 18 figures checked
+                    seq: 4123
+                    actor: { kind: agent, id: 019a8d21-2b3c-7d4e-9f5a-6b7c8d9e0f01, label: Email agent, team_label: null }
+                    kind: rules_and_models
+                    target: null
+                  - id: 019a8d24-5e6f-7a7b-8c8d-9e0f1a2b3c05
+                    at: "2026-11-18T03:40:00Z"
+                    label: Reply drafted
+                    seq: 4122
+                    actor: { kind: agent, id: 019a8d21-2b3c-7d4e-9f5a-6b7c8d9e0f01, label: Email agent, team_label: null }
+                    kind: prompt_and_output
+                    target: null
                 total: 9
                 next_cursor: eyJzZXEiOjQxMjB9
+                actor_label: Email agent · Daily KPI report, 18 Nov
             referenceMorning:
               summary: J14's newest entries on 18 Nov (auditFixtures.referenceMorning)
               value:

@@ -1,4 +1,5 @@
 import { formatCount, formatFigure } from "@/lib/format";
+import { mockContentHash } from "@/lib/mock";
 
 import type {
   IssueRow,
@@ -11,6 +12,18 @@ import { noteIdOf } from "./derived-issue";
 import { figure, waitingForYou } from "./note-nr04122";
 import { waitingRun17Nov } from "./notes-waiting.fixtures";
 
+type RowNote = NonNullable<IssueRow["note"]>;
+
+const UNREAD: RowNote = {
+  state: "none",
+  none_reason: "not_enough_data",
+  approver_name: null,
+  waiting_for_you: false,
+  figure_held: false,
+};
+
+const noteOf = (row: IssueRow): RowNote => row.note ?? UNREAD;
+
 const HELD: Segment = {
   figure: { text: "58%", fact_id: "cause.Held58", check: "held" },
 };
@@ -18,7 +31,7 @@ const HELD: Segment = {
 function bodyOf(row: IssueRow): Segment[] {
   const shown = (value: number | null) =>
     value === null ? "—" : formatFigure(value, row.unit);
-  const tail: Segment[] = row.note.figure_held ? [HELD] : [];
+  const tail: Segment[] = noteOf(row).figure_held ? [HELD] : [];
   return [
     { text: `${row.kpi_name} on ${row.cell_name} was ` },
     figure(shown(row.value), `kpi_value.${row.rank}`),
@@ -37,7 +50,7 @@ function checkOf(row: IssueRow): NumberCheck {
   return {
     matched,
     total,
-    mismatches: row.note.figure_held
+    mismatches: noteOf(row).figure_held
       ? [{ figure: "58%", source_value: "57%" }]
       : [],
   };
@@ -45,14 +58,14 @@ function checkOf(row: IssueRow): NumberCheck {
 
 function approvalOf(row: IssueRow, noteId: string): NoteApproval | null {
   const base = waitingForYou.approval;
-  if (!base || row.note.state === "none") return null;
-  const done = row.note.state === "approved";
+  if (!base || noteOf(row).state === "none") return null;
+  const done = noteOf(row).state === "approved";
   return {
     ...base,
     id: noteId.replace("019a8c", "019a8d"),
-    content_hash: `sha256:${noteId}`,
+    content_hash: mockContentHash(noteId),
     status: done ? "decided" : "pending",
-    approver_name: row.note.approver_name ?? base.approver_name,
+    approver_name: noteOf(row).approver_name ?? base.approver_name,
     waiting_for_you: false,
     decision: done ? "approved" : null,
     decided_by: done ? { id: noteId, name: "Layla Haddad" } : null,
@@ -62,14 +75,14 @@ function approvalOf(row: IssueRow, noteId: string): NoteApproval | null {
 
 export function derivedNote(row: IssueRow): Note {
   const id = noteIdOf(row);
-  const none = row.note.state === "none";
-  const waiting = row.note.state === "waiting";
+  const none = noteOf(row).state === "none";
+  const waiting = noteOf(row).state === "waiting";
   return {
     ...waitingForYou,
     id,
     issue_id: row.id,
-    state: row.note.state,
-    none_reason: row.note.none_reason,
+    state: noteOf(row).state,
+    none_reason: noteOf(row).none_reason,
     body: none ? [] : bodyOf(row),
     number_check: none
       ? { matched: 0, total: 0, mismatches: [] }
@@ -83,7 +96,7 @@ export function derivedNote(row: IssueRow): Note {
       ? (["approve", "reject"] as const).map((action) => ({
           action,
           code: "assigned_elsewhere" as const,
-          reason: `This note waits for ${row.note.approver_name}.`,
+          reason: `This note waits for ${noteOf(row).approver_name}.`,
           required_roles: [],
         }))
       : [],

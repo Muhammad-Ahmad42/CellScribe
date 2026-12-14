@@ -65,7 +65,9 @@ export const replyDraftSchema = z.object({
   number_check: z.object({
     matched: count(),
     total: count(),
-    mismatches: z.array(z.object({ figure: text(), source_value: text() })),
+    mismatches: z.array(
+      z.object({ figure: text(), source_value: z.nullable(text()) }),
+    ),
   }),
   fallback: z.nullable(
     z.object({

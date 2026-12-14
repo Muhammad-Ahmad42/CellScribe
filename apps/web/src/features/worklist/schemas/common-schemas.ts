@@ -1,4 +1,5 @@
 import {
+  healthPartMetaStatusValues,
   noteStateValues,
   severityValues,
   withheldActionCodeValues,
@@ -16,6 +17,12 @@ export const maybeText = z.nullable(z.string());
 
 export const severitySchema = z.enum(severityValues);
 export const noteStateSchema = z.enum(noteStateValues);
+
+export const partMetaSchema = z.object({
+  status: z.enum(healthPartMetaStatusValues),
+  checked_at: instant,
+  trace_id: z.nullable(z.string()),
+});
 
 export const bandSchema = z.object({ low: z.number(), high: z.number() });
 
@@ -51,7 +58,7 @@ export const numberCheckSchema = z.object({
   matched: z.number(),
   total: z.number(),
   mismatches: z.array(
-    z.object({ figure: z.string(), source_value: z.string() }),
+    z.object({ figure: z.string(), source_value: z.nullable(z.string()) }),
   ),
 });
 

@@ -13,7 +13,7 @@ from cellscribe.core.problems import NOT_FOUND, ProblemError
 from cellscribe.core.releases import FLAGS, FlagName, FlagScope
 from cellscribe.core.tenancy import open_transaction
 from cellscribe.modules.admin.repository import MembershipRow, MeRows, OrganisationRow, read_me
-from cellscribe.modules.admin.schemas import Me, MeOrganisation, MeUser, MeWorkspace
+from cellscribe.modules.admin.schemas import Me, MeOrganisation, MeSupportGrant, MeUser, MeWorkspace
 
 
 def in_registry_order(held: Collection[Capability]) -> list[Capability]:
@@ -51,6 +51,7 @@ def workspace_of(row: MembershipRow, rows: MeRows) -> MeWorkspace:
         time_zone=row.time_zone,
         role=role_text(role, DEFAULT_LOCALE),
         capabilities=in_registry_order(held),
+        assigned_only=role is Role.CARE_AGENT,
         flags=as_json_flags(flags),
         start_route=start_route(row.workspace_id, held, flags),
     )
@@ -64,13 +65,22 @@ def assemble_me(rows: MeRows) -> Me:
         user=MeUser(id=user.id, display_name=user.display_name, email=user.email, locale=user.locale),
         organisations=[organisation_of(row, rows) for row in rows.organisations],
         workspaces=[workspace_of(row, rows) for row in rows.memberships],
+        support_grants=[
+            MeSupportGrant(
+                workspace_id=grant.workspace_id,
+                organisation_id=grant.organisation_id,
+                workspace_name=grant.workspace_name,
+                ends_at=grant.ends_at,
+            )
+            for grant in rows.support_grants
+        ],
     )
 
 
-async def me_for(sessions: async_sessionmaker[AsyncSession], user_id: UUID) -> Me:
+async def me_for(sessions: async_sessionmaker[AsyncSession], user_id: UUID) -> tuple[Me, int]:
     async with open_transaction(sessions, workspace_id=None, user_id=user_id) as session:
         rows = await read_me(session)
-    return assemble_me(rows)
+    return assemble_me(rows), 1 if rows.user is None else rows.user.version
 
 
 # GET /v1/me: the caller's rows as organisations and memberships with capabilities, flags and start route.

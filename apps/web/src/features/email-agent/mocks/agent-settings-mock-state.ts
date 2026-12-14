@@ -100,6 +100,7 @@ function nextAgent(saved: AgentSettings, body: AgentSettingsUpdate) {
     confidence_floor_pct:
       body.confidence_floor_pct ?? saved.confidence_floor_pct,
     kpi_report_list: list,
+    inside_domains: body.inside_domains ?? saved.inside_domains,
     release_rules: applyRules(saved, body),
     version: saved.version + 1,
   };

@@ -2,7 +2,8 @@ FaultSignaturePage:
   type: object
   description: >-
     One page of the workspace's fault signatures, retired rules left out (D7 §6, Q4), with when the counts
-    were made and the stale mark. Inferred.
+    were made and the stale mark. The counts cover current runs only (done, not superseded), a cell once a
+    day. Inferred.
   x-cellscribe-label: inferred
   required: [data, next_cursor, as_of, stale]
   properties:
@@ -19,10 +20,14 @@ FaultSignaturePage:
     as_of:
       type: string
       format: date-time
-      description: What the counts are counted to, RFC 3339 in UTC, "Counts to 17 Nov 2026 · 23:00".
+      description: >-
+        What the counts are counted to, RFC 3339 in UTC, "Counts to 17 Nov 2026 · 23:00": the end of the
+        latest counted day in the workspace's zone.
       examples: ["2026-11-17T20:00:00Z"]
     stale:
-      description: Set when the data is older than the stale limit, for D7's banner.
+      description: >-
+        Set when no file has arrived for longer than the workspace's stale limit (the stale mark's rule), for
+        D7's banner; not from the age of `as_of`, which is old each morning before the day's file arrives.
       oneOf:
         - $ref: ./stale-mark.yaml#/StaleMark
         - type: "null"
@@ -72,12 +77,15 @@ FaultSignature:
     fired_cells_today:
       type: [integer, "null"]
       minimum: 0
-      description: Cells it fired on today, in cells; 0 is a true count; null with `counts_missing`.
+      description: >-
+        Cells it fired on in the latest counted day, in cells, a cell once; 0 is a true count; null with
+        `counts_missing`.
       examples: [23]
     fired_90d:
       type: [integer, "null"]
       minimum: 0
-      description: Times it fired in the last 90 days, in times; null with `counts_missing`.
+      description: >-
+        Times it fired in the last 90 days, in times, over current runs only; null with `counts_missing`.
       examples: [4]
     last_fired_day:
       type: [string, "null"]

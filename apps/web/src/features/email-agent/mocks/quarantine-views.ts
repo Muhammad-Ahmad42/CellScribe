@@ -4,6 +4,7 @@ import type { MockMember } from "@/lib/session/mocks/mock-member";
 import { ROLE_DISPLAY } from "@/lib/session/mocks/role-presets";
 
 import type { QuarantinedEmail } from "../schemas/quarantine-schema";
+import { isUnscanned, NOT_SCANNED_CODE } from "./quarantine-scan";
 
 export type HeldAction = "release" | "delete" | "allow_sender";
 export type Released = { by: { id: string; name: string }; at: string };
@@ -15,6 +16,7 @@ export const CAPABILITY: Record<HeldAction, Capability> = {
 };
 
 const ACTIONS: readonly HeldAction[] = ["release", "delete", "allow_sender"];
+const REFUSALS: readonly string[] = ["infected_attachment", NOT_SCANNED_CODE];
 
 const VERB: Record<HeldAction, string> = {
   release: "release held emails",
@@ -43,15 +45,15 @@ export function asSeenBy(
   allowed: boolean,
 ): QuarantinedEmail {
   const sender_allowed = email.sender_allowed || allowed;
-  const infected = email.reasons.includes("infected");
+  const refused = email.reasons.includes("infected") || isUnscanned(email);
   const offered = ACTIONS.filter((action) =>
     action === "release"
-      ? !infected
+      ? !refused
       : action !== "allow_sender" || !sender_allowed,
   );
   const can = (action: HeldAction) => who.can(CAPABILITY[action]);
-  const infection = email.withheld_actions.filter(
-    ({ code }) => code === "infected_attachment",
+  const refusals = email.withheld_actions.filter(({ code }) =>
+    REFUSALS.includes(code),
   );
   return {
     ...email,
@@ -60,7 +62,7 @@ export function asSeenBy(
     allowed_actions: offered.filter(can),
     withheld_actions: [
       ...offered.filter((action) => !can(action)).flatMap(withheld),
-      ...infection,
+      ...refusals,
     ],
   };
 }

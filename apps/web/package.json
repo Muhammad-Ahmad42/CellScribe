@@ -15,7 +15,9 @@
     "lint": "eslint --max-warnings=0",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "seed:export": "vitest run src/dev/seed/seed-file.test.ts --update",
+    "seed:check": "vitest run src/dev/seed/seed-file.test.ts"
   },
   "dependencies": {
     "@cellscribe/contracts": "workspace:*",
@@ -27,6 +29,7 @@
     "d3-scale": "4.0.3",
     "d3-shape": "3.2.1",
     "dompurify": "3.4.18",
+    "lottie-web": "5.13.0",
     "maplibre-gl": "6.19.0",
     "motion": "14.14.0",
     "next": "16.4.6",

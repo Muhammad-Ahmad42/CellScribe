@@ -44,9 +44,11 @@ post:
     Inferred (I2 §6.1): the API checks `core.is_org_admin`, that the person is active in the organisation
     and that the role is one of the workspace's `role_options`, then runs `core.change_membership`. Needs
     `members.manage` (org) and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required`
-    with `max_age_minutes: 10` (0010 · Values: role changes; S1). The key is made once per click and reused
-    on retries. Writes the audit event
-    `membership.added` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9;
+    with `max_age_minutes: 10` (0010 · Values: role changes; S1). A person whose membership in the workspace
+    ended is added by reopening the same membership row, with the same `id`, while they are still active in
+    the organisation and not deactivated; one deactivated, or outside the organisation, is refused (batch
+    5.8, decision 2). The key is made once per click and reused on retries. Writes the audit event
+    `membership.changed` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9;
     the name inferred), and an outbox `membership.changed` on that workspace (07 §8).
   x-cellscribe-label: inferred
   tags: [organisations]
@@ -88,7 +90,7 @@ post:
     "403": { $ref: ../responses.yaml#/MfaRequired }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-access.yaml#/MembershipExists }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The memberships path: list the organisation's current access for I2, and add a person to a workspace (inferred).

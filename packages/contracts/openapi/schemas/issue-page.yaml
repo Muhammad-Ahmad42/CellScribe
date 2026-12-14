@@ -2,8 +2,10 @@ IssuePage:
   type: object
   description: >-
     One page of ranked issues, cursor-paged (DID · Conventions), with the day, the run, the counts the
-    severity filter shows and the group filter in force (D1 §6; E6 §6). The fields beside `data` and
-    `next_cursor` are inferred.
+    severity filter shows and the group filter in force (D1 §6; E6 §6). In the day view (`day`, or neither
+    `day` nor `run_id`) the issues are the day's current ones: the latest finished run that covered each cell
+    and KPI wins (0010 · E2-Q2; batch 5.3). Before any run exists the page is empty, with `day` and `run_id`
+    null. The fields beside `data` and `next_cursor` are inferred.
   required:
     - data
     - next_cursor
@@ -13,6 +15,7 @@ IssuePage:
     - counts
     - group
     - checked_at
+    - note_part
   properties:
     checked_at:
       type: string
@@ -30,14 +33,18 @@ IssuePage:
       description: The cursor for the next page; null on the last page.
       examples: [eyJyYW5rIjo4fQ]
     day:
-      type: string
+      type: [string, "null"]
       format: date
-      description: The day the issues are for, YYYY-MM-DD in the workspace's zone; the latest by default.
+      description: >-
+        The day the issues are for, YYYY-MM-DD in the workspace's zone; the latest by default; null before
+        any run exists.
       examples: ["2026-11-17"]
     run_id:
-      type: string
+      type: [string, "null"]
       format: uuid
-      description: The run that found them, for "Open results" (E6).
+      description: >-
+        The run that found them, for "Open results" (E6). In the day view it is the day's lead run: its
+        current whole-day run, else its latest finished scoped run; null before any run exists.
       examples: [019a8c3a-4e65-7f76-b087-c19daebfc005]
     cell_count:
       type: integer
@@ -46,7 +53,9 @@ IssuePage:
       examples: [956]
     counts:
       $ref: ./severity-counts.yaml#/SeverityCounts
-      description: The issues of the run, or of the group when one is set, by severity, whatever the severity filter.
+      description: >-
+        The issues the page lists (the day view's, or the run's), or the group's when one is set, by
+        severity, whatever the severity filter and with or without `one_per_episode`; zeros before any run.
     group:
       description: The group filter in force (`?group=`, 06 Q16); null without one.
       oneOf:
@@ -66,4 +75,10 @@ IssuePage:
               description: The group's name, display text.
               examples: [North cluster]
         - type: "null"
+    note_part:
+      description: >-
+        Whether ai's note state for these rows answered in time (07 §5; P155). `unavailable` when its read
+        failed or took over 2 s, or the notes step has not run (before batch 5.4); every row's `note` is then
+        null.
+      $ref: ./service-health.yaml#/HealthPartMeta
 # The IssuePage schema: a cursor page of ranked issues with its day, run, counts and group.

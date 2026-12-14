@@ -86,6 +86,7 @@ function membership(
     organisation_id: ORGANISATION.id,
     role: ROLE_DISPLAY[role],
     capabilities,
+    assigned_only: role === "CA",
     flags,
     start_route: mockStartRoute(workspace.id, capabilities, flags),
   };
@@ -139,6 +140,7 @@ export function buildMe(recipe: MeRecipe): Me {
       organisation(holder, recipe.release, recipe.shape === "selfHosted"),
     ],
     workspaces,
+    support_grants: [],
   };
 }
 

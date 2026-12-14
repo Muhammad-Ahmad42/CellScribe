@@ -13,7 +13,7 @@ const jobRefSchema = z.object({ id: textSchema });
 
 export const runsStartedSchema = z.object({
   runs: z
-    .array(z.object({ id: z.uuid(), day: daySchema }))
+    .array(z.object({ id: z.uuid(), day: daySchema, job: jobRefSchema }))
     .check(z.minLength(1)),
   job: jobRefSchema,
 });

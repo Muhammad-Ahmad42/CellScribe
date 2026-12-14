@@ -1,0 +1,4 @@
+You're invited to CellScribe
+
+You were invited to join a workspace on CellScribe. The link works once and ends on its own.
+Accept the invitation: {{ link }}

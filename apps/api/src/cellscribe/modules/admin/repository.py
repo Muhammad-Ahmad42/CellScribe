@@ -1,11 +1,17 @@
 from dataclasses import dataclass, field
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 OWN_USER = text(
-    "SELECT u.id, u.display_name, u.email, u.locale FROM core.app_user u WHERE u.id = core.current_user_id()"
+    "SELECT u.id, u.display_name, u.email, u.locale, u.version FROM core.app_user u "
+    "WHERE u.id = core.current_user_id()"
+)
+OWN_GRANTS = text(
+    "SELECT * FROM core.my_support_grants() g WHERE g.revoked_at IS NULL AND g.starts_at <= now() "
+    "AND g.ends_at > now() ORDER BY g.ends_at, g.id"
 )
 OWN_ORGANISATIONS = text(
     """
@@ -30,6 +36,7 @@ class UserRow:
     display_name: str
     email: str
     locale: str
+    version: int = 1
 
 
 @dataclass(frozen=True)
@@ -49,6 +56,14 @@ class MembershipRow:
 
 
 @dataclass(frozen=True)
+class GrantRow:
+    workspace_id: UUID
+    organisation_id: UUID
+    workspace_name: str
+    ends_at: datetime
+
+
+@dataclass(frozen=True)
 class FlagRows:
     organisation: dict[UUID, dict[str, bool]] = field(default_factory=dict)
     workspace: dict[UUID, dict[str, bool]] = field(default_factory=dict)
@@ -60,6 +75,7 @@ class MeRows:
     organisations: list[OrganisationRow]
     memberships: list[MembershipRow]
     flags: FlagRows
+    support_grants: list[GrantRow] = field(default_factory=list)
 
 
 async def read_flags(session: AsyncSession) -> FlagRows:
@@ -69,6 +85,20 @@ async def read_flags(session: AsyncSession) -> FlagRows:
             found.workspace.setdefault(workspace_id, {})[str(name)] = bool(enabled)
         elif organisation_id is not None:
             found.organisation.setdefault(organisation_id, {})[str(name)] = bool(enabled)
+    return found
+
+
+async def read_grants(session: AsyncSession) -> list[GrantRow]:
+    found: list[GrantRow] = []
+    for row in await session.execute(OWN_GRANTS):
+        values = row._mapping
+        organisation = values.get("organisation_id")
+        if organisation is not None:
+            found.append(
+                GrantRow(
+                    values["workspace_id"], organisation, str(values["workspace_name"]), values["ends_at"]
+                )
+            )
     return found
 
 
@@ -82,10 +112,13 @@ async def read_me(session: AsyncSession) -> MeRows:
         for row in await session.execute(OWN_MEMBERSHIPS)
     ]
     return MeRows(
-        user=None if user is None else UserRow(user[0], str(user[1]), str(user[2]), str(user[3])),
+        user=None
+        if user is None
+        else UserRow(user[0], str(user[1]), str(user[2]), str(user[3]), int(user[4])),
         organisations=organisations,
         memberships=memberships,
         flags=await read_flags(session),
+        support_grants=await read_grants(session),
     )
 
 

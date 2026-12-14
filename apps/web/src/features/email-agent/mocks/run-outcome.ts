@@ -97,7 +97,8 @@ export function approvalOf(
     decided_by: null,
     decided_at: null,
     reason_label: null,
-    content_hash: "sha256:00000000000000000000000000000000",
+    content_hash:
+      "sha256:84e0c0eafaa95a34c293f278ac52e45ce537bab5e752a00e6959a13ae103b65a",
     rule_label: "Ticket drafts: a person approves",
     approver_label: item.state_detail.approver_label ?? "A person",
     waiting_for_you: false,

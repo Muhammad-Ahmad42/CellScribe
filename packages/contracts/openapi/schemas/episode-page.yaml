@@ -1,6 +1,8 @@
 EpisodePage:
   type: object
-  description: One page of a run's episodes, most severe first (inferred), cursor-paged (DID · Conventions).
+  description: >-
+    One page of a run's episodes, by severity, then cells (most first), then start, then ID (inferred;
+    batch 5.3), cursor-paged with a keyset cursor (DID · Conventions).
   required:
     - data
     - next_cursor

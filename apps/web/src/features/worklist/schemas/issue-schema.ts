@@ -78,7 +78,7 @@ export const issueSchema = z.object({
   cell: z.object({
     id: z.number(),
     name: z.string(),
-    site: z.string(),
+    site: maybeText,
     sector: maybeNumber,
     band: maybeText,
   }),
@@ -102,7 +102,7 @@ export const issueSchema = z.object({
   gap: maybeNumber,
   lowest_in_days: maybeNumber,
   baseline_window_days: maybeNumber,
-  coverage: z.object({ hours: z.number(), of: z.number() }),
+  coverage: z.nullable(z.object({ hours: z.number(), of: z.number() })),
   partial: z.nullable(partialMarkSchema),
   stale: z.nullable(staleMarkSchema),
   severity: severitySchema,

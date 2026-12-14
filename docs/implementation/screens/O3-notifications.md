@@ -87,6 +87,7 @@ Tell the person what happened in this workspace that concerns them, and take the
 | `report_not_built` (approved, P111) | "A report couldn't be built" | "{report title} · nothing was sent · {time}, {reason}" | G2 [G2 §8] | everyone who may open G2 (`reports.read`) |
 | `hand_over` | "An email was handed to a person" | "{type} · {time}", F2's type words ("Alarm or outage notice") [F2 §6] | F3 (approved, P70) | workspace admins (P70) |
 | `audit_chain_broken` | "The audit chain is broken" | "At event {seq} · {time}" | J14 (approved, P83) | workspace admins (P83) |
+| `admin_assigned` (batch 5.8, decision 9) | "A new workspace admin" | "{person} made themselves admin of {workspace} · {time}", from `person_name` and `workspace_name`; in-app only: no email, and not in J2's rows, so it cannot be turned off | I2 of that workspace | the workspace's admins (I1-Q4) |
 
 Line parts by kind (`params`, inferred): approvals `subject_type`, `label`; alert `group_name`, `kpi_name`, `direction`, `limit`, `unit`; report `report_kind`, `recipient_list_name`; analysis `day`, `issue_count`; held email `reason` (F7's codes); service alert `alert_kind` (six values, 1C, emails) with J21's `params`; hand-over `email_type`; failed reply `email_type`, `attempts`; report not built `report_title`, `reason` (1C, emails); chain `broken_at_seq`.
 

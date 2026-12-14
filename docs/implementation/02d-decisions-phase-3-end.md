@@ -39,3 +39,12 @@ All accepted as recommended with "go" on 10 Dec 2026 (`reviews/4.2/report.md`, A
 | P286 | **Deleting the newest rows of a chain** | (a) A daily digest outside the database and the verify job's last position, a release requirement (B104).<br>(b) Nothing more | (a), 10 Dec 2026 |
 | P287 | **`core.workspace_zone`** | (a) Build it in 4.3 next to workspace settings.<br>(b) A small follow-up now | (a), 10 Dec 2026 |
 | P288 | **Parts 1 to 2b as listed in ADR 0028:** built-in `uuidv7()` in definer functions; both region columns on `core.workspace`; `core.job` with forced row-level security and no `cs_app` access; PUBLIC `CONNECT` and `TEMP` revoked in 8.1; partition ranges and the drop at the longest retention; `kpi.group_day` not partitioned; six tables 04 §6 names; note edits as `ai.note` plus `ai.note_version`; two platform functions left for 4.4 (B99) | (a) Accept all as built.<br>(b) Reopen any one | (a), 10 Dec 2026 |
+
+## 25. E3 upload shot
+
+Asked for by the user on 14 Dec 2026 ("files ... going into the basket like a ball", with a Lottie success animation); built from `briefs/e3-upload-shot.md`, ADR 0039.
+
+| ID | Decision | Options | Approved |
+| --- | --- | --- | --- |
+| P289 | **When an upload starts** | (a) On drop or choose, in order, with no second click; waiting files keep "Remove"; the footer's primary stays for files not sent.<br>(b) After "Upload {count} files", as E3 §7 had it | (a), the user's request of 14 Dec 2026: the release is the shot |
+| P290 | **The court on E3** | (a) E3's Dropzone becomes a court: an aim arc, one ball per file whose flight is its bytes sent, an ending per outcome, a Lottie burst on received, the counter "Uploaded {count}"; off under reduced motion.<br>(b) The plain Dropzone (ADR 0026's calm look) | (a), the user's request of 14 Dec 2026; it overrides ADR 0026 for E3's Dropzone only |

@@ -14,6 +14,7 @@ Notification:
     - $ref: ./notification-report-not-built.yaml#/NotificationReportNotBuilt
     - $ref: ./notification-hand-over.yaml#/NotificationHandOver
     - $ref: ./notification-audit-chain-broken.yaml#/NotificationAuditChainBroken
+    - $ref: ./notification-admin-assigned.yaml#/NotificationAdminAssigned
   discriminator:
     propertyName: kind
     mapping:
@@ -27,4 +28,5 @@ Notification:
       report_not_built: ./notification-report-not-built.yaml#/NotificationReportNotBuilt
       hand_over: ./notification-hand-over.yaml#/NotificationHandOver
       audit_chain_broken: ./notification-audit-chain-broken.yaml#/NotificationAuditChainBroken
-# The Notification schema: the union of the ten notification kinds, keyed by kind.
+      admin_assigned: ./notification-admin-assigned.yaml#/NotificationAdminAssigned
+# The Notification schema: the union of the eleven notification kinds, keyed by kind.

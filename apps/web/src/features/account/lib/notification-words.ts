@@ -19,6 +19,7 @@ const kindsSchema = z.object({
   reportNotBuilt: z.object({ title: word, line: word, reasons: table }),
   handOver: z.object({ title: word, line: word }),
   auditChainBroken: z.object({ title: word, line: word }),
+  adminAssigned: z.object({ title: word, line: word }),
 });
 
 const menuSchema = z.object({

@@ -48,7 +48,7 @@ post:
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The bulk triage path: one triage for D2's selected issues and episodes, with each issue's result (V1, inferred).

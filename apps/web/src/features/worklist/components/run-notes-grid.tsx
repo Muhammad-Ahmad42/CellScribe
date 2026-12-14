@@ -58,7 +58,7 @@ export function RunNotesGrid({
           <TableCell
             className={note.waiting_for_you ? "font-medium" : undefined}
           >
-            {note.waiting_for_you ? own.you : note.approver_name}
+            {note.waiting_for_you ? own.you : (note.approver_name ?? "—")}
           </TableCell>
           <TableCell numeric className="text-text-muted">
             {waited(note)}

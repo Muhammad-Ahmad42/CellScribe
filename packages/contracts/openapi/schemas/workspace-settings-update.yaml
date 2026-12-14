@@ -13,21 +13,27 @@ WorkspaceSettingsUpdate:
       minLength: 2
       maxLength: 80
       pattern: '^\S(?:.*\S)?$'
-      description: The workspace's name, trimmed, 2 to 80 characters (P52); `settings.manage`.
+      description: >-
+        The workspace's name, trimmed, 2 to 80 characters (P52); `settings.manage`. Under P184, else 422 on
+        `/name` with code `name_not_allowed`.
       examples: [North region]
     operator_name:
       type: string
       minLength: 2
       maxLength: 120
       pattern: '^\S(?:.*\S)?$'
-      description: The operator's name, trimmed, 2 to 120 characters (P52); `settings.manage`.
+      description: >-
+        The operator's name, trimmed, 2 to 120 characters (P52); `settings.manage`. Under P184, else 422 on
+        `/operator_name` with code `name_not_allowed`.
       examples: [Sample Telecom]
     region:
       type: string
       minLength: 2
       maxLength: 80
       pattern: '^\S(?:.*\S)?$'
-      description: The region, trimmed, 2 to 80 characters (P48, P52); `settings.manage`.
+      description: >-
+        The region, trimmed, 2 to 80 characters (P48, P52); `settings.manage`. Under P184, else 422 on
+        `/region` with code `name_not_allowed`.
       examples: [North]
     time_zone:
       type: string

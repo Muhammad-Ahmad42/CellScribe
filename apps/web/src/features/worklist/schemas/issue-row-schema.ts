@@ -4,9 +4,11 @@ import {
   day,
   id,
   instant,
+  maybeId,
   maybeNumber,
   maybeText,
   noteStateSchema,
+  partMetaSchema,
   severityCountsSchema,
   severitySchema,
   sparkSchema,
@@ -40,24 +42,27 @@ export const issueRowSchema = z.object({
   likely_cause: z.nullable(likelyCauseSchema),
   severity: severitySchema,
   trend: sparkSchema,
-  note: z.object({
-    state: noteStateSchema,
-    none_reason: z.nullable(z.enum(["not_enough_data", "minor"])),
-    approver_name: maybeText,
-    waiting_for_you: z.boolean(),
-    figure_held: z.boolean(),
-  }),
+  note: z.nullable(
+    z.object({
+      state: noteStateSchema,
+      none_reason: z.nullable(z.enum(["not_enough_data", "minor"])),
+      approver_name: maybeText,
+      waiting_for_you: z.boolean(),
+      figure_held: z.boolean(),
+    }),
+  ),
 });
 
 export const issuePageSchema = z.object({
   checked_at: instant,
   data: z.array(issueRowSchema),
   next_cursor: maybeText,
-  day,
-  run_id: id,
+  day: z.nullable(day),
+  run_id: maybeId,
   cell_count: z.number(),
   counts: severityCountsSchema,
   group: z.nullable(z.object({ id, name: z.string() })),
+  note_part: partMetaSchema,
 });
 
 export { causeActions };

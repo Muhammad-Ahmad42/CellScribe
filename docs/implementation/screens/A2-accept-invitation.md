@@ -54,8 +54,8 @@ Approved (P57):
 
 | Field | Type | Unit | Format | Endpoint | Fixture |
 | --- | --- | --- | --- | --- | --- |
-| Inviter (confirmed) | string | — | display name, in the head's line | `POST /v1/invitations/preview` with `{ token }` → `inviter_name` (inferred). Phase 3: `preview` on `invitations-service.mock.ts` | `features/account/mocks/invitations.fixtures.ts` · `invitationNew` |
-| Workspace (confirmed) | string | — | the name set in B3 | the same → `workspace_name` | `invitationNew` |
+| Inviter (confirmed) | string | — | display name, in the head's line | `POST /v1/invitations/preview` with `{ token }` → `inviter_name`, null when the CellScribe team sent it (inferred; P182, batch 5.8). Phase 3: `preview` on `invitations-service.mock.ts` | `features/account/mocks/invitations.fixtures.ts` · `invitationNew` |
+| Workspace (confirmed) | string or null | — | the name set in B3; null for an organisation-admin invitation, whose head reads "Join {organisation}" from `organisation_name` and whose `role` is null too (P182, batch 5.8) | the same → `workspace_name`, `organisation_name`, `role` | `invitationNew` |
 | Role (confirmed) | string | — | display text in the request's locale; shown, never compared [0009 · C13] | the same → `role` | `invitationNew` |
 | Invited address (inferred: C4 checks it; WCAG 3.3.7) | string, email | — | read-only field | the same → `email` | `invitationNew` |
 | Account exists (inferred) | boolean | — | picks the new-account or the existing-account state | the same → `account_exists` | `invitationExistingAccount` |
@@ -63,7 +63,7 @@ Approved (P57):
 | Your name (confirmed) | string | — | trimmed; required | Phase 3: `createAccount` on the mock session service (inferred). Keycloak: 06 Q12 | `invitationNew` |
 | Password (confirmed) | string | — | masked; the rules checked as you type | as above | `lib/session/mocks/password-policy.fixtures.ts` · `passwordPolicy`, `commonPasswords` |
 | Signed-in address (inferred, C4) | string, email | — | shown in two states | `/v1/me` · `user.email` [0009 · /v1/me] | `sign-in.fixtures.ts` · `signInAccounts.active` |
-| Join result (inferred) | object: `workspace_id` | — | opens that workspace's `start_route` from the refreshed `/v1/me` | `POST /v1/invitations/accept` with `{ token }`; `/problems/invitation-email-mismatch` (403) and `/problems/email-not-verified` (403) besides the three above | `invitationAccepted` |
+| Join result (inferred) | object: `joined` (`workspace` or `organisation`), `organisation_id`, `workspace_id` (null when the organisation was joined; batch 5.8) | — | opens that workspace's `start_route` from the refreshed `/v1/me` | `POST /v1/invitations/accept` with `{ token }`; `/problems/invitation-email-mismatch` (403) and `/problems/email-not-verified` (403) besides the three above | `invitationAccepted` |
 
 - **Fixtures:** `invitationNew` (token `inv-new`): Layla Haddad, North region, Engineer, `sara.nasser@example.com`, no account. `invitationExistingAccount` (`inv-existing`): Layla Haddad, South region, Viewer, `muhammad.aziz@example.com`, an account. `invitationExpired` (`inv-expired`) and `invitationUsed` (`inv-used`); any other token reads as not valid.
 - **The token** travels in the request body, never in an API URL, so it stays out of logs; the API keeps only its hash (`core.invitation.token_hash` [07b · 1]) (inferred). The page never shows it, and the referrer policy keeps it out of other sites' logs [06 §16].

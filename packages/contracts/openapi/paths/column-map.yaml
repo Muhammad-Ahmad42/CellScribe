@@ -54,8 +54,8 @@ patch:
   summary: Save a new version of a source's column map
   description: >-
     Inferred (J8 §7; 0010 · J8-Q5, J8-Q7): the whole map, saved as a new version that files loaded from then on
-    use; loads already made keep theirs. J8's mapping rules answer 422 with a pointer per row (P78). Needs
-    `sources.manage`. Writes the audit event `column_map.saved` with both versions (07 §9; the name inferred).
+    use; loads already made keep theirs. J8's mapping rules answer 422 with a pointer per row, such as
+    `/columns/4/target` (P78); nothing is saved then. Needs `sources.manage`. Writes the audit event `column_map.saved` with both versions (07 §9; the name inferred).
   x-cellscribe-label: inferred
   tags: [settings]
   parameters:
@@ -104,7 +104,7 @@ patch:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses-settings.yaml#/ColumnMapRefused }
     "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }

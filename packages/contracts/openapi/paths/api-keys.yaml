@@ -98,7 +98,7 @@ post:
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses.yaml#/MfaRequired }
     "404": { $ref: ../responses.yaml#/NotFound }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The API keys path: J15's integration keys, and creating one whose value is returned once (V1).

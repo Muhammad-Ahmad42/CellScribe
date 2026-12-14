@@ -95,16 +95,16 @@ describe("the mock analyses services", () => {
 
   it("move the run's notes when the note that waits for you is decided, and back with the controls", async () => {
     decided("019a8d13-5b6c-7d7e-8f80-a1b2c3d4e5f5", "approved");
-    expect((await run()).summary?.notes.waiting).toBe(6);
+    expect((await run()).summary?.notes.value?.waiting).toBe(6);
     decided(NOTE_APPROVAL_ID, "approved");
-    expect((await run()).summary?.notes).toEqual({
+    expect((await run()).summary?.notes.value).toEqual({
       waiting: 5,
       for_you: 0,
       for_others: 5,
       approved: 10,
     });
     setMockControls({ rolePreset: "reviewer" });
-    expect((await run()).summary?.notes.waiting).toBe(6);
+    expect((await run()).summary?.notes.value?.waiting).toBe(6);
   });
 
   it("replay a decision made before the runs mock loaded", async () => {
@@ -113,7 +113,7 @@ describe("the mock analyses services", () => {
     bus.emitMockLiveEvent(decision(NOTE_APPROVAL_ID, "approved"));
     const later = await import("./index");
     const { summary } = await later.runsService.getRun(WS, RUN);
-    expect(summary?.notes).toMatchObject({ waiting: 5, for_you: 0 });
+    expect(summary?.notes.value).toMatchObject({ waiting: 5, for_you: 0 });
   });
 
   it("show no North figure in another workspace, the shaped scenarios included", async () => {

@@ -12,7 +12,10 @@ OrganisationUpdate:
       minLength: 2
       maxLength: 120
       pattern: '^\S.*\S$'
-      description: The name, trimmed by the sender, 2 to 120 characters on one line (P52).
+      description: >-
+        The name, trimmed by the sender, 2 to 120 characters on one line (P52). It holds no control or
+        direction character, angle bracket, address-like text or link (P184), else 422 on `/name` with code
+        `name_not_allowed`.
       examples: [Sample Telecom]
     kind:
       $ref: ./organisation-kind.yaml#/OrganisationKind

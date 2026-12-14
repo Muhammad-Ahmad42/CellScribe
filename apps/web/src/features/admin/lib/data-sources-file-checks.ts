@@ -1,11 +1,11 @@
-export const SITE_FILE_MAX_BYTES = 52428800;
+export const SITE_FILE_MAX_BYTES = 50000000;
 
 const EXTENSIONS = [".csv", ".xlsx"];
 const MEDIA_TYPES = [
   "text/csv",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ];
-const BYTES_IN_MB = 1024 * 1024;
+const BYTES_IN_MB = 1000 * 1000;
 
 export const ACCEPTED_SITE_FILES = [...EXTENSIONS, ...MEDIA_TYPES].join(",");
 

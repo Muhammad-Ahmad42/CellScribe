@@ -24,7 +24,7 @@ export function useQuarantine(workspaceId: string) {
     openStore(list);
   }, [list]);
   const refresh = useCallback(() => void list.getState().refresh(), [list]);
-  useLiveEvent(["reset"], refresh);
+  useLiveEvent(["quarantine.changed", "reset"], refresh);
   const resource = useShallowStore(list, (state) => state.resource);
   const moreState = useStore(more);
   const showMore = useCallback(

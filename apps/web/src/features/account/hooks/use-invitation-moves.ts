@@ -29,7 +29,7 @@ export function useInvitationMoves(token: string, state: InvitationState) {
     async join() {
       const next = await state.join(token);
       if (next?.to === "verify") toVerify();
-      if (next?.to === "app") enter("joined", next.workspaceId);
+      if (next?.to === "app") enter("joined", next.workspaceId ?? undefined);
     },
     async signInToJoin(email: string) {
       await state.beginSignIn(email);

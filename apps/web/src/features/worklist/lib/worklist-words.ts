@@ -16,6 +16,7 @@ const sharedSchema = z.object({
     "expired",
     "noNote",
     "minor",
+    "unavailable",
   ]),
   ...wordsOf([
     "confidence",
@@ -49,6 +50,9 @@ export const topIssuesSchema = wordsOf([
   "severity",
   "emptyTitle",
   "emptyLine",
+  "noRunTitle",
+  "noRunLine",
+  "titleNoRun",
   "openReport",
   "error",
 ]);

@@ -1,19 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { isAppError } from "@/lib/errors";
+import { signInAddress } from "./sign-in-service.http";
 
-import { signInService } from "./sign-in-service.http";
+describe("the live sign-in (A1, ADR 0005)", () => {
+  it("starts at /auth/sign-in with no return address or hint", () => {
+    expect(signInAddress("", null)).toBe("/auth/sign-in");
+  });
 
-describe("the live sign-in before Keycloak serves A1 (P2)", () => {
-  it("takes no password and fails as unavailable, for both ways in", async () => {
-    const calls = [
-      signInService.signIn({ email: "a@example.com", password: "secret" }),
-      signInService.signInWithCompany(),
-    ];
-    for (const call of calls) {
-      const failure: unknown = await call.catch((error: unknown) => error);
-      expect(isAppError(failure) && failure.kind).toBe("unavailable");
-    }
+  it("carries the return address and the typed email as a hint", () => {
+    expect(signInAddress("?returnTo=%2Fw%2F1", "a@example.com")).toBe(
+      "/auth/sign-in?returnTo=%2Fw%2F1&hint=a%40example.com",
+    );
   });
 });
-// Unit test of the live sign-in twin: no API path takes a password, so both ways in fail as unavailable until Phase 4.
+// Unit test of the live sign-in's address: the return path and the email hint reach /auth/sign-in.

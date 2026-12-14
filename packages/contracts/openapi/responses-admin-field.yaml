@@ -15,7 +15,8 @@ SsoNotTested:
 DeviceCodeRefused:
   description: >-
     The phone was not enrolled (K1 §8): an unknown, used or expired code is one answer, so nothing tells
-    them apart (0010 · R8, FA-17); a code issued to someone else is its own. Inferred.
+    them apart (0010 · R8, FA-17); a code issued to someone else is its own. Or the key came back with a
+    different request, as IdempotencyKeyReused. Inferred.
   content:
     application/problem+json:
       schema:
@@ -39,6 +40,8 @@ DeviceCodeRefused:
             detail: This code is for someone else.
             trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
             errors: [{ pointer: /code, detail: This code is for someone else. }]
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
 AppTooOld:
   description: The app is older than the server takes (0010 · R21, FA-9); it never wipes. Inferred.
   content:
@@ -92,7 +95,8 @@ LicenceRefused:
   description: >-
     The licence was not installed (J19 §6, §8; J19-Q2): not a licence, a signature that does not match the
     release's key, another organisation's file, or a file issued before the licence in force
-    (`/problems/licence-older`, proposed; batch 3.8 security review S9); the old licence stays. Inferred.
+    (`/problems/licence-older`, proposed; batch 3.8 security review S9); the old licence stays. Or the key
+    came back with a different request, as IdempotencyKeyReused. Inferred.
   content:
     application/problem+json:
       schema:
@@ -130,23 +134,31 @@ LicenceRefused:
             status: 422
             detail: This licence is older than the one in force. Ask for the latest file.
             trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
 VisitRefused:
   description: >-
     The visit was not planned (K13 §8): a field fails its bounds, a cell the workspace does not have at
-    `/cell_ids/{n}` with `unknown_cells`, or an engineer who no longer is one at `/assignee_id`. Inferred.
+    `/cell_ids/{n}` with `unknown_cells`, or an engineer who no longer is one at `/assignee_id`. Or the key
+    came back with a different request, as IdempotencyKeyReused. Inferred.
   content:
     application/problem+json:
       schema:
         $ref: ./schemas/problem.yaml#/Problem
-      example:
-        type: /problems/validation
-        title: The request is not valid
-        status: 422
-        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
-        errors:
-          - pointer: /cell_ids/0
-            detail: No cell called NR_9999_1 in this workspace.
-            code: unknown_cells
+      examples:
+        unknownCell:
+          summary: A cell the workspace does not have (visitsProblems.refused)
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /cell_ids/0
+                detail: No cell called NR_9999_1 in this workspace.
+                code: unknown_cells
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
 VisitHasSessions:
   description: The visit has sessions now, so it keeps its engineer (K13 §7); the web reloads it. Inferred.
   content:

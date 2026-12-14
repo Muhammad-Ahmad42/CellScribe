@@ -3,7 +3,7 @@ QuarantinedEmail:
   description: >-
     One held email as F7's detail reads it. Held mail is text only (P66; 0010 · F7-Q6): the body arrives as
     masked plain text in `body_text`, and the shape has no HTML field, so no HTML reaches the page. Every
-    string from the email is untrusted, control characters escaped. Inferred (F7-Q5).
+    string from the email is untrusted and escaped as QuarantineItem says. Inferred (F7-Q5).
   x-cellscribe-label: inferred
   additionalProperties: false
   required: [id, from, subject, received_at, held_at, reasons, attachment_count, checks, attachments,
@@ -17,7 +17,7 @@ QuarantinedEmail:
     from: { $ref: ./quarantine-item.yaml#/QuarantineSender }
     subject:
       type: [string, "null"]
-      description: The subject, masked, untrusted; null when it had none.
+      description: The subject, masked and escaped, untrusted; null when it had none. Shown to every reader of F7.
       examples: [Account statement]
     received_at:
       type: string
@@ -49,8 +49,11 @@ QuarantinedEmail:
       type: [string, "null"]
       maxLength: 20000
       description: >-
-        The body as plain text, masked by intake's code (names, phone numbers, IMSIs), links as text. Sent
-        only to a caller who may release; null for the others, who see the hidden line (P66).
+        The body as plain text, links as text, masked by intake's code and escaped, at most 20,000
+        characters. The code masks phone numbers, IMSIs, email addresses and the names the message's own
+        headers give; other names in free text cannot be found reliably, so some may show (P66, the limit
+        recorded). Sent only to a caller who holds `quarantine.release`, the people who may release it;
+        null for every other reader, who sees the hidden line (P66).
       examples: ["Dear customer, your statement for [name] is attached. Call [phone number] with questions."]
     sender_allowed:
       type: boolean
@@ -75,8 +78,10 @@ QuarantinedEmail:
       type: array
       uniqueItems: true
       description: >-
-        What the caller may do: `release` over `quarantine.release`, never with an infected file (P66);
-        `delete` over `quarantine.delete`; `allow_sender` over `agent_settings.manage`, absent once allowed.
+        What the caller may do: `release` over `quarantine.release`, never with an infected file (P66) or a
+        part that was never scanned; `delete` over `quarantine.delete`; `allow_sender` over
+        `agent_settings.manage`, only when the authentication check passed and the From names one address
+        (P227), absent once allowed.
       items:
         type: string
         enum: [release, delete, allow_sender]
@@ -84,6 +89,9 @@ QuarantinedEmail:
         - [release, delete, allow_sender]
     withheld_actions:
       type: array
-      description: Each action offered but not allowed, with its reason, such as `infected_attachment` on release.
+      description: >-
+        Each action offered but not allowed, with its reason: `infected_attachment` or
+        `quarantine_not_scanned` on release; `sender_not_authenticated` on allow_sender when authentication
+        failed or was not checked (P227).
       items: { $ref: ./withheld-action.yaml#/WithheldAction }
 # The QuarantinedEmail schema: a held email's masked text, checks, files, release state and actions, no HTML.

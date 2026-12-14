@@ -4,8 +4,8 @@ AgentSettings:
     J10's Agent tab, the root of the agent's settings (07b §1 agent.setting, agent.release_rule; J10 §6). The
     budgets and link allowlist are CellScribe's fixed values and are not sent (02b §3). Inferred.
   x-cellscribe-label: inferred
-  required: [autonomy, confidence_floor_pct, release_rules, kpi_report_list, list_options, version,
-    allowed_actions, withheld_actions]
+  required: [autonomy, confidence_floor_pct, release_rules, kpi_report_list, list_options, inside_domains,
+    version, allowed_actions, withheld_actions]
   properties:
     autonomy:
       $ref: ./agent-autonomy.yaml#/AgentAutonomy
@@ -31,6 +31,19 @@ AgentSettings:
       description: The approved internal lists the API offers for it, so J10 imports nothing from J11 (P39).
       items:
         $ref: '#/RecipientListOption'
+    inside_domains:
+      type: array
+      uniqueItems: true
+      maxItems: 20
+      description: >-
+        The company's own email domains, which decide who counts as inside (ADR 0010 rule 26; M6-Q8;
+        agent.setting.inside_domains): the agent replies on its own only to addresses at these domains, and an
+        empty list means every address is outside, so no reply goes out on its own (R26). Batch 5.7, decision 2
+        (a); the limit of 20 is proposed.
+      items:
+        $ref: '#/InsideDomain'
+      examples:
+        - [operator.example]
     version:
       type: integer
       minimum: 1
@@ -89,4 +102,10 @@ RecipientListOption:
       minLength: 1
       description: The list's name, display text.
       examples: [Optimisation team]
-# The AgentSettings, ReleaseRule and RecipientListOption schemas: the email agent's level, floor and release rules.
+InsideDomain:
+  type: string
+  maxLength: 253
+  pattern: '^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$'
+  description: One company email domain in lower case, a host name such as `operator.example`, with no `@`.
+  examples: [operator.example]
+# The AgentSettings, ReleaseRule, RecipientListOption and InsideDomain schemas: the email agent's settings.

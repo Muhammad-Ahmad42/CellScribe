@@ -123,6 +123,14 @@ const PRESENT: { [K in Notification["kind"]]: Present<K> } = {
       time,
     }),
   }),
+  admin_assigned: ({ params }, { words, time }) => ({
+    title: words.kinds.adminAssigned.title,
+    line: fill(words.kinds.adminAssigned.line, {
+      person: params.person_name,
+      workspace: params.workspace_name,
+      time,
+    }),
+  }),
 };
 
 export function presentNotification(

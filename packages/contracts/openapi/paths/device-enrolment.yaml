@@ -17,14 +17,7 @@ post:
   security: [{ fieldSignIn: [] }]
   parameters:
     - $ref: ../parameters.yaml#/IdempotencyKey
-    - name: X-App-Version
-      in: header
-      required: true
-      description: The field app's version, sent on every call (0010 · FA-9).
-      schema:
-        type: string
-        pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
-      example: 1.2.0
+    - $ref: ../parameters-admin-field.yaml#/AppVersion
   requestBody:
     required: true
     content:

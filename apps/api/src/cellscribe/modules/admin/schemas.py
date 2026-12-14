@@ -1,3 +1,4 @@
+from datetime import datetime
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -35,14 +36,27 @@ class MeWorkspace(ContractModel):
     time_zone: str = Field(min_length=1)
     role: str = Field(min_length=1)
     capabilities: list[Capability]
+    assigned_only: bool
     flags: dict[str, bool]
     start_route: str = Field(pattern=START_ROUTE)
+
+
+class MeSupportGrant(ContractModel):
+    workspace_id: UUID
+    organisation_id: UUID
+    workspace_name: str = Field(min_length=1)
+    ends_at: datetime
+
+
+class MeUpdate(ContractModel):
+    display_name: str = Field(min_length=2, max_length=80, pattern=r"^\S(?:.*\S)?$")
 
 
 class Me(ContractModel):
     user: MeUser
     organisations: list[MeOrganisation]
     workspaces: list[MeWorkspace]
+    support_grants: list[MeSupportGrant]
 
 
 # The GET /v1/me body as the contract's Me, MeUser, MeOrganisation and MeWorkspace schemas give it.

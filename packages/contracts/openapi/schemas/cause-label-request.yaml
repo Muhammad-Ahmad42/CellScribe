@@ -13,17 +13,20 @@ CauseLabelRequest:
   properties:
     cause_code:
       type: string
+      maxLength: 64
       pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
-      description: The cause the verdict is on, one of the issue's `causes[].code`.
+      description: >-
+        The cause the verdict is on, one of the issue's `causes[].code`, at most 64 characters (batch 5.5).
       examples: [x2_link_fault]
     verdict:
       $ref: ./cause-verdict.yaml#/CauseVerdict
     right_cause_code:
       type: [string, "null"]
+      maxLength: 64
       pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
       description: >-
         With `rejected`, the cause the person names instead: another of the issue's causes or one of
-        GET /causes (O8 §4.2). Left out or null with `accepted` and `not_sure`.
+        GET /causes (O8 §4.2), at most 64 characters. Left out or null with `accepted` and `not_sure`.
       examples: [missing_neighbour]
     note:
       type: [string, "null"]

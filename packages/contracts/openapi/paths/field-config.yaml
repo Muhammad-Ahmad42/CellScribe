@@ -1,0 +1,32 @@
+get:
+  operationId: getFieldConfig
+  summary: Read the server's public settings for the field app (V1)
+  description: >-
+    Inferred (06c §5.2 step 1, §5.4; 0010 · FA-9): what K1 needs before anyone signs in, read at the
+    server's own address with no session: the server's name, the sign-in issuer, the field app's public
+    client ID and the lowest app version it takes. It holds no tenant data and no secret. An install that
+    has not set up the field app answers 404, so K1 says the address isn't a CellScribe server.
+  x-cellscribe-label: inferred
+  tags: [field]
+  security: []
+  responses:
+    "200":
+      description: The public field settings.
+      headers:
+        Cache-Control:
+          description: Kept for 5 minutes at most, so a raised version floor reaches phones soon.
+          schema: { type: string, const: "public, max-age=300" }
+          example: public, max-age=300
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/field-config.yaml#/FieldConfig
+          example:
+            server_name: CellScribe
+            issuer: https://sign-in.example.com/realms/cellscribe
+            client_id: cellscribe-field
+            min_app_version: 1.0.0
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The public field config path: the sign-in issuer, client and version floor the field app reads first (V1).

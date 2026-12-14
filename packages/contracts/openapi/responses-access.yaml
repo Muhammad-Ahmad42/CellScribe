@@ -57,9 +57,11 @@ DeactivateRefused:
   description: >-
     The account cannot be deactivated (J3 §6.3; P75; S5 of the batch 3.6 security review):
     `/problems/already-deactivated` when it already is; `/problems/own-account` for the caller's own account;
-    `/problems/organisation-admin` for an organisation admin, whom the CellScribe team manages in the MVP.
-    The last two match the row's withheld codes `own_account` and `organisation_admin`, so a direct request
-    gets the same reason; show `detail`. Inferred.
+    `/problems/organisation-admin` for an organisation admin, whom the CellScribe team manages in the MVP;
+    `/problems/last-workspace-admin` for a person who is the last admin of a workspace, which would be left
+    with none (P280). The last three match the row's withheld codes `own_account`, `organisation_admin` and
+    `last_workspace_admin`, so a direct request gets the same reason; show `detail`. Nothing is deactivated.
+    Inferred.
   content:
     application/problem+json:
       schema:
@@ -87,6 +89,14 @@ DeactivateRefused:
             title: An organisation admin
             status: 409
             detail: The CellScribe team manages organisation admins.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        lastWorkspaceAdmin:
+          summary: The only admin of North region (P280; usersFixtures, last_workspace_admin)
+          value:
+            type: /problems/last-workspace-admin
+            title: The workspace needs an admin
+            status: 409
+            detail: Muhammad Aziz is the only admin of North region. Make someone else its admin first.
             trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
 AlreadyActive:
   description: The account is already active in this organisation (J3 §6.3). Inferred.

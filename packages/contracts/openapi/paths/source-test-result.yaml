@@ -14,7 +14,8 @@ get:
   summary: Get a source test's state and result
   description: >-
     Inferred (J8 §6): the test's step while it runs and its counts once it ends, read again on `job.progress`
-    for its job (07 §8). Needs `sources.read`.
+    for resource `job`, the job ID of the 202 (07 §8). A test is kept 30 days, a draft's too, then answers 404;
+    the saved map's last result stays on the source as `last_test`. Needs `sources.read`.
   x-cellscribe-label: inferred
   tags: [settings]
   responses:

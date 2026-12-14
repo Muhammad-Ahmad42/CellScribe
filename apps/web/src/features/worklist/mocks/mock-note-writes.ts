@@ -1,4 +1,5 @@
 import { now } from "@/lib/clock";
+import { mockContentHash } from "@/lib/mock";
 import { approvalReasonsFixtures } from "@/lib/approvals/mocks/approval-reasons.fixtures";
 
 import type {
@@ -38,7 +39,7 @@ export function edited(note: Note, update: NoteUpdate): Note {
   const marked = ids ? ticked(note, ids) : note;
   const next =
     update.text === undefined ? marked : written(marked, update.text);
-  const content_hash = `sha256:${note.id}-v${version}`;
+  const content_hash = mockContentHash(`${note.id}-v${version}`);
   return {
     ...next,
     version,

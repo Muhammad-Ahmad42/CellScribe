@@ -18,7 +18,7 @@ patch:
     `members.manage` (org), `change_role` in the row's `allowed_actions` and a two-step check from the last
     10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Values: role changes;
     S1). Writes the audit event
-    `membership.role_changed` on the workspace's chain with a reference from the organisation's (0009 · C7;
+    `membership.changed` on the workspace's chain with a reference from the organisation's (0009 · C7;
     07 §9; the name inferred), and an outbox `membership.changed` (07 §8).
   x-cellscribe-label: inferred
   tags: [organisations]

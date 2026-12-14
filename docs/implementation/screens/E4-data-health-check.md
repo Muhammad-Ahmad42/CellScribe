@@ -25,7 +25,7 @@ Not designed. It follows "Result summary · E6 Analysis results": a header with 
 
 Show what the files for a load's days hold before the analysis, with the data-health score, "/0", NIL, outages, missing cell-days, and late or duplicate files, per file and per cell, so a person can continue, leave cells out or replace a file [INV · E4].
 
-- **What the page covers.** `[loadId]` names one load, which is one parse of one file [DID · Table catalogue]. The page shows that load's days with every current file for them, so "per file" holds and the score is the one D1 and E6 show for the day's four files [board D1; board E6] (inferred; Q2).
+- **What the page covers.** `[loadId]` names one load, which is one parse of one file [DID · Table catalogue]. The page shows that load's days with every current file for them, so "per file" holds and the score is the one D1 and E6 show for the day's four files [board D1; board E6] (inferred; Q2). Any load of the day opens it: D1 names the day's newest current load, and each file row names its own (batch 5.2).
 - **Entry points.** E3's "Check data health" [06b · E4]; D1's "Data health" link [board D1]; B5's "Check data health" step (`?from=setup`) [B5]; M10 for a parse failure or low data health [02 · N19; 06b · M10]; E5's list of files (inferred).
 - **Exits.** "Continue to analysis" starts a run and opens E5, or returns to E2 when E4 was reached from it (`?from=new-analysis`); "Open analysis progress" (E5) and "Open results" (E6) when the days are analysed; "Start a new analysis" (E2); "Open file formats and mapping" (J8) [06b · J8]; "Back to setup" (B5) [B5 · Q6].
 
@@ -55,7 +55,7 @@ Body, regions 20 apart:
 | Period | `{ first_day, last_day }`, dates in the workspace zone | days | "17 Nov" or "16 to 17 Nov" | `period` [DID · Table catalogue: period covered] | `loadsFixtures.day17Nov` |
 | Score | integer 0 to 100, or null | points of 100 | the ring's "92"; the meta line "data health 92 of 100"; null: "—" with "Not scored: the file couldn't be read" | `score`, for the period's current files (**inferred**: `intake.load` holds one file's score; Q2). The formula is open (Q1) | `loadsFixtures.day17Nov` (92) |
 | Threshold | integer or null | points of 100 | the pill "Below threshold" and its banner | `health_threshold` (**inferred**: M10 fires below it [INV · M10]) | `loadsFixtures.belowThreshold` (74 against 80) |
-| Cells | integers `cells_expected`, `cells_reported` | cells | "944 of 956 cells reported" | `cells` (**inferred**) [PLAN · Reply format] | 956 and 944 |
+| Cells | integers `cells_expected` (null while the workspace has no cell list, batch 5.2) and `cells_reported` | cells | "944 of 956 cells reported" | `cells` (**inferred**) [PLAN · Reply format] | 956 and 944 |
 | "/0" values | share of cells with any "/0" | % of cells | "0.4% of cells" | `figures.slash_zero_share`, computed by the API (**inferred**) [DID · Missing values and outages] | 0.004 |
 | NIL values | share of cells with any NIL | % of cells | "0.2% of cells" | `figures.nil_share` (**inferred**) | 0.002 |
 | Outages | share of cell-days in outage | % of cell-days | "18.1% of cell-days" | `figures.outage_share` (**inferred**) [DID · Missing values and outages] | 0.181 |
@@ -70,7 +70,7 @@ Body, regions 20 apart:
 | Cells left out | cell IDs | — | unticked rows; the footer's count | the page's `?exclude=` (inferred) | — |
 | Time zone | IANA zone | — | the Files hint | `GET /v1/me` | `lib/session/mocks/me.fixtures.ts` · `meFixtures.engineerNoApprovals`; `meFixtures.twoWorkspaces` (South region as Viewer) |
 
-- **Reject reasons.** A code from the API with copy in `analyses`; the list is fixed with the contract (Q6). **Proposed** first codes: `unknown_cell` "The cell isn't in this workspace's cell list"; `bad_date` "The date can't be read"; `outside_period` "The date is outside the file's period"; `repeated_row` "The same cell and day appear twice". "/0", NIL, blanks and text in a number column are not rejections: they are stored as missing [DID · Missing values and outages].
+- **Reject reasons.** A code from the API with copy in `analyses`; the list is fixed with the contract (Q6). **Proposed** codes: `unknown_cell` "The cell name is missing" (a row with no cell name) or "The cell is new and its technology isn't known" (a new cell when the column map has no vendor pack; a cell new to the workspace is otherwise created from the file, batch 5.2); `bad_date` "The date can't be read"; `outside_period` "The date is in the future or too old to keep" (a day after today in the workspace's zone, or before the oldest day kept); `repeated_row` "The same cell and day appear twice". "/0", NIL, blanks and text in a number column are not rejections: they are stored as missing [DID · Missing values and outages].
 - **URL state** (nuqs; the navigation entry's `query`) [06 §3.2, §10]: `from` (`setup`, `new-analysis`), `exclude` (comma-separated cell IDs), `q` (the cell search).
 - **Live updates.** While the load is `checking`, the store reads it again on each `job.progress` event that names the load or one of its files (inferred) [06 §6.5].
 

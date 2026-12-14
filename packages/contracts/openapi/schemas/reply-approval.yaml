@@ -38,9 +38,9 @@ ReplyApproval:
       examples: [needs a person to answer]
     content_hash:
       type: string
-      minLength: 1
+      pattern: '^sha256:[0-9a-f]{64}$'
       description: The hash of the waiting draft version, sent with the decision (0010 · E7-Q5).
-      examples: [sha256:9b74c9897bac770ffc029102a200c5de]
+      examples: [sha256:b04f77f605ec755626a28950534d2454de23e2e559468ae5017c03df5ed67385]
     rule_label:
       type: string
       minLength: 1

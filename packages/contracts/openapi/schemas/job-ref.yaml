@@ -3,7 +3,8 @@ JobRef:
   description: >-
     The job link of a 202 (DID · Conventions: long work answers 202 with a job link). Progress arrives as
     `job.progress` events naming the job's subject, a run or a file, so the web follows the subject, not
-    the job (07 §8; 06 §6.5). Inferred.
+    the job (07 §8; 06 §6.5). Until the per-kind resolvers arrive, the API names the job itself, resource
+    type `job` (ADR 0031 · Q7). Inferred.
   x-cellscribe-label: inferred
   required:
     - id

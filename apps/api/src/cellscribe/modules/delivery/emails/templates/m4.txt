@@ -1,0 +1,4 @@
+{{ title }}
+
+{% if attached %}Your report is attached.{% else %}Your report is ready.{% endif %}
+Open the report: {{ link }}

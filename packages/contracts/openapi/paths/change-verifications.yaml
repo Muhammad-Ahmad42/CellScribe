@@ -28,6 +28,7 @@ post:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-v1.yaml#/VerificationRunning }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The change verifications path: D10's "Run again", a 202 with the comparison's job (V1, inferred).

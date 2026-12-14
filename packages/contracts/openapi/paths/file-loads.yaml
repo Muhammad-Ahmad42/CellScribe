@@ -13,7 +13,8 @@ post:
   summary: Load a file again with the saved map
   description: >-
     Inferred (J8 §7; approved, P78): once a mapping is fixed, the last failed file is read again as a new
-    load; the file is not uploaded again. Needs `sources.manage`. Writes the audit event `file.reloaded`
+    load; the file is not uploaded again. Only a file whose last load failed, with no load of it running, is
+    read again; any other answers 409. Needs `sources.manage`. Writes the audit event `file.reloaded`
     (07 §9; the name inferred).
   x-cellscribe-label: inferred
   tags: [loads]
@@ -33,6 +34,8 @@ post:
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-files.yaml#/FileNotReloadable }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The file loads path: read a received file again as a new load with the saved map.

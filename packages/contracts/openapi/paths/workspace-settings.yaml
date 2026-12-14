@@ -52,7 +52,12 @@ patch:
     (org); a refused field answers 403 with `errors[0].pointer` naming it (0010 · J6-Q7). A new zone takes
     effect at the next local midnight and is kept in `core.workspace_zone` (0010 · J6-Q6). Writes the audit
     event `workspace.settings_changed` on the workspace's chain with the old and new values (07 §9; the
-    name inferred). A changed name or zone shows in GET /v1/me, which the web refetches.
+    name inferred). A changed name or zone shows in GET /v1/me, which the web refetches; no `workspace.updated`
+    event is sent, so another session sees the change at its next `/v1/me` (J6-Q8; batch 5.8, decision 7). A
+    422 names each bad
+    field: the name, operator and region refuse control and direction characters, angle brackets,
+    address-like text and links (P184); the data-health threshold is 0 to 100 and the stale limit 24 to 72
+    hours (P73).
   x-cellscribe-label: inferred
   tags: [settings]
   parameters:
@@ -94,7 +99,7 @@ patch:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses-setup.yaml#/WorkspaceSettingsRefused }
     "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }

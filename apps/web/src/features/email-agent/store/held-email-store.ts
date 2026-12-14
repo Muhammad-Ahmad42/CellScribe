@@ -10,7 +10,7 @@ export function heldEmailSource(
 ): ReadSource<QuarantinedEmail> {
   return {
     key: `emailAgent.heldEmail:${workspaceId}:${emailId}`,
-    events: ["reset"],
+    events: ["quarantine.changed", "reset"],
     create: () =>
       createResourceStore<QuarantinedEmail>(
         async ({ signal }) => ({

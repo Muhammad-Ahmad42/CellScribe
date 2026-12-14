@@ -13,6 +13,7 @@ export interface HeldFailure {
 
 const CONFLICT = 409;
 const INFECTED = "/problems/quarantine-infected";
+const NOT_SCANNED = "/problems/quarantine-not-scanned";
 
 const FAILED = {
   release: "failedRelease",
@@ -38,6 +39,9 @@ export function heldFailure(
   const same = { reread: false, session: false };
   if (error.status === CONFLICT && error.type === INFECTED) {
     return { ...same, toast: alert(words.infected), reread: true };
+  }
+  if (error.status === CONFLICT && error.type === NOT_SCANNED) {
+    return { ...same, toast: alert(words.notScanned), reread: true };
   }
   if (error.status === CONFLICT || error.kind === "not_found") {
     return { ...same, toast: status(words.handled), reread: true };

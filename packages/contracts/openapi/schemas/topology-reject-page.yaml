@@ -19,7 +19,7 @@ TopologyRejectPage:
     total:
       type: integer
       minimum: 0
-      description: Rows rejected, in rows.
+      description: Rows rejected, in rows. All are counted; the first 10,000 are kept and listed.
       examples: [4]
     data:
       type: array
@@ -54,14 +54,18 @@ TopologyRejectedRow:
       properties:
         code:
           type: string
-          enum: [missing_site, missing_coordinates, bad_coordinates, repeated_cell, bad_azimuth, missing_cell_name]
+          enum: [missing_site, missing_coordinates, bad_coordinates, repeated_cell, bad_azimuth, missing_cell_name,
+            unknown_band]
           description: >-
             Proposed codes (J7 §6; J9 §8): the site code is missing; a coordinate is missing; out of range; a
-            cell twice; the azimuth is not 0 to 359; the cell name is missing.
+            cell twice; the azimuth is not 0 to 359; the cell name is missing; the band gives no technology
+            (`unknown_band`, batch 5.2, provisional until B38). A band starting with `n` is NR; `L`, `B` or
+            `E` is LTE; `U` or `W` is UMTS; `G`, `DCS` or `PCS` is GSM; any other band is `unknown_band`.
           examples: [missing_coordinates]
         text:
           type: string
           minLength: 1
-          description: The reason, display text in the request's locale.
+          description: >-
+            The reason, display text in the request's locale. `unknown_band` reads "The band isn't recognised".
           examples: [Latitude or longitude is missing]
 # The TopologyRejectPage and TopologyRejectedRow schemas: a cursor page of a site list's rejected rows.

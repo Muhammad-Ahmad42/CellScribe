@@ -2,6 +2,7 @@ import {
   PACK_APPROVAL_ID,
   PACK_HASH,
 } from "@/lib/approvals/mocks/outgoing.fixtures";
+import { mockContentHash } from "@/lib/mock";
 
 import type {
   CompliancePack,
@@ -131,7 +132,7 @@ function otherPack(id: string, label: string, from: string, to: string) {
     label,
     period: { from, to },
     built_at: built,
-    content_hash: `sha256:${id.replaceAll("-", "").slice(0, 32)}`,
+    content_hash: mockContentHash(id),
   };
 }
 

@@ -11,7 +11,7 @@ Step 1C · 20 Nov 2026. Sources in brackets use the tags of 06, line 5, with [PL
 | URL state | `?figure=<factId>`, a UUID [06b · O5]. Its nuqs parser lives in `lib/navigation`, so every opener and O5 read one key (**proposed**). Opening from a click adds one history entry, so Back closes O5; an address that arrives with the parameter adds none, and closing replaces it without the parameter (**inferred**) |
 | Release | MVP, no flag [INV · O5]. V1 kinds, shown only when the API returns them, as D4-Q1 settled: alarm rows (`alarms`, proposed in 06b), change records (the change register), hourly rows (`hourly_data`); D11 opens it under `ask` |
 | Label | confirmed [INV · O5; DID · Lineage]. The read, its fields, the dialog form and the removed forms are **inferred**; section 6 marks each |
-| Can see it | The opener's capability [06b · O5]: `issues.read` on D4 and E6, `reports.read` on G2, `replies.read` on F5, `questions.ask` on D11. The API also checks the fact itself, since an address can carry any ID (O5-Q3) |
+| Can see it | The opener's capability [06b · O5]: `issues.read` on D4 and E6, `reports.read` on G2, `replies.read` on F5, `questions.ask` on D11. The API also checks the fact itself against its owner's capability, the owner being the facts packet's kind: issue, report, reply or answer, since an address can carry any ID (O5-Q3). A fact of an unknown, foreign or unreadable owner answers the same 404; facts of a reply answer 404 until batch 5.7, and of an answer until 5.9 (batch 5.4) |
 | Can act on it | Close and show more rows: anyone who can see it. "Open data health" (E4): `loads.read`. The web never compares roles [0009 · C13] |
 
 ## 2. Reference
@@ -73,7 +73,7 @@ One read, **inferred**: no source endpoint reads a single fact, while "the API e
 
 | Field | Type | Unit | Format | Endpoint | Fixture |
 | --- | --- | --- | --- | --- | --- |
-| Fact | `{ id, kind, value, unit, missing_reason }`; `kind` as 4.1; `value` a number, a time or null; `missing_reason` `zero_division`, `nil`, `blank`, `outage` (as D2) | the KPI's | the title "Source of {value}"; the Figure row; null: "—" and "No value: /0 in the source" | → root | `factsFixtures.pscell17Nov` (51.5 %, NR_0412_2, 17 Nov [board cards; D4 §6]) |
+| Fact | `{ id, kind, value, unit, missing_reason }`; `kind` as 4.1; `value` a number, a time or null; `missing_reason` `zero_division`, `nil`, `blank`, `not_a_number` (text in a number column, "Text in a number column"; batch 5.2), `outage` (as D2); a row's `missing` carries the same five codes | the KPI's | the title "Source of {value}"; the Figure row; null: "—" and "No value: /0 in the source" | → root | `factsFixtures.pscell17Nov` (51.5 %, NR_0412_2, 17 Nov [board cards; D4 §6]) |
 | KPI and formula | `{ code, name, unit, agg, numerator_label, denominator_label, weight_kpi_name, approximate }` | — | 4.1's formula words | → `kpi`: `agg` and the weight from the catalogue [DID · Catalogue and slots; Network and KPI facts]; the counter labels **inferred**, as D4's nouns (backlog B14) | `pscell17Nov` ("successes", "attempts" [board cards]) |
 | Calculation | `terms: [{ value, label }]`, the result | the KPI's | "5,118 ÷ 9,930 = 51.5%" | → `calculation` (**inferred**) | 5,118 and 9,930: D4's 9,930 attempts less its 4,812 failed [D4 §6] (**proposed**) |
 | Scope | `{ cells: [{ id, name }], cell_count, group { id, name }, episode { id, name }, site }`, each part optional | cells | "NR_0412_2"; "North region · {n} cells"; "episode R-12" | → `scope` (**inferred**) | `pscell17Nov` (cell 4182 [DID · Examples]) |

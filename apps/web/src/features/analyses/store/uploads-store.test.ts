@@ -9,7 +9,7 @@ import type { FilesService, UploadAnswer } from "../services/files-service";
 import { createUploadsStore } from "./uploads-store";
 
 const WS = "019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10";
-const MB = 1024 * 1024;
+const MB = 1000 * 1000;
 
 type Sent = {
   name: string;

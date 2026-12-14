@@ -2,24 +2,35 @@ InvitationPreview:
   type: object
   description: >-
     What A2 shows the token's holder before sign-in: the names, the role, the invited address and whether
-    that address has an account (A2 §6; 07b §3, `core.invitation_preview`). Inferred.
+    that address has an account (A2 §6; 07b §3, `core.invitation_preview`). An invitation is to a workspace
+    or, when the CellScribe team invites an organisation admin, to the organisation itself (P182, P51;
+    batch 5.8). Inferred.
   x-cellscribe-label: inferred
-  required: [inviter_name, workspace_name, role, email, account_exists]
+  required: [inviter_name, organisation_name, workspace_name, role, email, account_exists]
   properties:
     inviter_name:
-      type: string
+      type: [string, "null"]
       minLength: 1
-      description: Who sent it, a display name, never an address (0009 · C5; A2-Q3).
+      description: >-
+        Who sent it, a display name, never an address (0009 · C5; A2-Q3); null when the CellScribe team sent
+        it, so A2 words it as from CellScribe (P182).
       examples: [Layla Haddad]
-    workspace_name:
+    organisation_name:
       type: string
       minLength: 1
-      description: The workspace it is for.
+      description: The organisation the person is invited to, or whose workspace it is (P182).
+      examples: [Sample Telecom]
+    workspace_name:
+      type: [string, "null"]
+      minLength: 1
+      description: The workspace it is for; null for an organisation-admin invitation.
       examples: [North region]
     role:
-      type: string
+      type: [string, "null"]
       minLength: 1
-      description: The role, display text in the request's locale; shown, never compared (0009 · C13).
+      description: >-
+        The role, display text in the request's locale; shown, never compared (0009 · C13); null for an
+        organisation-admin invitation, whose role is organisation admin.
       examples: [Engineer]
     email:
       type: string
@@ -32,4 +43,4 @@ InvitationPreview:
         Whether the invited address already has an account, so A2 offers sign-in instead of a new account.
         Told to the token's holder only. Inferred (A2 §6); 07b §3's function does not return it yet.
       examples: [false]
-# The InvitationPreview schema: who invited whom, to which workspace and with which role.
+# The InvitationPreview schema: who invited whom, to which organisation or workspace and with which role.

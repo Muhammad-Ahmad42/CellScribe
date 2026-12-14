@@ -17,6 +17,9 @@ type TopIssuesEmptyProps = {
 export function TopIssuesEmpty(props: TopIssuesEmptyProps) {
   const { workspaceId, page, words } = props;
   const { own } = words;
+  if (page.day === null || page.run_id === null) {
+    return <EmptyPart title={own.noRunTitle} line={own.noRunLine} />;
+  }
   const run = { workspaceId, runId: page.run_id };
   return (
     <EmptyPart
@@ -29,4 +32,4 @@ export function TopIssuesEmpty(props: TopIssuesEmptyProps) {
     </EmptyPart>
   );
 }
-// D1's Top issues with none (D1 §8): the day, the cells that stayed normal, and "Open the report", which opens E6 for the run.
+// D1's Top issues with none (D1 §8): the day, the cells that stayed normal and the report link; before any run, "No analysis yet".

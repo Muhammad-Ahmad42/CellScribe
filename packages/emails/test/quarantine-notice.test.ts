@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { quarantineNoticeTemplate } from "../emails/quarantine-notice.tsx";
 import { quarantineContentMarkers, quarantineNoticeFixtures } from "../fixtures/quarantine-notice.ts";
+import { messages } from "../src/messages.ts";
 import { renderEmail } from "../src/render-email.tsx";
 import { describeEmail } from "./kit/describe-email.ts";
 import { inspectEmail } from "./kit/inspect-email.ts";
@@ -71,6 +73,26 @@ describe("M9 quarantine notice copy", () => {
     expect(failed.text).toContain("Warning: Authentication failed. The sender may not be who they claim.");
     expect(failed.text).toContain("From, not verified: accounts@example.org");
     expect(failed.text).toContain("Why it's held: Authentication failed · Sender not on the allowlist");
+  });
+
+  it("M9 says an attachment was not scanned, with the words of F7", async () => {
+    const unscanned = await render("notScanned");
+    expect(unscanned.subject).toBe("An email was held in quarantine · North region");
+    expect(unscanned.preheader).toBe("Not scanned · 06:52 · No tools have run on it.");
+    expect(unscanned.text).toContain("The virus scan couldn't run on an attachment for a day.");
+    expect(unscanned.text).toContain("Why it's held: Not scanned");
+    expect(unscanned.text).toContain("Attachments: 1\nHeld: At the gate");
+    const digest = quarantineNoticeFixtures.digest;
+    const mixed = await renderEmail(quarantineNoticeTemplate, { ...digest, digest: { ...digest.digest, byReason: [{ reason: "scan_unavailable", count: 2 }], latest: [{ receivedAt: "2026-11-18T03:52:00Z", fromAddress: "r.engineer@example.com", reason: "scan_unavailable" }] } });
+    expect(mixed.text).toContain("Not scanned: 2");
+    expect(mixed.text).toContain("06:52: r.engineer@example.com · Not scanned");
+  });
+
+  it("M9 words exactly the hold reasons the contract names", () => {
+    const contract = readFileSync(new URL("../../contracts/openapi/schemas/hold-reason.yaml", import.meta.url), "utf8");
+    const listed = contract.split("enum:")[1]?.split("examples:")[0]?.match(/^ {4}- (\w+)$/gm)?.map((line) => line.slice(6)) ?? [];
+    expect(listed).toHaveLength(10);
+    expect(Object.keys(messages.quarantineNotice.reasons)).toEqual(listed);
   });
 
   it("M9 links only to Quarantine and Notification preferences", async () => {

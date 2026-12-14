@@ -67,6 +67,9 @@ const FOLLOWED_EVENT_TYPES = [
   "report.ready",
   "report.sent",
   "reply.updated",
+  "reply.sent",
+  "quarantine.changed",
+  "agent_run.updated",
 ];
 
 function duplicates(values: readonly string[]): string[] {
@@ -109,7 +112,7 @@ describe("FlagName", () => {
 });
 
 describe("LiveEventType", () => {
-  it("lists every event type the frame, its notifications and the batch 3.1 screens follow", () => {
+  it("lists every event type the frame, its notifications, the batch 3.1 screens and quarantine follow", () => {
     expect([...liveEventTypeValues].sort()).toEqual(
       [...FOLLOWED_EVENT_TYPES].sort(),
     );
@@ -121,9 +124,9 @@ describe("LiveEventType", () => {
 });
 describe("the notification enums", () => {
   it.each([
-    ["NotificationKind", notificationKindValues, 10],
+    ["NotificationKind", notificationKindValues, 11],
     ["EmailType", emailTypeValues, 7],
-    ["HoldReason", holdReasonValues, 9],
+    ["HoldReason", holdReasonValues, 10],
     ["ServiceAlertKind", serviceAlertKindValues, 6],
   ] as const)("%s is snake_case, unique and complete", (_, values, size) => {
     expect(values.filter((value) => !SNAKE_CASE.test(value))).toEqual([]);
@@ -136,7 +139,7 @@ describe("the enums of sign-in and setup", () => {
   it.each([
     ["OrganisationKind", organisationKindValues, 2],
     ["InvitationState", invitationStateValues, 4],
-    ["FieldErrorCode", fieldErrorCodeValues, 9],
+    ["FieldErrorCode", fieldErrorCodeValues, 14],
     ["SetupStepKey", setupStepKeyValues, 7],
     ["SetupStepState", setupStepStateValues, 5],
     ["SetupPart", setupPartValues, 9],
@@ -200,7 +203,7 @@ describe("the enums of the analysis flow (E1 to E5, D7, O5)", () => {
     ["FileStep", fileStepValues, 5],
     ["FileStatus.state", fileStatusStateValues, 6],
     ["LoadFile.state", loadFileStateValues, 7],
-    ["MissingCode", missingCodeValues, 10],
+    ["MissingCode", missingCodeValues, 11],
     ["FaultFamily", faultFamilyValues, 8],
     ["FactKind", factKindValues, 6],
   ] as const)("%s is snake_case, unique and complete", (_, values, size) => {

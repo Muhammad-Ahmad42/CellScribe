@@ -14,7 +14,8 @@ post:
   description: >-
     Inferred (E5 §6; 0010 · E5-Q1): the run moves to `stopping`, stops after the step in progress, then
     `cancelled`, the later steps `not_run`; the files and their data health stay. Needs `analyses.run` and
-    `cancel` in the run's `allowed_actions`; a run that already ended answers 409. No If-Match: the run's
+    `cancel` in the run's `allowed_actions`; a run that already ended answers 409 `run-not-cancellable`. A
+    cancelled run keeps no results (O13), so its read has no summary. No If-Match: the run's
     version moves with every step, and the state check is the guard. The key is made once per press after
     O13 and reused on retries. Writes the audit event `run.cancel_requested` in the change's transaction
     (07 §9; the name inferred, in the form of DID · Audit chain).
@@ -38,6 +39,7 @@ post:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-analyses.yaml#/RunStateConflict }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The run cancel path: stop a run after its current step, safe to retry with its key (inferred).

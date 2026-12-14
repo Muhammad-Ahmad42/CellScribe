@@ -1,0 +1,50 @@
+{
+  "description": "Known-answer vectors for the mail-routing hook signature; the key is a test value, not a secret. envelope and auth values are the header values as sent; body is the UTF-8 text of the raw message.",
+  "key": "test-key-not-a-real-secret-0123456789",
+  "vectors": [
+    {
+      "name": "plain",
+      "timestamp": "1794971520",
+      "key_id": "edge-2026-11",
+      "envelope_from": "billing@unknown-sender.example",
+      "envelope_to": "kpi-reports@mail.cellscribe.example",
+      "auth_results": "mx.routing.example;%20spf=pass%20smtp.mailfrom=unknown-sender.example;%20dkim=pass%20header.d=unknown-sender.example;%20dmarc=pass%20header.from=unknown-sender.example",
+      "body": "From: billing@unknown-sender.example\r\nTo: kpi-reports@mail.cellscribe.example\r\nSubject: Account statement\r\nMessage-ID: <statement-1118@unknown-sender.example>\r\n\r\nDear customer, your statement is attached.\r\n",
+      "body_sha256": "a2c6840583e1bf25deced9dcc8f550786073980a5d605751783846539572e1f1",
+      "signature": "v1=82083466d602dfa79ed6ebf9f50832a29f5dc363ce8c7858f23db808b4546332"
+    },
+    {
+      "name": "null sender and empty results",
+      "timestamp": "1794971521",
+      "key_id": "edge-2026-11",
+      "envelope_from": "",
+      "envelope_to": "kpi-reports@mail.cellscribe.example",
+      "auth_results": "",
+      "body": "Subject: bounce\r\n\r\nx\r\n",
+      "body_sha256": "24922ea140f868cbe4ae5319f20931748bb3f0c6239679034d0e944aa0592ce0",
+      "signature": "v1=76e2fb503a675717a8d5d9d62e0f5745ead30c3839a14564e0667b980caa699b"
+    },
+    {
+      "name": "encoded values",
+      "timestamp": "1794971522",
+      "key_id": "edge-old",
+      "envelope_from": "j%C3%B6rg%20m%25@example.org",
+      "envelope_to": "kpi-reports@mail.cellscribe.example",
+      "auth_results": "mx.routing.example;%20dmarc=fail",
+      "body": "Subject: über\r\n\r\näö\r\n",
+      "body_sha256": "a95a989db9bd7d2ca7be87104b2b82156a42130dcd93d86ef6aaf033760931d7",
+      "signature": "v1=18dfdc28417d35b159784661195ac4cd4f64cc908c8517c726328c924689db64"
+    },
+    {
+      "name": "empty body",
+      "timestamp": "1794971523",
+      "key_id": "k1",
+      "envelope_from": "a@b.example",
+      "envelope_to": "kpi-reports@mail.cellscribe.example",
+      "auth_results": "",
+      "body": "",
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "signature": "v1=e3f6ba9781b96e449c05aa794ee0f5787780869aa5e286748f2b2993eb8bb895"
+    }
+  ]
+}

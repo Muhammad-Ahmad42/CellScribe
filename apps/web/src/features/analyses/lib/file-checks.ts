@@ -4,14 +4,14 @@ import type { UploadLimits } from "../schemas/upload-schema";
 
 export const UPLOAD_LIMITS: UploadLimits = {
   media_types: [...uploadLimitsMedia_typesValues],
-  max_bytes: 52428800,
+  max_bytes: 50000000,
   max_files: 10,
 };
 
 export type FileCheck = "ready" | "wrong_type" | "too_large";
 
 const EXTENSIONS = [".csv", ".xlsx"];
-const BYTES_IN_MB = 1024 * 1024;
+const BYTES_IN_MB = 1000 * 1000;
 
 export const ACCEPTED_FILES = [...EXTENSIONS, ...UPLOAD_LIMITS.media_types]
   .map(String)

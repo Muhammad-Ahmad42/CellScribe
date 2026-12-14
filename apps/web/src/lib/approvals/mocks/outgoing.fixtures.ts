@@ -2,9 +2,12 @@ import type { OutgoingMessage } from "../schemas/outgoing-schema";
 
 export const REGULATOR_APPROVAL_ID = "019a8d13-5b6c-7d7e-8f80-a1b2c3d4e5f5";
 export const PACK_APPROVAL_ID = "019a8d15-6c7d-7e8f-90a1-b2c3d4e5f607";
-export const REGULATOR_HASH = "sha256:9b74c9897bac770ffc029102a200c5de";
-export const PACK_HASH = "sha256:7215ee9c7d9dc229d2921a40e899ec5f";
-export const CHANGED_HASH = "sha256:9b74c9897bac770ffc029102a200c5df";
+export const REGULATOR_HASH =
+  "sha256:b04f77f605ec755626a28950534d2454de23e2e559468ae5017c03df5ed67385";
+export const PACK_HASH =
+  "sha256:44810829c71943396b1e766e276e4d519d46ad68ab98b462973a435e155299b4";
+export const CHANGED_HASH =
+  "sha256:df716cad201884cbe0c7db8a2faa7581fc4806a72dea6da4f446432251621296";
 
 const DESK = {
   label: "quality.desk@regulator.example",

@@ -3,7 +3,13 @@ from sqlalchemy.engine.interfaces import DBAPIConnection
 from sqlalchemy.ext.asyncio import AsyncEngine
 from sqlalchemy.pool import ConnectionPoolEntry, PoolResetState
 
-RESET_STATEMENT = "RESET ALL"
+RESET_STATEMENTS = (
+    "RESET ROLE",
+    "RESET ALL",
+    "DISCARD TEMP",
+    "UNLISTEN *",
+    "SELECT pg_catalog.pg_advisory_unlock_all()",
+)
 
 
 def reset_connection(
@@ -14,7 +20,8 @@ def reset_connection(
         return
     cursor = dbapi_connection.cursor()
     try:
-        cursor.execute(RESET_STATEMENT)
+        for statement in RESET_STATEMENTS:
+            cursor.execute(statement)
     finally:
         cursor.close()
     dbapi_connection.commit()
@@ -24,4 +31,4 @@ def install_pool_reset(engine: AsyncEngine) -> None:
     event.listen(engine.sync_engine, "reset", reset_connection)
 
 
-# B100: a connection back in the pool is rolled back and RESET ALL, so no session-level app.* setting leaks.
+# B100: a returned connection is rolled back and reset (role, settings, temp tables, listens, advisory locks).

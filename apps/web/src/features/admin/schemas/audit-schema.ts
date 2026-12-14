@@ -53,15 +53,15 @@ export const auditPageSchema = z.looseObject({
       id: text(),
       at: text(),
       label: text(),
-      seq: z.optional(seq()),
-      actor: z.optional(actorSchema),
-      kind: z.optional(z.enum(auditKindValues)),
-      target: z.optional(targetSchema),
+      seq: seq(),
+      actor: actorSchema,
+      kind: z.enum(auditKindValues),
+      target: targetSchema,
     }),
   ),
   total: seq(),
   next_cursor: z.nullable(text()),
-  actor_label: z.optional(z.nullable(z.string())),
+  actor_label: z.nullable(z.string()),
 });
 
 export const auditDetailSchema = z.looseObject({

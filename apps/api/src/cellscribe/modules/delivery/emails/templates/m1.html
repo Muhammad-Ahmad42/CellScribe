@@ -1,0 +1,8 @@
+{% extends "layout.html" %}
+{% block heading %}You're invited to CellScribe{% endblock %}
+{% block body %}
+<p>You were invited to join a workspace on CellScribe. The link works once and ends on its own.</p>
+<p><a href="{{ link }}">Accept the invitation</a></p>
+<p>Or copy this link into your browser: {{ link }}</p>
+{% endblock %}
+<!-- M1: a member invitation with its one-time link. -->

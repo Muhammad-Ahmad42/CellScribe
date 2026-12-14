@@ -91,11 +91,11 @@ def test_organisation_memberships_page_and_count_for_admins_only(database: Datab
         for person in people:
             seed.member(admin, workspace, person)
         admin.execute("UPDATE core.membership SET ended_at = now() WHERE user_id = %s", (people[0],))
-    page = "SELECT workspace_id, user_id FROM core.org_memberships(:o, :c)"
+    page = "SELECT id, user_id FROM core.org_memberships(:o, :c)"
     first = run(database, page, {"o": org, "c": None}, As(user=boss))
     assert isinstance(first, list)
     assert sorted(user for _, user in first) == sorted(people[1:])
-    cursor = f"{first[0][0]}/{first[0][1]}"
+    cursor = str(first[0][0])
     assert run(database, page, {"o": org, "c": cursor}, As(user=boss)) == first[1:]
     assert refusal(run(database, page, {"o": org, "c": "nonsense"}, As(user=boss))) == "CS400"
     assert refusal(run(database, page, {"o": org, "c": None}, As(user=people[1]))) == "CS403"

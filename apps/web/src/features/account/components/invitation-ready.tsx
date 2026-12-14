@@ -27,10 +27,16 @@ export function InvitationReady(props: InvitationReadyProps) {
   const shown = mismatch && viewer ? viewer.email : null;
   return (
     <AuthCard
-      title={fillWords(words.title, { workspace: preview.workspace_name })}
+      title={
+        preview.workspace_name === null
+          ? fillWords(words.organisationTitle, {
+              organisation: preview.organisation_name,
+            })
+          : fillWords(words.title, { workspace: preview.workspace_name })
+      }
       description={fillWords(words.line, {
-        inviter: preview.inviter_name,
-        role: preview.role,
+        inviter: preview.inviter_name ?? "CellScribe",
+        role: preview.role ?? "Organisation admin",
       })}
       banner={
         <InvitationBanner

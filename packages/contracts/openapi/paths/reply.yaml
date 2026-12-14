@@ -43,7 +43,8 @@ patch:
   description: >-
     Inferred (F5 §6; 0010 · F5-Q3): writes a new draft version under the same reply ID, runs the number
     check on it again and gives the waiting approval the new content hash (07 §11 step 5). Needs
-    `replies.edit` and `edit` in the reply's `allowed_actions`; If-Match required. The API checks the
+    `replies.edit`, or `complaints.reply` on a complaint reply assigned to the caller (F8 §1, P221), and
+    `edit` in the reply's `allowed_actions`; If-Match required. The API checks the
     edited text's links against the workspace's `link_allowlist` again, as the output filter does for the
     agent's text (07 §10; 07b §1; on a person's edit inferred). Writes the audit event `reply.edited` in
     the change's transaction (07 §9; the name inferred, in the form of DID · Audit chain).

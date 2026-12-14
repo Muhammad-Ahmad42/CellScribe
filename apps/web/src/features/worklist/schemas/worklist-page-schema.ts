@@ -54,7 +54,7 @@ const issueRow = z.object({
   cell: z.object({
     id: z.number(),
     name: z.string(),
-    site: z.string(),
+    site: z.nullable(z.string()),
     sector: maybeNumber,
     band: z.nullable(z.string()),
   }),

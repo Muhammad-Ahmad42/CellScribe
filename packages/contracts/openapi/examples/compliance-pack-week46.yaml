@@ -20,7 +20,7 @@ CompliancePackWeek46:
       decided_at: null
       reason_label: null
       allowed_actions: [approve, reject]
-    content_hash: sha256:9e107d9d372bb6826bd81d3542a419d6
+    content_hash: sha256:955e6b0e5c578b1709ef87fbba45eea5d2cf6de022a11e9e56fe73a4e89dbf99
     kpis:
       - slot: 1
         kpi: { code: availability, name: Availability, unit: "%", better: higher }

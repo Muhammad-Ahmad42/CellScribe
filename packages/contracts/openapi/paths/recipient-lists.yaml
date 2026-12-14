@@ -30,13 +30,7 @@ get:
             $ref: ../schemas/recipient-list-page.yaml#/RecipientListPage
           examples:
             northRegion:
-              summary: North region's lists for reports (recipientListsFixtures.northRegion, O10)
-              value:
-                data:
-                  - { id: 019a6f50-1a2b-7c3d-8e4f-5a6b7c8d9e01, name: Optimisation team, audience: internal, status: approved }
-                  - { id: 019a6f50-2b3c-7d4e-9f50-6b7c8d9e0f12, name: RAN optimisation, audience: internal, status: approved }
-                  - { id: 019a6f50-3c4d-7e5f-a061-7c8d9e0f1a23, name: Transport team, audience: internal, status: approved }
-                next_cursor: null
+              $ref: ../examples/recipient-lists-reports.yaml#/RecipientListsReports
             settings:
               summary: J11's cards, the change to RAN optimisation waiting for Muhammad Aziz (recipientListsFixtures.northRegion, J11)
               value:
@@ -146,7 +140,7 @@ post:
               proposed_by: { id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60, name: Muhammad Aziz }
               requested_at: "2026-11-18T05:20:00Z"
               closed_at: null
-              content_hash: sha256:2c26b46b68ffc68ff99b453c1d304134
+              content_hash: sha256:c3cae16ed6122c0e42a7f66f686a14ec382eb3ca6d21f7bb5624d8313c6843f5
               approval:
                 id: 019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c02
                 status: pending
@@ -176,7 +170,7 @@ post:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-delivery.yaml#/ListNameTaken }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The recipient lists path: J11's cards or the lists a report may go to, and creating a list that waits for approval.

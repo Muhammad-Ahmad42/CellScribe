@@ -3,7 +3,7 @@ IssueRow:
   description: >-
     One ranked issue in a list, as D1's Top issues and E6's table show it; the API composes the cause, the
     trend and the note's state per row (D1 §6; E6 §6; DID · Examples). The source and 07b name the ID `id`;
-    D1 and E6 call it `issue_id`.
+    D1 and E6 call it `issue_id`. The note state is ai's, a composed part that can be null (P155).
   required: [id, rank, cell_name, episode_name, kpi_name, unit, value, normal, missing_reason, impact_count,
     impact_unit, likely_cause, severity, trend, note]
   properties:
@@ -71,28 +71,33 @@ IssueRow:
       $ref: ./spark.yaml#/Spark
       description: The last 14 days with the cell's normal band, for D1's Sparkline (inferred).
     note:
-      type: object
-      description: The state of the issue's note, for E6's Note column (inferred).
-      required: [state, none_reason, approver_name, waiting_for_you, figure_held]
-      properties:
-        state:
-          $ref: ./note-state.yaml#/NoteState
-        none_reason:
-          type: [string, "null"]
-          enum: [not_enough_data, minor, null]
-          description: Why no note was written, when `state` is `none` (P62).
-          examples: [minor]
-        approver_name:
-          type: [string, "null"]
-          minLength: 1
-          description: Who a waiting note waits for, display text; null otherwise.
-          examples: [Transport team]
-        waiting_for_you:
-          type: boolean
-          description: Whether a waiting note waits for the caller.
-          examples: [true]
-        figure_held:
-          type: boolean
-          description: Whether a figure in the note is held back ("Figure held back").
-          examples: [false]
+      description: >-
+        The state of the issue's note, for E6's Note column (inferred). ai's part: null when the page's
+        `note_part` is `unavailable` (its read failed, or its step has not run before batch 5.4), never a
+        made-up `none`.
+      oneOf:
+        - type: object
+          required: [state, none_reason, approver_name, waiting_for_you, figure_held]
+          properties:
+            state:
+              $ref: ./note-state.yaml#/NoteState
+            none_reason:
+              type: [string, "null"]
+              enum: [not_enough_data, minor, null]
+              description: Why no note was written, when `state` is `none` (P62).
+              examples: [minor]
+            approver_name:
+              type: [string, "null"]
+              minLength: 1
+              description: Who a waiting note waits for, display text; null otherwise.
+              examples: [Transport team]
+            waiting_for_you:
+              type: boolean
+              description: Whether a waiting note waits for the caller.
+              examples: [true]
+            figure_held:
+              type: boolean
+              description: Whether a figure in the note is held back ("Figure held back").
+              examples: [false]
+        - type: "null"
 # The IssueRow schema: a ranked issue with its figures, impact, cause, trend and note state.

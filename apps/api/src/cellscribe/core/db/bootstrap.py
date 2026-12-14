@@ -73,6 +73,7 @@ def bootstrap_statements(database: str) -> list[Statement]:
         sql.SQL("GRANT cs_definer TO cs_owner WITH INHERIT TRUE, SET TRUE"),
         sql.SQL("GRANT cs_owner TO cs_migrator WITH INHERIT FALSE, SET TRUE"),
         sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(db, connecting),
+        sql.SQL("REVOKE CONNECT, TEMPORARY ON DATABASE {} FROM PUBLIC").format(db),
         sql.SQL("GRANT CREATE ON DATABASE {} TO cs_owner").format(db),
         sql.SQL("GRANT CREATE ON SCHEMA public TO cs_owner"),
         sql.SQL("CREATE EXTENSION IF NOT EXISTS vector"),
@@ -132,4 +133,4 @@ if __name__ == "__main__":
     main()
 
 
-# Bootstrap run by the database owner: roles, logins and their timeouts, SCRAM verifiers, the extension.
+# Bootstrap run by the database owner: roles, logins, timeouts, SCRAM verifiers, no PUBLIC connect, extension.

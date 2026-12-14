@@ -57,8 +57,8 @@ Body: a row that wraps, gap 20, aligned to the top [patterns · E7].
 | KPI catalogue | array of `{ slot, code, name, unit }`; retired KPIs left out | — | "PSCell change success · %" | `GET /v1/workspaces/{ws}/kpis` [DID · Endpoints] | `kpis.fixtures.ts` · `kpisFixtures.catalogue` (the seven KPIs of the mock-api skill) |
 | Time zone | IANA zone | — | the side card's line | `GET /v1/me` → `workspaces[].time_zone` | `lib/session/mocks/me.fixtures.ts` · `meFixtures.engineerNoApprovals` |
 | Run request | `{ first_day, last_day, cells, excluded_cell_ids, kpi_slots }`; `cells` is `{ kind: "all" }`, `{ kind: "group", group_id }` or `{ kind: "list", names }`; `kpi_slots` null for all | — | — | `POST /v1/workspaces/{ws}/runs` with `Idempotency-Key` [DID · Endpoints, Conventions]; the body is **inferred** | `runs.fixtures.ts` · `runsFixtures.startRequest` |
-| Answer | 202 `{ runs: [{ id, day }], job: { id } }` | — | one run opens E5; several open E1 | the same (**inferred** shape; Q1) | `runsFixtures.started`, `runsFixtures.startedSeveral` (three days) |
-| Problem | problem+json with `errors[]` | — | each error under its field | 422 for unknown cells or a day with no data [DID · Conventions] | `runsFixtures.unknownCells` (on `cells.names`), `runsFixtures.noDataForDay` (on `first_day`) |
+| Answer | 202 `{ runs: [{ id, day, job: { id } }], job: { id } }`: each run has its own job, and `job` beside `runs` is the first run's (batch 5.3) | — | one run opens E5; several open E1 | the same (**inferred** shape; Q1) | `runCommandFixtures.started`, `runCommandFixtures.startedTwoDays`, `runsFixtures.startedSeveral` (three days) |
+| Problem | problem+json with `errors[]` | — | each error under its field | 422 for unknown cells (at most 5,000 names), a day with no data, a range over 31 days (`range_too_long` on `last_day`), or cells left out that are not distinct positive numbers or are over 5,000 [DID · Conventions] | `runsFixtures.unknownCells` (on `cells.names`), `runsFixtures.noDataForDay` (on `first_day`) |
 
 **Field rules** (proposed; Zod in the form, the API's `errors[]` on the same fields, input kept) [06 §10]:
 

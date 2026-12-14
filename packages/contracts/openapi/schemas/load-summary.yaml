@@ -19,7 +19,7 @@ LoadSummary:
     id:
       type: string
       format: uuid
-      description: The load's ID, the `loadId` that E4 opens.
+      description: The day's newest current load, the `loadId` that E4 opens; E4 reads the whole day from it.
       examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
     day:
       type: string

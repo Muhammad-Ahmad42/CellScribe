@@ -44,6 +44,7 @@ export const agentSettingsSchema = z.object({
   ),
   kpi_report_list: z.nullable(listOption),
   list_options: z.array(listOption),
+  inside_domains: z.array(z.string().check(z.minLength(1))),
   version: z.number(),
   allowed_actions: z.array(z.literal("edit")),
   withheld_actions: z.array(withheldSchema),

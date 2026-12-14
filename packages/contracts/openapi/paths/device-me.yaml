@@ -1,0 +1,40 @@
+get:
+  operationId: getDeviceSession
+  summary: Read the enrolled phone's session (field app, V1)
+  description: >-
+    Inferred (06c §5.2 steps 6 and 9, §5.4): called with the device token. The API hashes the token and
+    finds it by its hash only (`field.device_lookup`), then checks revocation, then the token's life (180
+    days from enrolment, 30 days idle), then `X-App-Version`, then the person's membership, the release flag
+    `field` and `devices.enroll`, on every call. A revoked phone answers 401 `/problems/device-revoked` and
+    wipes itself; an expired one answers 401 `/problems/device-expired` and keeps its data; an unknown token
+    answers 401 `/problems/unauthenticated`. A 403 or 404 means the person's role or membership changed.
+    Calls are counted per address of origin before the lookup.
+  x-cellscribe-label: inferred
+  tags: [field]
+  security: [{ deviceToken: [] }]
+  parameters:
+    - $ref: ../parameters-admin-field.yaml#/AppVersion
+  responses:
+    "200":
+      description: The person, the workspace and what the phone may do now.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/device-session.yaml#/DeviceSession
+          example:
+            device_id: 019a9a30-1a2b-7c3d-8e4f-5a6b7c8d9e01
+            person: { id: 019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01, name: Hamza Qureshi, role: field_engineer }
+            workspace: { id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10, name: North region, zone: Asia/Riyadh }
+            device_name: Pixel 8
+            capabilities: [devices.enroll, field_sessions.record, visits.read]
+            flags: [field]
+            min_app_version: 1.0.0
+            server_time: "2026-11-18T05:40:00Z"
+    "401": { $ref: ../responses-devices.yaml#/DeviceTokenRefused }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "426": { $ref: ../responses-admin-field.yaml#/AppTooOld }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The device session path: the enrolled phone's person, workspace, capabilities and flags (V1).

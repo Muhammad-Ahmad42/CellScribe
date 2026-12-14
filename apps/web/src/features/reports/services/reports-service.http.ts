@@ -85,4 +85,4 @@ export const reportsService: ReportsService = {
     };
   },
 };
-// The live reports service: GET …/reports?limit=1, …/reports/{id} and …/reports/{id}/file?format=&theme= through lib/http, parsed with Zod.
+// The live reports service: list, read, sheets, create and the report file, each from the API.

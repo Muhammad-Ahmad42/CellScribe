@@ -20,24 +20,56 @@ const LABELS: Readonly<Record<string, (run: AgentRun) => string>> = {
   closed: () => "Audit record sealed",
 };
 
+const KINDS: Readonly<Record<string, AuditEntry["kind"]>> = {
+  classifying: "rules_and_models",
+  checking: "rules_and_models",
+  drafting: "prompt_and_output",
+  approval: "approval",
+};
+
+const FIRST_SEQ = 4100;
+const AGENT_LABEL = "Email agent";
+
 const idOf = (run: AgentRun, index: number) =>
   `019a8d24-5e6f-7a7b-8c8d-${run.id.slice(-8)}${index.toString(16).padStart(4, "0")}`;
+
+const entryOf = (
+  run: AgentRun,
+  index: number,
+  at: string,
+  label: string,
+  kind: AuditEntry["kind"],
+): AuditEntry => ({
+  id: idOf(run, index),
+  at,
+  label,
+  seq: FIRST_SEQ + index,
+  actor: { kind: "agent", id: run.id, label: AGENT_LABEL, team_label: null },
+  kind,
+  target: null,
+});
 
 export function auditOf(run: AgentRun): AuditEntryPage {
   const entries: AuditEntry[] = [];
   if (run.attempt > 1) {
-    entries.push({
-      id: idOf(run, 0),
-      at: run.started_at,
-      label: `Run again from the start, attempt ${run.attempt}`,
-    });
+    entries.push(
+      entryOf(
+        run,
+        0,
+        run.started_at,
+        `Run again from the start, attempt ${run.attempt}`,
+        "step",
+      ),
+    );
   }
   run.steps.forEach((step, index) => {
     const label = LABELS[step.key]?.(run);
     const at = step.finished_at;
     const reached = step.state === "done" || step.state === "stopped";
     if (label && at && reached) {
-      entries.push({ id: idOf(run, index + 1), at, label });
+      entries.push(
+        entryOf(run, index + 1, at, label, KINDS[step.key] ?? "step"),
+      );
     }
   });
   const newest = entries.reverse();
@@ -45,6 +77,7 @@ export function auditOf(run: AgentRun): AuditEntryPage {
     data: newest.slice(0, PAGE),
     total: newest.length,
     next_cursor: null,
+    actor_label: AGENT_LABEL,
   };
 }
 // Mock only: an agent run's audit entries, one for each step it reached, newest first, five to a page.

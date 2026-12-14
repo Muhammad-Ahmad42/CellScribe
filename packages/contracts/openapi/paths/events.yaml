@@ -44,7 +44,7 @@ get:
                 type: approval.requested
                 resource_type: approval
                 resource_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
-                version: "1"
+                version: null
             runStep:
               summary: The 17 Nov run moved to its next step; E5 refetches it (runEventsFixtures.dailyRun)
               value:
@@ -52,6 +52,13 @@ get:
                 resource_type: run
                 resource_id: 019a8c3a-4e65-7f76-b087-c19daebfc005
                 version: "12"
+            issuesFound:
+              summary: The 17 Nov run found issues, one event for the run; D1, D2 and E6 read again (screenEventsFixtures.issueCreated)
+              value:
+                type: issue.created
+                resource_type: run
+                resource_id: 019a8c3a-4e65-7f76-b087-c19daebfc005
+                version: "14"
             fileStep:
               summary: An uploaded file moved to its next step; E3 and O11 refetch it
               value:
@@ -59,6 +66,55 @@ get:
                 resource_type: file
                 resource_id: 019a8c38-4e65-7f76-8087-c1d2e3f4a5b6
                 version: "3"
+            jobStep:
+              summary: A job of the queue moved on; F4 refetches its list (jobEventsFixtures.morningQueue, job 1842)
+              value:
+                type: job.progress
+                resource_type: job
+                resource_id: "1842"
+                version: null
+            causeLabelled:
+              summary: A cause was labelled; resource `cause` with the issue's ID; D4 reads the issue again (screenEventsFixtures.causeLabelled)
+              value:
+                type: cause.labelled
+                resource_type: cause
+                resource_id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+                version: null
+            auditCheck:
+              summary: An on-demand chain check moved; resource `audit_chain` with the workspace's ID; J14 reads the chain again
+              value:
+                type: job.progress
+                resource_type: audit_chain
+                resource_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+                version: null
+            reportJob:
+              summary: A report's job moved; G1 and G2 read the report again (screenEventsFixtures.reportJob)
+              value:
+                type: job.progress
+                resource_type: report
+                resource_id: 019a8c5a-1b32-7c43-8d54-9e65af7b8c90
+                version: null
+            agentRunUpdated:
+              summary: An email's run moved to its next step; F1, F2 and F3 read again (screenEventsFixtures.agentRunUpdated)
+              value:
+                type: agent_run.updated
+                resource_type: agent_run
+                resource_id: 019a8d28-9c0d-7e1f-8a2b-3c4d5e6f7a01
+                version: null
+            replySent:
+              summary: A reply was sent; F6 and F5 read again (screenEventsFixtures.replySent)
+              value:
+                type: reply.sent
+                resource_type: reply
+                resource_id: 019a8d12-4a5b-7c6d-8e7f-9a0b1c2d3e04
+                version: "3"
+            quarantineChanged:
+              summary: The account statement was released; F1 and F7 read their held emails again (quarantineFixtures.released)
+              value:
+                type: quarantine.changed
+                resource_type: email
+                resource_id: 019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01
+                version: null
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }

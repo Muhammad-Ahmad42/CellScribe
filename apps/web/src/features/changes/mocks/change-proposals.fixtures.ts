@@ -53,7 +53,8 @@ export const proposalWaiting: ChangeProposal = {
     decided_by: null,
     decided_at: null,
     reason_label: null,
-    content_hash: "sha256:c0a50000000000000000000000000000",
+    content_hash:
+      "sha256:c2d8fd1044017d2f42e6da80c3006c2702b01022b6218ecb7c48d5878e22c1db",
   },
   allowed_actions: ["approve", "reject"],
   withheld_actions: [],

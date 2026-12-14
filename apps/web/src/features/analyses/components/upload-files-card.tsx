@@ -30,7 +30,12 @@ export function UploadFilesCard({
       padding="screen"
       className="flex min-w-0 grow-2 basis-detail-main flex-col gap-3"
     >
-      <FileDropzone id={page.dropId} words={words.drop} onFiles={page.choose} />
+      <FileDropzone
+        id={page.dropId}
+        rows={rows}
+        words={words.drop}
+        onFiles={page.choose}
+      />
       {page.overflow ? (
         <Banner tone="warning" icon={triangleAlertGlyph} role="status">
           {words.tooMany}

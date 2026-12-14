@@ -10,6 +10,7 @@ const SOUTH = "019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35";
 
 const invitationNew = {
   inviter_name: "Layla Haddad",
+  organisation_name: "Sample Telecom",
   workspace_name: "North region",
   role: "Engineer",
   email: "sara.nasser@example.com",
@@ -18,7 +19,7 @@ const invitationNew = {
 
 const token = { token: "inv-new" } satisfies Schemas["InvitationToken"];
 
-const accepted = { workspace_id: NORTH } satisfies Schemas["InvitationAccepted"];
+const accepted = { joined: "workspace", organisation_id: "019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92", workspace_id: NORTH } satisfies Schemas["InvitationAccepted"];
 
 const waiting = {
   id: "019a8c61-2b3c-7d4e-8f50-61728394a5b6",

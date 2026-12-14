@@ -15,12 +15,15 @@ FileStatus:
     name:
       type: string
       minLength: 1
-      description: The file's name as it was sent.
+      maxLength: 255
+      description: >-
+        The file's name as it was sent, cleaned by the API: its base only, in NFC, without control or
+        bidirectional characters, at most 255 characters (proposed).
       examples: [KPI_NR_17Nov.xlsx]
     size_bytes:
       type: integer
       minimum: 1
-      maximum: 52428800
+      maximum: 50000000
       description: The file's size, in bytes; "4.2 MB".
       examples: [4404019]
     sha256:
@@ -103,10 +106,14 @@ FileFailure:
   properties:
     code:
       type: string
-      enum: [format_not_recognised, rows_rejected, attempts_exhausted, malware_found]
+      enum: [format_not_recognised, rows_rejected, attempts_exhausted, malware_found, type_not_allowed,
+        archive_limits]
       description: >-
-        No column mapping matches; the file would not parse; the job failed after its attempts; the scan
-        found malware (`malware_found` inferred, for the `infected` state).
+        No column mapping matches, or the file is over the reading limits; the file would not parse; the job
+        failed after its attempts; the scan found malware (`malware_found` inferred, for the `infected` state);
+        the content is not CSV or XLSX (`type_not_allowed`); an archive is nested too deep, holds too many
+        files or unpacks too large (`archive_limits`). The last two were `format_not_recognised` before batch
+        5.2 (ADR 0033, question 2).
       examples: [rows_rejected]
     text:
       type: string

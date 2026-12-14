@@ -20,10 +20,16 @@ EmailStateDetail:
         - observe_level
         - reply_rejected
         - approval_expired
+        - low_confidence
+        - no_answer
+        - loop_guard
         - null
       description: >-
         Sent on its own or after approval; failed by delivery, a step, a limit or needing attention; handed
-        over by the type's rule, the Observe level, a rejection or an expiry. Null for the other states.
+        over by the type's rule, the Observe level, a rejection or an expiry, a type the agent was not sure of
+        (`low_confidence`, P109), a sender who did not answer its question in 24 hours (`no_answer`, P109) or
+        the loop guard, which stops an automatic message to a machine sender or a list (`loop_guard`, M6-Q6).
+        Null for the other states. A client that does not know a code shows the state alone.
       examples: [delivery_failed]
     step:
       type: [string, "null"]

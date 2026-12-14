@@ -49,20 +49,24 @@ Issue:
       description: The days the normal was learned from, in days; shown in whole weeks (inferred, D4-Q3).
       examples: [56]
     coverage:
-      type: object
-      description: The hours the day's facts cover (DID · Examples).
-      required: [hours, of]
-      properties:
-        hours:
-          type: integer
-          minimum: 0
-          description: Hours with data, in hours.
-          examples: [24]
-        of:
-          type: integer
-          minimum: 1
-          description: Hours in the day, in hours.
-          examples: [24]
+      description: >-
+        The hours the day's facts cover (DID · Examples); null on daily data, which keeps no hour count
+        (DM2), as a series point's `coverage` is. A workspace with hourly facts (V1) gets the count.
+      oneOf:
+        - type: object
+          required: [hours, of]
+          properties:
+            hours:
+              type: integer
+              minimum: 0
+              description: Hours with data, in hours.
+              examples: [24]
+            of:
+              type: integer
+              minimum: 1
+              description: Hours in the day, in hours.
+              examples: [24]
+        - type: "null"
     partial:
       oneOf:
         - $ref: ./partial-mark.yaml#/PartialMark

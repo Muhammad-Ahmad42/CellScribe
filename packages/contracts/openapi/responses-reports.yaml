@@ -2,7 +2,8 @@ ReportRequestRefused:
   description: >-
     The report was not created (O10 §6): no analysed day in the period, unknown cell names, a list that may
     not receive reports, a period over 92 days, or a schedule over named cells. `errors[]` points at the
-    field with a code; nothing was created. Inferred.
+    field with a code; nothing was created. Or the key came back with a different request, as
+    IdempotencyKeyReused. Inferred.
   content:
     application/problem+json:
       schema:
@@ -41,4 +42,6 @@ ReportRequestRefused:
               - pointer: /recipient_list_id
                 detail: That list can't receive reports yet. Choose another.
                 code: list_not_usable
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
 # The reports' problem responses: why a new report was refused, by field and code.

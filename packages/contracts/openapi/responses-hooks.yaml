@@ -1,0 +1,52 @@
+SignatureRefused:
+  description: >-
+    The call is not the edge worker's: a signed header missing or malformed, an unknown key ID, a signature
+    that does not match, or a timestamp more than 300 seconds away. Every case gets this same answer with no
+    detail, so it never says which check failed; nothing is read past the check. The edge worker rejects the
+    message. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/signature-invalid
+        title: Signature not accepted
+        status: 401
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+MessageTooLarge:
+  description: >-
+    The body is over 26,214,400 bytes (25 MiB, the routing platform's own message limit), by its
+    Content-Length or as counted while read, or its header block is over 65,536 bytes; nothing is stored.
+    The edge worker checks the size first and rejects the message. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/message-too-large
+        title: Message too large
+        status: 413
+        detail: Larger than the 25 MiB limit.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+HookUnavailable:
+  description: >-
+    Storage, the database or the queue cannot take the message now, and nothing is kept. The edge worker
+    fails the delivery so the routing platform tries again later. Inferred.
+  headers:
+    Retry-After:
+      description: How long to wait before trying again, in seconds, when the API knows.
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+      example: 30
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/unavailable
+        title: Service unavailable
+        status: 503
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+# The problem+json answers of the hosted mailbox hook: one 401 for every signature failure, too large, and unavailable.

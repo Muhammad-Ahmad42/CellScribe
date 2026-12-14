@@ -101,7 +101,7 @@ export function renderAnalysisPage(
 export const fileNamed = (name: string, megabytes = 4.2) => {
   const file = new File(["kpi"], name, { type: "text/csv" });
   Object.defineProperty(file, "size", {
-    value: Math.round(megabytes * 1048576),
+    value: Math.round(megabytes * 1000000),
   });
   return file;
 };

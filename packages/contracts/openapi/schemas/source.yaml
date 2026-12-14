@@ -55,7 +55,9 @@ Source:
       oneOf:
         - $ref: ./source-test.yaml#/SourceTest
         - type: "null"
-      description: The saved map's last test on this source (0010 · J7-Q6); null for "Not tested yet".
+      description: >-
+        The saved map's last test on this source (0010 · J7-Q6); null for "Not tested yet". A test of the saved
+        map sets it without changing `version`, so the source's ETag stays. A draft's result is not kept here.
     mailbox:
       oneOf:
         - $ref: ./mailbox.yaml#/Mailbox
@@ -114,7 +116,10 @@ SourceLastFile:
     state:
       type: string
       enum: [checking, loaded, partial, failed]
-      description: Whether it is being checked, loaded, loaded with gaps, or could not be read.
+      description: >-
+        Whether it is being checked, loaded, loaded with gaps, or could not be read. `partial` is loaded with
+        some columns not mapped (the load's `columns_unmapped` is above 0); rows rejected fail the whole load,
+        so they never make it partial.
       examples: [loaded]
     health_score:
       type: [integer, "null"]

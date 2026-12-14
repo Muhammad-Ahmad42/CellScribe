@@ -1,6 +1,10 @@
 import { fillTemplate, pluralTemplate } from "@/lib/format";
 
-import type { RunSummary } from "../schemas/run-schema";
+import type {
+  FigureCounts,
+  NoteCounts,
+  RunSummary,
+} from "../schemas/run-schema";
 import type { AnalysesWords } from "./analyses-words";
 
 type StatsWords = AnalysesWords["stats"];
@@ -39,7 +43,7 @@ export function episodeLine({ episodes }: RunSummary, words: StatsWords) {
   });
 }
 
-export function noteParts({ notes }: RunSummary, words: StatsWords): string[] {
+export function noteParts(notes: NoteCounts, words: StatsWords): string[] {
   if (notes.waiting === 0 && notes.approved === 0) return [words.noNotes];
   const parts = [
     notes.for_you ? fillTemplate(words.forYou, { count: notes.for_you }) : "",
@@ -53,7 +57,7 @@ export function noteParts({ notes }: RunSummary, words: StatsWords): string[] {
   return parts.filter(Boolean);
 }
 
-export function figureLine({ figures }: RunSummary, words: StatsWords) {
+export function figureLine(figures: FigureCounts, words: StatsWords) {
   if (figures.total === 0) return { text: words.noFigures, held: false };
   if (figures.held === 0) return { text: words.allMatch, held: false };
   return { text: pluralTemplate(words.held, figures.held), held: true };

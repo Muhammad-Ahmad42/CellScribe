@@ -12,6 +12,7 @@ import { useCellSearch } from "../hooks/use-cell-search";
 import type { useDataHealthQuery } from "../hooks/use-data-health-query";
 import { useFailureToast } from "../hooks/use-failure-toast";
 import { useLoadCells } from "../hooks/use-load-cells";
+import { cellsExpectedOf } from "../lib/load-health-view";
 import type { LoadHealthWords } from "../lib/load-health-words";
 import type { LoadHealth } from "../schemas/load-health-schema";
 import { LoadHealthCellsBody } from "./load-health-cells-body";
@@ -75,7 +76,7 @@ export function LoadHealthCells(props: LoadHealthCellsProps) {
           resource={cells.resource}
           words={words}
           access={access}
-          expected={load.cells.expected}
+          expected={cellsExpectedOf(load)}
           find={query.find}
           excluded={query.excluded}
           may={may}

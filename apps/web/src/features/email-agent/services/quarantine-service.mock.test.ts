@@ -105,6 +105,44 @@ describe("F7 · the mock quarantine service", () => {
     });
   });
 
+  it("F7 never releases an email that was never scanned, but deletes it", async () => {
+    quarantineFixtures.details.push(quarantineFixtures.notScanned);
+    try {
+      resetMockQuarantine();
+      const detail = await quarantineService.get(WS, HELD_IDS.notScanned);
+      expect(quarantinedEmailSchema.safeParse(detail).success).toBe(true);
+      expect(detail.allowed_actions).toEqual(["delete"]);
+      expect(detail.withheld_actions).toMatchObject([
+        { action: "release", code: "quarantine_not_scanned" },
+      ]);
+      await expect(
+        quarantineService.release(WS, HELD_IDS.notScanned, key("x")),
+      ).rejects.toMatchObject({
+        status: 409,
+        type: "/problems/quarantine-not-scanned",
+      });
+      await quarantineService.remove(WS, HELD_IDS.notScanned, key("y"));
+      const page = await quarantineService.list(WS, {});
+      expect(page.data.map(({ id }) => id)).not.toContain(HELD_IDS.notScanned);
+    } finally {
+      quarantineFixtures.details.pop();
+      resetMockQuarantine();
+    }
+  });
+
+  it("F7 releases the account statement, whose file was scanned", async () => {
+    const detail = await quarantineService.get(WS, HELD_IDS.statement);
+    expect(detail.allowed_actions).toContain("release");
+    const accepted = await quarantineService.release(
+      WS,
+      HELD_IDS.statement,
+      key("z"),
+    );
+    expect(quarantineReleaseAcceptedSchema.safeParse(accepted).success).toBe(
+      true,
+    );
+  });
+
   it("F7 pages at 50 and sends text only to those who may release", async () => {
     setMockControls({ variants: { emailAgent: "quarantineLong" } });
     const first = await quarantineService.list(WS, {});
@@ -119,4 +157,4 @@ describe("F7 · the mock quarantine service", () => {
     expect(seen.allowed_actions).toEqual([]);
   });
 });
-// Unit tests of F7's mock service: its shapes, the writes taking an email off the list, one key to one answer, and the infected refusal.
+// Unit tests of F7's mock service: its shapes, the writes, one key to one answer, and the infected and never scanned refusals.

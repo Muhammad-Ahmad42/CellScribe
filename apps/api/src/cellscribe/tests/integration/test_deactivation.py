@@ -69,8 +69,8 @@ def test_a_deactivated_engineer_cannot_accept_an_invitation(database: Database) 
         assert email is not None
         _, token = seed.invitation(admin, org.first, str(email[0]), org.owner)
     _deactivate(database, org, org.engineer)
-    accept = "SELECT core.accept_invitation(:t)"
-    assert refusal(scalar(database, accept, {"t": token}, As(user=org.engineer))) == "CS403"
+    accept = "SELECT target_id FROM core.accept_invitation(:t)"
+    assert refusal(scalar(database, accept, {"t": token}, As(user=org.engineer))) == "CS404"
 
 
 def test_an_organisation_admin_or_a_last_workspace_admin_is_not_deactivated(database: Database) -> None:

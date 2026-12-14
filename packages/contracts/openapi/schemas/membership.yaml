@@ -10,7 +10,9 @@ Membership:
     id:
       type: string
       format: uuid
-      description: The membership's ID, the row's key.
+      description: >-
+        The membership's ID, the row's key: one per workspace and person, kept when the person comes back, so
+        adding someone whose membership ended reopens the same row with the same ID (batch 5.8, decision 2).
       examples: [019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e01]
     user:
       $ref: ./person-contact.yaml#/PersonContact

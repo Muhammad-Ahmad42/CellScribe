@@ -16,12 +16,15 @@ Load:
     id:
       type: string
       format: uuid
-      description: The load's ID, the `loadId` of E4's address.
+      description: >-
+        The load asked for, the `loadId` of E4's address. It may be any load of the day: the day's newest
+        current load from `GET /loads`, a file's own load from `files[].load_id`, or a superseded or failed one.
+        The days, files and score are the same whichever load of the day it is.
       examples: [019a8c39-5f76-7087-9198-d2a3b4c5d6e7]
     state:
       type: string
       enum: [checking, loaded, failed, superseded]
-      description: The load's state (DID · Time, loads and corrections); the banners and the title's pill.
+      description: The asked-for load's own state (DID · Time, loads and corrections); the banners and the title's pill.
       examples: [loaded]
     superseded_by:
       type: [string, "null"]
@@ -66,9 +69,9 @@ Load:
       required: [expected, reported]
       properties:
         expected:
-          type: integer
+          type: [integer, "null"]
           minimum: 0
-          description: Cells expected, in cells.
+          description: Cells expected, in cells; null while the workspace has no cell list yet, as `cells_expected` of a loaded day.
           examples: [956]
         reported:
           type: integer

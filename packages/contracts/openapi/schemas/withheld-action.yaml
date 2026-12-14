@@ -33,6 +33,9 @@ WithheldAction:
         - waiting_for_approval
         - has_sessions
         - nothing_arrived
+        - sender_not_authenticated
+        - quarantine_not_scanned
+        - sender_address_too_long
       description: >-
         Why: a capability the caller lacks; the item waits for another approver; a newer analysis replaced
         it; a figure is held back (P61); an author may not approve their own list change (P33); a complaint
@@ -41,7 +44,11 @@ WithheldAction:
         account; the CellScribe team manages organisation admins in the MVP (P75); a recipient list has a
         change waiting, one at a time (0010 · J11-Q4), or a plan change waits (J18); a compliance pack waits
         for approval, so its cover note is not edited until it is decided (G3 §7, V1); a field visit has
-        sessions, so it keeps its engineer (K13); nothing of a field session has arrived yet (K14).
+        sessions, so it keeps its engineer (K13); nothing of a field session has arrived yet (K14); a held
+        email's sender did not pass authentication, so only an authenticated From address is ever allowed
+        (P227); a held email has a part that was never scanned, so it is never released, though it can be
+        deleted; a held email's From address is longer than 254 characters, so it can never be allowed
+        (B132; batch 5.7).
       examples: [figure_held]
     reason:
       type: string

@@ -1,0 +1,48 @@
+post:
+  operationId: receiveRoutedMail
+  summary: Take one email from the hosted mailbox's edge worker (internal)
+  description: >-
+    Inferred (07 §12; ARCH · Integrations; 0009 · C3, C17a; P36). Internal: only the edge worker in
+    `apps/mail-edge` calls it, at the API's own address; no screen calls it, and the web tier's forwarder
+    never passes /v1/hooks/** on (proposed). No session and no workspace in the path: the `mailRouting`
+    signature is the only credential. In order: the body is capped at 26,214,400 bytes and its header block
+    at 65,536 (413); the body is read and hashed; the key ID, the signature in constant time and the
+    timestamp are checked, and any failure, a missing or malformed signed header included, is the same 401.
+    Then the call counts against the key's and the recipient's hourly limits, before any lookup (429 with
+    Retry-After; the values are settings). Then the envelope recipient is normalised and its mailbox found
+    with `intake.resolve_mailbox`, whose answer alone fixes the workspace (0009 · C3). An address no mailbox
+    has gets the same 202 and nothing is written. Otherwise the API parses the header block only, stores
+    the raw message, writes the message once per mailbox and Message-ID (one without a Message-ID is known
+    by `<sha256:` and the body's hex SHA-256 `>`), and queues its `gate` job in that workspace with no
+    person. A repeat inside the 300 seconds finds the row and adds nothing; outside them it fails the time
+    check. A paused mailbox still takes mail. 503 when storage, the database or the queue cannot take it,
+    so the platform delivers it again. The edge treats 429 like 503 (proposed). No Idempotency-Key: the
+    message's own ID dedupes. No job link: the 202 is the same for every address, so it never says whether a
+    mailbox exists. No audit event of its own: the message row and its job record what arrived, and the
+    gate audits its verdict (proposed).
+  x-cellscribe-label: inferred
+  x-internal: true
+  tags: [hooks]
+  security: [{ mailRouting: [] }]
+  parameters:
+    - $ref: ../parameters-hooks.yaml#/HookTimestamp
+    - $ref: ../parameters-hooks.yaml#/HookKeyId
+    - $ref: ../parameters-hooks.yaml#/EnvelopeFrom
+    - $ref: ../parameters-hooks.yaml#/EnvelopeTo
+    - $ref: ../parameters-hooks.yaml#/AuthResults
+  requestBody:
+    required: true
+    description: The raw message, RFC 5322, at most 26,214,400 bytes (25 MiB).
+    content:
+      message/rfc822:
+        schema:
+          $ref: ../schemas/routed-message.yaml#/RoutedMessage
+  responses:
+    "202":
+      description: Taken and queued for the gate, or addressed to no mailbox; the same empty answer either way.
+    "401": { $ref: ../responses-hooks.yaml#/SignatureRefused }
+    "413": { $ref: ../responses-hooks.yaml#/MessageTooLarge }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    "503": { $ref: ../responses-hooks.yaml#/HookUnavailable }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The hosted mailbox hook: the edge worker's signed raw email, internal, with no session and no workspace in the path.

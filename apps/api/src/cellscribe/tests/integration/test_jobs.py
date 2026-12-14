@@ -77,19 +77,20 @@ def test_the_application_has_no_grant_on_the_job_table(database: Database) -> No
 
 def test_one_claim_wins_and_only_the_lock_holder_finishes(database: Database) -> None:
     workspace, kind = _workspace(database), _kind()
-    job = scalar(database, ENQUEUE, {"k": kind, "d": None}, As(workspace=workspace))
+    own = As(workspace=workspace)
+    job = scalar(database, ENQUEUE, {"k": kind, "d": None}, own)
     [claimed] = _claim(database, kind, "worker-1", As())
     assert claimed[0] == job
     assert claimed[3] == workspace
     assert _claim(database, kind, "worker-2", As()) == []
     token = claimed[4]
     wrong = {"i": job, "w": "worker-1", "t": uuid4(), "ok": True}
-    assert scalar(database, FINISH, wrong) is False
-    assert scalar(database, FINISH, {**wrong, "w": "worker-2", "t": token}) is False
-    assert scalar(database, HEARTBEAT, {"i": job, "w": "worker-1", "t": token}) is True
-    assert scalar(database, FINISH, {**wrong, "t": token}) is True
-    assert scalar(database, FINISH, {**wrong, "t": token}) is False
-    assert run(database, STATUS, {"i": job}, As(workspace=workspace)) == [("done", 1)]
+    assert scalar(database, FINISH, wrong, own) is False
+    assert scalar(database, FINISH, {**wrong, "w": "worker-2", "t": token}, own) is False
+    assert scalar(database, HEARTBEAT, {"i": job, "w": "worker-1", "t": token}, own) is True
+    assert scalar(database, FINISH, {**wrong, "t": token}, own) is True
+    assert scalar(database, FINISH, {**wrong, "t": token}, own) is False
+    assert run(database, STATUS, {"i": job}, own) == [("done", 1)]
 
 
 def test_a_failure_backs_off_then_dead_letters(database: Database) -> None:
@@ -98,12 +99,12 @@ def test_a_failure_backs_off_then_dead_letters(database: Database) -> None:
     job = scalar(database, ENQUEUE, {"k": kind, "d": None}, who)
     _set(database, job, "max 2")
     [first] = _claim(database, kind, "w", As())
-    assert scalar(database, FINISH, {"i": job, "w": "w", "t": first[4], "ok": False}) is True
+    assert scalar(database, FINISH, {"i": job, "w": "w", "t": first[4], "ok": False}, who) is True
     assert _claim(database, kind, "w", As()) == []
     assert run(database, STATUS, {"i": job}, who) == [("waiting", 1)]
     _set(database, job, "due")
     [second] = _claim(database, kind, "w", As())
-    assert scalar(database, FINISH, {"i": job, "w": "w", "t": second[4], "ok": False}) is True
+    assert scalar(database, FINISH, {"i": job, "w": "w", "t": second[4], "ok": False}, who) is True
     assert run(database, STATUS, {"i": job}, who) == [("failed", 2)]
 
 

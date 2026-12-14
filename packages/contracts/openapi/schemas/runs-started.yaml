@@ -1,8 +1,9 @@
 RunsStarted:
   type: object
   description: >-
-    The 202 of POST /runs: one run per day of the range (0010 · E2-Q1), and the job that starts them. One
-    run opens E5; several open E1 (E2 §7). Inferred.
+    The 202 of POST /runs: one run per day of the range (0010 · E2-Q1), each with its own job (batch 5.3:
+    the API makes one job per run). `job` beside `runs` is the first run's job, for a client that follows
+    one. One run opens E5; several open E1 (E2 §7). Inferred.
   x-cellscribe-label: inferred
   required:
     - runs
@@ -12,10 +13,10 @@ RunsStarted:
       type: array
       minItems: 1
       maxItems: 31
-      description: The runs made, one per day, oldest day first.
+      description: The runs made, one per day, oldest day first, each with its job.
       items:
         type: object
-        required: [id, day]
+        required: [id, day, job]
         properties:
           id:
             type: string
@@ -27,7 +28,11 @@ RunsStarted:
             format: date
             description: The run's day, YYYY-MM-DD in the workspace's zone.
             examples: ["2026-11-18"]
+          job:
+            description: The run's own job, which starts it.
+            $ref: ./job-ref.yaml#/JobRef
     job:
+      description: The first run's job, the same as `runs[0].job`.
       $ref: ./job-ref.yaml#/JobRef
 RunCommandAccepted:
   type: object

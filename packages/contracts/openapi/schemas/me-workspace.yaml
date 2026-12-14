@@ -10,6 +10,7 @@ MeWorkspace:
     - time_zone
     - role
     - capabilities
+    - assigned_only
     - flags
     - start_route
   properties:
@@ -55,6 +56,15 @@ MeWorkspace:
         - - approvals.read
           - approvals.decide.reply
           - reports.read
+    assigned_only:
+      type: boolean
+      description: >-
+        Whether the member reads only the complaints assigned to them and those complaints' replies, as a care
+        agent does (P67; P218 (a)). The API computes it from the member's scope (`core/authz/scopes.py`), and F6
+        uses it to show complaint replies only, with no kind chips. A capability test does the same job until
+        batch 6.1 moves F6 to the marker (batch 5.7). There is no `scope` on the sent replies page.
+      examples:
+        - false
     flags:
       $ref: ./flags.yaml#/Flags
     start_route:

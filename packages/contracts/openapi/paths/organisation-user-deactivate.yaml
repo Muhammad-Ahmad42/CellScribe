@@ -16,10 +16,11 @@ post:
     authority; ends every membership in the organisation (never deletes them, 0009 · C5), withdraws their
     waiting invitations and revokes their phones in the same transaction (FA-10). Turning the Keycloak
     account off, when they belong to no other organisation, is a retried job, and the mark records whether
-    it did. Refuses with 409 the caller's own account (`/problems/own-account`) and, in the MVP, an
-    organisation admin (`/problems/organisation-admin`; P75), as the row's withheld reasons say. Needs
+    it did. Refuses with 409 the caller's own account (`/problems/own-account`), in the MVP an
+    organisation admin (`/problems/organisation-admin`; P75), and a workspace's last admin
+    (`/problems/last-workspace-admin`; P280), as the row's withheld reasons say. Needs
     `users.manage` (org) and `deactivate` in the row's `allowed_actions`. The key is made once per click and
-    reused on retries. Writes the audit event `user.deactivated` on the organisation's chain, with a
+    reused on retries. Writes the audit event `person.deactivated` on the organisation's chain, with a
     reference on each workspace's chain whose membership ended (0009 · C7; 07 §9; the name inferred), and
     an outbox `membership.changed` per workspace (07 §8).
   x-cellscribe-label: inferred
@@ -50,6 +51,7 @@ post:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-access.yaml#/DeactivateRefused }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The deactivate path: turn a person's account off in the organisation, ending their access (inferred).

@@ -8,7 +8,8 @@ info:
     (DID Conventions): paths under /v1/workspaces/{ws} or /v1/organisations/{organisationId}; lists cursor-paged with `limit`,
     `cursor` and `next_cursor`; an Idempotency-Key on every POST that creates or sends; If-Match against the ETag, 412 when
     stale; 202 with a job link for long work; RFC 3339 times in UTC, days in the workspace's zone; RFC 9457 problem+json for
-    every error; 429 with Retry-After.
+    every error; 429 with Retry-After. The internal hooks under /v1/hooks (tag `hooks`, `x-internal`) are signed by their
+    provider, carry no session and no workspace, and are never called by the web app.
 servers:
   - url: /api
     description: The web tier's same-origin forwarder (ADR 0005 §3); it passes the headers and problem+json through unchanged.
@@ -30,12 +31,17 @@ tags: [{ name: session, description: The signed-in person and what they may do. 
   { name: settings, description: "A workspace's settings: details, sources and mapping, the email agent, the action library, branding and service health." },
   { name: questions, description: "Ask CellScribe: questions answered from the workspace's data, with their facts (V1)." },
   { name: knowledge, description: "The knowledge base notes cite (V1)." }, { name: manager, description: "The manager pages: health, team workload and operations (V1)." },
-  { name: field, description: "Field visits, their sessions, and the phones enrolled to take them (V1)." }]
+  { name: field, description: "Field visits, their sessions, and the phones enrolled to take them (V1)." },
+  { name: hooks, description: "Internal: signed inbound hooks that providers call, with no session. No screen or client of CellScribe calls them." }]
 paths:
   /v1/me: { $ref: ./paths/me.yaml }
   /v1/invitations/preview: { $ref: ./paths/invitation-preview.yaml }
   /v1/invitations/accept: { $ref: ./paths/invitation-accept.yaml }
   /v1/devices: { $ref: ./paths/device-enrolment.yaml }
+  /v1/devices/me: { $ref: ./paths/device-me.yaml }
+  /v1/devices/me/sign-out: { $ref: ./paths/device-sign-out.yaml }
+  /v1/public/field-config: { $ref: ./paths/field-config.yaml }
+  /v1/hooks/mail-routing: { $ref: ./paths/mail-routing-hook.yaml }
   /v1/organisations/{organisationId}: { $ref: ./paths/organisation.yaml }
   /v1/organisations/{organisationId}/workspaces: { $ref: ./paths/organisation-workspaces.yaml }
   /v1/organisations/{organisationId}/workspaces/{workspaceId}/admins: { $ref: ./paths/organisation-workspace-admins.yaml }
@@ -227,5 +233,6 @@ paths:
   /v1/workspaces/{ws}/sessions/{sessionId}/track: { $ref: ./paths/field-session-track.yaml }
   /v1/workspaces/{ws}/sessions/{sessionId}/samples: { $ref: ./paths/field-session-samples.yaml }
   /v1/workspaces/{ws}/sessions/{sessionId}/export: { $ref: ./paths/field-session-export.yaml }
-components: { securitySchemes: { session: { $ref: ./security.yaml#/session }, fieldSignIn: { $ref: ./security.yaml#/fieldSignIn } } }
+components: { securitySchemes: { session: { $ref: ./security.yaml#/session }, fieldSignIn: { $ref: ./security.yaml#/fieldSignIn },
+  deviceToken: { $ref: ./security.yaml#/deviceToken }, mailRouting: { $ref: ./security.yaml#/mailRouting } } }
 # The CellScribe OpenAPI 3.1 contract: every path and tag; schemas, parameters and responses are named by their files.

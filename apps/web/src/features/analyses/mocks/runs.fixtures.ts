@@ -5,6 +5,14 @@ import { stepsFixtures } from "./run-steps.fixtures";
 export const REPORT_ID = "019a8c5a-1b32-7c43-8d54-9e65af7b8c90";
 export const NEWER_RUN_ID = "019a8c50-2d3e-7f40-8a51-b6c7d8e9f001";
 
+const CHECKED_AT = "2026-11-18T05:40:00Z";
+const READ = { status: "ok", checked_at: CHECKED_AT, trace_id: null } as const;
+const GONE = {
+  status: "unavailable",
+  checked_at: CHECKED_AT,
+  trace_id: "4bf92f3577b34da6a3ce929d0e0e4736",
+} as const;
+
 const RUN_FILES: Run["files"] = [
   { load_id: LOAD_ID, file_name: "KPI_NR_17Nov.xlsx", health_score: 94 },
   {
@@ -53,14 +61,17 @@ const day17Nov: Run = {
   summary: {
     issues: { all: 31, critical: 4, major: 11, minor: 16 },
     episodes: { count: 2, cells: 32 },
-    notes: { waiting: 6, for_you: 1, for_others: 5, approved: 9 },
-    figures: { matched: 147, total: 148, held: 1 },
+    notes: {
+      ...READ,
+      value: { waiting: 6, for_you: 1, for_others: 5, approved: 9 },
+    },
+    figures: { ...READ, value: { matched: 147, total: 148, held: 1 } },
   },
   allowed_actions: [],
   withheld_actions: [],
   partial: null,
   stale: null,
-  checked_at: "2026-11-18T05:40:00Z",
+  checked_at: CHECKED_AT,
 };
 
 const unfinished = { finished_at: null, summary: null, report_id: null };
@@ -126,8 +137,20 @@ export const runsFixtures = {
     summary: {
       issues: { all: 0, critical: 0, major: 0, minor: 0 },
       episodes: { count: 0, cells: 0 },
-      notes: { waiting: 0, for_you: 0, for_others: 0, approved: 0 },
-      figures: { matched: 0, total: 0, held: 0 },
+      notes: {
+        ...READ,
+        value: { waiting: 0, for_you: 0, for_others: 0, approved: 0 },
+      },
+      figures: { ...READ, value: { matched: 0, total: 0, held: 0 } },
+    },
+  },
+  notesUnavailable: {
+    ...day17Nov,
+    summary: {
+      issues: { all: 31, critical: 4, major: 11, minor: 16 },
+      episodes: { count: 2, cells: 32 },
+      notes: { ...GONE, value: null },
+      figures: { ...GONE, value: null },
     },
   },
 } satisfies Record<string, Run>;

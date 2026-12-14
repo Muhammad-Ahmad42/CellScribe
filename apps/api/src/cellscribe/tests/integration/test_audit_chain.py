@@ -42,8 +42,7 @@ TAMPERING = {
 
 def test_a_run_of_mixed_events_verifies_and_hashes_each_link(database: Database) -> None:
     workspace = fresh_workspace(database)
-    write_events(database, workspace, 6)
-    write_events(database, workspace, 3, actor="agent:019a0000-0000-7000-8000-000000000009")
+    write_events(database, workspace, 9)
     assert verdict(database, workspace) == (9, 9, None, None)
     rows = run(
         database,

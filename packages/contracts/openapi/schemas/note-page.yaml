@@ -1,6 +1,8 @@
 NotePage:
   type: object
-  description: One page of notes, oldest request first (inferred), cursor-paged (DID · Conventions).
+  description: >-
+    One page of notes, oldest request first, then by the note's creation (inferred), cursor-paged
+    (DID · Conventions).
   required:
     - data
     - next_cursor

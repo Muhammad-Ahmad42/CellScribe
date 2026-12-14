@@ -1,8 +1,9 @@
 ReplyMessage:
   type: object
   description: >-
-    The incoming email a reply answers, with the gate's checks (intake.mail_message; F5 §6). The API
-    sanitises the body at read and the web shows it in a sandboxed frame, remote images never loaded
+    The incoming email a reply answers, with the gate's checks (intake.mail_message; F5 §6). In the MVP the
+    body is the stored masked text, `format` `text` (batch 5.7, decision 4); if HTML is sent later the API
+    sanitises it at read, and the web shows it in a sandboxed frame, remote images never loaded
     (0010 · F5-Q5). Inferred.
   x-cellscribe-label: inferred
   required: [sender_name, sender_address, received_at, subject, body, gate_checks]
@@ -33,7 +34,7 @@ ReplyMessage:
         format:
           type: string
           enum: [html, text]
-          description: Whether `content` is HTML, sanitised at read, or plain text.
+          description: Whether `content` is HTML, sanitised at read, or plain text; `text` in the MVP.
           examples: [text]
         content:
           type: string

@@ -118,6 +118,7 @@ const quarantineSchema = z.object({
       "rateLimited",
       "handled",
       "infected",
+      "notScanned",
     ]).shape,
     causes: group(["timeout", "network", "server"]),
   }),

@@ -5,8 +5,10 @@ get:
   summary: Find people who can be added to a workspace
   description: >-
     Inferred (I2 §6): people active in the organisation who hold no current role in the workspace, by
-    name, matching `q` on name or email. Needs `members.manage` (org); read through the same definer
-    function as the list (0010 · R7).
+    name, matching `q` on name or email. That includes someone whose membership in it ended, whom adding
+    brings back on the same membership row (batch 5.8, decision 2); a deactivated person is left out. Needs
+    `members.manage` (org); read through the same definer function as the list (0010 · R7). The search keeps
+    `q` at 1 to 80 characters, with no minimum of 2.
   x-cellscribe-label: inferred
   tags: [organisations]
   parameters:

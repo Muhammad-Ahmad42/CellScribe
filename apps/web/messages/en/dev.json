@@ -248,6 +248,7 @@
       "stopping": "Run stopping after its step",
       "cancelled": "Run cancelled",
       "notEnoughData": "Run done, cells without a baseline",
+      "notesUnavailable": "Run done, notes and number checks unavailable",
       "startFails": "Start analysis: server error",
       "startTimesOut": "Start analysis: time-out",
       "startRateLimited": "Start analysis: too many requests",

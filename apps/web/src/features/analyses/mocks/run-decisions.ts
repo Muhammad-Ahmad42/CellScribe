@@ -39,11 +39,16 @@ export function withNoteDecision(run: Run): Run {
     return run;
   }
   const { notes } = run.summary;
+  if (notes.value === null) return run;
+  const counts = notes.value;
   const decided = {
     ...notes,
-    waiting: Math.max(notes.waiting - 1, 0),
-    for_you: Math.max(notes.for_you - 1, 0),
-    approved: notes.approved + (decision === "approved" ? 1 : 0),
+    value: {
+      ...counts,
+      waiting: Math.max(counts.waiting - 1, 0),
+      for_you: Math.max(counts.for_you - 1, 0),
+      approved: counts.approved + (decision === "approved" ? 1 : 0),
+    },
   };
   return { ...run, summary: { ...run.summary, notes: decided } };
 }

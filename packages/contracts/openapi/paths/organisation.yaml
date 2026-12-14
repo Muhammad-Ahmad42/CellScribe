@@ -39,7 +39,8 @@ patch:
   summary: Save an organisation's name, type and country
   description: >-
     Inferred (B2 §7): records what B2 asks for, If-Match required (B2-Q3). Nothing is sent when nothing
-    changed (B2-Q5). Needs `organisations.manage`. A 422 names each bad field, such as `/name`. Writes the
+    changed (B2-Q5). Needs `organisations.manage`. A 422 names each bad field, such as `/name`, which
+    refuses control and direction characters, angle brackets, address-like text and links (P184). Writes the
     audit event `organisation.updated` on the organisation's chain, in the change's transaction (0009 · C7;
     07 §9; the name inferred).
   x-cellscribe-label: inferred
@@ -75,7 +76,7 @@ patch:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses-setup.yaml#/OrganisationUpdateRefused }
     "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }

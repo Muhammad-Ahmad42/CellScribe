@@ -14,7 +14,7 @@ import { dataSourcesImportsService } from "../services";
 const sitesSection = () =>
   screen.findByRole("region", { name: "Sites and cells" });
 
-function choose(name: string, size = 1153434) {
+function choose(name: string, size = 1100000) {
   const input = document.querySelector<HTMLInputElement>('input[type="file"]');
   if (!input) throw new Error("No file input");
   const file = new File(["x"], name);
@@ -72,7 +72,7 @@ describe("J7 · Sites and cells", () => {
     choose("sites.pdf");
     expect(await section.findByText("Wrong type")).toBeInTheDocument();
     expect(section.getByText("Use a CSV or XLSX file.")).toBeInTheDocument();
-    choose("sites.csv", 60 * 1024 * 1024);
+    choose("sites.csv", 60 * 1000 * 1000);
     expect(await section.findByText("Too large")).toBeInTheDocument();
     expect(upload).not.toHaveBeenCalled();
   });

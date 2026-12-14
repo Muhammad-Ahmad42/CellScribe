@@ -34,7 +34,9 @@ FileRules:
     version:
       type: integer
       minimum: 1
-      description: The rules' version, sent as the strong ETag and checked by If-Match on PUT.
+      description: >-
+        The version of the whole rule set, one for every type together, not one per type: any change to
+        any type moves it on. Sent as the strong ETag and checked by If-Match on PUT (0010 · J10-Q4).
       examples: [2]
     allowed_actions:
       type: array
@@ -83,7 +85,11 @@ AttachmentMediaType:
     - text/csv
 AttachmentSize:
   type: integer
-  description: The largest attachment, in bytes, one of 5, 10, 25 and 50 MB in decimal MB (P63, P79; default 25 MB).
+  description: >-
+    The largest attachment, in bytes, one of 5, 10, 25 and 50 MB in decimal MB (P63, P79; default 25 MB).
+    The hosted mailbox carries a message of at most 25 MiB, which with base64 is about 19.6 MB of attachment,
+    so mail cannot bring in a file of 25 or 50 MB there; those choices matter only where the mailbox allows
+    them (B132; batch 5.7).
   enum: [5000000, 10000000, 25000000, 50000000]
   examples: [25000000]
 # The FileRules, FileRule, AttachmentMediaType and AttachmentSize schemas: the gate's attachment rules for J10.

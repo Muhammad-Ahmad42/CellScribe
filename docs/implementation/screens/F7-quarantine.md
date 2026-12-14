@@ -156,6 +156,7 @@ With nothing selected the Card holds the panel's empty form (section 8). Dayligh
 | `archive_limits` | "Archive over the limits" | "An archive is nested too deep, holds too many files or unpacks too large." |
 | `sender_limit` · `workspace_limit` | "Over the sender limit" · "Over the workspace limit" | "Too many emails came from this sender at once." · "Too many emails came for this workspace at once." |
 | `unknown_type` | warning, `triangle-alert`: "No known email type" | "CellScribe couldn't tell what kind of email this is." |
+| `scan_unavailable` | warning, `triangle-alert`: "Not scanned" | "The virus scan couldn't run on an attachment for a day." |
 
 - Passed checks, neutral with `check` (F5's words): "Sender on the allowlist", "Sender authenticated", "No attachments" or "{n, plural, one {1 attachment checked} other {# attachments checked}}", "Within the limits". Not checked: outline with the dashed circle, "Authentication not checked", "Not scanned".
 - Held-at line: gate, "Held at the gate, before any model read it. No tools have run on it."; sorting, "Held after sorting: it passed the gate, but CellScribe couldn't tell what kind of email it is. No tools have run on it."

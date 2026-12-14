@@ -95,7 +95,7 @@ A Card titled "New action", or the row itself turned into the form with the titl
 - **Writes** go through the store's `write`, with an `Idempotency-Key` made once per click and `If-Match` with the version held [06 §6.4]. All three routes are **inferred**:
   - add: `POST /v1/workspaces/{ws}/library-actions` with `{ cause_code, title, owner, reference, hints }`, answered 201 with the action;
   - edit: `PATCH /v1/workspaces/{ws}/library-actions/{id}` with the changed fields, answered with the new version; 412 when it changed meanwhile;
-  - retire: `POST /v1/workspaces/{ws}/library-actions/{id}/retire`, answered with `retired_at` set. The row stays, so notes and the audit log keep naming it [07b · 1].
+  - retire: `POST /v1/workspaces/{ws}/library-actions/{id}/retire`, answered with `retired_at` set. The row stays, so notes and the audit log keep naming it [07b · 1]. Retiring does not move the version: the answer carries the same `version` and ETag (batch 5.8).
 - **Audit.** Each add, edit and retire is an admin action and writes an audit event [ARCH · Security, Audit trail]; J14 shows it under "Admin actions" (inferred).
 - **The export's third row**, "Raise a P1 ticket" · "Needs a named approver", is the V1 ticket action (`p1_tickets`), not a library entry (inferred) [D4 §4]. The fixtures leave it out.
 - **Mocks.** A mock write changes the in-memory copy, so D4's Suggested actions agree within the page's life [06 §7].

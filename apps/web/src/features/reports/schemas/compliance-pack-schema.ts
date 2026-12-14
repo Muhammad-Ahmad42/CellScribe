@@ -82,7 +82,9 @@ export const coverNoteSchema = z.object({
   number_check: z.object({
     matched: z.int(),
     total: z.int(),
-    mismatches: z.array(z.object({ figure: text, source_value: text })),
+    mismatches: z.array(
+      z.object({ figure: text, source_value: z.nullable(text) }),
+    ),
   }),
   data_used: z.array(text),
   not_checked: z.array(text),

@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "CellScribe",
+    "slug": "cellscribe-field",
+    "scheme": "cellscribe-field",
+    "version": "1.2.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "platforms": [
+      "android",
+      "ios"
+    ],
+    "android": {
+      "package": "com.example.cellscribe.field"
+    },
+    "ios": {
+      "bundleIdentifier": "com.example.cellscribe.field"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-web-browser",
+      "expo-secure-store",
+      "expo-sqlite",
+      "@maplibre/maplibre-react-native"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

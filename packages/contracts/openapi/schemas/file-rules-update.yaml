@@ -1,15 +1,17 @@
 FileRulesUpdate:
   type: object
-  description: J10's whole Attachments form (J10 §6.1); the archive limits are not sent. Inferred.
+  description: >-
+    J10's whole Attachments form (J10 §6.1); the archive limits are not sent. All three types are sent, each
+    once: a type left out is not dropped but refused with 422 on `/rules` (B132; batch 5.7). Inferred.
   x-cellscribe-label: inferred
   additionalProperties: false
   required: [rules]
   properties:
     rules:
       type: array
-      minItems: 1
+      minItems: 3
       maxItems: 3
-      description: Every type with its Switch and largest size.
+      description: Every one of the three types, once, with its Switch and largest size.
       items:
         type: object
         additionalProperties: false

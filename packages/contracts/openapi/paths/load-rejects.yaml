@@ -36,7 +36,7 @@ get:
                 data:
                   - row: 418
                     column: DL throughput
-                    reason: { code: unknown_cell, text: "The cell isn't in this workspace's cell list" }
+                    reason: { code: unknown_cell, text: The cell name is missing }
                   - row: 419
                     column: Date
                     reason: { code: bad_date, text: "The date can't be read" }

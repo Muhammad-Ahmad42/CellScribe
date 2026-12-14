@@ -27,6 +27,9 @@ export const DETAIL_CODES = [
   "observe_level",
   "reply_rejected",
   "approval_expired",
+  "low_confidence",
+  "no_answer",
+  "loop_guard",
 ] as const;
 
 export const DETAIL_STEPS = [

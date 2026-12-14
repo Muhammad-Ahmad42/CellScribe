@@ -5,7 +5,11 @@ import {
 } from "@/config/capabilities";
 import { isInRelease, type Release } from "@/config/flags";
 
-import { CAPABILITY_GRANTS, type RoleCode } from "./capability-grants";
+import {
+  CAPABILITY_GRANTS,
+  EARLY_RELEASED,
+  type RoleCode,
+} from "./capability-grants";
 
 export const ROLE_PRESET_NAMES = [
   "org_admin",
@@ -75,7 +79,10 @@ export function capabilitiesOf(
       return false;
     }
     const grant = CAPABILITY_GRANTS[capability];
-    return grant.roles.includes(role) && isInRelease(grant.release, release);
+    return (
+      grant.roles.includes(role) &&
+      (EARLY_RELEASED.has(capability) || isInRelease(grant.release, release))
+    );
   });
 }
 // Mock only: the toolbar's role presets, each a membership role with its display text, and the capability set it holds.

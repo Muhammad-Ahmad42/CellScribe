@@ -6,7 +6,8 @@ get:
   description: >-
     Inferred (O8 §6, as J13 §6): the families, then the workspace's causes, for O8's "Another cause" and
     J13's cause cards, chips and Select. One read-only reader in the web's `lib/reference` (0010 · R2,
-    O8-Q5); no screen edits the list in the MVP (N15). Needs `issues.read` or `library_actions.read`.
+    O8-Q5); no screen edits the list in the MVP (N15). The families are the eight of 07b §1; a family with no
+    cause is left out. Needs `issues.read` or `library_actions.read`.
   x-cellscribe-label: inferred
   tags: [catalogue]
   parameters:
@@ -21,7 +22,7 @@ get:
             $ref: ../schemas/cause-family-page.yaml#/CauseFamilyPage
           examples:
             exportCauses:
-              summary: The export's three causes (causesFixtures.exportCauses)
+              summary: The export's three causes by family, the radio cause under interference (O8-Q8)
               value:
                 data:
                   - code: transport
@@ -30,8 +31,8 @@ get:
                   - code: mobility
                     name: Mobility
                     causes: [{ code: missing_neighbour, name: missing neighbour relation }]
-                  - code: radio
-                    name: Radio
+                  - code: interference
+                    name: Interference
                     causes: [{ code: uplink_interference, name: uplink interference }]
                 next_cursor: null
     "401": { $ref: ../responses.yaml#/Unauthorized }

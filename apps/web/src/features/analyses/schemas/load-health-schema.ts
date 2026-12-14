@@ -100,7 +100,10 @@ export const loadHealthSchema = z.object({
   health_score: nullable.score,
   health_missing: z.nullable(missingReasonSchema),
   health_threshold: nullable.score,
-  cells: z.object({ expected: countSchema, reported: countSchema }),
+  cells: z.object({
+    expected: z.nullable(countSchema),
+    reported: countSchema,
+  }),
   figures: z.object({
     slash_zero_share: nullable.share,
     nil_share: nullable.share,

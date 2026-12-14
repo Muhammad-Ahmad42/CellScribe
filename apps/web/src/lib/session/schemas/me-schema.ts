@@ -69,14 +69,23 @@ export const meWorkspaceSchema = z.object({
   time_zone: z.string().check(z.minLength(1)),
   role: z.string().check(z.minLength(1)),
   capabilities: capabilitiesSchema,
+  assigned_only: z.boolean(),
   flags: flagsSchema,
   start_route: z.string().check(z.regex(START_ROUTE)),
+});
+
+export const meSupportGrantSchema = z.object({
+  workspace_id: z.uuid(),
+  organisation_id: z.uuid(),
+  workspace_name: z.string().check(z.minLength(1)),
+  ends_at: z.iso.datetime({ offset: true }),
 });
 
 export const meSchema = z.object({
   user: meUserSchema,
   organisations: z.array(meOrganisationSchema),
   workspaces: z.array(meWorkspaceSchema),
+  support_grants: z.array(meSupportGrantSchema),
 });
 
 export type MeParsed = z.infer<typeof meSchema>;

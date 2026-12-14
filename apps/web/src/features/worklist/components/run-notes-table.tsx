@@ -52,7 +52,8 @@ export function RunNotesTable({
     );
   }
   const at = now();
-  const waited = (note: NoteListItem) => waitedText(note.requested_at, at, own);
+  const waited = (note: NoteListItem) =>
+    note.requested_at === null ? "—" : waitedText(note.requested_at, at, own);
   const notes = resource.data?.page.data ?? [];
   return (
     <Card asChild padding="none" className={frame}>
@@ -104,7 +105,7 @@ export function RunNotesTable({
                       {fillWords(own.cardLine, {
                         approver: note.waiting_for_you
                           ? own.you
-                          : note.approver_name,
+                          : (note.approver_name ?? "—"),
                         time: waited(note),
                       })}
                     </span>

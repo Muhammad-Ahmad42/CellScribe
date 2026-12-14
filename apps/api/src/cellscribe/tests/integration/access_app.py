@@ -23,13 +23,13 @@ from cellscribe.tests.tokens import ISSUER, SETTINGS, KeyServer, SigningKey
 routes = APIRouter(prefix="/v1")
 
 
-@routes.get("/workspaces/{ws}/audit")
+@routes.get("/workspaces/{ws}/audit-probe")
 async def read_audit(context: Annotated[WorkspaceContext, Depends(require(Capability.AUDIT_READ))]) -> str:
     async with context.transaction() as session:
         return str(await current_workspace(session))
 
 
-@routes.get("/workspaces/{ws}/settings")
+@routes.get("/workspaces/{ws}/settings-probe")
 async def change_settings(
     context: Annotated[WorkspaceContext, Depends(require(Capability.SETTINGS_MANAGE))],
 ) -> str:
@@ -43,7 +43,7 @@ async def alarms(
     return "on"
 
 
-@routes.post("/workspaces/{ws}/support-grants")
+@routes.post("/workspaces/{ws}/support-probe")
 async def grant_support(
     context: Annotated[
         WorkspaceContext, Depends(require(Capability.SUPPORT_GRANTS_MANAGE, fresh_check=True))
@@ -52,7 +52,7 @@ async def grant_support(
     return "granted"
 
 
-@routes.get("/organisations/{org}/memberships")
+@routes.get("/organisations/{organisationId}/probe")
 async def memberships(
     context: Annotated[OrganisationContext, Depends(require_organisation(Capability.MEMBERS_MANAGE))],
 ) -> str:

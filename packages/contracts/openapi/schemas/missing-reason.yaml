@@ -19,7 +19,8 @@ MissingCode:
   type: string
   description: >-
     Why a figure is missing. A client that does not know a code shows the reason's text. Inferred, except
-    the four value codes of the source (DID · Missing values and outages).
+    the value codes of the source (DID · Missing values and outages): `zero_division`, `nil`, `blank`,
+    `not_a_number` for text in a number column (batch 5.2), and `outage`.
   enum:
     - not_scored_yet
     - file_unreadable
@@ -30,6 +31,7 @@ MissingCode:
     - zero_division
     - nil
     - blank
+    - not_a_number
     - outage
   x-enum-descriptions:
     - The run has not scored data health yet (E1).
@@ -41,6 +43,7 @@ MissingCode:
     - The source sent "/0" (O5).
     - The source sent NIL (O5).
     - The source left the value blank (O5).
+    - The source sent text in a number column, so the value is left out (O5).
     - The cell was in outage, so the value is left out (O5).
   examples:
     - not_scored_yet

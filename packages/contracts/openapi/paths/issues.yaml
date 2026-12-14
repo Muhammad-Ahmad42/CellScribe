@@ -6,8 +6,11 @@ get:
   description: >-
     The source's ranked issues (DID · Endpoints, Examples; 04 §4), ranked by impact. Home reads the latest
     day's top five, one per episode (P163); E6 reads a run's, by severity and group. `run_id`, `group` and
-    the page's day, run, counts and group are inferred (D1 §6; E6 §6). With neither `day` nor `run_id`, the latest day's
-    current run. Needs `issues.read`.
+    the page's day, run, counts and group are inferred (D1 §6; E6 §6). With neither `day` nor `run_id`, the day
+    view of the latest analysed day; `day` alone is that day's view. The day view lists a day's current issues:
+    among its runs that are done and not superseded, the latest finished one that covered a cell and KPI wins,
+    ranked by impact; the page's `run_id` is the lead run and its `counts` follow the listed issues (batch 5.3).
+    Before any run exists the answer is 200 with empty `data`, and `day` and `run_id` null. Needs `issues.read`.
   tags: [worklist]
   parameters:
     - name: day
@@ -64,6 +67,49 @@ get:
           examples:
             topFive:
               $ref: ../examples/issues-top-five.yaml#/IssuesTopFive
+            noRunYet:
+              summary: A workspace with no analysis yet (issuePagesFixtures.noRunYet)
+              value:
+                data: []
+                next_cursor: null
+                day: null
+                run_id: null
+                cell_count: 0
+                counts: { all: 0, critical: 0, major: 0, minor: 0 }
+                group: null
+                checked_at: "2026-11-18T05:40:00Z"
+                note_part: { status: ok, checked_at: "2026-11-18T05:40:00Z", trace_id: null }
+            notesNotAvailable:
+              summary: The notes part did not answer; every row's note is null (issuePagesFixtures.notesNotAvailable)
+              value:
+                data:
+                  - id: 019a8c3e-5f12-7b40-9c1e-2d7f4a6b8e01
+                    rank: 1
+                    cell_name: NR_0412_2
+                    episode_name: R-12
+                    kpi_name: PSCell change success
+                    unit: "%"
+                    value: 51.5
+                    normal: 74.5
+                    missing_reason: null
+                    impact_count: 4812
+                    impact_unit: failed
+                    likely_cause: { code: x2_link_fault, family: Transport, name: X2 link degraded, confidence_pct: 82,
+                      confidence_word: High, allowed_actions: [accept, reject], withheld_actions: [] }
+                    severity: critical
+                    trend:
+                      values: [74.51, 76.07, 73.6, 73.16, 75.86, 75.85, 73.58, 73.1, 74.51, 74.43, 76.26, 73.34, 64.69, 51.5]
+                      band: { low: 69.2, high: 79.82 }
+                      episode_from: "2026-11-16"
+                    note: null
+                next_cursor: null
+                day: "2026-11-17"
+                run_id: 019a8c3a-4e65-7f76-b087-c19daebfc005
+                cell_count: 956
+                counts: { all: 31, critical: 4, major: 11, minor: 16 }
+                group: null
+                checked_at: "2026-11-18T05:40:00Z"
+                note_part: { status: unavailable, checked_at: "2026-11-18T05:40:00Z", trace_id: 4bf92f3577b34da6a3ce929d0e0e4736 }
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }

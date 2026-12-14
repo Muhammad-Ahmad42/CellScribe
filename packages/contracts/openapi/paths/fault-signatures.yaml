@@ -5,8 +5,9 @@ get:
   summary: List the fault signatures with how often each fired
   description: >-
     Inferred (D7 §6, Q4): the multi-KPI rules the workspace runs (analysis.fault_signature, 07b §1), each
-    with the KPIs it reads and its counts over analysis.cause. Retired rules are left out. Read only (D7-Q3).
-    Needs `fault_signatures.read`.
+    with the KPIs it reads and its counts over analysis.cause. The counts cover current runs only, those that
+    are done and not superseded, with a cell counted once a day (batch 5.3). Retired rules are left out. Read
+    only (D7-Q3). Needs `fault_signatures.read`.
   x-cellscribe-label: inferred
   tags: [analyses]
   parameters:

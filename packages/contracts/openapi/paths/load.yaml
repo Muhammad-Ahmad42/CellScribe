@@ -3,7 +3,10 @@ parameters:
   - name: loadId
     in: path
     required: true
-    description: The load's ID; one parse of one file (DID · Table catalogue).
+    description: >-
+      A load's ID; one parse of one file (DID · Table catalogue). Any load of a day is accepted, current,
+      superseded or failed, and the read answers for that load's days. A load of another workspace, or none,
+      is 404.
     schema:
       type: string
       format: uuid
@@ -14,8 +17,9 @@ get:
   description: >-
     The source's load read, "load status with rejected rows" (DID · Endpoints); the shape is inferred (E4 §6).
     It shows the load's days with every current file for them, so the score is the one D1 and E6 show for
-    the day (0010 · E4-Q2). While `checking`, E4 reads it again on each `job.progress` naming the load or one
-    of its files. Needs `loads.read`.
+    the day (0010 · E4-Q2). Any load of the day opens it: `GET /loads` names the day's newest current load, and
+    each file row names its own. While `checking`, E4 reads it again on each `job.progress` naming the load or
+    one of its files. Needs `loads.read`.
   x-cellscribe-label: inferred
   tags: [loads]
   responses:

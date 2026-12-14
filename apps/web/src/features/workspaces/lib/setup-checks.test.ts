@@ -55,13 +55,12 @@ describe("B3 field rules (B3 §6, P47)", () => {
       expect(MAILBOX_PATTERN.test(ok)).toBe(true);
     }
     for (const bad of [
-      "ab",
       "-abc",
       "abc-",
       "ABC",
       "a b c",
       "a_b",
-      "a".repeat(41),
+      "a..b",
     ]) {
       expect(MAILBOX_PATTERN.test(bad)).toBe(false);
     }

@@ -30,9 +30,9 @@ NoteApproval:
       examples: ["2026-11-18T03:40:00Z"]
     content_hash:
       type: string
-      minLength: 1
+      pattern: '^sha256:[0-9a-f]{64}$'
       description: The hash of the note's waiting version, sent with the decision (0010 · E7-Q5).
-      examples: [sha256:5d41402abc4b2a76b9719d911017c592]
+      examples: [sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b]
     decision:
       oneOf:
         - $ref: ./approval-outcome.yaml#/ApprovalOutcome

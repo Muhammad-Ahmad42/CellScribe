@@ -6,7 +6,10 @@ get:
   description: >-
     Inferred (P230; 0010 · J20-Q5): the re-encoded PNG, never the uploaded file, the path `logo_url` names on
     J20 and on G2's report. `version` gives the logo of that branding version, so a built report keeps its
-    logo after a change or a removal; without it, the current logo. Needs `branding.read` or `reports.read`.
+    logo after a change or a removal: an old version keeps being served, for the workspace's life, with
+    private, immutable caching; without it, the current logo, with `private, no-cache`. A version that
+    showed no logo answers 404. Served as `image/png` with `nosniff`. Needs `branding.read` or
+    `reports.read`.
   x-cellscribe-label: inferred
   tags: [settings]
   parameters:
@@ -42,9 +45,13 @@ post:
   description: >-
     Inferred (J20 §6, §7): the file is scanned first, failing closed, decoded with a pixel limit in a worker,
     re-encoded to PNG with its metadata stripped, and kept as a master at most 512 px high with the email
-    derivative (0010 · J20-Q5, R17). PNG or JPEG, at most 2 MB and 2,000 × 2,000 pixels, at least 80 pixels
-    high (P84); a refused file answers 413, 415 or 422 on `/logo`. Needs `branding.manage`. Writes the audit
-    event `branding.logo_changed` (07 §9; the name inferred).
+    derivative (0010 · J20-Q5, R17). PNG or JPEG, at most 2 MB (2,000,000 bytes, decimal MB, P236) and
+    2,000 × 2,000 pixels, at least 80 pixels high (P84). The type the client declares is ignored: the type
+    comes from the bytes. A refused file answers 413 for its size, 415 for its type, and 422 on `/logo` for
+    its dimensions or a file that cannot be decoded; the 422 also answers a reused key. If the virus scan is
+    down the answer is 503 with Retry-After and nothing is accepted. A replaced logo keeps its old version for
+    reports already built. Needs `branding.manage`. Writes the audit event `branding.logo_changed`
+    (07 §9; the name inferred).
   x-cellscribe-label: inferred
   tags: [settings]
   parameters:
@@ -89,18 +96,19 @@ post:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "413": { $ref: ../responses-settings.yaml#/LogoTooLarge }
-    "415": { $ref: ../responses-settings.yaml#/LogoTypeRefused }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "413": { $ref: ../responses-branding.yaml#/LogoTooLarge }
+    "415": { $ref: ../responses-branding.yaml#/LogoTypeRefused }
+    "422": { $ref: ../responses-branding.yaml#/LogoRefused }
     "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
+    "503": { $ref: ../responses-branding.yaml#/ScannerUnavailable }
     5XX: { $ref: ../responses.yaml#/ServerError }
 delete:
   operationId: removeBrandingLogo
   summary: Remove the logo
   description: >-
     Inferred (J20 §7; approved, P84): after O13's short form, reports built from now on show the name alone;
-    reports already built keep their logo. Needs `branding.manage`. Writes the audit event
+    reports already built keep their logo, which `?version=N` still serves. Needs `branding.manage`. Writes the audit event
     `branding.logo_removed` (07 §9; the name inferred).
   x-cellscribe-label: inferred
   tags: [settings]

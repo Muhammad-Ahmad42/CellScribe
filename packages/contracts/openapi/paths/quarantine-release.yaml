@@ -15,9 +15,14 @@ post:
     Inferred (F7 §6.1; 0010 · F7-Q5 (a)): records who released it on the hold, keeps the gate verdict as
     written (07b §2) and queues the run; an email held after sorting goes to a person and no tools run
     (F7-Q4). An email with an infected file is never released (P66): the API withholds `release` and answers
-    409 `/problems/quarantine-infected`. One no longer held answers 409. Needs `quarantine.release` and
+    409 `/problems/quarantine-infected`. An email with a part that was never scanned, because the virus scan
+    could not run or it was held at the message limits, is never released either: the API withholds
+    `release` and answers 409 `/problems/quarantine-not-scanned`, and the email can still be deleted. One no
+    longer held answers 409. Needs `quarantine.release` and
     `release` in `allowed_actions`. The key is made once per press and reused on retries. Writes the audit
-    event `quarantine.released` with the message ID and hold reasons, never the text (the name inferred).
+    event `quarantine.released` with the message ID and hold reasons, never the text (the name inferred),
+    and the live event `quarantine.changed` (P220). Of two releases at once, only the first is taken; the
+    second answers 409.
   x-cellscribe-label: inferred
   tags: [quarantine]
   parameters:
@@ -40,7 +45,8 @@ post:
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
-    "409": { $ref: ../responses-email-agent.yaml#/QuarantineConflict }
+    "409": { $ref: ../responses-email-agent.yaml#/QuarantineReleaseConflict }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The release path: release a held email for processing, never one with an infected file (inferred).

@@ -1,0 +1,646 @@
+{
+  "colors": {
+    "transparent": "transparent",
+    "current": "currentColor",
+    "night": "var(--color-night)",
+    "graphite": "var(--color-graphite)",
+    "pearl": "var(--color-pearl)",
+    "mist": "var(--color-mist)",
+    "emerald": "var(--color-emerald)",
+    "mint": "var(--color-mint)",
+    "forest": "var(--color-forest)",
+    "primary": "var(--color-primary)",
+    "primary-hover": "var(--color-primary-hover)",
+    "primary-pressed": "var(--color-primary-pressed)",
+    "on-primary": "var(--color-on-primary)",
+    "danger": "var(--color-danger)",
+    "danger-hover": "var(--color-danger-hover)",
+    "danger-pressed": "var(--color-danger-pressed)",
+    "on-nav-active": "var(--color-on-nav-active)",
+    "ink": "var(--color-ink)",
+    "sage": "var(--color-sage)",
+    "deep-moss": "var(--color-deep-moss)",
+    "jade": "var(--color-jade)",
+    "mint-glass": "var(--color-mint-glass)",
+    "bg": "var(--color-bg)",
+    "surface-1": "var(--color-surface-1)",
+    "surface-2": "var(--color-surface-2)",
+    "surface-3": "var(--color-surface-3)",
+    "tint": "var(--color-tint)",
+    "border": "var(--color-border)",
+    "border-strong": "var(--color-border-strong)",
+    "border-control": "var(--color-border-control)",
+    "text": "var(--color-text)",
+    "text-muted": "var(--color-text-muted)",
+    "text-disabled": "var(--color-text-disabled)",
+    "inverse": "var(--color-inverse)",
+    "on-inverse": "var(--color-on-inverse)",
+    "primary-soft": "var(--color-primary-soft)",
+    "primary-soft-strong": "var(--color-primary-soft-strong)",
+    "primary-text": "var(--color-primary-text)",
+    "focus-ring": "var(--color-focus-ring)",
+    "nav-active": "var(--color-nav-active)",
+    "rail-bg": "var(--color-rail-bg)",
+    "rail-border": "var(--color-rail-border)",
+    "rail-text": "var(--color-rail-text)",
+    "rail-text-strong": "var(--color-rail-text-strong)",
+    "rail-hover": "var(--color-rail-hover)",
+    "rail-count": "var(--color-rail-count)",
+    "accent": "var(--color-accent)",
+    "accent-soft": "var(--color-accent-soft)",
+    "series-2": "var(--color-series-2)",
+    "band": "var(--color-band)",
+    "episode": "var(--color-episode)",
+    "grid": "var(--color-grid)",
+    "glass": "var(--color-glass)",
+    "glass-panel": "var(--color-glass-panel)",
+    "glass-edge": "var(--color-glass-edge)",
+    "glass-line": "var(--color-glass-line)",
+    "scrim": "var(--color-scrim)",
+    "critical": "var(--color-critical)",
+    "critical-soft": "var(--color-critical-soft)",
+    "warning": "var(--color-warning)",
+    "warning-soft": "var(--color-warning-soft)",
+    "success": "var(--color-success)",
+    "success-soft": "var(--color-success-soft)",
+    "neutral": "var(--color-neutral)",
+    "neutral-soft": "var(--color-neutral-soft)",
+    "info": "var(--color-info)",
+    "info-soft": "var(--color-info-soft)",
+    "text-subtle": "var(--color-text-subtle)",
+    "nav-active-edge": "var(--color-nav-active-edge)",
+    "globe-land": "var(--color-globe-land)",
+    "globe-sea": "var(--color-globe-sea)",
+    "globe-hub": "var(--color-globe-hub)",
+    "globe-line": "var(--color-globe-line)",
+    "globe-glow": "var(--color-globe-glow)",
+    "globe-rim": "var(--color-globe-rim)",
+    "globe-body": "var(--color-globe-body)",
+    "globe-shade": "var(--color-globe-shade)",
+    "rail-waves": "var(--color-rail-waves)",
+    "on-danger": "var(--color-on-danger)",
+    "switch-thumb": "var(--color-switch-thumb)",
+    "bar-action-hover": "var(--color-bar-action-hover)",
+    "nav-count-current": "var(--color-nav-count-current)",
+    "icon-tile": "var(--color-icon-tile)",
+    "figure-ref": "var(--color-figure-ref)",
+    "figure-ref-hover": "var(--color-figure-ref-hover)",
+    "card-accent": "var(--color-card-accent)",
+    "heatmap-0": "var(--color-heatmap-0)",
+    "ring-track": "var(--color-ring-track)",
+    "heatmap-1": "var(--color-heatmap-1)",
+    "heatmap-2": "var(--color-heatmap-2)",
+    "heatmap-3": "var(--color-heatmap-3)",
+    "panel": "var(--color-panel)",
+    "rail-panel": "var(--color-rail-panel)",
+    "rail-edge": "var(--color-rail-edge)",
+    "card-tint": "var(--color-card-tint)",
+    "chip-active": "var(--color-chip-active)",
+    "placeholder": "var(--color-placeholder)",
+    "card-tint-edge": "var(--color-card-tint-edge)",
+    "topbar": "var(--color-topbar)",
+    "table-head": "var(--color-table-head)",
+    "table-row-hover": "var(--color-table-row-hover)",
+    "control-fill": "var(--color-control-fill)",
+    "control-edge": "var(--color-control-edge)",
+    "control-fill-hover": "var(--color-control-fill-hover)",
+    "control-fill-disabled": "var(--color-control-fill-disabled)",
+    "control-edge-disabled": "var(--color-control-edge-disabled)",
+    "dot-ring": "var(--color-dot-ring)"
+  },
+  "spacing": {
+    "0": "0px",
+    "1": "4px",
+    "2": "8px",
+    "3": "12px",
+    "4": "16px",
+    "6": "24px",
+    "8": "32px",
+    "12": "48px",
+    "chip-remove-pull": "6px",
+    "card-links-pull": "6px",
+    "action-hint-pull": "6px",
+    "hairline": "1px",
+    "check-nudge": "1px",
+    "figure-ref-margin": "1px",
+    "icon-nudge": "2px",
+    "seg": "2px",
+    "bottom-label": "2px",
+    "menu-stack": "2px",
+    "stack-text": "2px",
+    "heatmap-axis": "2px",
+    "seg-track": "3px",
+    "heatmap": "3px",
+    "kbd-pad": "6px",
+    "field": "6px",
+    "field-error": "6px",
+    "chip": "6px",
+    "tag-pad": "6px",
+    "table-head-compact": "6px",
+    "nav-group-end": "6px",
+    "nav-count-pad": "6px",
+    "crumbs": "6px",
+    "menu-pad": "6px",
+    "pill-sm-pad": "6px",
+    "inline-mark": "6px",
+    "wrap-row": "6px",
+    "stack-tight": "6px",
+    "cause-list-head": "6px",
+    "mark-row": "6px",
+    "source-link-gap": "6px",
+    "rail-divider": "14px",
+    "rule-row": "9px",
+    "textarea-block": "10px",
+    "check": "10px",
+    "banner": "10px",
+    "table-head": "10px",
+    "nav-icon": "10px",
+    "ws-end": "10px",
+    "menu-item-pad": "10px",
+    "rail-wordmark": "10px",
+    "rail-logo-after": "14px",
+    "banner-compact": "10px",
+    "card-tight": "10px",
+    "card-list-end": "10px",
+    "cause-row": "10px",
+    "figure-source-row": "10px",
+    "source-link-pad": "10px",
+    "timeline-step": "10px",
+    "timeline": "10px",
+    "banner-inline": "14px",
+    "sign-in-head": "14px",
+    "card-loose": "14px",
+    "card-head-start": "14px",
+    "card-actions": "14px",
+    "meta-list": "14px",
+    "heatmap-legend": "14px",
+    "approval-item-row": "14px",
+    "card-block": "20px",
+    "card-compact-inline": "18px",
+    "trend-legend": "18px",
+    "btn-lg-inline": "20px",
+    "card-inline": "24px",
+    "page-region": "24px",
+    "page-top-crumbs": "20px",
+    "sign-in-inline": "20px",
+    "sign-in-footer": "20px",
+    "approval-item-column": "20px",
+    "list-indent": "20px",
+    "sign-in-card-gap": "22px",
+    "page-inline": "28px",
+    "evidence": "28px",
+    "input-icon-start": "36px",
+    "page-bottom": "40px",
+    "legend-line-thickness": "2px",
+    "meter": "6px",
+    "dot": "8px",
+    "legend-swatch-height": "10px",
+    "pill-icon-sm": "12px",
+    "icon-sm": "14px",
+    "heatmap-swatch": "14px",
+    "legend-swatch-width": "14px",
+    "icon": "16px",
+    "legend-line-length": "16px",
+    "check-box": "18px",
+    "heatmap-cell": "18px",
+    "icon-lg": "20px",
+    "kbd": "20px",
+    "tag": "20px",
+    "switch-thumb": "20px",
+    "chip-remove": "20px",
+    "nav-count": "20px",
+    "pill-sm": "20px",
+    "timeline-dot": "20px",
+    "icon-xl": "24px",
+    "target-pointer": "24px",
+    "switch-height": "24px",
+    "pill": "24px",
+    "court": "256px",
+    "court-sm": "224px",
+    "court-floor": "64px",
+    "court-top": "96px",
+    "rank-badge": "24px",
+    "source-link-sm": "24px",
+    "ws-mark": "28px",
+    "bottom-icon-height": "28px",
+    "source-link": "28px",
+    "seg-item": "34px",
+    "list-view": "max(320px, calc(100dvh - 336px))",
+    "side-view": "calc(100dvh - 88px)",
+    "logo-sm": "30px",
+    "control-sm": "32px",
+    "table-row-compact": "32px",
+    "avatar": "32px",
+    "figure-slot": "32px",
+    "nav-item": "40px",
+    "ws": "36px",
+    "menu-item": "36px",
+    "control": "40px",
+    "switch-width": "40px",
+    "icon-tile": "40px",
+    "rank-column": "40px",
+    "kpi-name-min": "136px",
+    "conf-bar": "44px",
+    "table-select": "44px",
+    "control-touch": "44px",
+    "rail-logo": "48px",
+    "account-button": "44px",
+    "control-lg": "48px",
+    "table-row": "40px",
+    "bar": "48px",
+    "bottom-icon-width": "48px",
+    "logo-lg": "48px",
+    "topbar": "56px",
+    "bottom-item": "56px",
+    "bottombar": "64px",
+    "topbar-app": "64px",
+    "health-ring": "88px",
+    "textarea-min": "96px",
+    "conf-bar-lg": "96px",
+    "summary-card-min": "188px",
+    "menu-min": "220px",
+    "select-list": "320px",
+    "dialog-body-min": "160px",
+    "cause-name-min": "220px",
+    "dot-offset": "8px",
+    "input-kbd-offset": "10px",
+    "input-action-offset": "6px",
+    "switch-thumb-inset": "2px",
+    "switch-thumb-travel": "16px",
+    "heatmap-label": "72px",
+    "dialog-viewport": "20px",
+    "skeleton-block": "40px",
+    "drawer-pad": "18px",
+    "rail-icon": "64px",
+    "rail-icon-gap": "6px",
+    "topbar-phone": "48px",
+    "sheet-head": "40px",
+    "sheet-handle": "36px",
+    "sheet-handle-h": "4px",
+    "sheet-item": "48px",
+    "tooltip-block": "6px",
+    "tooltip-inline": "10px",
+    "target-touch": "44px",
+    "target-field": "48px",
+    "rail-items": "2px",
+    "globe": "880px",
+    "globe-md": "700px",
+    "globe-sm": "460px",
+    "globe-top": "66px",
+    "rail-waves": "280px",
+    "kpi-accent": "3px",
+    "icon-tile-lg": "60px",
+    "region-mark": "26px",
+    "globe-lift-sm": "120px",
+    "rail-top": "20px",
+    "page-scrim": "340px"
+  },
+  "borderRadius": {
+    "sm": "6px",
+    "md": "10px",
+    "lg": "14px",
+    "full": "999px",
+    "legend-line": "2px",
+    "legend-swatch": "3px",
+    "kbd": "4px",
+    "heatmap-cell": "4px",
+    "figure-ref": "5px",
+    "seg-item": "7px",
+    "rank-badge": "7px",
+    "control-sm": "8px",
+    "source-link": "8px",
+    "logo-sm": "9px",
+    "control-lg": "12px",
+    "bar": "12px",
+    "bottom-item": "12px",
+    "logo-lg": "14px",
+    "sign-in-card": "20px",
+    "figure-link-open": "3px",
+    "sheet": "22px",
+    "tooltip": "8px"
+  },
+  "fontSize": {
+    "figure": [
+      "14px",
+      {
+        "lineHeight": "20px",
+        "fontWeight": "500"
+      }
+    ],
+    "label": [
+      "13px",
+      {
+        "lineHeight": "18px",
+        "fontWeight": "500"
+      }
+    ],
+    "body": [
+      "14px",
+      {
+        "lineHeight": "20px",
+        "fontWeight": "400"
+      }
+    ],
+    "meta": [
+      "12px",
+      {
+        "lineHeight": "16px",
+        "fontWeight": "400"
+      }
+    ],
+    "card-heading": [
+      "17px",
+      {
+        "lineHeight": "24px",
+        "fontWeight": "600"
+      }
+    ],
+    "figure-lg": [
+      "30px",
+      {
+        "lineHeight": "36px",
+        "fontWeight": "600",
+        "letterSpacing": "-0.01em"
+      }
+    ],
+    "page-title": [
+      "24px",
+      {
+        "lineHeight": "32px",
+        "fontWeight": "600",
+        "letterSpacing": "-0.01em"
+      }
+    ],
+    "section-heading": [
+      "16px",
+      {
+        "lineHeight": "24px",
+        "fontWeight": "600"
+      }
+    ],
+    "reading": [
+      "32px",
+      {
+        "lineHeight": "40px",
+        "fontWeight": "600",
+        "letterSpacing": "-0.02em"
+      }
+    ],
+    "body-mobile": [
+      "16px",
+      {
+        "lineHeight": "24px",
+        "fontWeight": "400"
+      }
+    ],
+    "code": [
+      "12px",
+      {
+        "lineHeight": "16px",
+        "fontWeight": "400"
+      }
+    ],
+    "control": [
+      "14px",
+      {
+        "lineHeight": "20px",
+        "fontWeight": "500"
+      }
+    ],
+    "secondary": [
+      "13px",
+      {
+        "lineHeight": "20px",
+        "fontWeight": "400"
+      }
+    ],
+    "mark": [
+      "11px",
+      {
+        "lineHeight": "16px",
+        "fontWeight": "500"
+      }
+    ],
+    "secondary-strong": [
+      "13px",
+      {
+        "lineHeight": "20px",
+        "fontWeight": "500"
+      }
+    ],
+    "control-sm": [
+      "13px",
+      {
+        "lineHeight": "20px",
+        "fontWeight": "500"
+      }
+    ],
+    "badge": [
+      "12px",
+      {
+        "lineHeight": "16px",
+        "fontWeight": "600"
+      }
+    ],
+    "prose-figure": [
+      "14px",
+      {
+        "lineHeight": "22px",
+        "fontWeight": "600"
+      }
+    ],
+    "prose": [
+      "14px",
+      {
+        "lineHeight": "22px",
+        "fontWeight": "400"
+      }
+    ],
+    "secondary-bold": [
+      "13px",
+      {
+        "lineHeight": "20px",
+        "fontWeight": "600"
+      }
+    ],
+    "meta-inline": [
+      "12px",
+      {
+        "lineHeight": "20px",
+        "fontWeight": "400"
+      }
+    ],
+    "head-count": [
+      "20px",
+      {
+        "lineHeight": "28px",
+        "fontWeight": "600"
+      }
+    ],
+    "wordmark": [
+      "18px",
+      {
+        "lineHeight": "24px",
+        "fontWeight": "600",
+        "letterSpacing": "-0.01em"
+      }
+    ],
+    "count": [
+      "11px",
+      {
+        "lineHeight": "20px",
+        "fontWeight": "600"
+      }
+    ],
+    "heatmap-axis": [
+      "12px",
+      {
+        "lineHeight": "20px",
+        "fontWeight": "400"
+      }
+    ],
+    "dialog-title": [
+      "16px",
+      {
+        "lineHeight": "24px",
+        "fontWeight": "600"
+      }
+    ],
+    "figure-unit": [
+      "14px",
+      {
+        "lineHeight": "32px",
+        "fontWeight": "500"
+      }
+    ],
+    "sign-in-action": [
+      "15px",
+      {
+        "lineHeight": "24px",
+        "fontWeight": "600"
+      }
+    ],
+    "ring-score": [
+      "26px",
+      {
+        "lineHeight": "28px",
+        "fontWeight": "600"
+      }
+    ],
+    "figure-xl": [
+      "32px",
+      {
+        "lineHeight": "40px",
+        "fontWeight": "600",
+        "letterSpacing": "-0.01em"
+      }
+    ],
+    "email-subject": [
+      "15px",
+      {
+        "lineHeight": "22px",
+        "fontWeight": "600"
+      }
+    ],
+    "control-lg": [
+      "16px",
+      {
+        "lineHeight": "24px",
+        "fontWeight": "500"
+      }
+    ],
+    "bottom-item": [
+      "11px",
+      {
+        "lineHeight": "14px",
+        "fontWeight": "500"
+      }
+    ],
+    "axis": [
+      "11px",
+      {
+        "lineHeight": "14px",
+        "fontWeight": "400"
+      }
+    ],
+    "source-link": [
+      "12px",
+      {
+        "lineHeight": "16px",
+        "fontWeight": "500"
+      }
+    ],
+    "source-link-sm": [
+      "11px",
+      {
+        "lineHeight": "16px",
+        "fontWeight": "500"
+      }
+    ],
+    "greeting": [
+      "28px",
+      {
+        "lineHeight": "36px",
+        "fontWeight": "600",
+        "letterSpacing": "-0.02em"
+      }
+    ]
+  },
+  "fontWeight": {
+    "normal": "400",
+    "medium": "500",
+    "semibold": "600"
+  },
+  "letterSpacing": {
+    "tight": "-0.01em",
+    "tighter": "-0.02em",
+    "label": "0.01em"
+  },
+  "maxWidth": {
+    "rail": "232px",
+    "sign-in-card": "420px",
+    "signature-table": "520px",
+    "card-table": "620px",
+    "issues-table": "960px",
+    "trend-column": "1040px",
+    "page": "1180px",
+    "shell-content": "560px",
+    "split-main": "560px",
+    "split-side": "300px",
+    "detail-main": "600px",
+    "detail-side": "340px",
+    "review-side": "320px",
+    "approval-text": "300px",
+    "approval-why": "240px",
+    "summary-grid": "300px",
+    "kpi-grid": "220px",
+    "stat-grid": "240px",
+    "episode-grid": "420px",
+    "figure-grid": "180px",
+    "evidence-grid": "280px",
+    "approval-table": "680px",
+    "dialog-form": "460px",
+    "dialog": "440px",
+    "dialog-preview": "560px",
+    "drawer": "480px",
+    "menu-wide": "360px",
+    "menu-account": "232px",
+    "page-wide": "1520px",
+    "running-text": "680px",
+    "split-side-wide": "383px",
+    "list-side-wide": "368px",
+    "detail-side-wide": "396px",
+    "review-side-wide": "381px",
+    "approval-actions-wide": "307px",
+    "session-bar": "600px",
+    "brand-logo": "160px"
+  },
+  "opacity": {
+    "disabled": "0.45"
+  },
+  "boxShadow": {
+    "card": "0 2px 4px rgba(7, 14, 12, 0.08)",
+    "raised": "0 2px 6px rgba(7, 14, 12, 0.06)",
+    "none": "none"
+  }
+}

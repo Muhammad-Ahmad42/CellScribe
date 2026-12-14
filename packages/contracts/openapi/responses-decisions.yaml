@@ -1,0 +1,89 @@
+ApprovalWithheld:
+  description: >-
+    The 403 of a decision (batch 5.5; 07 §11 step 4): `/problems/forbidden` with `required_roles` when the
+    caller lacks the subject type's capability, as Forbidden; or one problem type for each reason the API
+    withholds an action it recomputed from the item's `allowed_actions` (B65) and the web names in
+    `withheld_actions[].code`: `/problems/figure-held` (a figure is held back, P61),
+    `/problems/author-cannot-approve` (the author of a list change, P33), `/problems/assigned-elsewhere`
+    (another approver is named) and `/problems/approval-superseded` (a newer analysis replaced the item). The
+    web reloads the item and shows the reason. The four problem types are inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        forbidden:
+          summary: Without the type's capability, as Forbidden
+          value:
+            type: /problems/forbidden
+            title: Not allowed
+            status: 403
+            detail: Deciding a note needs the Reviewer or Manager role in North region.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            required_roles: [Reviewer, Manager]
+        figureHeld:
+          summary: Approving a note with a figure held back (P61)
+          value:
+            type: /problems/figure-held
+            title: A figure is held back
+            status: 403
+            detail: A figure in this note matches no source row, so it can't be approved. Edit the note first.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        authorCannotApprove:
+          summary: The author of a recipient list change approving it (P33)
+          value:
+            type: /problems/author-cannot-approve
+            title: You can't approve your own change
+            status: 403
+            detail: A second admin has to approve a change you proposed.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        assignedElsewhere:
+          summary: Another approver is named for the item
+          value:
+            type: /problems/assigned-elsewhere
+            title: Waiting for someone else
+            status: 403
+            detail: This item waits for Transport team.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        approvalSuperseded:
+          summary: A newer analysis replaced the item
+          value:
+            type: /problems/approval-superseded
+            title: Replaced by a newer analysis
+            status: 403
+            detail: A newer analysis replaced this note, so it can't be decided.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+DecisionRefused:
+  description: >-
+    The decision is not valid (batch 5.5; 0010 · O7-Q3): `errors[]` names `/reason_code` for a reason outside
+    the subject type's list (P100), or `/note` when `other` comes without a note. A missing key or a bad body
+    answers as IdempotencyKeyReused does. Or the key came back with a different request, as
+    IdempotencyKeyReused.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        reasonNotAllowed:
+          summary: A reason that belongs to another subject type
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /reason_code
+                detail: This reason can't be used for a note.
+        noteRequired:
+          summary: Other with no note
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /note
+                detail: Add a short note when the reason is Other.
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
+# The problem+json responses of a decision: a withheld action with its problem type, and a refused reason or note.

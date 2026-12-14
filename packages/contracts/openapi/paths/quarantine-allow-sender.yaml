@@ -12,12 +12,17 @@ post:
   operationId: allowQuarantinedSender
   summary: Add a held email's sender to the allowlist
   description: >-
-    Inferred (F7 §6.1): the API adds the address the gate checked to intake.sender_allowlist (07b §1); the
-    web sends no address and no body. The email stays held. Later mail from the address still needs SPF, DKIM
-    and DMARC. 201 with the new entry, or 200 when it is already there; an email no longer held answers 409.
-    Needs `agent_settings.manage` and `allow_sender` in `allowed_actions`. The key is made once per press and
-    reused on retries. Writes the audit event `allowlist.sender_added`, as every J10 change is (INV · J10;
-    the name inferred).
+    Inferred (F7 §6.1; P227): the API adds the exact From address the gate authenticated to
+    intake.sender_allowlist (07b §1), lower-cased, never a domain; the web sends no address and no body, and
+    confirms through O13 first. Only an authenticated sender is ever allowed: when the email's authentication
+    check did not pass (failed or not checked), or its From names more than one address, the API withholds
+    `allow_sender` with `sender_not_authenticated` and answers 409 `/problems/sender-not-authenticated`. A
+    From longer than 254 characters can never be allowed: the API withholds `allow_sender` with
+    `sender_address_too_long` and answers 409 `/problems/sender-address-too-long`. The email stays held. Later mail from the address still needs SPF, DKIM and DMARC. 201 with the new entry, or
+    200 when it is already there; an email no longer held answers 409. Needs `agent_settings.manage` and
+    `allow_sender` in `allowed_actions`. The key is made once per press and reused on retries. Writes the
+    audit event `allowlist.sender_added`, as every J10 change is (INV · J10; the name inferred), and the live
+    event `quarantine.changed` for the email (P220).
   x-cellscribe-label: inferred
   tags: [quarantine]
   parameters:
@@ -46,7 +51,8 @@ post:
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
-    "409": { $ref: ../responses-email-agent.yaml#/QuarantineConflict }
+    "409": { $ref: ../responses-email-agent.yaml#/AllowSenderConflict }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The allow-sender path: add a held email's sender to the allowlist, the address taken by the API (inferred).

@@ -25,7 +25,7 @@ WorkspaceCreated:
           type: string
           format: email
           description: >-
-            The whole address as the API made it, shown on B5 and B7; the web never builds it. Whether it
-            carries a random part is open (0010 · 07 §17 item 8 against P47).
+            The whole address as the API made it, the typed local part and the hosted domain (P47, P181), shown
+            on B5 and B7; the web never builds it.
           examples: [kpi-reports@mail.cellscribe.example]
 # The WorkspaceCreated schema: a new workspace's ID and its mailbox address.

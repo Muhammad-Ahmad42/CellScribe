@@ -15,8 +15,9 @@ BrandingUpdate:
 LogoUpload:
   type: object
   description: >-
-    The multipart body of POST /branding/logo: one PNG or JPEG, at most 2 MB and 2,000 × 2,000 pixels and at
-    least 80 pixels high (P84; 0010 · J20-Q5). Inferred.
+    The multipart body of POST /branding/logo: one PNG or JPEG, at most 2 MB, 2,000,000 bytes in decimal MB
+    (P236), and 2,000 × 2,000 pixels and at least 80 pixels high (P84; 0010 · J20-Q5; batch 5.8). The API
+    judges the type from the bytes and ignores the type the client declares. Inferred.
   x-cellscribe-label: inferred
   additionalProperties: false
   required: [logo]
@@ -25,5 +26,5 @@ LogoUpload:
       type: string
       format: binary
       contentMediaType: application/octet-stream
-      description: The image's bytes, at most 2,097,152 bytes.
+      description: The image's bytes, at most 2,000,000 bytes.
 # The BrandingUpdate and LogoUpload schemas: the new name on reports, and a logo's multipart body.

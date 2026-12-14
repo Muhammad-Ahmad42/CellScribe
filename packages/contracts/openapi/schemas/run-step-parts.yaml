@@ -33,8 +33,9 @@ StepWarning:
       type: string
       enum: [baseline_days, template_notes, figures_held_back]
       description: >-
-        Cells with too few days for a baseline; notes on the fixed template because the model did not
-        answer; figures held back by the number check.
+        Cells with too few days for a baseline; notes that use the fixed template and the facts table, both
+        when the number check failed twice and when the model did not answer (batch 5.4); figures held back
+        by the number check.
       examples: [figures_held_back]
     count:
       type: integer

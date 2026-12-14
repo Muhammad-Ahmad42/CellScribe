@@ -44,7 +44,12 @@ patch:
     number check again and writes a new version, "Edited by you"; `action_ids` is inferred, and so is D11's
     `add_answer` (V1), which adds a checked answer and returns the note to review. Needs `notes.edit` and
     `edit` or `select_actions` in the note's `allowed_actions`. Writes the audit event `note.edited` in the
-    change's transaction (07 §9; the name inferred, in the form of DID · Audit chain).
+    change's transaction (07 §9; the name inferred, in the form of DID · Audit chain). A note whose approval
+    is decided or has expired, or whose issue a newer analysis replaced, answers 409
+    (`/problems/approval-already-decided`, `/problems/issue-superseded`); a person's edit never reopens a
+    decision, and a decided note is reviewed again only through `add_answer`. Ticked `action_ids` must name
+    current library actions, else 422 on `/action_ids/{i}`; `add_answer` answers 422 on `/add_answer` until
+    D11 is built (V1, batch 5.9). Text over 4,000 characters answers 422 on `/text`.
   tags: [notes]
   parameters:
     - $ref: ../parameters.yaml#/IfMatch
@@ -76,8 +81,9 @@ patch:
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
+    "409": { $ref: ../responses-writes.yaml#/NoteConflict }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses-writes.yaml#/NoteUpdateRefused }
     "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }

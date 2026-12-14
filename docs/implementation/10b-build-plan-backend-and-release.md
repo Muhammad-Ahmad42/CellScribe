@@ -18,6 +18,8 @@ Step 1D · 20 Nov 2026. Phases 4 to 8. Part 1, [10](10-build-plan.md), sets how 
 
 In dependency order, each with its endpoints, jobs, tests and contract tests [MP 10]. The contract (`packages/contracts`) is updated first in each batch by the `api-contract-keeper`; the mock services already follow it.
 
+From 11 Dec 2026 (ADR 0034) the builder column below reads differently: Opus 5.5 orchestrates and Sonnet 5.5 specialists build each batch's parts in parallel after a migration gate and a contract gate; the security review (Opus) stays on the batches marked "security review", and the others get the QA engineer's check. The live state is in `phase-5-board.md`.
+
 | Batch | Module | Main specs served | Builder · reviewers | Estimate |
 | --- | --- | --- | --- | --- |
 | 5.1 | intake: mailboxes, the gate, files, the hosted mailbox's edge (P36) | E3, E4, F7, J7 | Opus · security review | 3 to 4 days |

@@ -1,0 +1,66 @@
+HookTimestamp:
+  name: CellScribe-Timestamp
+  in: header
+  required: true
+  description: >-
+    When the edge worker signed the call, in whole seconds since 1970-01-01T00:00:00Z (Unix time, UTC), as
+    ten decimal digits; signed as sent. More than 300 seconds from the API's clock, either way, is the
+    hook's one 401.
+  schema:
+    type: string
+    pattern: '^[0-9]{10}$'
+  example: "1794971520"
+HookKeyId:
+  name: CellScribe-Key-Id
+  in: header
+  required: true
+  description: >-
+    The ID of the signing key the edge worker used, one of at most two the API's settings hold at a time
+    (rotation); signed as sent. An unknown ID is the hook's one 401.
+  schema:
+    type: string
+    pattern: '^[a-z0-9][a-z0-9-]{0,63}$'
+  example: edge-2026-11
+EnvelopeFrom:
+  name: CellScribe-Envelope-From
+  in: header
+  required: true
+  description: >-
+    The envelope sender (SMTP MAIL FROM) the routing platform received, empty for a bounce's null sender.
+    In this header and the two below, each byte outside U+0021 to U+007E, and each `%`, is sent as `%` and
+    two upper-case hex digits of its UTF-8 (RFC 3986 percent-encoding), so a value holds no space or line
+    break; the API checks the signature on the value as sent and decodes it after. Untrusted: the
+    allowlist checks the message's From address, never this one.
+  schema:
+    type: string
+    maxLength: 1024
+  example: billing@unknown-sender.example
+EnvelopeTo:
+  name: CellScribe-Envelope-To
+  in: header
+  required: true
+  description: >-
+    The one envelope recipient (SMTP RCPT TO) this copy is for, encoded as the envelope sender is. The API
+    decodes and lower-cases it, then finds the mailbox by it alone through `intake.resolve_mailbox`, never
+    by the message's To or Cc (0009 · C3; the normalisation proposed).
+  schema:
+    type: string
+    minLength: 3
+    maxLength: 1024
+  example: kpi-reports@mail.cellscribe.example
+AuthResults:
+  name: CellScribe-Auth-Results
+  in: header
+  required: true
+  description: >-
+    The routing platform's own SPF, DKIM and DMARC results for the message: the RFC 8601 result string of
+    the topmost Authentication-Results or ARC-Authentication-Results field that carries the platform's
+    authserv-id, encoded as the envelope sender is; empty when the platform gave none. Only this signed
+    value counts: a results field the sender wrote is never read (07 §12). The gate decides from it:
+    authentication passes when DMARC passes, or when the domain publishes no DMARC policy and an aligned
+    SPF or DKIM result passes.
+  schema:
+    type: string
+    maxLength: 8192
+  example: "mx.routing.example;%20spf=pass%20smtp.mailfrom=unknown-sender.example;%20dkim=pass%20header.d=unknown-sender.example;%20dmarc=pass%20header.from=unknown-sender.example"
+# The hosted mailbox hook's signed headers: the time, the key ID, the envelope's sender and recipient, the platform's results.

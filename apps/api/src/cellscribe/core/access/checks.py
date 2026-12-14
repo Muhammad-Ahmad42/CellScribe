@@ -1,4 +1,4 @@
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 
 from cellscribe.core.access.membership import FlagOverrides
 from cellscribe.core.authz.capabilities import Capability
@@ -34,6 +34,21 @@ def check_capability(
         FORBIDDEN,
         f"This needs the {role_list_text(roles)} role.",
         extras=ProblemExtras(required_roles=roles),
+    )
+
+
+def check_any_capability(
+    capabilities: Sequence[Capability], held: Collection[Capability], locale: Locale = DEFAULT_LOCALE
+) -> None:
+    if any(capability in held for capability in capabilities):
+        return
+    names: list[str] = []
+    for capability in capabilities:
+        names.extend(name for name in required_roles_text(capability, locale) if name not in names)
+    raise ProblemError(
+        FORBIDDEN,
+        f"This needs the {role_list_text(tuple(names))} role.",
+        extras=ProblemExtras(required_roles=tuple(names)),
     )
 
 

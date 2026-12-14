@@ -14,7 +14,7 @@ const TOTALS = { sites: 318, cells: 956, groups: 6 };
 const lastImport: TopologyImport = {
   id: "019a8d43-4d5e-7f6a-8b7c-8d9e0f1a2b34",
   file_name: "sites-north.xlsx",
-  size_bytes: 1153434,
+  size_bytes: 1100000,
   state: "imported",
   started_at: "2026-11-18T04:55:00Z",
   finished_at: "2026-11-18T04:55:40Z",
@@ -78,6 +78,6 @@ export const topologyImportsFixtures = {
   rejected: withRejects,
   rejects,
   progressScript: [20, 45, 70, 100],
-  limits: { media_types: ["text/csv"], max_bytes: 52428800 },
+  limits: { media_types: ["text/csv"], max_bytes: 50000000 },
 };
 // J7's site list fixtures (J7 §6): the last import, none yet, one with four rejected rows, and the upload's progress steps.

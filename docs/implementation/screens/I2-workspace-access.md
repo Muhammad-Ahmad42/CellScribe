@@ -173,7 +173,7 @@ Only the presets of 05 §8 (P42); no list stagger.
 **Approved by the user on 20 Nov 2026 (02b §3):**
 
 - **I2-Q1 · P74:** a form on the page adds people already in the organisation; new people go to J3. No new overlay.
-- **I2-Q2 · P74:** the page lists current access only; ended memberships stay in the audit log (J14).
+- **I2-Q2 · P74:** the page lists current access only; ended memberships stay in the audit log (J14). Adding a person whose membership in the workspace ended reopens the same membership row with the same `id`, while they are active in the organisation and not deactivated (batch 5.8, decision 2 (b)); the candidates list includes them.
 
 **Settled by ADR 0010 (20 Nov 2026):**
 

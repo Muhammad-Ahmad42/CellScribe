@@ -100,7 +100,7 @@ Days are `YYYY-MM-DD` in the workspace zone and instants UTC, shown in the zone 
 
 - Paging: 50 a page, the source's example size; "Show more reports" appends the next page through `loadMore` [DID · Conventions; 06 §6.4].
 - G1 lists the four kinds of N16 only. Compliance packs open in G3 and verification reports on D10, both V1 (inferred) [06b · G3, D10].
-- Live updates: the store follows `report.ready` and `report.sent` [07 §8]; `job.progress` naming a report's job, for a build or a send that fails (**inferred**: 07 §8 names no failure event); and `reset`. It refetches the pages loaded so far, keeping the rows on screen, and folds a burst into one refetch [06 §6.5]. A report created elsewhere appears at the top.
+- Live updates: the store follows `report.ready` and `report.sent` [07 §8]; `job.progress` with resource `report`, the report's ID and version null (batch 5.6), for a build or a send that fails (**inferred**: 07 §8 names no failure event); and `reset`. It refetches the pages loaded so far, keeping the rows on screen, and folds a burst into one refetch [06 §6.5]. A report created elsewhere appears at the top.
 
 ## 7. Actions
 

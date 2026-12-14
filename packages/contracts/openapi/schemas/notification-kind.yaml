@@ -14,6 +14,7 @@ NotificationKind:
     - report_not_built
     - hand_over
     - audit_chain_broken
+    - admin_assigned
   examples:
     - approval_requested
-# The NotificationKind enum: the ten kinds of in-app notification in O3.
+# The NotificationKind enum: the eleven kinds of in-app notification in O3.

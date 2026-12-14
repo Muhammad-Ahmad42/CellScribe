@@ -2,20 +2,20 @@
 
 By the `security-reviewer` (Opus 5.5), read-only, on its own throwaway stack (compose project `cs-review43`, random credentials, torn down): the bootstrap and migrations to `p3_26`, the API with ADR 0030's development values, real tokens from Keycloak's browser flow with PKCE for 8 people (one with a one-time code), two organisations and three workspaces. Probe scripts: `/tmp/claude-1000/s/484919492557/scratchpad/review43/probes/`.
 
-**First verdict: fail, 10 open findings (0 critical, 0 high, 1 medium, 9 low).** Nothing let a person reach another workspace or organisation, forge a token, or use a token from another client or realm.
+**First verdict: fail, 10 open findings (0 critical, 0 high, 1 medium, 9 low). After the fixes: 0 open in 4.3; L8's verifier and L9 are carried (see the fix record).** Nothing let a person reach another workspace or organisation, forge a token, or use a token from another client or realm.
 
 | # | Level | Finding | Outcome |
 | --- | --- | --- | --- |
-| M1 | Medium | The fresh two-step check never sees a second factor: the realm's one-time-code step carries no reference value, so an OTP sign-in gives `amr` `["pwd"]` like a password sign-in. It fails closed today, but setting `acr` "1" as a two-step value would let any password sign-in through | Open, fix in 4.3 |
-| L1 | Low | A token header whose `alg` is a list or an object gives a 500 with a traceback; the `alg` text reaches the log with its line breaks | Open, fix in 4.3 |
-| L2 | Low | A malformed key-set entry raises errors the cache does not catch: requests fail and the whole set stops refreshing | Open, fix in 4.3 |
-| L3 | Low | Field-app tokens are issued silently from the web sign-in session and accepted on every route; any app that registers the field app's scheme could get them | Open, fix in 4.3 by configuration |
-| L4 | Low | Keycloak's built-in `admin-cli` still takes password grants in the realm: password guessing and account lockout outside the browser flow | Open, fix in 4.3 by configuration |
-| L5 | Low | B102's helper has no caller: the raw `email_verified` is stored | Open, fix in 4.3 (must close before B103) |
-| L6 | Low | The pool reset leaves `SET ROLE`, temporary tables, session advisory locks and `LISTEN` on the connection | Open, small, fix in 4.3 |
-| L7 | Low | The start-up login check names only `cs_owner` and `cs_definer`, not any role with superuser or BYPASSRLS or the server-file roles | Open, small, fix in 4.3 |
-| L8 | Low | Keycloak's database password goes in plain text in its init script; the `cellscribe` database still lets PUBLIC connect, so the `keycloak` login reads function sources and names | Revoke in 4.3; the verifier in 8.1 |
-| L9 | Low | `workspace_zone.set_by` accepts any person, and a made-up ID shows whether a user exists | Carry to the J6 time-zone route (5.8) |
+| M1 | Medium | The fresh two-step check never sees a second factor: the realm's one-time-code step carries no reference value, so an OTP sign-in gives `amr` `["pwd"]` like a password sign-in. It fails closed today, but setting `acr` "1" as a two-step value would let any password sign-in through | **Fixed**, checked |
+| L1 | Low | A token header whose `alg` is a list or an object gives a 500 with a traceback; the `alg` text reaches the log with its line breaks | **Fixed**, checked |
+| L2 | Low | A malformed key-set entry raises errors the cache does not catch: requests fail and the whole set stops refreshing | **Fixed**, checked |
+| L3 | Low | Field-app tokens are issued silently from the web sign-in session and accepted on every route; any app that registers the field app's scheme could get them | **Fixed** in the realm, proven live |
+| L4 | Low | Keycloak's built-in `admin-cli` still takes password grants in the realm: password guessing and account lockout outside the browser flow | **Fixed** in the realm, proven live |
+| L5 | Low | B102's helper has no caller: the raw `email_verified` is stored | **Fixed**, checked |
+| L6 | Low | The pool reset leaves `SET ROLE`, temporary tables, session advisory locks and `LISTEN` on the connection | **Fixed**, checked |
+| L7 | Low | The start-up login check names only `cs_owner` and `cs_definer`, not any role with superuser or BYPASSRLS or the server-file roles | **Fixed**, checked |
+| L8 | Low | Keycloak's database password goes in plain text in its init script; the `cellscribe` database still lets PUBLIC connect, so the `keycloak` login reads function sources and names | Revoke **fixed**; the verifier is B113, 8.1 |
+| L9 | Low | `workspace_zone.set_by` accepts any person, and a made-up ID shows whether a user exists | B117, with the J6 route (5.8) |
 
 ## Verdicts on the builders' proposals
 
@@ -37,4 +37,18 @@ Algorithm attacks (`none`, HS256 with the public key, PS256, RS/ES mismatch); he
 
 ## Fix record
 
-Filled in when the fixes are checked.
+The `backend-builder` (Opus 5.5) fixed M1 and L1 to L8's revoke on 10 Dec 2026, plus the extra 503 mappings, a test that fails when a write route under a marked capability skips the fresh check, JSON log lines for refused tokens (no token in them) and numeric time claims (PyJWT had taken `exp` as a numeric string). No migration and no package were added. The main thread reran every check and read the token, pool, login and fresh-check code.
+
+| # | Proof |
+| --- | --- |
+| M1 | The realm's one-time-code step carries `otp`; `IdentitySettings` refuses `acr` "0" and "1". Live: an OTP sign-in gave `amr` `["pwd","otp"]` and passed (200); a password sign-in got 403 `mfa-required`; an SSO re-auth gave `acr` "0", `amr` `[]` and the old `auth_time` |
+| L1 | `alg`, `kid` and `typ` must be text; the logged reason is quoted. The reviewer's probe now gets 401 where it got 500 |
+| L2 | Each bad key entry is skipped and the good one kept; parsing and refresh failures never reach a request. All five of the reviewer's cases now refused cleanly |
+| L3 | The field client is disabled and out of the development client list. Live: its authorization request got 400, also with a web SSO cookie |
+| L4 | `admin-cli` has every grant off. Live: 7 password grants refused with `unauthorized_client`; the lockout count stayed at 0 |
+| L5 | The stored `email_verified` comes from the invitation-trust helper; the `identity_provider` mapper is on both clients |
+| L6 | The reset also runs `RESET ROLE`, `DISCARD TEMP`, `UNLISTEN *` and unlocks advisory locks; the test fails against the old reset |
+| L7 | Any superuser or BYPASSRLS role, and the server-file roles, refused at start-up |
+| L8 | PUBLIC has no CONNECT or TEMPORARY on the database. Live: the `keycloak` login is refused there and still reaches its own database |
+
+Checks after the fixes: ruff, format and strict mypy clean (185 files); 165 unit and 166 database tests pass; 517 email tests pass; rule checks 8255 files, 0 problems. No second review was run: the fixes are small, each has a test or a live proof, and the main thread reviewed the code.

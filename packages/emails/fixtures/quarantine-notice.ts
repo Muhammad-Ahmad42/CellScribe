@@ -89,6 +89,13 @@ export const quarantineNoticeFixtures = {
     reasons: ["infected"],
     attachments: { count: 1, infected: 1 },
   }),
+  notScanned: notice({
+    ...report,
+    id: "019a8d2e-5c6d-7e7f-8a8b-9c0d1e2f3a09",
+    fromAddress: "r.engineer@example.com",
+    receivedAt: at("03:52"),
+    reasons: ["scan_unavailable"],
+  }),
   authenticationFailed: notice({
     ...report,
     id: "019a8d2e-5c6d-7e7f-8a8b-9c0d1e2f3a03",

@@ -16,6 +16,7 @@ class IdentityClaims(BaseModel):
     acr: str | None
     amr: tuple[str, ...]
     identity_provider: str | None
+    expires_at: datetime | None = None
 
 
 class TokenRejectedError(Exception):

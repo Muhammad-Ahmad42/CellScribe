@@ -33,7 +33,8 @@ export type InvitationView =
 
 export type InvitationBanner = "create_failed" | "join_failed" | null;
 export type InvitationBusy = "create" | "join" | null;
-export type JoinNext = { to: "app"; workspaceId: string } | { to: "verify" };
+export type JoinNext =
+  { to: "app"; workspaceId: string | null } | { to: "verify" };
 
 export interface InvitationState {
   view: InvitationView;

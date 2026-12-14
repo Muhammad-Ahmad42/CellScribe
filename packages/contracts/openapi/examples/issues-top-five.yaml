@@ -107,4 +107,5 @@ IssuesTopFive:
     counts: { all: 31, critical: 4, major: 11, minor: 16 }
     group: null
     checked_at: "2026-11-18T05:40:00Z"
+    note_part: { status: ok, checked_at: "2026-11-18T05:40:00Z", trace_id: null }
 # The issues list example: Home's five top issues on 17 Nov, NR_0412_2 first.

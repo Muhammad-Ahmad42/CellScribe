@@ -4,7 +4,10 @@ post:
   description: >-
     Inferred path (A2 §7) for a decided function: `core.accept_invitation` checks that the signed-in
     person's email is verified and is the invited one, and that the token is unused and unexpired, then
-    consumes it and creates the membership in one step (0009 · C4). No capability applies. The key is made
+    consumes it and creates the membership in one step (0009 · C4); for an organisation-admin invitation it
+    makes the person an organisation admin instead (P51, P182), and the answer's `joined` says which. A
+    different address answers 403 `/problems/invitation-email-mismatch`, an unverified one 403
+    `/problems/email-not-verified` (A2). No capability applies. The key is made
     once per press and reused on retries, so a retry after a lost answer gets the first one, not 409. Writes
     the audit event `invitation.accepted` on the workspace's chain, in the same transaction (07 §9; the name
     inferred).
@@ -26,13 +29,25 @@ post:
         application/json:
           schema:
             $ref: ../schemas/invitation-accepted.yaml#/InvitationAccepted
-          example: { workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10 }
+          examples:
+            workspace:
+              summary: Joined North region
+              value:
+                joined: workspace
+                organisation_id: 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+                workspace_id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+            organisation:
+              summary: Joined Sample Telecom as an organisation admin
+              value:
+                joined: organisation
+                organisation_id: 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+                workspace_id: null
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses-invitations.yaml#/InvitationRefused }
     "404": { $ref: ../responses-invitations.yaml#/InvitationInvalid }
     "409": { $ref: ../responses-invitations.yaml#/InvitationUsed }
     "410": { $ref: ../responses-invitations.yaml#/InvitationExpired }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The invitation accept path: join a workspace with a token, safe to retry with its key (inferred).

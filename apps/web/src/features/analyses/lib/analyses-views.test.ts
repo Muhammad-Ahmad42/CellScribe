@@ -44,8 +44,8 @@ describe("E6's run views", () => {
     expect(episodeLine(summary, words.stats)).toBe(
       "32 cells folded into 2 rows",
     );
-    const notes = { ...summary.notes, for_you: 0 };
-    expect(noteParts({ ...summary, notes }, words.stats)).toEqual([
+    const counts = { ...summary.notes.value!, for_you: 0 };
+    expect(noteParts(counts, words.stats)).toEqual([
       "5 for others",
       "9 approved",
     ]);

@@ -17,9 +17,9 @@ ApprovalDecision:
           examples: [approved]
         content_hash:
           type: string
-          minLength: 1
+          pattern: '^sha256:[0-9a-f]{64}$'
           description: The `content_hash` of the item as read.
-          examples: [sha256:5d41402abc4b2a76b9719d911017c592]
+          examples: [sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b]
     - type: object
       additionalProperties: false
       required:
@@ -34,9 +34,9 @@ ApprovalDecision:
           examples: [rejected]
         content_hash:
           type: string
-          minLength: 1
+          pattern: '^sha256:[0-9a-f]{64}$'
           description: The `content_hash` of the item as read.
-          examples: [sha256:5d41402abc4b2a76b9719d911017c592]
+          examples: [sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b]
         reason_code:
           $ref: ./approval-reason-code.yaml#/ApprovalReasonCode
         note:

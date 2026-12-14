@@ -6,6 +6,7 @@ import { REPLY_SOURCE } from "./reply-problems";
 
 export const ALREADY_HANDLED_TYPE = "/problems/quarantine-already-handled";
 export const INFECTED_TYPE = "/problems/quarantine-infected";
+export const NOT_SCANNED_TYPE = "/problems/quarantine-not-scanned";
 
 const gone = appError("not_found", { status: 404, title: "Not found" });
 
@@ -21,6 +22,11 @@ const PROBLEMS = {
     status: 409,
     type: INFECTED_TYPE,
     title: "Infected attachment",
+  }),
+  quarantineNotScanned: appError("conflict", {
+    status: 409,
+    type: NOT_SCANNED_TYPE,
+    title: "Not scanned",
   }),
   quarantineForbidden: problemFixtures.forbidden,
   quarantineRateLimited: problemFixtures.rateLimited,

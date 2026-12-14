@@ -21,7 +21,7 @@ def _grant(admin: Admin, workspace: UUID, grantee: UUID, window: str, revoked: b
     granter = seed.user(admin)
     admin.execute(
         "INSERT INTO core.support_grant (id, workspace_id, grantee_id, granted_by, reason, starts_at, "
-        "ends_at, revoked_at) VALUES (%s, %s, %s, %s, 'ticket', now() - interval '1 hour', "
+        "ends_at, revoked_at) VALUES (%s, %s, %s, %s, 'support ticket 4821', now() - interval '1 hour', "
         "now() + %s::interval, CASE WHEN %s THEN now() END)",
         (uuid7(), workspace, grantee, granter, window, revoked),
     )

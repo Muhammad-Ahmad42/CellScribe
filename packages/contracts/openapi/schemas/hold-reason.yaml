@@ -2,6 +2,8 @@ HoldReason:
   type: string
   description: >-
     Why an email is held in quarantine, F7's reason codes (F7 §8.1, proposed), shared by F7 and O3.
+    `scan_unavailable` means the virus scan could not run on an attachment for a day, so the gate holds the
+    email rather than pass it unscanned; the attachment's verdict stays `not_checked`.
   enum:
     - sender_not_allowed
     - authentication_failed
@@ -12,6 +14,7 @@ HoldReason:
     - sender_limit
     - workspace_limit
     - unknown_type
+    - scan_unavailable
   examples:
     - sender_not_allowed
 # The HoldReason enum: why an email is held in quarantine.

@@ -25,7 +25,11 @@ IdempotencyKey:
   description: >-
     A key made once per user action and reused on its retries; a replay within 24 hours returns the
     first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash
-    of the request to match the replay, never the body (batch 3.8 security review S2).
+    of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a
+    different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key
+    belongs to the person and the workspace; on an organisation or person route, with no workspace, it
+    belongs to the person alone, so another person's key with the same value never matches it, and neither
+    does a key of the same value used on a workspace route (batch 5.8).
   schema:
     type: string
     minLength: 1

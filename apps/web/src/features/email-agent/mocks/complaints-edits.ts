@@ -1,3 +1,4 @@
+import { mockContentHash } from "@/lib/mock";
 import type { MockMember } from "@/lib/session/mocks/mock-member";
 
 import type { Complaint } from "../schemas/complaint-schema";
@@ -8,8 +9,7 @@ import { FIGURE_FACT } from "./complaints-harbour-draft";
 import { checkedDraft } from "./reply-number-check";
 import { step } from "./reply-states";
 
-const hashOf = (version: number) =>
-  `sha256:${version.toString(16).padStart(32, "e")}`;
+const hashOf = (version: number) => mockContentHash(`complaint-v${version}`);
 
 function asReply(complaint: Complaint) {
   const base = repliesFixtures.regulatorDesk;

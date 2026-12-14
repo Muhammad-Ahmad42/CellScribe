@@ -80,10 +80,12 @@ FactRow:
         - { cell: NR_0412_2, day: "2026-11-17", pscell_change_sr: 51.5, successes: 5118, attempts: 9930 }
     missing:
       type: object
-      description: For each null value, why it is missing, by column key.
+      description: >-
+        For each null value, why it is missing, by column key; `not_a_number` is text in a number column
+        (batch 5.2).
       additionalProperties:
         type: string
-        enum: [zero_division, nil, blank, outage]
+        enum: [zero_division, nil, blank, not_a_number, outage]
       examples:
         - {}
     marks:

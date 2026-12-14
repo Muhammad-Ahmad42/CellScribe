@@ -1,0 +1,14 @@
+RoutedMessage:
+  type: string
+  format: binary
+  contentMediaType: message/rfc822
+  description: >-
+    One email exactly as the routing platform received it: RFC 5322 bytes, its header block first, at most
+    65,536 bytes, and the whole at most 26,214,400 bytes (25 MiB). The API reads the body as bytes whatever
+    the Content-Type says, parses the header block only and stores the raw message; the gate reads the
+    rest. Every byte is untrusted. Inferred (07 §12; the raw message travels in the body until the storage
+    driver arrives, B120).
+  x-cellscribe-label: inferred
+  examples:
+    - "From: billing@unknown-sender.example\r\nTo: kpi-reports@mail.cellscribe.example\r\nSubject: Account statement\r\nDate: Wed, 18 Nov 2026 03:12:00 +0000\r\nMessage-ID: <statement-1118@unknown-sender.example>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nDear customer, your statement is attached.\r\n"
+# The RoutedMessage schema: the raw RFC 5322 email the hosted mailbox hook takes as its body.

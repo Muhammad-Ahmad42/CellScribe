@@ -15,7 +15,9 @@ get:
     The source's cell series (DID · Endpoints; 04 §4); the query is inferred (D4 §6). D4 reads 14 days to
     the issue's day, and from V1 the issue's day by hour (`grain=hour`, flag `hourly_data`). D5 reads 14, 28
     or 90 days, and "By hour" one day with `grain=hour&from={day}&to={day}`, with the baseline's window, its
-    gap and the episodes. Needs `kpis.read`.
+    gap and the episodes. A series covers at most 366 days (proposed, batch 5.3). In the MVP the grain is the
+    day; `grain=hour` answers 422 until hourly facts exist (V1). A 422 also answers `from` after `to`, a range
+    over 366 days and a KPI code the workspace does not have. Needs `kpis.read`.
   tags: [worklist]
   parameters:
     - name: kpi
@@ -41,7 +43,7 @@ get:
     - name: grain
       in: query
       required: false
-      description: By day, or by hour from V1.
+      description: By day, or by hour from V1; `hour` answers 422 in the MVP.
       schema: { type: string, enum: [day, hour], default: day }
       example: day
   responses:
@@ -77,7 +79,7 @@ get:
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses-analyses.yaml#/CellSeriesRefused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The cell series path: a cell's KPI values by day or hour with its normal range.

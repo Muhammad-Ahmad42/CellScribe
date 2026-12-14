@@ -108,9 +108,11 @@ export function newRun(request: RunRequest, day: string, now: number): Run {
 }
 
 export function startedAnswer(runs: readonly Run[]): RunsStarted {
-  return {
-    runs: runs.map(({ id, day }) => ({ id, day })),
-    job: { id: String(1843 + runs.length) },
-  };
+  const runsMade = runs.map(({ id, day }, index) => ({
+    id,
+    day,
+    job: { id: String(1843 + index) },
+  }));
+  return { runs: runsMade, job: runsMade[0]!.job };
 }
 // Mock only: E2's and E4's start, checked as the API checks it (31 days, a load for every day, known cells), one ad hoc run per day.

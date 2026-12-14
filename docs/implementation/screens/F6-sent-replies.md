@@ -193,4 +193,4 @@ Only the presets of 05 §8 (P42); no list stagger.
 **Built in batch 3.4** (26 Nov 2026):
 
 - The list and the CSV export are new methods of F5's `replies-service`; kinds keep F5's values (P209).
-- The export guards formulas, quotes line breaks and accepts only `text/csv`; who counts as the care agent is P218, its audit event P219.
+- The export guards formulas, quotes line breaks and accepts only `text/csv`; who counts as the care agent is P218: from batch 5.7 the API marks `assigned_only` on the member's `/v1/me` workspace entry, and the page keeps its capability test until batch 6.1 moves it to the marker; the sent replies page carries no `scope`; its audit event is P219. `reply.sent` tells the page a reply went out (batch 5.7; F6-Q3 (a)).

@@ -15,6 +15,7 @@ MFA_ACR_VARIABLE = "CELLSCRIBE_OIDC_MFA_ACR_VALUES"
 PLATFORM_PROVIDERS_VARIABLE = "CELLSCRIBE_OIDC_PLATFORM_PROVIDERS"
 
 WEB_SCHEMES = ("https://", "http://")
+SINGLE_FACTOR_ACR_VALUES = frozenset({"0", "1"})
 
 
 class IdentitySettings(BaseModel):
@@ -34,6 +35,14 @@ class IdentitySettings(BaseModel):
     def web_address(cls, value: str) -> str:
         if not value.startswith(WEB_SCHEMES):
             raise ValueError("must be an http or https address")
+        return value
+
+    @field_validator("mfa_acr_values")
+    @classmethod
+    def second_factor_levels(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        weak = sorted(set(value) & SINGLE_FACTOR_ACR_VALUES)
+        if weak:
+            raise ValueError(f"acr values {', '.join(weak)} do not mean a second factor")
         return value
 
 

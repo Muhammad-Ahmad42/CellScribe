@@ -10,7 +10,12 @@ export function runAuditSource(
 ): ReadSource<AuditEntryPage> {
   return {
     key: `emailAgent.runAudit:${workspaceId}:${runId}`,
-    events: ["approval.decided", "reply.updated", "reset"],
+    events: [
+      "approval.decided",
+      "reply.updated",
+      "agent_run.updated",
+      "reset",
+    ],
     create: () =>
       createResourceStore<AuditEntryPage>(
         async ({ signal }) => ({

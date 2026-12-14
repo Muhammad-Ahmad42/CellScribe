@@ -15,7 +15,29 @@ const startRequest: RunRequest = {
 };
 
 const started: RunsStarted = {
-  runs: [{ id: "019a8d10-3c4b-7a5e-9f60-1b2c3d4e5f60", day: "2026-11-18" }],
+  runs: [
+    {
+      id: "019a8d10-3c4b-7a5e-9f60-1b2c3d4e5f60",
+      day: "2026-11-18",
+      job: { id: "1843" },
+    },
+  ],
+  job: { id: "1843" },
+};
+
+const startedTwoDays: RunsStarted = {
+  runs: [
+    {
+      id: "019a8d10-3c4b-7a5e-9f60-1b2c3d4e5f60",
+      day: "2026-11-17",
+      job: { id: "1843" },
+    },
+    {
+      id: "019a8d10-4d5c-7b6f-8a71-2c3d4e5f6071",
+      day: "2026-11-18",
+      job: { id: "1844" },
+    },
+  ],
   job: { id: "1843" },
 };
 
@@ -63,5 +85,5 @@ export const runStateConflicts = {
   }),
 };
 
-export const runCommandFixtures = { startRequest, started };
+export const runCommandFixtures = { startRequest, started, startedTwoDays };
 // The run command fixtures of the contract's examples (E2, E4, E5 §6): North cluster's start and its answer, the 422 refusals, the 409s.

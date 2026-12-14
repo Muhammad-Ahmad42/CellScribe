@@ -43,6 +43,18 @@ const nextConfig: NextConfig = {
     localPatterns: [{ pathname: "/_next/static/media/**", search: "" }],
   },
   poweredByHeader: false,
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/auth/:step(sign-in|callback|sign-out)",
+          destination: "/api/auth/:step",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

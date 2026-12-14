@@ -107,8 +107,11 @@ AiSpend:
       examples: [USD]
     state:
       type: string
-      enum: [within, over, stopped, no_budget]
-      description: Within budget, over it (non-urgent jobs held), stopped (from 120 %), or no budget set.
+      enum: [within, over, stopped, no_budget, not_metered]
+      description: >-
+        Within budget, over it (non-urgent jobs held), stopped (from 120 %), no budget set, or not metered:
+        a self-hosted install, whose model runs inside the client's network and has no price (P85; V1). With
+        `not_metered` and `no_budget`, `budget` is null and nothing is held.
       examples: [within]
     held_jobs:
       type: integer

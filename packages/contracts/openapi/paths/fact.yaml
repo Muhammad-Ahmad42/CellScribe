@@ -17,10 +17,13 @@ get:
   description: >-
     Inferred (O5 §6): no source reads one fact, while the API exposes the chain on each note (DID · Lineage).
     The fact, its KPI and formula, calculation, scope, period, coverage, the loads and files with their
-    hashes, the first 25 source rows and the facts packet. The API applies the owner's read check to the
-    fact itself (`issues.read`, `reports.read`, `replies.read` or `questions.ask`) and answers 404 for an
-    unknown ID or another workspace's (0010 · O5-Q3). While parts remain it answers 200 with their
-    `removed_at`; once the fact is removed, 410 (0010 · O5-Q4). A fact does not change, so no event follows it.
+    hashes, the first 25 source rows and the facts packet. A fact has one owner, the kind of its facts packet,
+    and the API applies that owner's read check to the fact itself: an `issue` needs `issues.read`, a `report`
+    needs `reports.read`, a `reply` needs `replies.read` and an `answer` needs `questions.ask`. It answers 404,
+    the same in each case, for an unknown ID, another workspace's, or a fact the caller may not read
+    (0010 · O5-Q3). Facts of a reply (batch 5.7) and of an answer (batch 5.9) answer 404 until their batch.
+    While parts remain it answers 200 with their `removed_at`; once the fact is removed, 410
+    (0010 · O5-Q4). A fact does not change, so no event follows it.
   x-cellscribe-label: inferred
   tags: [facts]
   responses:

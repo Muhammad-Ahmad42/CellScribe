@@ -3,7 +3,9 @@ Run:
   description: >-
     An analysis run as E5 and E6 read it, with its steps, summary and marks (DID · Endpoints `GET /runs/{id}`).
     The source gives `kind`, `day`, the state, `started_at` and `finished_at`; the rest is inferred (E5 §6;
-    E6 §6).
+    E6 §6). The run's version is the ETag of the read, and the `version` that a `job.progress` event naming
+    the run carries (batch 5.3). A run whose job died on its last attempt reads as `failed` with the code
+    `attempts_exhausted`, never as `running`.
   required: [id, kind, trigger, day, state, scope, started_at, finished_at, file_count, cell_count,
     health_score, load_id, report_id, superseded_by, superseded_by_started_at, failure, steps, files, summary,
     allowed_actions, withheld_actions, partial, stale, checked_at]
@@ -22,7 +24,9 @@ Run:
       examples: ["2026-11-18T04:55:00Z"]
     steps:
       type: array
-      description: The eight steps in their order (E5 §4); composed from the run's jobs (inferred).
+      description: >-
+        The eight steps in their order (E5 §4), kept with the run as its job moves through them, so they
+        outlast the job (inferred; batch 5.3). Each change to a step moves the run's version, the ETag.
       items: { $ref: ./run-step.yaml#/RunStep }
     files:
       type: array
@@ -100,7 +104,9 @@ Run:
       description: What failed, display text naming the step (0010 · E5-Q1); null unless `state` is `failed`.
       examples: [The load step could not read KPI_NR_17Nov.xlsx.]
     summary:
-      description: The four stat cards; null until the run is done.
+      description: >-
+        The four stat cards; null until the run is done, and for a cancelled run, whose results are deleted
+        (O13) and never shown.
       oneOf:
         - $ref: ./run-summary.yaml#/RunSummary
         - type: "null"

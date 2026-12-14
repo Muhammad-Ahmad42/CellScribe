@@ -1,9 +1,10 @@
 CauseLabel:
   type: object
   description: >-
-    A person's verdict on a cause, added and never edited; the latest per person counts (0010 · O8-Q4).
-    Shown as "Accepted by you" or "Rejected by you" (D4 §6 `label`), and as O8's line "Sara Nasser rejected
-    this cause at 07:58." (P101). Inferred; `right_cause_code` and `at` are O8's.
+    A person's verdict on a cause, added and never edited; the latest per person counting (0010 · O8-Q4).
+    `Cause.label` carries the newest verdict by anyone (P101): "Accepted by you" or "Rejected by you" when
+    `by_you` is true (D4 §6 `label`), and O8's line "Sara Nasser rejected this cause at 07:58." when it is
+    not. Inferred; `right_cause_code` and `at` are O8's.
   x-cellscribe-label: inferred
   required:
     - cause_code
@@ -15,6 +16,7 @@ CauseLabel:
   properties:
     cause_code:
       type: string
+      maxLength: 64
       pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
       description: The cause the verdict is on.
       examples: [x2_link_fault]
@@ -22,13 +24,14 @@ CauseLabel:
       $ref: ./cause-verdict.yaml#/CauseVerdict
     right_cause_code:
       type: [string, "null"]
+      maxLength: 64
       pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
       description: The cause named instead, with `rejected`; null otherwise.
       examples: [missing_neighbour]
     by_name:
       type: string
       minLength: 1
-      description: Who gave it, display name.
+      description: Who gave it, display name; "Former member" once the person has left.
       examples: [Muhammad Aziz]
     by_you:
       type: boolean

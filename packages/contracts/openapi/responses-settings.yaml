@@ -54,36 +54,6 @@ SupportGrantEnded:
         status: 409
         detail: Access for Daniel Reyes has already ended.
         trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
-LogoTooLarge:
-  description: The logo is over 2 MB (P84); the browser checks first, so this is rare (J20 §6). Inferred.
-  content:
-    application/problem+json:
-      schema:
-        $ref: ./schemas/problem.yaml#/Problem
-      example:
-        type: /problems/file-too-large
-        title: Too large
-        status: 413
-        detail: Larger than the 2 MB limit.
-        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
-        errors:
-          - pointer: /logo
-            detail: Larger than the 2 MB limit.
-LogoTypeRefused:
-  description: The logo is not PNG or JPEG; SVG is never taken in the MVP (P84; J20 §6). Inferred.
-  content:
-    application/problem+json:
-      schema:
-        $ref: ./schemas/problem.yaml#/Problem
-      example:
-        type: /problems/unsupported-file-type
-        title: Wrong type
-        status: 415
-        detail: Use a PNG or JPEG file.
-        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
-        errors:
-          - pointer: /logo
-            detail: Use a PNG or JPEG file.
 ActionTitleTaken:
   description: The cause already has an action with this title (J13 §7); `errors[0].pointer` is `/title`. Inferred.
   content:
@@ -126,4 +96,75 @@ AuditExportTooLarge:
         status: 422
         detail: Too many events to export at once. Choose a shorter period.
         trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
-# The settings pages' problem+json responses: running tests and checks, senders, support grants, logos, titles, exports.
+ColumnMapRefused:
+  description: >-
+    The map breaks one of J8's rules (P78), so no version was saved: one column for the cell name and one for
+    the date, a target once, a numerator with its denominator. `errors[]` holds one entry per bad row, its
+    pointer `/columns/{index}/target` (index into the body's `columns`), and `/columns` for the cell and date
+    rule when none is mapped. `detail` is the rule's text, and no code is sent. Or the key came back with a
+    different request, as IdempotencyKeyReused. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        rules:
+          summary: A target used twice and a numerator with no denominator (J8 §6)
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /columns/7/target
+                detail: Cell name is already mapped to Cell Name
+              - pointer: /columns/9/target
+                detail: Map the denominator too, or neither
+        noCellOrDate:
+          summary: No column is mapped to the cell name
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /columns
+                detail: Map one column to the cell name and one to the date
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
+KpiSettingRefused:
+  description: >-
+    The change breaks a rule (P73, P78), so nothing was saved: a target or alarm level that is not a number or
+    is outside 0 to 100 for a percentage, an alarm level on the better side of the target, a weight that names
+    no KPI or is missing for a rate without counters, or a field the body does not allow, such as the unit.
+    `errors[]` holds one entry per bad field, its pointer `/target`, `/alarm_at`, `/weight_slot` or the field's
+    own name, and `detail` is the rule's text. Or the key came back with a different request, as
+    IdempotencyKeyReused. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        alarmOnBetterSide:
+          summary: An alarm level above the target for a KPI where higher is better (J6 §6)
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /alarm_at
+                detail: The alarm level must be at or below the target, since higher is better
+        percentOutOfRange:
+          summary: A target over 100 for a percentage (J6 §6)
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /target
+                detail: Use a value from 0 to 100
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
+# The settings pages' problem+json responses: running tests and checks, senders, grants, titles, exports, maps and KPIs.

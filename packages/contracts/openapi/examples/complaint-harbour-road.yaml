@@ -61,7 +61,7 @@ ComplaintHarbourRoad:
       reply_id: 019a8d29-0d1e-7f2a-9b3c-4d5e6f7a8b01
       version: 1
       to_label: Care desk
-      content_hash: sha256:3c59dc048e8850243be8079a5c74d079
+      content_hash: sha256:1b34d5bff5b863962dca217fc9107f9d7877c65c353b88445fdd7a5a5d6fc73e
     approval: null
     steps:
       - { kind: drafted, state: done, at: "2026-11-18T05:05:00Z", by_name: null, by_you: false, line: null }

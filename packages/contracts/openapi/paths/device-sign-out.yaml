@@ -1,0 +1,20 @@
+post:
+  operationId: signOutDevice
+  summary: Sign the phone out (field app, V1)
+  description: >-
+    Inferred (06c §5.2 step 10; K9): called with the device token, which it revokes in the same
+    transaction; the phone then wipes its data. It takes no Idempotency-Key: a repeat finds the token
+    revoked and answers 401 `/problems/device-revoked`, which the phone treats as done. It needs no
+    capability and works with the release flag off or an old app, so a person can always leave. Writes the
+    audit event `device.signed_out` (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [field]
+  security: [{ deviceToken: [] }]
+  responses:
+    "204":
+      description: The token is revoked.
+    "401": { $ref: ../responses-devices.yaml#/DeviceTokenRefused }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The device sign-out path: the phone revokes its own token before it wipes itself (V1).

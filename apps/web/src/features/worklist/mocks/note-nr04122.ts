@@ -51,7 +51,8 @@ export const waitingForYou: Note = {
     approver_name: "Muhammad Aziz",
     waiting_for_you: true,
     requested_at: "2026-11-18T03:40:00Z",
-    content_hash: "sha256:5d41402abc4b2a76b9719d911017c592",
+    content_hash:
+      "sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b",
     decision: null,
     decided_by: null,
     decided_at: null,

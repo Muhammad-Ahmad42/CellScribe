@@ -18,14 +18,14 @@ export const EARLIER_LOAD_ID = "019a8779-3b4c-7d5e-9f60-7b8c9d0e1f2a";
 
 const limits: UploadLimits = {
   media_types: [...uploadLimitsMedia_typesValues],
-  max_bytes: 52428800,
+  max_bytes: 50000000,
   max_files: 10,
 };
 
 const received: FileStatus = {
   id: "019a8c38-4e65-7f76-8087-c1d2e3f4a5b6",
   name: "KPI_NR_17Nov.xlsx",
-  size_bytes: 4404019,
+  size_bytes: 4200000,
   sha256: SHA,
   received_at: "2026-11-18T03:12:00Z",
   state: "received",

@@ -1,12 +1,26 @@
 InvitationAccepted:
   type: object
-  description: The membership that accepting made (A2 §6, inferred).
+  description: >-
+    What accepting made (A2 §6, inferred): a workspace membership, or, for an organisation-admin invitation,
+    the person's organisation admin role (P182; batch 5.8).
   x-cellscribe-label: inferred
-  required: [workspace_id]
+  required: [joined, organisation_id, workspace_id]
   properties:
-    workspace_id:
+    joined:
+      type: string
+      enum: [workspace, organisation]
+      description: Whether a workspace or the organisation was joined, so A2 opens the right page.
+      examples: [workspace]
+    organisation_id:
       type: string
       format: uuid
-      description: The workspace joined; the web refreshes /v1/me and opens its `start_route` (0009 · C13).
+      description: The organisation the invitation was for.
+      examples: [019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92]
+    workspace_id:
+      type: [string, "null"]
+      format: uuid
+      description: >-
+        The workspace joined; the web refreshes /v1/me and opens its `start_route` (0009 · C13). Null when
+        `joined` is `organisation`.
       examples: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
-# The InvitationAccepted schema: the workspace a person joined.
+# The InvitationAccepted schema: whether a person joined a workspace or the organisation, and which.

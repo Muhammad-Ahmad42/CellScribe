@@ -80,7 +80,7 @@ const panelSchema = z.object({
 const pageSchema = z.object({
   ...group(["title", "line", "backSetup", "backStart", "list", "tooMany"])
     .shape,
-  drop: group(["prompt", "choose", "note", "input"]),
+  drop: group(["prompt", "choose", "note", "input", "counter", "plusOne"]),
   footer: z.object({
     ...group(["clear", "uploadNone", "chooseFirst", "uploading"]).shape,
     count: plural,

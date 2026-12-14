@@ -161,7 +161,7 @@ describe("a note's decision reaches the lists and back", () => {
       resource_id: approval.id,
     });
     expect((await listed()).data).toHaveLength(waiting - 1);
-    expect((await row())?.note.state).toBe("approved");
+    expect((await row())?.note?.state).toBe("approved");
   });
 
   it("follows a decision another screen raised", async () => {
@@ -175,7 +175,7 @@ describe("a note's decision reaches the lists and back", () => {
     const { note } = await shown();
     expect(note.state).toBe("rejected");
     expect(note.approval?.reason_label).toBe("cause is wrong");
-    expect((await row())?.note.state).toBe("rejected");
+    expect((await row())?.note?.state).toBe("rejected");
   });
 });
 // Unit tests of the notes mock: 404, 409, 412, 428, 403 and key replay as the contract, the workspace check, and decisions in lists.

@@ -148,7 +148,7 @@ Scenarios: default `.withLogo`; empty `.nameOnly`; error (503); slow; no permiss
 **Approved by the user on 20 Nov 2026 (02b §3):**
 
 - **J20-Q1 · P84:** the name on reports is its own value, starting as the operator name.
-- **J20-Q2 · P84:** a logo is PNG or JPEG, at most 2 MB, at least 80 px high, and never SVG in the MVP.
+- **J20-Q2 · P84:** a logo is PNG or JPEG, at most 2 MB, at least 80 px high, and never SVG in the MVP. "2 MB" is decimal, 2,000,000 bytes (P236; contract batch 5.8); the API judges the type from the bytes, ignores the declared type, answers 503 with Retry-After when the virus scan is down, and keeps serving an old `?version=` after a change or a removal.
 - **J20-Q3 · P84:** "Remove the logo", after O13's short form, goes back to the name alone.
 - **J20-Q4 · P84:** the preview is a report head on the page, as G2 draws it (answers G2-Q7).
 

@@ -10,7 +10,12 @@ export function NoteCheck({ note, words }: { note: Note; words: IssueWords }) {
   const { matched, total, mismatches } = note.number_check;
   const line = fillWords(own.checkLine, { matched, total });
   const held = mismatches.map((item) =>
-    fillWords(own.heldBack, { figure: item.figure, value: item.source_value }),
+    item.source_value === null
+      ? fillWords(own.heldBackNoRow, { figure: item.figure })
+      : fillWords(own.heldBack, {
+          figure: item.figure,
+          value: item.source_value,
+        }),
   );
   return (
     <Banner

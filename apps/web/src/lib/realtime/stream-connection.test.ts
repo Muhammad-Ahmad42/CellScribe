@@ -69,6 +69,15 @@ describe("reopening the stream (06 §6.5, security 7)", () => {
     expect(opens[1]?.options).toEqual({ lastEventId: "1843:27" });
   });
 
+  it("reopens without an event ID after a reset", async () => {
+    const { opens, latest } = connect(async () => true);
+    latest().onEvent(EVENT, "1843:27");
+    latest().onEvent({ ...EVENT, type: "reset" }, undefined);
+    latest().onClose();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(opens[1]?.options).toEqual({ lastEventId: null });
+  });
+
   it("backs off 1 s, 2 s, 5 s, then 30 s", async () => {
     const { opens, latest } = connect(async () => true);
     for (const wait of [1000, 2000, 5000, 30_000, 30_000]) {

@@ -2,7 +2,8 @@ WorkspaceCreate:
   type: object
   description: >-
     A new workspace for one operator's network, with its region, time zone and hosted mailbox (INV · B3).
-    Its lengths are approved (P52); the sender trims each text. The body is inferred (B3 §6).
+    Its lengths are approved (P52); the sender trims each text. The names follow P184, and the mailbox's
+    local part follows P47 and P185 (batch 5.8). The body is inferred (B3 §6).
   x-cellscribe-label: inferred
   additionalProperties: false
   required: [name, operator_name, region, time_zone, mailbox_local_part]
@@ -12,14 +13,19 @@ WorkspaceCreate:
       minLength: 2
       maxLength: 80
       pattern: '^\S.*\S$'
-      description: The workspace's name, 2 to 80 characters (P52; B3-Q3, inferred).
+      description: >-
+        The workspace's name, 2 to 80 characters (P52; B3-Q3, inferred). It holds no control or direction
+        character, angle bracket, address-like text or link (P184), else 422 on `/name` with code
+        `name_not_allowed`.
       examples: [North region]
     operator_name:
       type: string
       minLength: 2
       maxLength: 120
       pattern: '^\S.*\S$'
-      description: The operator whose KPI files the workspace reads, 2 to 120 characters (P52).
+      description: >-
+        The operator whose KPI files the workspace reads, 2 to 120 characters (P52), under P184 as `name` is,
+        else 422 on `/operator_name` with code `name_not_allowed`.
       examples: [Sample Telecom]
     region:
       type: string
@@ -27,8 +33,9 @@ WorkspaceCreate:
       maxLength: 80
       pattern: '^\S.*\S$'
       description: >-
-        The part of the network the workspace covers, open text, 2 to 80 characters (P48, P52). Not the
-        data region, which the deployment and the customer's contract set.
+        The part of the network the workspace covers, open text, 2 to 80 characters (P48, P52), under P184 as
+        `name` is, else 422 on `/region` with code `name_not_allowed`. Not the data region, which the
+        deployment and the customer's contract set.
       examples: [North]
     time_zone:
       type: string
@@ -39,9 +46,12 @@ WorkspaceCreate:
       type: string
       minLength: 3
       maxLength: 40
-      pattern: '^[a-z0-9][a-z0-9.-]*[a-z0-9]$'
+      pattern: '^[a-z0-9]+(?:[.-][a-z0-9]+)*$'
       description: >-
         The part of the mailbox address before the @, 3 to 40 lowercase letters, digits, dots or hyphens,
-        starting and ending with a letter or digit (P47). An address in use gets 409.
+        starting and ending with a letter or digit, with no two dots or hyphens in a row (P47, P185). A name on
+        the reserved list, such as `postmaster`, `abuse`, `admin` or `no-reply`, answers 422 on
+        `/mailbox_local_part` with code `reserved_name`; the list lives in the API. An address in use gets
+        409, and each try counts toward a limit per person (P181).
       examples: [kpi-reports]
 # The WorkspaceCreate schema: the body that creates a workspace and its hosted mailbox.

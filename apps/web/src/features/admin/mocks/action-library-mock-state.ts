@@ -142,11 +142,7 @@ export function retireMockAction(
   guard();
   const action = held(workspaceId, id, ifMatch);
   const retired = { retired_at: new Date().toISOString(), retired_by: you() };
-  return replace(workspaceId, {
-    ...action,
-    ...retired,
-    version: action.version + 1,
-  });
+  return replace(workspaceId, { ...action, ...retired });
 }
 
 export function resetMockActionLibrary(): void {

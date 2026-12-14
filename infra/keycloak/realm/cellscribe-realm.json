@@ -57,8 +57,24 @@
   },
   "browserFlow": "cellscribe browser",
   "authenticatorConfig": [
-    { "alias": "cellscribe password reference", "config": { "default.reference.value": "pwd" } },
-    { "alias": "cellscribe conditional credential", "config": { "credentials": "webauthn-passwordless" } }
+    {
+      "alias": "cellscribe password reference",
+      "config": {
+        "default.reference.value": "pwd"
+      }
+    },
+    {
+      "alias": "cellscribe one-time code reference",
+      "config": {
+        "default.reference.value": "otp"
+      }
+    },
+    {
+      "alias": "cellscribe conditional credential",
+      "config": {
+        "credentials": "webauthn-passwordless"
+      }
+    }
   ],
   "authenticationFlows": [
     {
@@ -68,9 +84,27 @@
       "topLevel": true,
       "builtIn": false,
       "authenticationExecutions": [
-        { "authenticator": "auth-cookie", "authenticatorFlow": false, "requirement": "ALTERNATIVE", "priority": 10, "userSetupAllowed": false },
-        { "authenticator": "identity-provider-redirector", "authenticatorFlow": false, "requirement": "ALTERNATIVE", "priority": 25, "userSetupAllowed": false },
-        { "authenticatorFlow": true, "flowAlias": "cellscribe forms", "requirement": "ALTERNATIVE", "priority": 30, "userSetupAllowed": false }
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "identity-provider-redirector",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 25,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "flowAlias": "cellscribe forms",
+          "requirement": "ALTERNATIVE",
+          "priority": 30,
+          "userSetupAllowed": false
+        }
       ]
     },
     {
@@ -88,7 +122,13 @@
           "priority": 10,
           "userSetupAllowed": false
         },
-        { "authenticatorFlow": true, "flowAlias": "cellscribe conditional second factor", "requirement": "CONDITIONAL", "priority": 20, "userSetupAllowed": false }
+        {
+          "authenticatorFlow": true,
+          "flowAlias": "cellscribe conditional second factor",
+          "requirement": "CONDITIONAL",
+          "priority": 20,
+          "userSetupAllowed": false
+        }
       ]
     },
     {
@@ -98,7 +138,13 @@
       "topLevel": false,
       "builtIn": false,
       "authenticationExecutions": [
-        { "authenticator": "conditional-user-configured", "authenticatorFlow": false, "requirement": "REQUIRED", "priority": 10, "userSetupAllowed": false },
+        {
+          "authenticator": "conditional-user-configured",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "userSetupAllowed": false
+        },
         {
           "authenticator": "conditional-credential",
           "authenticatorConfig": "cellscribe conditional credential",
@@ -107,11 +153,32 @@
           "priority": 20,
           "userSetupAllowed": false
         },
-        { "authenticator": "auth-otp-form", "authenticatorFlow": false, "requirement": "ALTERNATIVE", "priority": 30, "userSetupAllowed": false }
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorConfig": "cellscribe one-time code reference",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 30,
+          "userSetupAllowed": false
+        }
       ]
     }
   ],
   "clients": [
+    {
+      "clientId": "admin-cli",
+      "name": "${client_admin-cli}",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": [],
+      "webOrigins": []
+    },
     {
       "clientId": "cellscribe-web",
       "name": "CellScribe web",
@@ -127,7 +194,10 @@
       "consentRequired": false,
       "fullScopeAllowed": false,
       "frontchannelLogout": false,
-      "redirectUris": ["http://localhost:3100/auth/callback", "http://localhost:8088/auth/callback"],
+      "redirectUris": [
+        "http://localhost:3100/auth/callback",
+        "http://localhost:8088/auth/callback"
+      ],
       "webOrigins": [],
       "attributes": {
         "pkce.code.challenge.method": "S256",
@@ -137,20 +207,46 @@
         "standard.token.exchange.enabled": "false",
         "use.refresh.tokens": "true"
       },
-      "defaultClientScopes": ["basic", "acr", "profile", "email"],
+      "defaultClientScopes": [
+        "basic",
+        "acr",
+        "profile",
+        "email"
+      ],
       "optionalClientScopes": [],
       "protocolMappers": [
         {
           "name": "cellscribe-api audience",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
-          "config": { "included.custom.audience": "cellscribe-api", "access.token.claim": "true", "id.token.claim": "false", "introspection.token.claim": "true" }
+          "config": {
+            "included.custom.audience": "cellscribe-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         },
         {
           "name": "authentication method reference",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-amr-mapper",
-          "config": { "access.token.claim": "true", "id.token.claim": "true" }
+          "config": {
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "identity provider",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usersessionmodel-note-mapper",
+          "config": {
+            "user.session.note": "identity_provider",
+            "claim.name": "identity_provider",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         }
       ]
     },
@@ -167,7 +263,11 @@
       "consentRequired": false,
       "fullScopeAllowed": false,
       "frontchannelLogout": false,
-      "redirectUris": ["cellscribe-field://auth/callback"],
+      "redirectUris": [
+        "cellscribe-field://auth/callback",
+        "exp://127.0.0.1:8081/--/auth/callback",
+        "exp://localhost:8081/--/auth/callback"
+      ],
       "webOrigins": [],
       "attributes": {
         "pkce.code.challenge.method": "S256",
@@ -175,24 +275,85 @@
         "oauth2.device.authorization.grant.enabled": "false",
         "oidc.ciba.grant.enabled": "false",
         "standard.token.exchange.enabled": "false",
-        "use.refresh.tokens": "false"
+        "use.refresh.tokens": "false",
+        "access.token.lifespan": "600"
       },
-      "defaultClientScopes": ["basic", "acr", "profile", "email"],
+      "defaultClientScopes": [
+        "basic",
+        "acr",
+        "profile",
+        "email"
+      ],
       "optionalClientScopes": [],
       "protocolMappers": [
         {
           "name": "cellscribe-api audience",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
-          "config": { "included.custom.audience": "cellscribe-api", "access.token.claim": "true", "id.token.claim": "false", "introspection.token.claim": "true" }
+          "config": {
+            "included.custom.audience": "cellscribe-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         },
         {
           "name": "authentication method reference",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-amr-mapper",
-          "config": { "access.token.claim": "true", "id.token.claim": "true" }
+          "config": {
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "identity provider",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usersessionmodel-note-mapper",
+          "config": {
+            "user.session.note": "identity_provider",
+            "claim.name": "identity_provider",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         }
       ]
+    },
+    {
+      "clientId": "cellscribe-identity-sync",
+      "name": "CellScribe identity sync",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${CELLSCRIBE_KEYCLOAK_SYNC_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "consentRequired": false,
+      "fullScopeAllowed": false,
+      "frontchannelLogout": false,
+      "redirectUris": [],
+      "webOrigins": [],
+      "defaultClientScopes": [
+        "basic"
+      ],
+      "optionalClientScopes": []
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-cellscribe-identity-sync",
+      "enabled": true,
+      "serviceAccountClientId": "cellscribe-identity-sync",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users"
+        ]
+      }
     }
   ]
 }

@@ -15,7 +15,7 @@ function read(workspaceId: string, runId: string) {
 export const auditService: AuditService = {
   listForRun: (workspaceId, runId) =>
     runMock(SOURCE, () => read(workspaceId, runId), {
-      empty: { data: [], total: 0, next_cursor: null },
+      empty: { data: [], total: 0, next_cursor: null, actor_label: null },
     }),
   subscribe: (listener) => {
     const controls = onMockControlsChanged(listener);

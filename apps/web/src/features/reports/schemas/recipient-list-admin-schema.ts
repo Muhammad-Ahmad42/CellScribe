@@ -68,18 +68,18 @@ export const listRowPageSchema = z.object({
   data: z.array(
     z.object({
       ...rowShape,
-      member_count: z.optional(z.int()),
-      used_by: z.optional(z.array(use)),
-      pending_change: z.optional(z.nullable(pending)),
-      last_change: z.optional(z.nullable(lastChange)),
-      version: z.optional(z.int()),
-      allowed_actions: z.optional(z.array(z.literal("edit"))),
-      withheld_actions: z.optional(z.array(withheld)),
+      member_count: z.int(),
+      used_by: z.array(use),
+      pending_change: z.nullable(pending),
+      last_change: z.nullable(lastChange),
+      version: z.int(),
+      allowed_actions: z.array(z.literal("edit")),
+      withheld_actions: z.array(withheld),
     }),
   ),
   next_cursor: z.nullable(text),
-  total: z.optional(z.int()),
-  withheld_actions: z.optional(z.array(withheld)),
+  total: z.int(),
+  withheld_actions: z.array(withheld),
 });
 
 export const listChangeSchema = z.object({
@@ -129,4 +129,4 @@ export const listMemberPageSchema = z.object({
   ),
   next_cursor: z.nullable(text),
 });
-// The Zod shapes of J11's reads (contract Part C): the list page with its optional new fields, one list, its members and a change.
+// The Zod shapes of J11's reads (contract Part C): the list page with every field required (B81), one list, its members and a change.

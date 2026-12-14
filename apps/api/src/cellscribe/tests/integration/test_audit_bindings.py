@@ -93,12 +93,12 @@ def test_the_actor_is_the_session_and_references_must_exist(database: Database) 
         workspace = seed.workspace(admin, org)
         person, owner = seed.user(admin), seed.user(admin)
         seed.org_admin(admin, org, owner)
+        seed.member(admin, workspace, person)
     who = As(workspace=workspace, user=person)
     params = {"w": workspace, "action": "x.done", "target": "t", "detail": "{}"}
-    for forged in (str(uuid7()), "system", "agent:not-a-uuid"):
+    for forged in (str(uuid7()), "system", "agent:not-a-uuid", f"agent:{uuid7()}"):
         assert refusal(run(database, INSERT_EVENT, {**params, "actor": forged}, who)) == "42501"
-    for honest in (str(person), f"agent:{uuid7()}"):
-        assert run(database, INSERT_EVENT, {**params, "actor": honest}, who) == 1
+    assert run(database, INSERT_EVENT, {**params, "actor": str(person)}, who) == 1
     dangling = (
         "INSERT INTO audit.org_event (organisation_id, actor, action, target, ref_workspace_id, ref_seq) "
         "VALUES (:o, :a, 'support.granted', 'support_grant:x', :w, 424242)"

@@ -1,8 +1,11 @@
 AgentSettingsUpdate:
   type: object
   description: >-
-    J10's changed Agent fields only (J10 §6.1). `act_with_approval` with its flag off, or a reviewer-first
-    change on a rule that is not `editable`, answers 422. Inferred.
+    J10's changed Agent fields only (J10 §6.1). Three refusals answer 422 on the field: a reviewer-first
+    change on a rule that is not `editable` (`/release_rules/{i}/reviewer_first`), `act_with_approval` with
+    its flag off (`/autonomy`), and a list that is not one of `list_options` (`/kpi_report_list_id`). A
+    domain that is not a plain host name answers 422 on `/inside_domains/{i}` as any body does that breaks
+    its schema. Inferred.
   x-cellscribe-label: inferred
   additionalProperties: false
   minProperties: 1
@@ -21,6 +24,17 @@ AgentSettingsUpdate:
       format: uuid
       description: One of `list_options`.
       examples: [019a6f40-5e6f-7a8b-9c0d-1e2f3a4b5c61]
+    inside_domains:
+      type: array
+      uniqueItems: true
+      maxItems: 20
+      description: >-
+        The company's own email domains, the whole new list; an empty list makes every address outside
+        (R26). Batch 5.7, decision 2 (a).
+      items:
+        $ref: ./agent-settings.yaml#/InsideDomain
+      examples:
+        - [operator.example, subsidiary.example]
     release_rules:
       type: array
       maxItems: 7
@@ -36,4 +50,4 @@ AgentSettingsUpdate:
             type: boolean
             description: The new switch.
             examples: [true]
-# The AgentSettingsUpdate schema: the changed level, floor, daily reply list and reviewer-first switches.
+# The AgentSettingsUpdate schema: the changed level, floor, daily reply list, inside domains and reviewer-first switches.

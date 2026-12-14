@@ -1,0 +1,7 @@
+{% extends "layout.html" %}
+{% block heading %}{{ title }}{% endblock %}
+{% block body %}
+<p>{% if attached %}Your report is attached.{% else %}Your report is ready.{% endif %}</p>
+<p><a href="{{ link }}">Open the report</a></p>
+{% endblock %}
+<!-- M4: a report is ready, attached or linked. -->

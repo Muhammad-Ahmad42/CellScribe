@@ -1,0 +1,971 @@
+{
+  "common": {
+    "back": "Back",
+    "tryAgain": "Try again",
+    "reference": "Reference {traceId}",
+    "loading": "Loading",
+    "close": "Close",
+    "demoData": "Demo data"
+  },
+  "tabs": {
+    "today": "Today",
+    "sync": "Sync",
+    "settings": "Settings",
+    "syncCount": "{count, plural, one {# item waiting} other {# items waiting}}"
+  },
+  "dev": {
+    "title": "Scenario",
+    "boot": "Start as",
+    "notEnrolled": "Not enrolled",
+    "enrolled": "Enrolled",
+    "apply": "Restart with this scenario"
+  },
+  "update": {
+    "title": "Update CellScribe to continue",
+    "line": "{serverName} needs version {minVersion} or later. This phone has {appVersion}.",
+    "kept": "Your results stay on this phone and sync after the update.",
+    "help": "If you can't find the update, ask your admin.",
+    "openPlay": "Open Google Play",
+    "playFailed": "Couldn't open Google Play. Ask your admin for the update."
+  },
+  "enrolment": {
+    "start": {
+      "title": "Sign in to CellScribe",
+      "line": "Sign in, then enter the one-time code from your workspace admin.",
+      "server": "Server",
+      "note": "Signing in needs a connection once. After that, the app works without signal.",
+      "useAnotherServer": "Use another server",
+      "signIn": "Sign in",
+      "needsConnection": "Needs a connection"
+    },
+    "server": {
+      "title": "Use another server",
+      "line": "For a CellScribe server your company runs. Your admin can tell you its address.",
+      "label": "Server address",
+      "placeholder": "cellscribe.company.com",
+      "help": "The address your admin gave you.",
+      "useDefault": "Use the default server",
+      "connect": "Connect",
+      "back": "Back to sign in",
+      "empty": "Enter the server's address.",
+      "notHttps": "Use an address that starts with https.",
+      "invalid": "Enter an address like cellscribe.company.com.",
+      "notCellScribe": "Couldn't find a CellScribe server at this address.",
+      "unreachable": "Couldn't reach this address. Check it, and your Wi-Fi or VPN.",
+      "set": "Server set: {serverName}"
+    },
+    "code": {
+      "title": "Enter your one-time code",
+      "line": "Your workspace admin gave you this code. It links this phone to you and works once.",
+      "signedInAs": "Signed in as {name}",
+      "useAnotherAccount": "Use another account",
+      "label": "One-time code",
+      "help": "8 letters and numbers. Type or paste it.",
+      "enrol": "Enrol this phone",
+      "signInAgain": "Sign in again",
+      "empty": "Enter the code from your admin.",
+      "short": "Codes have 8 letters and numbers. Check what you typed.",
+      "notAccepted": "That code didn't work. Check it, or ask your admin for a new one.",
+      "wait": "Try again in {seconds} seconds"
+    },
+    "ready": {
+      "title": "This phone is ready",
+      "line": "Enrolled to {workspaceName} for {name}.",
+      "enrolledTo": "Enrolled to {workspaceName}",
+      "done": "Done",
+      "data": "Data on this phone",
+      "encrypted": "Encrypted",
+      "note": "Your visits download on the next screen. Keep a connection until they finish.",
+      "openToday": "Open today",
+      "settingUpTitle": "Setting up this phone",
+      "settingUpLine": "Encrypting the data on this phone."
+    },
+    "full": {
+      "noScreenLockTitle": "Set a screen lock first",
+      "noScreenLockLine": "This phone will hold workspace data, so it needs a PIN, pattern or password before it can enrol.",
+      "checkAgain": "Check again",
+      "openSecurity": "Open security settings",
+      "securityFallback": "Open Settings, then Security, and set a screen lock.",
+      "notFieldEngineerTitle": "Only field engineers can enrol a phone",
+      "notFieldEngineerLine": "You're signed in as {name}, and your role can't use the field app. Use CellScribe on the web, or ask your workspace admin about your role.",
+      "expiredTitle": "Sign in again to keep using this phone",
+      "expiredLine": "This phone's sign-in expired. Your results stay on this phone and sync once you enrol again."
+    },
+    "banner": {
+      "offline": "<b>You're offline.</b> Signing in needs a connection once. Connect to Wi-Fi or mobile data.",
+      "unreachable": "<b>Couldn't reach {serverName}.</b> Check your connection. If the server is on your company network, join it first, on Wi-Fi or VPN.",
+      "noBrowser": "<b>No browser can open sign-in.</b> CellScribe signs you in through a browser such as Chrome. Ask your admin to allow one on this phone.",
+      "cancelled": "<b>Sign-in was cancelled.</b> Sign in again when you're ready.",
+      "refused": "<b>Sign-in didn't work.</b> The sign-in service didn't let you in. Try again, or ask your admin to check your access.",
+      "serviceDown": "<b>The sign-in service had a problem.</b> Try again in a moment.",
+      "misconfigured": "<b>This app can't sign in to {serverName} yet.</b> Ask your admin to check the field app's sign-in settings.",
+      "tookTooLong": "<b>Sign-in took too long.</b> Sign in again.",
+      "removed": "<b>This phone was removed from {workspaceName}.</b> Its CellScribe data was deleted. To use it again, sign in and enter a new code from your admin.",
+      "removedCount": "{count, plural, one {# result that hadn't synced was} other {# results that hadn't synced were}} deleted with it.",
+      "signedOut": "<b>You signed out.</b> CellScribe's data was deleted from this phone.",
+      "otherPerson": "<b>This code is for someone else.</b> You're signed in as {name}. Sign in as the person it was issued to, or ask your admin for a code in your name.",
+      "rateLimited": "<b>Too many tries.</b> Try again in {seconds} seconds.",
+      "signInTooOld": "<b>Sign in again to enrol.</b> For safety, enrolling needs a sign-in from the last 10 minutes. Your code is kept.",
+      "signInExpired": "<b>Your sign-in timed out.</b> Sign in again to enrol. Your code is kept.",
+      "codeOffline": "<b>You're offline.</b> Enrolling needs a connection once. Your code is kept.",
+      "codeUnreachable": "<b>Couldn't reach {serverName}.</b> Your code is kept. Try again.",
+      "setupFailed": "<b>Couldn't set up this phone.</b> CellScribe couldn't write to the phone's storage. Make some space, then try again."
+    }
+  },
+  "sync": {
+    "title": "Sync queue",
+    "headerLine": "{workspace} · times in {zone}",
+    "loading": "Loading the queue",
+    "pill": {
+      "waiting": "Waiting",
+      "waitingForWifi": "Waiting for Wi-Fi",
+      "uploading": "Uploading",
+      "incomplete": "Incomplete",
+      "failed": "{count, plural, one {# item couldn't upload} other {# items couldn't upload}}",
+      "synced": "Synced",
+      "offline": "Offline",
+      "stopped": "Syncing stopped"
+    },
+    "summary": {
+      "waits": "{count, plural, one {# session waits} other {# sessions wait}} on this phone · {size}",
+      "offline": "{count, plural, one {# session waits} other {# sessions wait}} on this phone. {count, plural, one {It uploads} other {They upload}} when the phone is back online.",
+      "keeps": "The phone keeps up to 7 days of sessions.",
+      "lastSynced": "Last synced {when}",
+      "failed": "The rest is synced. Last synced {when}.",
+      "synced": "Everything on this phone is with CellScribe.",
+      "incomplete": "CellScribe has {received} of {expected} {kind, select, samples {samples} other {results}} for {label}. The phone sends the rest on its own.",
+      "resultsFollow": "Results follow the samples.",
+      "couldNotSync": "Couldn't sync at {time} · next try in about {minutes} min",
+      "rateLimited": "Too many requests. Sync tries again in {seconds} seconds."
+    },
+    "progress": {
+      "samples": "{sent} of {total} samples",
+      "results": "{sent} of {total} results"
+    },
+    "banner": {
+      "stoppedTitle": "Syncing stopped.",
+      "stoppedBody": "Your access to {workspace} changed, so nothing uploads. Results stay on this phone. Ask your admin to check your role.",
+      "checkAgain": "Check again",
+      "silentTitle": "No sync since {day} · {time}.",
+      "silentBody": "CellScribe emails you when a phone goes 3 days without reaching it. Connect to the internet to send what's waiting.",
+      "lowSpaceTitle": "This phone is running low on space.",
+      "lowSpaceBody": "{size} left. Results waiting here are kept, but a long session may not fit. Sync now, or make room on the phone.",
+      "dismiss": "Dismiss"
+    },
+    "notice": {
+      "synced": "Sync finished. Nothing waiting.",
+      "sent": "Sent · {label}",
+      "stillRefused": "Still refused. The reason is under the item.",
+      "couldNotSync": "Couldn't sync. {cause}. Nothing was lost. It tries again on its own.",
+      "rateLimited": "Too many requests. Sync tries again in {seconds} seconds."
+    },
+    "failed": {
+      "heading": "Couldn't upload",
+      "title": "{label} · {what}",
+      "range": "{kind} {from} to {to}",
+      "retry": "Retry",
+      "retryLabel": "Retry {what} from {label}",
+      "kind": {
+        "session": "session",
+        "samples": "samples",
+        "results": "results",
+        "visit_finish": "visit finished"
+      }
+    },
+    "waiting": {
+      "heading": "Waiting",
+      "title": "{label} · {plan}",
+      "time": "{day} · {start} to {end}",
+      "counts": "{samples, plural, one {# sample} other {# samples}} · {results, plural, one {# result} other {# results}} · {size}",
+      "rowLabel": "{title}, {time}. {counts}. {state}.",
+      "openHint": "Opens the session",
+      "visitFinished": "{label} · visit finished",
+      "photos": "{label} · photos"
+    },
+    "empty": {
+      "title": "Nothing waiting",
+      "body": "Tests you record upload on their own. They show here until CellScribe has them."
+    },
+    "settings": {
+      "heading": "Settings",
+      "wifiOnly": "Upload on Wi-Fi only",
+      "wifiHelp": "Visits still download on mobile data."
+    },
+    "foot": "Synced sessions stay on this phone for 7 days. Sessions that haven't synced are never removed.",
+    "action": {
+      "syncNow": "Sync now",
+      "syncing": "Syncing"
+    },
+    "hint": {
+      "wifi": "Uploads wait for Wi-Fi. Visits still download.",
+      "offline": "No connection. Sync starts when the phone is back online.",
+      "stopped": "Syncing stopped. Ask your admin to check your role."
+    },
+    "announce": {
+      "synced": "Sync finished. Nothing waiting.",
+      "wifiOn": "Uploads now wait for Wi-Fi.",
+      "wifiOff": "Uploads now use mobile data too."
+    },
+    "format": {
+      "today": "today {time}",
+      "onDay": "{day} · {time}",
+      "underKb": "Under 1 KB",
+      "kb": "{value} KB",
+      "mb": "{value} MB",
+      "gb": "{value} GB"
+    }
+  },
+  "visits": {
+    "today": {
+      "title": "Today",
+      "line": "{date} · {workspace}",
+      "lineSpoken": "{date}, {workspace}. Times in {zone}.",
+      "section": "{count, plural, one {# visit} other {# visits}} · times in {zone}",
+      "rowHint": "Opens the visit.",
+      "openNext": "Open next visit",
+      "checkForVisits": "Check for visits",
+      "checkAction": "Check for new visits",
+      "inProgress": "In progress",
+      "done": "Done",
+      "waitingToSync": "Waiting to sync",
+      "detailsDownloading": "Details still downloading",
+      "detailsMissing": "Details not on this phone yet",
+      "loading": "Loading your visits",
+      "site": "Site {code}"
+    },
+    "strip": {
+      "synced": "Synced {time}",
+      "waiting": "Synced {time} · {count, plural, one {# item waiting} other {# items waiting}}",
+      "waitingForWifi": "Synced {time} · {count} waiting for Wi-Fi",
+      "syncing": "Syncing · {count} waiting",
+      "offline": "Offline · {count} waiting · last synced {time}",
+      "failed": "{count, plural, one {# item couldn't upload} other {# items couldn't upload}}",
+      "stopped": "Syncing stopped",
+      "never": "not yet",
+      "otherDay": "{day} · {time}",
+      "hint": "Opens the sync queue"
+    },
+    "download": {
+      "title": "Getting your visits",
+      "visits": "Visits",
+      "plans": "Test plans",
+      "cells": "Cells and neighbours",
+      "waiting": "Waiting",
+      "done": "Done",
+      "failed": "Failed",
+      "keepOpen": "Keep the app open until this finishes.",
+      "offlineTitle": "No visits on this phone yet",
+      "offlineBody": "They download the first time the phone is online. Connect to mobile data or Wi-Fi.",
+      "failedTitle": "Couldn't get your visits",
+      "failedBody": "{cause} Nothing was lost."
+    },
+    "empty": {
+      "title": "No visits today",
+      "body": "Visits assigned to you show here. Pull down, or check now."
+    },
+    "banners": {
+      "staleLead": "Visits last updated {when}.",
+      "staleBody": "Changes made since then aren't on this phone. Connect to the internet to update them.",
+      "stoppedLead": "Syncing stopped.",
+      "stoppedBody": "Your access to {workspace} changed. Your visits and results stay on this phone. Ask your admin to check your role.",
+      "checkAgain": "Check again",
+      "stillNoAccess": "Still no access"
+    },
+    "notice": {
+      "visitsReady": "Visits ready · {count} today",
+      "finished": "Visit finished · site {site}",
+      "offline": "No connection. Showing the visits on this phone.",
+      "refreshFailed": "Couldn't check for new visits. {cause} The visits on this phone are shown.",
+      "rateLimited": "Too many requests. Try again in {seconds} seconds.",
+      "dismiss": "Dismiss"
+    },
+    "visit": {
+      "title": "Visit · site {site}",
+      "back": "Back to Today",
+      "radio": "Radio view",
+      "due": "Due today {time} · {count, plural, one {# cell} other {# cells}}",
+      "dueSpoken": "Due today at {time}, {zone} time. {count, plural, one {# cell} other {# cells}}.",
+      "loading": "Loading the visit",
+      "iosRadio": "Radio readings need an Android phone."
+    },
+    "reason": {
+      "complaint": "Complaint",
+      "complaintWindow": "{summary}, {from} to {to}",
+      "received": "Received {when}. Customer details are not shown.",
+      "change": "Change",
+      "made": "{ref} · made {when}",
+      "planned": "{ref} · planned for {when}",
+      "baseline": "Baseline",
+      "baselineValue": "{when} at {count} points, by {name}",
+      "baselineNone": "None recorded",
+      "noBaselineLine": "Field results join the verdict only with a baseline. The validation still records them.",
+      "sameTests": "Run the same tests at the same {count} points.",
+      "recordBaseline": "Record the baseline at these points before the change."
+    },
+    "map": {
+      "label": "Map of site {site} with {cells, plural, one {# cell} other {# cells}} and {points, plural, one {# test point} other {# test points}}. The same points are listed below.",
+      "missing": "The map isn't on this phone. The points are listed below.",
+      "drawn": "Drawn from the visit's own data. Map tiles come with the map pack."
+    },
+    "points": {
+      "title": "Test points",
+      "route": "Route",
+      "routeRow": "Route · {km} km",
+      "routeMeta": "Start and end are marked on the map.",
+      "notTested": "Not tested",
+      "tested": "Tested {time}",
+      "withPlan": "Points download with the test plan."
+    },
+    "cells": {
+      "title": "Cells",
+      "meta": "Sector {sector} · {band}",
+      "noAzimuth": "No azimuth on record",
+      "issue": "Open issue: {kpi}. {reason}, {day}.",
+      "critical": "Critical",
+      "major": "Major",
+      "minor": "Minor"
+    },
+    "plan": {
+      "title": "Test plan",
+      "tests": "Tests",
+      "where": "Where",
+      "points": "{count, plural, one {# point} other {# points}}",
+      "baselinePoints": "The baseline's {count} points",
+      "alongRoute": "Along a route",
+      "download": "download",
+      "upload": "upload",
+      "latency": "latency",
+      "web": "web page load"
+    },
+    "tests": {
+      "title": "Tests on this visit",
+      "none": "No tests yet.",
+      "row": "{from} to {to} · {plan}",
+      "saved": "Saved on the phone",
+      "waiting": "Waiting to sync",
+      "synced": "Synced",
+      "failed": "Couldn't upload"
+    },
+    "actions": {
+      "start": "Start the tests",
+      "validate": "Run the validation",
+      "finish": "Finish visit",
+      "keepTesting": "Keep testing",
+      "noPlan": "The test plan hasn't downloaded.",
+      "noPermission": "Your role can't record tests. Ask your admin.",
+      "finishFailed": "Couldn't finish the visit. Nothing was lost. Try again."
+    },
+    "finishSheet": {
+      "title": "Finish the visit?",
+      "body": "{count, plural, one {# point has} other {# points have}} no results: {labels}. The visit is marked finished, and the planner sees what was tested."
+    },
+    "states": {
+      "finishedLead": "Finished at {time}.",
+      "finishedBody": "Its results upload with the sync queue.",
+      "partialLead": "The test plan isn't on this phone yet.",
+      "partialBody": "Connect to the internet to get it before you start.",
+      "staleLead": "Details from {when}.",
+      "staleBody": "They may have changed since.",
+      "offlineLead": "Offline.",
+      "offlineBody": "Radio recording works without signal. Speed tests need a data connection and record \"No connection\" without one. Results wait on this phone until it syncs.",
+      "stoppedLead": "Syncing stopped.",
+      "stoppedBody": "Your access changed. Results stay on this phone.",
+      "openSync": "Open the sync queue",
+      "removedTitle": "This visit isn't assigned to you anymore",
+      "removedBody": "It was removed or given to someone else. Tests you recorded on it stay in the sync queue.",
+      "errorTitle": "Couldn't open this visit",
+      "errorBody": "The phone couldn't read it. Nothing was lost."
+    },
+    "fixtures": {
+      "label": "Visit data"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "line": "{workspaceName} · times in {zone}",
+    "saveFailed": "Couldn't change the setting. Try again.",
+    "display": {
+      "title": "Display",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "themeHelp": "Light is easier to read in sunlight.",
+      "distance": "Distance",
+      "metric": "Metric",
+      "imperial": "Imperial",
+      "distanceHelp": "Signal readings are always in dBm and dB, and speed tests in Mbps."
+    },
+    "sync": {
+      "title": "Sync",
+      "wifiOnly": "Upload on Wi-Fi only",
+      "wifiOnlyHelp": "Results wait on this phone until it joins Wi-Fi. Tests and visit downloads still use mobile data.",
+      "nowWifi": "Uploads now wait for Wi-Fi.",
+      "nowMobile": "Uploads now use mobile data too."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "row": "Visit notifications",
+      "on": "On",
+      "off": "Off",
+      "helpOn": "CellScribe tells you when a visit is assigned to you.",
+      "helpOff": "Turn them on to hear when a visit is assigned to you.",
+      "helpDenied": "Reminders show inside the app only. Turn them on in Android's settings.",
+      "turnOn": "Turn on notifications",
+      "openSettings": "Open settings"
+    },
+    "speedTest": {
+      "title": "Speed tests",
+      "row": "Speed-test server",
+      "help": "Set by your workspace. The same server is used before and after a change.",
+      "missing": "Not set for {workspaceName}. Ask your admin."
+    },
+    "account": {
+      "title": "Account",
+      "name": "Name",
+      "workspace": "Workspace",
+      "role": "Role",
+      "roles": {
+        "field_engineer": "Field engineer"
+      },
+      "nameHelp": "To change your name, use CellScribe on the web.",
+      "lastChecked": "Last checked {time}.",
+      "refreshFailed": "Couldn't refresh your account details. Showing what this phone last had.",
+      "retry": "Retry"
+    },
+    "phone": {
+      "title": "This phone",
+      "model": "Model",
+      "system": "System",
+      "android": "Android {version}",
+      "ios": "iOS {version}",
+      "appVersion": "App version",
+      "enrolled": "Enrolled",
+      "lastSync": "Last sync",
+      "today": "Today {time}",
+      "dated": "{date} · {time}",
+      "notSynced": "Not synced yet"
+    },
+    "about": {
+      "title": "About",
+      "server": "Server",
+      "licences": "Open-source licences",
+      "licencesHint": "Opens the list"
+    },
+    "access": {
+      "stopped": "<b>Syncing stopped.</b> Your access to {workspaceName} changed. Your visits and results stay on this phone. Ask your admin to check your role.",
+      "checkAgain": "Check again",
+      "syncingAgain": "Syncing again",
+      "stillNoAccess": "Still no access"
+    },
+    "signOut": {
+      "title": "Sign out",
+      "line": "Signing out deletes CellScribe's data from this phone. To use it again, you'll need a new code from your admin.",
+      "needsConnectionLine": "Signing out needs a connection, so CellScribe can remove this phone from {workspaceName}.",
+      "waiting": "<b>{count, plural, one {# item hasn't} other {# items haven't}} synced yet.</b> Sync before you sign out, so nothing is lost.",
+      "failed": "<b>{count, plural, one {# item couldn't} other {# items couldn't}} upload.</b> Retry it in the sync queue before you sign out, so nothing is lost.",
+      "signOutFailed": "<b>Couldn't sign out.</b> Nothing was deleted. Try again.",
+      "accessBlocked": "<b>{count, plural, one {# item can't} other {# items can't}} sync while your access is changed.</b> Ask your workspace admin to restore it, or to remove this phone.",
+      "syncNow": "Sync now",
+      "syncing": "Syncing",
+      "syncDone": "Sync finished. Nothing waiting.",
+      "syncFailed": "Couldn't sync. {cause} Nothing was lost. It tries again on its own.",
+      "wifiHold": "Uploads wait for Wi-Fi. Join Wi-Fi, or turn off Upload on Wi-Fi only.",
+      "openQueue": "Open sync queue",
+      "signOut": "Sign out",
+      "signingOut": "Signing out",
+      "reasons": {
+        "syncFirst": "Sync first",
+        "cantSyncYet": "Items can't sync yet",
+        "needsConnection": "Signing out needs a connection"
+      },
+      "sheetTitle": "Sign out of CellScribe?",
+      "sheetBody": "This phone leaves {workspaceName}, and CellScribe's data on it is deleted. Your synced results stay in CellScribe. To use this phone again, you'll need a new code from your admin.",
+      "stay": "Stay signed in"
+    },
+    "licences": {
+      "title": "Open-source licences",
+      "line": "CellScribe is built with these open-source parts. Each keeps its own licence."
+    }
+  },
+  "validation": {
+    "title": "Change validation",
+    "subtitle": "Site {site} · {reference}",
+    "back": "Back",
+    "loading": "Loading the validation",
+    "format": {
+      "dayTime": "{day} · {time}",
+      "figure": "{value} {unit}",
+      "spokenFigure": "{value} {unit, select, Mbps {megabits per second} ms {milliseconds} s {seconds} other {percent}}"
+    },
+    "verdict": {
+      "heading": "Verdict",
+      "spoken": "Verdict: {state}",
+      "states": {
+        "baseline_phase": "Not run yet",
+        "not_run": "Not run yet",
+        "recording": "Recording",
+        "waiting_for_sync": "Waiting for sync",
+        "waiting_for_window": "Waiting for the window",
+        "checking": "Checking",
+        "pass": "Passed",
+        "fail": "Failed",
+        "not_enough_data": "Not enough data"
+      },
+      "lines": {
+        "baseline_phase": "The change is planned for {planned}. Record the baseline on the visit first.",
+        "not_run": "The change was done on {done}. Run the same tests at the same {count} points.",
+        "recording": "Your run is still recording. Go back to it to finish the points.",
+        "waiting_for_sync": "Your results are on this phone. The verdict needs them on CellScribe, so they sync when back online.",
+        "waiting_for_window": "Your results are on CellScribe. It judges this change when its window closes on {end} {zone}.",
+        "checking": "Comparing before and after. The verdict shows here when it's ready.",
+        "judged": "Judged {when}.",
+        "judgedJoined": "Judged {when}. Your field results joined the verdict.",
+        "not_enough_data": "Too few samples to judge, so CellScribe does not guess."
+      },
+      "failed": "<b>This change failed.</b> The engineers who registered it have its rollback plan.",
+      "asOf": "Verdict as of {time}. It may have changed since.",
+      "errorTitle": "Couldn't load the verdict",
+      "errorBody": "The server had a problem. Your results are safe on this phone.",
+      "forbidden": "Couldn't show the verdict. Your role can't read it."
+    },
+    "banners": {
+      "offline": "<b>Offline.</b> The verdict needs a connection to CellScribe. Your results are safe on this phone.",
+      "viewOnly": "<b>View only.</b> Field engineers run the validation.",
+      "noBaseline": "<b>No baseline for this change.</b> Nobody recorded one before it was done. Your results are kept, but the verdict can't compare them, so it uses the KPIs alone.",
+      "afterWindow": "<b>The window closed on {end}.</b> Results taken now go to the engineers, who can run the comparison again.",
+      "anotherServer": "<b>The speed-test server changed since the baseline.</b> Results may not compare.",
+      "anotherPhone": "<b>The baseline was taken on a {model}.</b> Different phones can read differently."
+    },
+    "change": {
+      "heading": "The change",
+      "what": "What",
+      "reference": "Reference",
+      "done": "Done",
+      "notDone": "Not done yet",
+      "window": "Window",
+      "windowValue": "{days, plural, one {# day} other {# days}}, to {end}",
+      "zone": "Times in {zone}",
+      "noReference": "None"
+    },
+    "points": {
+      "heading": "Point {number}",
+      "distance": "{distance} m from the baseline point",
+      "far": "{distance} m from the baseline point, beyond {radius} m",
+      "before": "Before {value}",
+      "after": "After {value}",
+      "noBaseline": "— · No baseline",
+      "notRun": "· Not run yet",
+      "spoken": "{test} at point {number}: before {before}, after {after}",
+      "spokenNoBaseline": "no baseline",
+      "spokenNotRun": "not run yet",
+      "tests": {
+        "download": "Download",
+        "upload": "Upload",
+        "latency": "Latency",
+        "web": "Web page load"
+      }
+    },
+    "runs": {
+      "heading": "Runs",
+      "baseline": "Baseline",
+      "baselineValue": "{when} · {by} · {model} · {os}",
+      "noBaseline": "None recorded",
+      "yourRun": "Your run",
+      "yourRunValue": "{day} · {start} to {end} · {state}",
+      "recordingValue": "{day} · {start} · Still recording",
+      "notRun": "Not run yet",
+      "saved": "Saved on the phone",
+      "synced": "Synced at {time}",
+      "openHint": "Opens your run.",
+      "server": "Speed-test server"
+    },
+    "actions": {
+      "run": "Run the validation",
+      "view": "View the verdict",
+      "back": "Back to the visit",
+      "noPermission": "Field engineers run the validation."
+    },
+    "sheet": {
+      "title": "Verdict",
+      "target": "KPI it should improve",
+      "targetValue": "{kpi} · {before} to {after} · {result, select, improved {Improved} unchanged {Unchanged} other {Worse}}",
+      "guards": "Guard KPIs",
+      "guardsValue": "{held} held · {worse} worse beyond tolerance",
+      "field": "Field results",
+      "joined": "Joined the verdict",
+      "notJoined": "Not joined",
+      "judged": "Judged",
+      "none": "Not given",
+      "fieldHeading": "Field results at the same points",
+      "fieldValue": "Before {before} · After {after} · Change {change}",
+      "engineers": "Engineers see every KPI and cell on CellScribe.",
+      "close": "Close"
+    },
+    "states": {
+      "notLinkedTitle": "This visit has no change to validate",
+      "errorTitle": "Couldn't open the validation",
+      "errorBody": "The phone couldn't read this visit. Nothing was lost."
+    },
+    "fixtures": {
+      "label": "Validation fixtures"
+    },
+    "refreshOffline": "Offline. The verdict needs a connection.",
+    "dismiss": "Dismiss"
+  },
+  "session": {
+    "common": {
+      "back": "Back",
+      "times": "Times in {zone}",
+      "notRecorded": "Not recorded",
+      "reasons": {
+        "notReported": "Not reported by this phone",
+        "needsAndroid14": "Needs Android 14 or later",
+        "needsAndroid11": "Needs Android 11 or later",
+        "needsPhoneState": "Needs phone state",
+        "noSignal": "No signal"
+      },
+      "pill": {
+        "recording": "Recording",
+        "paused": "Paused",
+        "noSignal": "No signal",
+        "notRecording": "Not recording",
+        "stopped": "Not saved yet",
+        "saved": "Saved on the phone",
+        "synced": "Synced"
+      },
+      "modes": {
+        "sa": "SA",
+        "nsa": "NSA",
+        "lte": "LTE",
+        "unknown": "mode unknown"
+      },
+      "spokenModes": {
+        "sa": "5G standalone",
+        "nsa": "5G non-standalone",
+        "lte": "LTE",
+        "unknown": "mode unknown"
+      },
+      "rats": {
+        "nr": "NR",
+        "lte": "LTE",
+        "none": "none"
+      },
+      "spokenUnits": {
+        "dBm": "decibel milliwatts",
+        "dB": "decibels",
+        "Mbps": "megabits per second",
+        "ms": "milliseconds",
+        "s": "seconds"
+      },
+      "valueUnit": "{value} {unit}",
+      "dismiss": "Dismiss",
+      "fixtures": "Session fixture (development)",
+      "missingTitle": "This visit isn't assigned to you anymore",
+      "missingBody": "It was removed or given to someone else. Tests you recorded on it stay in the sync queue.",
+      "severity": {
+        "critical": "Critical",
+        "major": "Major",
+        "minor": "Minor"
+      }
+    },
+    "radio": {
+      "title": "Radio view",
+      "serving": "Serving: {cell} · {mode}",
+      "servingNone": "Serving: none",
+      "servingPci": "Serving: PCI {pci} · {band} · {mode}",
+      "servingHeading": "Serving cell",
+      "pciLine": "PCI {pci} · {band} · {rat}",
+      "pciTitle": "PCI {pci} · {band}",
+      "notInList": "Not in this visit's cell list",
+      "openIssue": "Open issue · {kpi}",
+      "noServingTitle": "No serving cell",
+      "noServingBody": "The phone isn't attached to a cell here. Recording goes on, so the gap shows in the results.",
+      "sinrLte": "Reported as RSSNR",
+      "more": "More readings",
+      "waiting": "Reading the cells around you.",
+      "neighbours": "Neighbour cells · {count}",
+      "noNeighbours": "No neighbour cells reported. Some phones never report them; others report none when none are in range.",
+      "showAll": "Show all {count}",
+      "showFewer": "Show fewer",
+      "servingSpoken": "Serving cell {cell}, {mode}. RSRP {rsrp}. RSRQ {rsrq}. SINR {sinr}.",
+      "neighbourSpoken": "{name}, PCI {pci}, RSRP {rsrp}, RSRQ {rsrq}",
+      "spokenValue": "{value} {unit}",
+      "spokenMissing": "no reading",
+      "labels": {
+        "rsrp": "RSRP",
+        "rsrq": "RSRQ",
+        "sinr": "SINR",
+        "arfcnNr": "NR-ARFCN",
+        "arfcnLte": "EARFCN",
+        "tac": "TAC",
+        "cellId": "Cell ID",
+        "csiRsrp": "CSI-RSRP",
+        "csiRsrq": "CSI-RSRQ",
+        "csiSinr": "CSI-SINR",
+        "cqi": "CQI",
+        "ta": "Timing advance",
+        "mode": "5G mode"
+      },
+      "servingLabel": "Serving cell",
+      "pciShort": "PCI {pci}"
+    },
+    "facts": {
+      "heading": "This session",
+      "location": "Location",
+      "locationValue": "±{n} m",
+      "sampling": "Sampling",
+      "samplingValue": "Every {n} s · {reason}",
+      "samplingReasons": {
+        "moving": "moving",
+        "still": "still",
+        "battery": "battery low"
+      },
+      "battery": "Battery",
+      "batteryValue": "{now}% · {used}% used since {time}",
+      "recorded": "Recorded",
+      "recordedValue": "{samples, plural, one {# sample} other {# samples}} · {points, plural, one {# point} other {# points}}",
+      "phone": "Phone",
+      "phoneValue": "{model} · Android {version}",
+      "server": "Speed-test server",
+      "notificationsOff": "Notifications are off, so the recording notice shows only in Android's list of active apps.",
+      "offline": "Offline. Everything is saved on this phone and syncs later."
+    },
+    "banners": {
+      "pausedLead": "Recording paused.",
+      "pausedBody": "Readings still show here but aren't saved. Resume to record again.",
+      "nsaLead": "5G NSA, LTE anchor only.",
+      "nsaBody": "This phone doesn't report the 5G leg, so only the LTE anchor is recorded.",
+      "staleLead": "Last reading {time}.",
+      "staleBody": "This phone is reporting slowly. Recording goes on.",
+      "phoneStateLead": "Some details are skipped.",
+      "phoneStateBody": "Without phone state, this phone doesn't report the 5G mode.",
+      "viewOnlyLead": "View only.",
+      "viewOnlyBody": "Field engineers record sessions.",
+      "accessLead": "Your access to {workspace} changed.",
+      "accessBody": "Results stay on this phone and don't upload."
+    },
+    "gates": {
+      "refusedTitle": "Sessions need precise location",
+      "refusedBody": "Android only shares cell readings with apps that have precise location. Without it, CellScribe can't record a session.",
+      "approximate": "Approximate location isn't enough.",
+      "openSettings": "Open settings",
+      "offTitle": "Location is off on this phone",
+      "offBody": "Turn it on to record a session.",
+      "openLocation": "Open location settings",
+      "iosTitle": "Radio readings need an Android phone",
+      "iosBody": "iPhones don't let apps read cell signal measurements. Speed and latency tests still work here.",
+      "runTests": "Run tests",
+      "errorTitle": "Couldn't read the radio",
+      "errorBody": "The phone stopped reporting cells. Nothing recorded so far was lost.",
+      "tryAgain": "Try again"
+    },
+    "asks": {
+      "locationTitle": "Allow precise location",
+      "locationBody": "CellScribe reads the cells around you and records where each reading was taken. It records only while a session runs, and shows a notification while it does.",
+      "phoneTitle": "Allow phone state",
+      "phoneBody": "Some phones need it to report the 5G mode and some cell details. Android calls it 'make and manage phone calls'. CellScribe makes no calls and never reads your number, IMEI or IMSI.",
+      "continue": "Continue",
+      "notNow": "Not now",
+      "skip": "Skip"
+    },
+    "actions": {
+      "start": "Start session",
+      "pause": "Pause",
+      "resume": "Resume",
+      "mark": "Mark a point",
+      "viewOnly": "Field engineers record sessions.",
+      "pauseWhileTest": "A test is running. Stop it first, so its readings stay complete."
+    },
+    "toasts": {
+      "startFailed": "Couldn't start recording. Try again.",
+      "pauseFailed": "Couldn't pause. Try again.",
+      "resumeFailed": "Couldn't resume. Try again.",
+      "marked": "Marked point {n} · {time}",
+      "markFailed": "Couldn't mark the point. The phone may be short of space.",
+      "stopFailed": "Couldn't stop the session. Try again.",
+      "testsStopped": "Tests stopped at point {k}. Results so far are saved on the phone.",
+      "routeStopped": "Route stopped after {n, plural, one {# cycle} other {# cycles}}.",
+      "recordingResumed": "Recording resumed",
+      "saved": "Results saved on the phone",
+      "saveFailed": "Couldn't save the results. They're still on this phone. Try again."
+    },
+    "said": {
+      "recordingStarted": "Recording started",
+      "recordingPaused": "Recording paused",
+      "recordingResumed": "Recording resumed",
+      "signalLost": "Signal lost",
+      "signalBack": "Signal back",
+      "servingChanged": "Serving cell now {cell}",
+      "marked": "Marked point {n} · {time}",
+      "sessionStopped": "Session stopped",
+      "testStarted": "{test} test started",
+      "testEnded": "{test} {value}",
+      "testStopped": "{test} stopped",
+      "saved": "Results saved on the phone",
+      "uploading": "Syncing",
+      "synced": "Synced"
+    },
+    "tests": {
+      "names": {
+        "latency": "Latency",
+        "download": "Download",
+        "upload": "Upload",
+        "web": "Web page load"
+      },
+      "lowerNames": {
+        "latency": "latency",
+        "download": "download",
+        "upload": "upload",
+        "web": "web page load"
+      },
+      "titleRunning": "Running: {plan}",
+      "running": "{test} test running",
+      "progress": "{elapsed} of {duration} s",
+      "progressSpoken": "{test}, {elapsed} of {duration} seconds",
+      "position": "Test {i} of {n} · point {k} of {m}",
+      "pointOf": "Point {k} of {m}",
+      "readyLine": "Ready. You're {distance} from the point.",
+      "pointDone": "Point {k} done. Go to point {next}, {distance} away.",
+      "allDone": "All {m} points tested. Stop the session to see the results.",
+      "routeReady": "Start the route when you're ready to move.",
+      "routeRunning": "Cycle {n} · {test} test running",
+      "savedLine": "This session is saved. Start a new one to test again.",
+      "starting": "Starting the session.",
+      "noPoints": "This plan has no test points. Each run marks a point where you are.",
+      "script": "Script",
+      "waiting": "Waiting",
+      "runningRow": "Running",
+      "savedOnPhone": "Saved on the phone",
+      "notRun": "Not run",
+      "reasons": {
+        "signal_lost": "Stopped · signal lost",
+        "no_connection": "No connection",
+        "server_unreachable": "Server unreachable",
+        "stopped_by_you": "Stopped by you",
+        "timed_out": "Timed out"
+      },
+      "latencyValue": "{value} ms · jitter {jitter} ms",
+      "points": "Points",
+      "point": "Point {k}",
+      "pointStates": {
+        "done": "Done",
+        "next": "Next · {distance} away",
+        "waiting": "Waiting",
+        "stopped": "Stopped"
+      },
+      "pointSpoken": "Point {k}, {state}",
+      "route": "Route",
+      "distance": "Distance",
+      "time": "Time",
+      "cycles": "Cycles",
+      "lastCycle": "Last cycle",
+      "minutes": "{n} min",
+      "strip": "Open radio view",
+      "stripSpoken": "Open radio view. Serving {cell}, RSRP {rsrp}.",
+      "iosLine": "Radio readings need an Android phone. Results are saved without them.",
+      "signalBack": "Signal is back.",
+      "noPlanTitle": "No test plan for this visit",
+      "noPlanBody": "The engineer who planned the visit can add one on CellScribe.",
+      "errorTitle": "Couldn't run the test",
+      "errorBody": "Something went wrong on this phone. Results so far are saved."
+    },
+    "runBanners": {
+      "farLead": "You're {n} m from point {k}.",
+      "farBody": "Move closer so the results compare with other runs.",
+      "roughLead": "Location accurate to ±{n} m.",
+      "roughBody": "The point's place may be off.",
+      "lostLead": "Signal lost at {time}.",
+      "lostBody": "The {test} test stopped, and the rest at point {k} didn't run. Radio readings are still recorded.",
+      "offlineLead": "No data connection.",
+      "offlineBody": "Speed tests need a data connection. Each test you start records 'No connection' with the radio readings, which shows the gap. Radio recording goes on.",
+      "serverLead": "The speed-test server isn't answering.",
+      "serverBody": "Tests record 'Server unreachable'. Try again in a few minutes.",
+      "passLead": "The speed-test pass has expired.",
+      "passBody": "Connect to CellScribe once to renew it, then start again.",
+      "noServerLead": "No speed-test server is set for {workspace}.",
+      "noServerBody": "Tests can't run until an admin sets one. Radio readings are still recorded.",
+      "pausedLead": "Recording is paused.",
+      "pausedBody": "Starting the tests resumes it.",
+      "viewOnlyBody": "Field engineers run tests."
+    },
+    "runActions": {
+      "startTests": "Start tests",
+      "stopTests": "Stop tests",
+      "stopSession": "Stop session",
+      "runRest": "Run the rest",
+      "startRoute": "Start the route",
+      "stopRoute": "Stop the route",
+      "startSession": "Start session",
+      "noServerReason": "No speed-test server. Ask your admin.",
+      "passReason": "The speed-test pass has expired. Connect to CellScribe once to renew it, then start again.",
+      "viewOnly": "Field engineers run tests."
+    },
+    "stopSheet": {
+      "title": "Stop the session?",
+      "body": "{n, plural, one {# point hasn't} other {# points haven't}} been tested. You can still run them from the results before you save.",
+      "stop": "Stop session",
+      "keep": "Keep testing"
+    },
+    "result": {
+      "title": "Results",
+      "state": {
+        "unsaved": "Not saved yet",
+        "saved": "Saved on the phone",
+        "synced": "Synced at {time}"
+      },
+      "summary": {
+        "visit": "Visit",
+        "visitValue": "Site {site}",
+        "plan": "Plan",
+        "planValue": "{plan} · {n, plural, one {# point} other {# points}}",
+        "recorded": "Recorded",
+        "recordedValue": "{from} to {to}",
+        "phone": "Phone",
+        "server": "Speed-test server",
+        "battery": "Battery",
+        "batteryValue": "{n}% used"
+      },
+      "pointLine": "{time} · ±{accuracy} m · {distance} m from the planned point",
+      "radioHeading": "Radio at the same moment",
+      "radioLine": "RSRP {rsrp} dBm · RSRQ {rsrq} dB · SINR {sinr} dB",
+      "cellLine": "{cell} · {mode}",
+      "testCellLine": "{test}: {cell} · {mode}",
+      "radioSpoken": "Radio at the same moment: {cell}, {mode}, RSRP {rsrp} decibel milliwatts, RSRQ {rsrq} decibels, SINR {sinr} decibels",
+      "noRadio": "No signal during this test",
+      "iosRadio": "Radio readings need an Android phone",
+      "handover": "Handover during the test: {from} to {to}",
+      "jitter": "jitter {n} ms",
+      "lostAt": "Stopped · signal lost at {time}",
+      "runAgainHere": "Run again at this point",
+      "earlier": "{count, plural, one {# earlier result} other {# earlier results}}, replaced by a rerun",
+      "replaced": "Replaced",
+      "resultSpoken": "{test}, {value} {unit}",
+      "missingSpoken": "{test}, no result, {reason}",
+      "marked": "Marked points",
+      "markedRow": "Marked point {n}",
+      "markedValue": "{time} · {cell} · RSRP {rsrp} dBm",
+      "sync": {
+        "waiting": "Syncs when back online",
+        "waitingForWifi": "Waiting for Wi-Fi",
+        "uploading": "Syncing",
+        "failed": "Couldn't upload",
+        "synced": "Synced"
+      },
+      "failedLead": "Couldn't upload these results.",
+      "failedBody": "They're kept on this phone. {reason}",
+      "openQueue": "Open the sync queue",
+      "incompleteLead": "Point {k} is incomplete.",
+      "incompleteBody": "Run it again before you save, or save it as it is.",
+      "viewOnlyBody": "Field engineers save results.",
+      "save": "Save results",
+      "runAgain": "Run again",
+      "backVisit": "Back to the visit",
+      "noResultsTitle": "No test results in this session",
+      "noResultsBody": "Its radio readings and marked points are kept.",
+      "missingTitle": "These results aren't on this phone",
+      "missingBody": "Synced sessions are removed from the phone after 7 days. They're on CellScribe.",
+      "errorTitle": "Couldn't open these results",
+      "errorBody": "They're still on this phone."
+    }
+  }
+}

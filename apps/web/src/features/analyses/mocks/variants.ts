@@ -13,6 +13,7 @@ export const ANALYSES_VARIANT_NAMES = [
   "stopping",
   "cancelled",
   "notEnoughData",
+  "notesUnavailable",
   "startFails",
   "startTimesOut",
   "startRateLimited",

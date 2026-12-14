@@ -31,7 +31,7 @@ type Decision = operations["decideApproval"]["requestBody"]["content"]["applicat
 type CreateHeaders = operations["createChangeProposal"]["parameters"]["header"];
 type Conflict = operations["createChangeProposal"]["responses"][409]["content"]["application/problem+json"];
 
-const content_hash = "sha256:7c9e6679f0b24f0a9d3b2a1c8e5f4d21";
+const content_hash = "sha256:937de78923e1122c7a17af11d3323fec8a9528e01078651307c68320824ab8b8";
 const approve: Decision = { decision: "approved", content_hash };
 const reject: Decision = { decision: "rejected", content_hash, reason_code: "not_enough_evidence", note: "Check a full week first." };
 const headers: CreateHeaders = { "Idempotency-Key": "6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4f" };

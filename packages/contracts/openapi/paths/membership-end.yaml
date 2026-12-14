@@ -41,6 +41,7 @@ post:
     "403": { $ref: ../responses.yaml#/MfaRequired }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-access.yaml#/LastWorkspaceAdmin }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The membership end path: remove a person's access to a workspace, keeping the record (inferred).

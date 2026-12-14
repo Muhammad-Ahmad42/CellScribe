@@ -1,3 +1,5 @@
+import { mockContentHash } from "@/lib/mock";
+
 import type { ListChange } from "../schemas/recipient-list-admin-schema";
 import { ALI, LIST_IDS, YOU } from "./recipient-list-admin.fixtures";
 
@@ -27,7 +29,7 @@ export function changeOf(seed: ChangeSeed, approverCount = 2): ListChange {
     base_version: 3,
     rename: null,
     closed_at: null,
-    content_hash: `sha256:${seed.id.slice(9, 13)}`,
+    content_hash: mockContentHash(seed.id),
     approval: {
       id: seed.id.replace("019a9c10", "019a9c20"),
       status: "pending",

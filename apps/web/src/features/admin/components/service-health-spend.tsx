@@ -30,6 +30,16 @@ function stateLine(spend: AiSpend, clock: Clock, words: ServiceHealthWords) {
   return null;
 }
 
+function budgetLine(
+  spend: AiSpend,
+  budget: string | null,
+  words: ServiceHealthWords,
+) {
+  const { spend: rows } = words;
+  if (budget) return fillTemplate(rows.of, { budget });
+  return spend.state === "not_metered" ? rows.notMetered : rows.noBudget;
+}
+
 export function ServiceHealthSpend({
   spend,
   clock,
@@ -47,7 +57,7 @@ export function ServiceHealthSpend({
       <div className="flex flex-col gap-1">
         <span className="text-figure-lg tabular-nums">{spent}</span>
         <span className="text-secondary text-text-muted tabular-nums">
-          {budget ? fillTemplate(rows.of, { budget }) : rows.noBudget}
+          {budgetLine(spend, budget, words)}
         </span>
       </div>
       {budget ? (

@@ -67,12 +67,12 @@ Rows are not click targets as a whole; the label is the link, as on E6 and E7 (i
 | Trigger | enum `schedule`, `email`, `manual` | — | "Scheduled", "From an email", "By hand"; the API decides which | `data[].trigger` (**inferred**: `analysis.run` has no such column; Q2) [INV · E1] | `runsFixtures.list` |
 | Scope | `{ cells: all, group or list; group_name; cell_count; kpi_count }` | cells, KPIs | the scope line (section 4) | `data[].scope` (**inferred**: what E2 sends) | `runsFixtures.list` |
 | Started at | RFC 3339, UTC | — | "06:13" today, else "16 Nov · 06:12", 24-hour, in the workspace zone [05 §4.3] | `data[].started_at` [DID · Analysis] | `runsFixtures.list` |
-| Files | integers `file_count`, `files_expected` (may be null) | files | "4 files"; "3 of 4 files" when fewer than expected | `data[].file_count`, `data[].files_expected` (**inferred**: the expected-file list [ARCH · When things go wrong]; E4, Q3) | `runsFixtures.listPartial` |
-| Data health | integer 0 to 100, or null with `health_reason` | points of 100 | "92 of 100"; "—" with "Not scored yet" or "Not scored: a file couldn't be read" | `data[].health_score` [PLAN · Executive summary: "a data-health score on every run"] | `runsFixtures.list` |
-| Issues found | integer or null; `severity_counts { critical, major, minor }` | issues | "31" and "4 critical · 11 major · 16 minor"; "—" with "Not ranked yet" or "Stopped before ranking" | `data[].issue_count`, `data[].severity_counts` (**inferred**; E6 shows the same figures [board E6]) | `runsFixtures.list` |
+| Files | integer `file_count`, and `partial { files_loaded, files_expected, load_id }` or null | files | "4 files"; "3 of 4 files" when `partial` is set | `data[].file_count`, `data[].partial` (**inferred**: set when fewer files loaded than the day's expected files, from intake [ARCH · When things go wrong]; E4, Q3) | `runsFixtures.listPartial` |
+| Data health | integer 0 to 100, or null with `health_missing { code, text }`; the code is `not_scored_yet` or `file_unreadable` | points of 100 | "92 of 100"; "—" with "Not scored yet" or "Not scored: a file couldn't be read" | `data[].health_score`, `data[].health_missing` [PLAN · Executive summary: "a data-health score on every run"]; the score is the one intake gives for the run's loads | `runsFixtures.list` |
+| Issues found | `issue_counts { all, critical, major, minor }` or null with `issues_missing { code, text }`; the code is `not_ranked_yet`, or `stopped_before_ranking` for a run that failed or was cancelled before ranking | issues | "31" and "4 critical · 11 major · 16 minor"; "—" with "Not ranked yet" or "Stopped before ranking" | `data[].issue_counts`, `data[].issues_missing` (**inferred**; E6 shows the same figures [board E6]) | `runsFixtures.list` |
 | State | enum `running`, `done`, `failed`, `cancelled`, `superseded` | — | the pill (section 8) | `data[].state` [DID · Analysis]; `cancelled` is **inferred** (E5, Q1) | `runsFixtures.list` |
-| Replaced by | uuid or null | — | the Replaced pill's tooltip | `data[].superseded_by` (**inferred** [DID · Rules the model enforces]) | `runsFixtures.list` |
-| Stale mark | `{ last_arrival_at, usual_at }` or null | — | the stale banner | the response's `stale` [06 §6.4; 02 · N17] | `runsFixtures.listStale` |
+| Replaced by | uuid or null, with `superseded_by_started_at` | — | the Replaced pill's tooltip, "Replaced by a later run on {date}" | `data[].superseded_by`, `data[].superseded_by_started_at` (**inferred** [DID · Rules the model enforces]); a cancelled run's results are deleted, so it shows no issue counts | `runsFixtures.list` |
+| Stale mark | `{ last_file_at, usual_at }` or null; set when no file has arrived for longer than the workspace's stale limit, 26 hours by default | — | the stale banner | the response's `stale` [06 §6.4; 02 · N17] | `runsFixtures.listStale` |
 | Next cursor | string or null | — | shows "Show more runs" | `next_cursor` [DID · Conventions] | `runsFixtures.list` |
 | Time zone | IANA zone | — | the hint "Times in Asia/Riyadh · UTC+03:00" | `GET /v1/me` → `workspaces[].time_zone` [0009 · /v1/me] | `lib/session/mocks/me.fixtures.ts` · `meFixtures.engineerNoApprovals` |
 | Error | `AppError` | seconds for `retryAfter` | section 8 | problem+json [06 §6.2] | `lib/mock/problem.fixtures.ts` · `problemFixtures.timeout`, `problemFixtures.rateLimited` |
@@ -88,7 +88,7 @@ Rows are not click targets as a whole; the label is the link, as on E6 and E7 (i
 | `day` | `YYYY-MM-DD` | none: "Any day" | The Day control |
 
 - Paging: 50 a page, the source's example size [DID · Conventions]; "Show more runs" appends the next page through `loadMore` [06 §6.4].
-- Live updates: the store follows `job.progress` events that name a run (inferred: 07 §8 names `job.progress` but not its resource) and refetches the pages loaded so far, keeping the rows on screen; a burst folds into one refetch [06 §6.5]. A run started elsewhere appears at the top.
+- Live updates: the store follows `job.progress` events that name a run, whose `version` is the run's (inferred: 07 §8 names `job.progress` but not its resource) and refetches the pages loaded so far, keeping the rows on screen; a burst folds into one refetch [06 §6.5]. A run started elsewhere appears at the top.
 
 ## 7. Actions
 

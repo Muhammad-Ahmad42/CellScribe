@@ -18,7 +18,7 @@ type RunIssuesEmptyProps = {
 export function RunIssuesEmpty(props: RunIssuesEmptyProps) {
   const { page, severity, words, reportAction, onClear } = props;
   const { own, shared } = words;
-  const day = dayText(page.day);
+  const day = page.day === null ? "" : dayText(page.day);
   if (page.counts.all === 0 && !page.group) {
     return (
       <EmptyPart

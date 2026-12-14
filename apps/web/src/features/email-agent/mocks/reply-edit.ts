@@ -1,3 +1,4 @@
+import { mockContentHash } from "@/lib/mock";
 import type { MockMember } from "@/lib/session/mocks/mock-member";
 
 import type { Reply, ReplyStep } from "../schemas/reply-schema";
@@ -51,7 +52,7 @@ export function editedReply(
     draft: { ...draft, written_at: at, fallback: null },
     approval: reply.approval && {
       ...reply.approval,
-      content_hash: `sha256:${version.toString(16).padStart(32, "e")}`,
+      content_hash: mockContentHash(`${reply.id}-v${version}`),
     },
     allowed_actions: held ? allowed : ["approve", ...allowed],
     withheld_actions: held ? [HELD] : [],

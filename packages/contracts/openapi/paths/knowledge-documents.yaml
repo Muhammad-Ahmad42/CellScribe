@@ -97,7 +97,7 @@ post:
     "404": { $ref: ../responses.yaml#/NotFound }
     "413": { $ref: ../responses-v1.yaml#/KnowledgeFileTooLarge }
     "415": { $ref: ../responses-v1.yaml#/KnowledgeFileType }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The knowledge documents path: D12's list and search, and adding a document with a 202 and its job (V1).

@@ -61,6 +61,13 @@ post:
     with `max_age_minutes: 5` (0010 · Values). A second active grant for the person answers 409. The definer
     function writes the audit event `support.granted` on the workspace's chain with a reference from the
     organisation's (0009 · C7; 07 §9; the name inferred). No email tells the support person (P85).
+
+    What the grant opens (batch 5.8, decision 5): read only, and only an explicit allowlist of GET routes
+    kept by the API, the routes whose tables are open to support (04b `support_read`), not every `*.read`
+    capability. Tables that hold secrets, the text of model calls and the agent's drafts are not on it. A
+    write, a route off the allowlist, and a workspace with no active grant all answer 404, as for a person
+    who is not a member; a support token with no second factor answers 403 `/problems/mfa-required`. Support
+    never acts as another user, and each request writes an audit record that also moves `last_used_at`.
   x-cellscribe-label: inferred
   tags: [settings]
   parameters:
@@ -105,7 +112,7 @@ post:
     "403": { $ref: ../responses.yaml#/MfaRequired }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-settings.yaml#/SupportGrantExists }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The support grants path: list active or past support grants, and grant read-only access.

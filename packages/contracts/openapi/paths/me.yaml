@@ -3,7 +3,10 @@ get:
   summary: Get the signed-in person
   description: >-
     The person, their organisations and their workspace memberships with capabilities, flags,
-    role text and start route (ADR 0009; 07 §6). Refetched on `membership.changed` and after a 403.
+    role text and start route (ADR 0009; 07 §6), and, for a member of the CellScribe support team, the
+    workspaces they hold an active support grant for in `support_grants` (0010 · J21-Q6; B108). Refetched
+    on `membership.changed` and after a 403. `assigned_only` marks a member who reads only their assigned
+    complaints (P218).
   tags: [session]
   responses:
     "200":
@@ -68,7 +71,7 @@ patch:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }

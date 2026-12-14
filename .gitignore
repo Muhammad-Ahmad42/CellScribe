@@ -17,6 +17,7 @@ coverage/
 test-results/
 .vitest/
 playwright-report/
+.playwright-mcp/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store

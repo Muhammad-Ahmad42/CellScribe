@@ -21,6 +21,7 @@ export function agentRunSource(
       "approval.requested",
       "approval.decided",
       "reply.updated",
+      "agent_run.updated",
       "reset",
     ],
     create: () => {

@@ -72,6 +72,7 @@ const northRegion: AgentSettings = {
   release_rules: rules(false),
   kpi_report_list: OPTIMISATION,
   list_options: LIST_OPTIONS,
+  inside_domains: ["operator.example"],
   version: 7,
   allowed_actions: ["edit"],
   withheld_actions: [],

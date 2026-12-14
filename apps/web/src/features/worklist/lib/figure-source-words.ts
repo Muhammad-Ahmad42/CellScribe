@@ -95,7 +95,13 @@ export const figureSourceSchema = z.object({
     ]).shape,
     count: z.object({ one: z.string(), other: z.string() }),
     mark: wordsOf(["outage", "partial_hour", "corrected"]),
-    reason: wordsOf(["zero_division", "nil", "blank", "outage"]),
+    reason: wordsOf([
+      "zero_division",
+      "nil",
+      "blank",
+      "not_a_number",
+      "outage",
+    ]),
     column: z.record(z.string(), z.string()),
   }),
   banners: z.object({

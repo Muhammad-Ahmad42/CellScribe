@@ -1,0 +1,99 @@
+LogoTooLarge:
+  description: >-
+    The logo is over 2 MB, 2,000,000 bytes, counted in decimal MB (P84; P236; J20 §6); the browser checks
+    first, so this is rare. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/file-too-large
+        title: Too large
+        status: 413
+        detail: Larger than the 2 MB limit.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        errors:
+          - pointer: /logo
+            detail: Larger than the 2 MB limit.
+LogoTypeRefused:
+  description: >-
+    The logo's bytes are not PNG or JPEG; SVG is never taken in the MVP (P84; J20 §6). The API judges the
+    type from the bytes and ignores the type the client declares. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/unsupported-file-type
+        title: Wrong type
+        status: 415
+        detail: Use a PNG or JPEG file.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        errors:
+          - pointer: /logo
+            detail: Use a PNG or JPEG file.
+LogoRefused:
+  description: >-
+    The logo was not saved (P84; J20 §6; batch 5.8): the image is under 80 pixels high or over 2,000 × 2,000
+    pixels, or it cannot be decoded, `errors[]` pointing at `/logo`. Nothing changed. Or the key came back
+    with a different request, as IdempotencyKeyReused.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        tooSmall:
+          summary: An image 60 pixels high
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /logo
+                detail: The logo must be at least 80 pixels high.
+        tooLarge:
+          summary: An image over 2,000 pixels wide
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /logo
+                detail: The logo can be at most 2,000 × 2,000 pixels.
+        undecodable:
+          summary: A file that is not a readable image
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /logo
+                detail: This file could not be read as an image.
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
+ScannerUnavailable:
+  description: >-
+    The virus scan could not run, so the logo was not accepted: uploads fail closed (P84; J20 §6; batch 5.8).
+    Nothing was stored. Retry-After says when to try again.
+  headers:
+    Retry-After:
+      description: How long to wait before trying again, in seconds.
+      required: true
+      schema:
+        type: integer
+        minimum: 0
+      example: 60
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/unavailable
+        title: Try again in a moment
+        status: 503
+        detail: The file could not be checked just now. Nothing was saved.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+# The problem+json responses of the logo upload: too large, wrong type, refused image and scanner down.

@@ -1,7 +1,9 @@
 RunRequestRefused:
   description: >-
-    The run was not started (E2 §6; E4 §7): unknown cell names, a day with no current load, or a range over
-    31 days (0010 · E2-Q1). `errors[]` points at the field with a code; nothing was started. Inferred.
+    The run was not started (E2 §6; E4 §7): unknown cell names (at most 5,000 names), a day with no current
+    load, a range over 31 days (0010 · E2-Q1), or cells left out that are not distinct, positive numbers, or
+    are over 5,000. `errors[]` points at the field with a code where the web has its words for it; nothing
+    was started. Or the key came back with a different request, as IdempotencyKeyReused. Inferred.
   content:
     application/problem+json:
       schema:
@@ -29,6 +31,84 @@ RunRequestRefused:
               - pointer: /first_day
                 detail: No files are loaded for 19 Nov 2026. Choose another day or upload files.
                 code: no_load_for_day
+        rangeTooLong:
+          summary: More than 31 days (runRefusals.rangeTooLong)
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /last_day
+                detail: Choose 31 days or fewer.
+                code: range_too_long
+        excludedCellsNotValid:
+          summary: A cell left out twice
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /excluded_cell_ids
+                detail: List each cell left out once, as a number above 0, up to 5,000 cells.
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
+CellSeriesRefused:
+  description: >-
+    The series was not read (D4 §6; D5 §6; batch 5.3): `from` after `to`, a range over 366 days, a KPI code the
+    workspace does not have, or `grain=hour`, which waits for hourly facts (V1; flag `hourly_data`). `errors[]`
+    points at the query parameter by name, as `/from`, with a code. A missing or malformed parameter answers
+    as ValidationFailed does. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        fromAfterTo:
+          summary: The first day is after the last
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /from
+                detail: The first day must be on or before the last day.
+                code: from_after_to
+        rangeTooLong:
+          summary: More than 366 days
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /to
+                detail: Choose 366 days or fewer.
+                code: range_too_long
+        unknownKpi:
+          summary: A KPI code the workspace does not have
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /kpi
+                detail: "This workspace has no KPI with the code pscell_change_rate."
+                code: unknown_kpi
+        hourNotAvailable:
+          summary: By hour in the MVP
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /grain
+                detail: Hourly values are not available yet.
+                code: grain_not_available
 RunStateConflict:
   description: >-
     The run's state does not allow it: it already ended, so it cannot be cancelled, or no step failed, so
@@ -70,4 +150,4 @@ FactGone:
         detail: This figure's facts were removed after the workspace's retention period.
         trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
         removed_at: "2026-11-10T00:00:00Z"
-# The problem+json responses of the analysis flow: a refused run request, a run state conflict and a removed fact.
+# The problem+json responses of the analysis flow: a refused run request, a refused cell series, a run state conflict and a removed fact.

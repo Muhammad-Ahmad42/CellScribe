@@ -78,6 +78,9 @@ export function spendPill(spend: AiSpend, pills: Pills): PillSpec {
   if (spend.state === "stopped") {
     return { tone: "critical", icon: circleXGlyph, word: pills.stopped };
   }
+  if (spend.state === "not_metered") {
+    return { tone: "outline", word: pills.notMetered };
+  }
   return { tone: "outline", word: pills.noBudget };
 }
 

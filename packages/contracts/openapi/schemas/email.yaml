@@ -30,9 +30,10 @@ Email:
       examples: ["Daily KPI report, North region"]
     body:
       description: >-
-        The body, untrusted. HTML is sanitised by the API at read, inline styles stripped (0010 · F5-Q5); the
-        web sanitises it again and shows it only through `safe-email-body`, in a sandboxed frame with remote
-        images never loaded (MP 6.9; 06 §16). A complaint's body arrives masked, as stored (03 §10). Null
+        The body, untrusted. In the MVP it is the stored masked text and `format` is always `text` (batch 5.7,
+        decision 4); a later release may send HTML, which the API sanitises at read, inline styles stripped
+        (0010 · F5-Q5). The web sanitises it again and shows it only through `safe-email-body`, in a sandboxed
+        frame with remote images never loaded (MP 6.9; 06 §16). A complaint's body arrives masked, as stored (03 §10). Null
         while the email is held: held mail is read only on F7, as masked text (P66).
       oneOf:
         - type: object
@@ -41,7 +42,7 @@ Email:
             format:
               type: string
               enum: [html, text]
-              description: Whether `content` is sanitised HTML or plain text.
+              description: Whether `content` is sanitised HTML or plain text; `text` in the MVP.
               examples: [text]
             content:
               type: string

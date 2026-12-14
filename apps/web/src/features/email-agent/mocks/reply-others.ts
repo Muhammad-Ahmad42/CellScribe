@@ -64,7 +64,8 @@ export const complaintRiverside: Reply = {
     decided_by: null,
     decided_at: null,
     reason_label: null,
-    content_hash: "sha256:c0a10000000000000000000000000000",
+    content_hash:
+      "sha256:e75caf026a8e278fc631d830b65b6cde984a996955bd64f7d64048765149593f",
     rule_label: CARE_LEAD,
     approver_label: "Care lead",
     waiting_for_you: false,

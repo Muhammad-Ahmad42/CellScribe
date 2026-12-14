@@ -54,7 +54,8 @@ export const analysisHeld: Reply = {
     ...regulatorDesk.approval,
     id: "019a8d32-a4a5-76d7-98e9-5e6f708192a3",
     requested_at: REQUESTED,
-    content_hash: "sha256:a1a50000000000000000000000000000",
+    content_hash:
+      "sha256:e6fa4e1fb2b9ce28117253ecb341aaa742e3d94933da885aa68a446c910bc575",
     rule_label: RULE,
     approver_label: "Muhammad Aziz",
   },

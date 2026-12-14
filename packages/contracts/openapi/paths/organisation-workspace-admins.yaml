@@ -16,11 +16,12 @@ post:
   description: >-
     Inferred (I1 §6.1; 0010 · I1-Q4): the API checks `core.is_org_admin`, then runs the audited definer
     function `core.assign_workspace_admin`, which makes the person the workspace's admin member (a member
-    already gets the Workspace admin role) without reading the workspace's data. Needs `members.manage`
+    already gets the Workspace admin role; one whose membership ended gets the same row back, batch 5.8,
+    decision 2) without reading the workspace's data. Needs `members.manage`
     (org), `assign_me_admin` in the row's `allowed_actions` and a two-step check from the last 10 minutes,
     else 403 `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Values: role changes; S1); on I1
     the person is always the caller. The key is made once per click and reused on retries. Writes the
-    audit event `workspace.admin_assigned` on
+    audit event `membership.admin_assigned` on
     the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred),
     notifies the workspace's admins, and raises `membership.changed`. Answers the workspace's row as I1
     lists it, now with the caller as a member.
@@ -66,7 +67,7 @@ post:
     "403": { $ref: ../responses.yaml#/MfaRequired }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-access.yaml#/AlreadyWorkspaceAdmin }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The workspace admins path: make a person the workspace's admin, audited on both chains (inferred).

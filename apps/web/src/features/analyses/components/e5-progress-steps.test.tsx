@@ -179,7 +179,7 @@ describe("E5 · Analysis progress steps", () => {
     expect(within(item).getByText("Not enough data")).toBeVisible();
     for (const line of [
       "12 cells have too few days for a baseline, so CellScribe does not guess their causes.",
-      "3 notes use the fixed template: the model didn't answer.",
+      "3 notes use the fixed template and the facts table.",
       "1 figure held back",
     ]) {
       expect(item).toHaveTextContent(line);

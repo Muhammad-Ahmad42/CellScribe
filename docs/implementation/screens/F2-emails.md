@@ -71,7 +71,7 @@ Newest first by received time. Rows are not click targets as a whole; the subjec
 | `confidence` | `{ word, pct }`, or null with `reason` `not_yet`, `held_at_gate` | % | "High · 96%"; "—" with "Not classified yet" or "Not classified: held at the gate" | `data[].confidence` (**inferred**; the classifier's confidence [PLAN · Step by step]; the word from the API, cut-offs open [02 · I9]; F5-Q1) | as below |
 | `attachment_count` | integer | files | "{count, plural, =0 {None} one {# file} other {# files}}" | `data[].attachment_count` (inferred; `intake.attachment` [04b]) | as below |
 | `state` | enum `processing`, `sent`, `waiting`, `quarantined`, `failed`, `asked_sender`, `handed_over` | — | the Pill (below) | `data[].state` (**inferred**: computed by the API from the message and its run, as the table below maps them; F2-Q2) | as below |
-| `state_detail` | `{ code, step, at, approver_label, waiting_since, waiting_for_you, released_by_name }` | — | the detail line (section 8) | `data[].state_detail` (**inferred**) | as below |
+| `state_detail` | `{ code, step, at, approver_label, waiting_since, waiting_for_you, released_by_name }`; `code` also `low_confidence`, `no_answer` and `loop_guard` (batch 5.7; M7 §3.2, P109, M6-Q6) | — | the detail line (section 8) | `data[].state_detail` (**inferred**) | as below |
 | Next cursor | string or null | — | shows "Show more emails" | `next_cursor` [DID · Conventions] | `emailsFixtures.list` |
 | Time zone | IANA zone | — | the hint "Times in Asia/Riyadh · UTC+03:00" | `GET /v1/me` → `workspaces[].time_zone` | `lib/session/mocks/me.fixtures.ts` · `meFixtures.twoWorkspaces` |
 | Session | capabilities; flags | — | the subject link or plain text | `/v1/me` | `meFixtures.twoWorkspaces`, `.engineerNoApprovals`, `.viewer`, `.careAgent`, `.mvpRelease` |
@@ -115,7 +115,7 @@ Sender addresses use `operator.example` for the operator's teams (`noc.shift@`, 
 | `day` | `YYYY-MM-DD`, received in the workspace zone | none: "Any day" | The Day control "Received on"; Next disabled on today, as drawn |
 
 - An unknown value falls back to the default (inferred, as E7). Paging: 50 a page [DID · Conventions]; "Show more emails" appends through `loadMore` [06 §6.4].
-- **Live updates** [06 §6.5]: the store follows events that name an email or its run (**inferred**: 07 §8 names none for mail; F2-Q4), `approval.requested`, `approval.decided` and `reset`. It refetches the pages loaded so far, keeping the rows on screen, a burst folded into one refetch; a new email appears at the top.
+- **Live updates** [06 §6.5]: the store follows `agent_run.updated`, resource `agent_run`, the run's ID, version null (batch 5.7; F2-Q4), `approval.requested`, `approval.decided` and `reset`. It refetches the pages loaded so far, keeping the rows on screen, a burst folded into one refetch; a new email appears at the top.
 
 ## 7. Actions
 

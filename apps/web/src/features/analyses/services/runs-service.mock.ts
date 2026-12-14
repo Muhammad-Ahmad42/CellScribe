@@ -37,9 +37,11 @@ import type { RunFilters, RunsService } from "./runs-service";
 
 const { running, failed, superseded, noReport, notScored } = runsFixtures;
 const { failedRetryable, stopping, cancelled, notEnoughData } = runsFixtures;
+const { notesUnavailable } = runsFixtures;
 const BY_VARIANT = {
   ...{ running, failed, superseded, noReport, notScored },
   ...{ failedRetryable, stopping, cancelled, notEnoughData },
+  notesUnavailable,
 };
 const { empty, partial, stale } = runsFixtures;
 const SHAPES = { empty, partial, stale };

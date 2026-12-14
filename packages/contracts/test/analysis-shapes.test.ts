@@ -65,7 +65,7 @@ const failedStep = {
 } satisfies Schemas["RunStep"];
 
 const started = {
-  runs: [{ id: adHoc.id, day: "2026-11-18" }],
+  runs: [{ id: adHoc.id, day: "2026-11-18", job: { id: "1843" } }],
   job: { id: "1843" },
 } satisfies Schemas["RunsStarted"];
 
@@ -83,7 +83,7 @@ const duplicate = {
 
 const limits = {
   media_types: ["text/csv", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
-  max_bytes: 52428800,
+  max_bytes: 50000000,
   max_files: 10,
 } satisfies Schemas["UploadLimits"];
 
@@ -110,7 +110,7 @@ const notReceived = {
 const rejected = {
   row: 418,
   column: "DL throughput",
-  reason: { code: "unknown_cell", text: "The cell isn't in this workspace's cell list" },
+  reason: { code: "unknown_cell", text: "The cell name is missing" },
 } satisfies Schemas["RejectedRow"];
 
 const loadedDay = {
@@ -161,6 +161,7 @@ describe("the generated shapes of E1 to E5", () => {
 
   it("answer a start with its runs and a job link", () => {
     expect(started.runs[0]?.id).toBe(adHoc.id);
+    expect(started.runs[0]?.job.id).toMatch(/^[0-9]+$/);
     expect(started.job.id).toMatch(/^[0-9]+$/);
   });
 
@@ -174,8 +175,8 @@ describe("the generated shapes of E1 to E5", () => {
     expect(duplicate.existing.load_id).not.toBeNull();
   });
 
-  it("publish the upload limits as constants (P63)", () => {
-    expect(limits.max_bytes).toBe(50 * 1024 * 1024);
+  it("publish the upload limits as constants, in decimal MB (P63; P236)", () => {
+    expect(limits.max_bytes).toBe(50 * 1000 * 1000);
     expect(limitIsFixed).toBe(false);
   });
 

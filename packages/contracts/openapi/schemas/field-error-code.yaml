@@ -13,16 +13,26 @@ FieldErrorCode:
     - no_analysed_day
     - list_not_usable
     - schedule_cells_not_allowed
+    - from_after_to
+    - unknown_kpi
+    - grain_not_available
+    - name_not_allowed
+    - reserved_name
   x-enum-descriptions:
     - The person already works in that workspace (O12 §6; 0010 · O12-Q3).
     - An invitation to that workspace already waits for the address (O12 §6; 0010 · O12-Q3).
     - The role is not one of the workspace's options (O12 §6).
     - Inferred (E2 §6) cell names the workspace does not have; the detail names them.
     - Inferred (E2 §6; E4 §7) a day of the range has no current load.
-    - Inferred (0010 · E2-Q1; P103) the range is too long, over 31 days for a run or 92 for a report; its copy is open (E2-Q7).
+    - Inferred (0010 · E2-Q1; P103) the range is too long, over 31 days for a run, 92 for a report or 366 for a cell series; its copy is open (E2-Q7).
     - Inferred (O10 §6) no day of the report's period has been analysed yet.
     - Inferred (O10 §6) the recipient list is not internal and approved, so it may not receive reports.
     - Inferred (O10 §6; 07b §1) a schedule covers all cells or chosen groups, not named cells.
+    - Inferred (D4 §6; D5 §6; batch 5.3) a cell series asks for a `from` day after its `to` day.
+    - Inferred (D4 §6; batch 5.3) a cell series names a KPI code the workspace does not have.
+    - Inferred (D4 §6; batch 5.3) a cell series asks for `grain=hour`, which waits for hourly facts (V1).
+    - Inferred (P184; batch 5.8) an organisation, operator, workspace or region name holds a control or direction character, an angle bracket, address-like text or a link.
+    - Inferred (P185; batch 5.8) a mailbox's local part is on the reserved list, such as `postmaster`, `abuse`, `admin` or `no-reply`.
   examples:
     - invitation_waiting
 # The FieldErrorCode enum: the codes a refused input can carry.

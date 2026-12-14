@@ -83,7 +83,7 @@ describe("worklist mock services (D4, E6)", () => {
       expect(issueSchema.safeParse(issue).success).toBe(true);
       if (!issue.note_id) continue;
       const { data: note } = await notesService.getNote(WS, issue.note_id);
-      expect(note.state).toBe(row.note.state);
+      expect(note.state).toBe(row.note?.state);
       expect(noteSchema.safeParse(note).success).toBe(true);
     }
     const unknown = issuesService.getIssue(WS, WS);

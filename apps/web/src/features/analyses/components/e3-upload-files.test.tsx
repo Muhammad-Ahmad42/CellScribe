@@ -42,8 +42,6 @@ async function uploadAndSettle(container: HTMLElement, names: string[]) {
     container,
     names.map((name) => fileNamed(name)),
   );
-  await screen.findByRole("button", { name: /^Upload \d+ files?$/ });
-  screen.getByRole("button", { name: /^Upload \d+ files?$/ }).click();
   await pass(12000 * names.length);
 }
 
@@ -70,8 +68,7 @@ describe("E3 Upload files", () => {
     expect(
       files().getByText("Larger than the 50 MB limit."),
     ).toBeInTheDocument();
-    expect(files().getByText("Ready")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Upload 1 file" })).toBeEnabled();
+    expect(files().getAllByRole("listitem")).toHaveLength(3);
     expect(
       screen.queryByRole("button", { name: "Clear finished" }),
     ).not.toBeInTheDocument();
@@ -146,10 +143,23 @@ describe("E3 Upload files", () => {
   it("E3 removes a file before it reaches CellScribe", async () => {
     const { container } = renderUploads();
     await screen.findByRole("heading", { name: "Upload files", level: 1 });
-    chooseFiles(container, [fileNamed("a.csv")]);
-    (await screen.findByRole("button", { name: "Remove a.csv" })).click();
-    expect(await screen.findByText("a.csv removed")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Choose files" })).toHaveFocus();
+    chooseFiles(container, [fileNamed("a.csv"), fileNamed("b.csv")]);
+    (await screen.findByRole("button", { name: "Remove b.csv" })).click();
+    expect(await screen.findByText("b.csv removed")).toBeInTheDocument();
+    expect(
+      files().getAllByRole("listitem")[0]?.querySelector("button, a"),
+    ).toHaveFocus();
+  });
+
+  it("E3 starts sending as soon as files are chosen", async () => {
+    const { container } = renderUploads();
+    await screen.findByRole("heading", { name: "Upload files", level: 1 });
+    chooseFiles(container, [fileNamed("KPI_NR_17Nov.xlsx")]);
+    expect(
+      await screen.findByRole("button", { name: /^Uploading \d+ of 1$/ }),
+    ).toBeInTheDocument();
+    await pass(12000);
+    expect(files().getByText("Loaded")).toBeInTheDocument();
   });
 
   it("E3 announces each file's result once", async () => {

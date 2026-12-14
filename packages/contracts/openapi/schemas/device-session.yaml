@@ -1,0 +1,85 @@
+DeviceSession:
+  type: object
+  description: >-
+    The enrolled phone's session (06c §5.4): the person, the workspace with its zone, what the person may do
+    and the release flags on, read again on every start and sync. It never carries the token. Inferred.
+  x-cellscribe-label: inferred
+  required: [device_id, person, workspace, device_name, capabilities, flags, min_app_version, server_time]
+  properties:
+    device_id:
+      type: string
+      format: uuid
+      description: The phone's device ID, the row J16 lists.
+      examples: [019a9a30-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    person: { $ref: '#/DevicePerson' }
+    workspace: { $ref: '#/DeviceWorkspace' }
+    device_name:
+      type: string
+      minLength: 1
+      description: The phone's model, as it reported it.
+      examples: [Pixel 8]
+    capabilities:
+      type: array
+      uniqueItems: true
+      description: The person's workspace capabilities now, sorted; a role change counts from the next read.
+      items: { type: string, minLength: 1 }
+      examples:
+        - [devices.enroll, field_sessions.record, visits.read]
+    flags:
+      type: array
+      uniqueItems: true
+      description: The release flags on for the workspace, sorted.
+      items: { type: string, minLength: 1 }
+      examples:
+        - [field]
+    min_app_version:
+      type: string
+      pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+      description: The lowest field app version the server takes, semver.
+      examples: [1.0.0]
+    server_time:
+      type: string
+      format: date-time
+      description: The server's clock, RFC 3339 in UTC, so the phone can tell its own clock is off.
+      examples: ["2026-11-18T05:40:00Z"]
+DevicePerson:
+  type: object
+  description: The person the phone is bound to, with the role code they hold in the workspace.
+  required: [id, name, role]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The person's user ID.
+      examples: [019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01]
+    name:
+      type: string
+      minLength: 1
+      description: The person's display name.
+      examples: [Hamza Qureshi]
+    role:
+      type: string
+      minLength: 1
+      description: The role's code, such as `field_engineer`; the app branches on capabilities, not on it.
+      examples: [field_engineer]
+DeviceWorkspace:
+  type: object
+  description: The workspace the phone is enrolled to, with the zone its days are counted in.
+  required: [id, name, zone]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The workspace's ID.
+      examples: [019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10]
+    name:
+      type: string
+      minLength: 1
+      description: The workspace's name.
+      examples: [North region]
+    zone:
+      type: string
+      minLength: 1
+      description: The workspace's IANA time zone.
+      examples: [Asia/Riyadh]
+# The DeviceSession schema: the enrolled phone's person, workspace, capabilities, flags and server time.

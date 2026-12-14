@@ -21,6 +21,7 @@ export function HeadLink({
   words: TopIssuesWords;
 }) {
   const v1 = useFlag("web_workspace");
+  if (page.day === null || page.run_id === null) return null;
   const href = v1
     ? hrefFor("worklist.issues", { workspaceId }, { day: page.day })
     : hrefFor("analyses.results", { workspaceId, runId: page.run_id });
@@ -33,4 +34,4 @@ export function HeadLink({
     </Button>
   );
 }
-// The Top issues head link (D1 §7; P1): Open worklist for the day from V1, else Open results for the run.
+// The Top issues head link (D1 §7; P1): Open worklist for the day from V1, else Open results for the run; none before any run.

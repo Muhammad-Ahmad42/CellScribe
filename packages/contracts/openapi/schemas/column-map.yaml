@@ -68,7 +68,9 @@ ColumnMap:
             state:
               type: string
               enum: [checking, loaded, partial, failed]
-              description: Its load's state; `failed` when its columns match nothing.
+              description: >-
+                Its load's state: `checking`; `loaded`; `partial`, loaded with some columns not mapped (the load's
+                `columns_unmapped` is above 0); `failed`, as when its columns match nothing.
               examples: [loaded]
         - type: "null"
       description: The source's last file; null with no file yet, the Empty state.
@@ -80,7 +82,9 @@ ColumnMap:
     allowed_actions:
       type: array
       uniqueItems: true
-      description: '`save`, `test` and `load_again` over `sources.manage`, as the file allows.'
+      description: >-
+        `save`, `test` and `load_again` over `sources.manage`, as the file allows; `load_again` only while the
+        last file's load has failed.
       items:
         type: string
         enum: [save, test, load_again]

@@ -9,7 +9,7 @@ import { useUnsaved } from "@/lib/unsaved";
 import { focusAfterRow } from "../lib/row-focus";
 import type { UploadWords } from "../lib/upload-words";
 import { isWaiting } from "../store/upload-rows";
-import { useUploads } from "./use-uploads";
+import { useUploads, useUploadsStore } from "./use-uploads";
 
 export const UPLOAD_FROM = ["setup", "new-analysis"] as const;
 
@@ -18,6 +18,7 @@ const chooser = (dropId: string) => () =>
 
 export function useUploadPage(workspaceId: string, words: UploadWords) {
   const uploads = useUploads(workspaceId);
+  const store = useUploadsStore(workspaceId);
   const { rows, actions } = uploads;
   const [from] = useQueryState("from", parseAsStringLiteral(UPLOAD_FROM));
   const [overflow, setOverflow] = useState(false);
@@ -26,7 +27,6 @@ export function useUploadPage(workspaceId: string, words: UploadWords) {
   const listId = useId();
   useUnsaved(rows.some(isWaiting));
   useEffect(() => () => actions.dropWaiting(), [actions]);
-  const named = (key: string) => rows.find((row) => row.key === key)?.name;
   const leaving = (key: string) => focusAfterRow(listId, key, chooser(dropId));
   return {
     ...uploads,
@@ -39,9 +39,10 @@ export function useUploadPage(workspaceId: string, words: UploadWords) {
       const { added, overflow: left } = actions.add(files);
       setOverflow(left > 0);
       setStatus(pluralTemplate(words.status.ready, added));
+      if (store.getState().rows.some(isWaiting)) actions.upload();
     },
     remove(key: string) {
-      const name = named(key) ?? "";
+      const name = rows.find((row) => row.key === key)?.name ?? "";
       leaving(key);
       actions.remove(key);
       setStatus(fillTemplate(words.status.removed, { name }));

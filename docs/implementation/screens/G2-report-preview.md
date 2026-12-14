@@ -97,7 +97,7 @@ Days are `YYYY-MM-DD` in the workspace zone and instants UTC, shown in the zone 
 
 - `reportSheetsFixtures.psCellChange17Nov` holds E6's issues on PSCell change success, NR_0412_2 first: "51.5% vs 74.5%", "4,812 failed", "Transport · High · 82%", Critical, Approved. The run's 31 issues split across the six KPI sheets, the other five from faker on the fixed seed; the KPI names and the split are proposed. The reports feature keeps its own copy of E6's values, since features never import each other [P39]. Times hold together on the fixture clock `clockFixtures.referenceMorning` (18 Nov 2026 · 08:40 Asia/Riyadh).
 - Scenarios: default; empty, `reportsFixtures.noIssues` with `reportSheetsFixtures.empty`; partial, `reportsFixtures.partial`; slow; error (503 on the report, or on one sheet through a per-feature override); no permission (403). Stale does not apply (section 8). Set in the test: every status, the decisions, `?sheet=` and `?figure=`.
-- Live updates [06 §6.5; 07 §8]: the report store follows `report.ready` and `report.sent` for its ID, `approval.decided` for its approval's ID, `job.progress` for its build or send job (**inferred**), and `reset`; the page keeps its data on screen while it refetches [06 §6.4]. A sent sheet does not change, so sheet pages reload only after `report.ready` (inferred).
+- Live updates [06 §6.5; 07 §8]: the report store follows `report.ready` and `report.sent` for its ID, `approval.decided` for its approval's ID, `job.progress` with resource `report` for its build or send job (**inferred**; batch 5.6), and `reset`; the page keeps its data on screen while it refetches [06 §6.4]. A sent sheet does not change, so sheet pages reload only after `report.ready` (inferred).
 
 ## 7. Actions
 

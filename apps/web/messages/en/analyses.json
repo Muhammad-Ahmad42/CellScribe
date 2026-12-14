@@ -147,7 +147,9 @@
       "other": "{count} figures held back"
     },
     "allMatch": "Every figure matches",
-    "noFigures": "No figures to check"
+    "noFigures": "No figures to check",
+    "notesUnavailable": "Couldn't load the notes",
+    "figuresUnavailable": "Couldn't load the number checks"
   },
   "runs": {
     "title": "Analyses",
@@ -303,7 +305,7 @@
     "warnings": {
       "notEnough": "Not enough data",
       "baseline_days": "{count} cells have too few days for a baseline, so CellScribe does not guess their causes.",
-      "template_notes": "{count} notes use the fixed template: the model didn't answer.",
+      "template_notes": "{count} notes use the fixed template and the facts table.",
       "figures_held_back": {
         "one": "{count} figure held back",
         "other": "{count} figures held back"
@@ -680,7 +682,9 @@
       "prompt": "Drop CSV or XLSX files here, or",
       "choose": "Choose files",
       "note": "Each file is checked for type, size and duplicates.",
-      "input": "Choose CSV or XLSX files"
+      "input": "Choose CSV or XLSX files",
+      "counter": "Uploaded {count}",
+      "plusOne": "+1"
     },
     "list": "Files",
     "tooMany": "Only 10 files can be uploaded at a time. The first 10 were added.",

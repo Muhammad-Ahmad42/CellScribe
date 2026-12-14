@@ -1,11 +1,8 @@
-import {
-  type components,
-  groupKindValues,
-  recipientListAudienceValues,
-  recipientListStatusValues,
-} from "@cellscribe/contracts";
+import { type components, groupKindValues } from "@cellscribe/contracts";
 
 import * as z from "@/lib/zod";
+
+import { listRowPageSchema } from "./recipient-list-admin-schema";
 
 export type GroupPage = components["schemas"]["GroupPage"];
 export type Group = components["schemas"]["Group"];
@@ -43,15 +40,5 @@ export const kpiPageSchema = z.object({
   next_cursor: cursor,
 });
 
-export const recipientListPageSchema = z.object({
-  data: z.array(
-    z.object({
-      id: z.uuid(),
-      name: text,
-      audience: z.enum(recipientListAudienceValues),
-      status: z.enum(recipientListStatusValues),
-    }),
-  ),
-  next_cursor: cursor,
-});
-// The Zod schemas of O10's three choice reads (O10 §6): the cell groups, the KPI catalogue and the recipient lists a report may go to.
+export const recipientListPageSchema = listRowPageSchema;
+// The Zod schemas of O10's choice reads (O10 §6): the cell groups, the KPI catalogue and the recipient lists (B81).

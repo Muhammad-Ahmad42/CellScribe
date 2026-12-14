@@ -1,4 +1,4 @@
-import { http } from "@/lib/http";
+import { http, pathSegment } from "@/lib/http";
 
 import type { CellSeries } from "../lib/worklist-types";
 import { cellSeriesSchema } from "../schemas/episode-series-schemas";
@@ -7,7 +7,10 @@ import { parsed, queryOf, workspacePath } from "./http-parse";
 
 export const cellSeriesService: CellSeriesService = {
   async getSeries(workspaceId, query) {
-    const path = workspacePath(workspaceId, `/cells/${query.cellId}/series`);
+    const path = workspacePath(
+      workspaceId,
+      `/cells/${pathSegment(String(query.cellId))}/series`,
+    );
     const params = queryOf({
       kpi: query.kpi,
       from: query.from,

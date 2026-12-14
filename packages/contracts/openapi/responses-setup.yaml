@@ -14,4 +14,150 @@ MailboxAddressTaken:
         errors:
           - pointer: /mailbox_local_part
             detail: That address is taken. Try another.
-# The problem+json responses of first-time setup: a mailbox address already in use.
+WorkspaceCreateRefused:
+  description: >-
+    The workspace was not created (P184, P185; batch 5.8): a name with a control or direction character, an
+    angle bracket, address-like text or a link, `errors[]` pointing at `/name`, `/operator_name` or `/region`
+    with code `name_not_allowed`; or a mailbox local part with two dots or hyphens in a row, or on the
+    reserved list, pointing at `/mailbox_local_part` (code `reserved_name` for the list); or an unknown time
+    zone. Nothing was created, and the try counts toward the per-person limit (P181). Or the key came back
+    with a different request, as IdempotencyKeyReused.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        nameNotAllowed:
+          summary: A workspace name with a link in it
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /name
+                detail: Use plain words without links, brackets or addresses.
+                code: name_not_allowed
+        regionNotAllowed:
+          summary: A region with an angle bracket
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /region
+                detail: Use plain words without links, brackets or addresses.
+                code: name_not_allowed
+        reservedLocalPart:
+          summary: A mailbox name on the reserved list
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /mailbox_local_part
+                detail: That name is kept for CellScribe. Choose another.
+                code: reserved_name
+        doubleSeparator:
+          summary: Two dots in a row
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /mailbox_local_part
+                detail: Use letters and digits, with single dots or hyphens between them.
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
+WorkspaceTriesLimited:
+  description: >-
+    Too many tries to create a workspace from this person (P181; batch 5.8). A taken address counts as a
+    try, so a person cannot read out which addresses are in use. Retry-After says when to try again.
+  headers:
+    Retry-After:
+      description: How long to wait before trying again, in seconds.
+      required: true
+      schema:
+        type: integer
+        minimum: 0
+      example: 600
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/rate-limited
+        title: Too many requests
+        status: 429
+        detail: Too many tries to create a workspace. Try again in 10 minutes.
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+OrganisationUpdateRefused:
+  description: >-
+    The organisation's details were not saved (P52, P184; batch 5.8): a name with a control or direction
+    character, an angle bracket, address-like text or a link (`/name`, code `name_not_allowed`), or a country
+    that is not on the list (`/country`). Nothing changed.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        nameNotAllowed:
+          summary: A name with an address in it
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /name
+                detail: Use plain words without links, brackets or addresses.
+                code: name_not_allowed
+        countryUnknown:
+          summary: A country code that is not on the list
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /country
+                detail: Choose a country from the list.
+WorkspaceSettingsRefused:
+  description: >-
+    The settings were not saved, and nothing changed (J6 §7; P184; batch 5.8): a workspace, operator or
+    region name with a control or direction character, an angle bracket, address-like text or a link
+    (`/name`, `/operator_name` or `/region`, code `name_not_allowed`), or a value out of range, such as the
+    data-health threshold or the stale limit. A field the caller may not change answers 403 instead. Or the
+    key came back with a different request, as IdempotencyKeyReused.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        nameNotAllowed:
+          summary: A region with a link in it
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /region
+                detail: Use plain words without links, brackets or addresses.
+                code: name_not_allowed
+        staleLimitOutOfRange:
+          summary: A stale limit over 72 hours
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /stale_after_hours
+                detail: Choose a whole number of hours from 24 to 72.
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
+# The problem+json responses of setup and names: a taken address, refused names, limited tries, refused details and settings.

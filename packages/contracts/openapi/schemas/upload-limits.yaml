@@ -2,7 +2,7 @@ UploadLimits:
   type: object
   description: >-
     The limits of an upload, published with the contract (E3-Q5; approved, P63): CSV or XLSX, up to 50 MB a
-    file, 10 files at a time, with the edge proxy's limit set to match (07 §12). The browser checks type and
+    file, 50,000,000 bytes, as every size counts decimal MB (P236), 10 files at a time, with the edge proxy's limit set to match (07 §12). The browser checks type and
     size before sending; the count is the browser's rule, as each file is its own POST.
   required:
     - media_types
@@ -21,9 +21,9 @@ UploadLimits:
         - [text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet]
     max_bytes:
       type: integer
-      const: 52428800
-      description: The largest file, in bytes, 50 MB.
-      examples: [52428800]
+      const: 50000000
+      description: The largest file, in bytes, 50 MB in decimal MB (P236).
+      examples: [50000000]
     max_files:
       type: integer
       const: 10

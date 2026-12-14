@@ -1,0 +1,31 @@
+DeviceTokenRefused:
+  description: >-
+    The device token was refused (06c §5.2 steps 6 and 8; 0010 · FA-8): an unknown token is the plain 401;
+    a revoked one wipes the phone; an expired one keeps its data and asks for a new enrolment. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        unknown:
+          summary: No such token, or none sent
+          value:
+            type: /problems/unauthenticated
+            title: Not signed in
+            status: 401
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        revoked:
+          summary: The phone was removed (problemFixtures.deviceRevoked)
+          value:
+            type: /problems/device-revoked
+            title: This phone was removed
+            status: 401
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        expired:
+          summary: The token's life ended; enrol again to keep going
+          value:
+            type: /problems/device-expired
+            title: Sign in again
+            status: 401
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+# The device token's refusals for the field app: unknown, revoked and expired, each its own problem type.

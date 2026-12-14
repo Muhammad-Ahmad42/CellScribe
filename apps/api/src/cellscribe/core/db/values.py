@@ -22,6 +22,21 @@ APPROVAL_SUBJECT_TYPES = (
     "change_draft",
     "recipient_list_change",
 )
+APPROVAL_REASON_CODES = (
+    "figure_wrong",
+    "cause_wrong",
+    "not_enough_evidence",
+    "not_a_real_issue",
+    "needs_person",
+    "wrong_recipients",
+    "verdict_wrong",
+    "needs_rewording",
+    "files_missing",
+    "address_wrong",
+    "should_not_get_it",
+    "someone_missing",
+    "other",
+)
 SEVERITIES = ("critical", "major", "minor")
 EMAIL_TYPES = (
     "kpi_report",
@@ -76,6 +91,7 @@ HOLD_REASONS = (
     "sender_limit",
     "workspace_limit",
     "unknown_type",
+    "scan_unavailable",
 )
 REPORT_KINDS = ("daily", "weekly", "monthly", "on_demand")
 REPORT_STATUSES = ("generating", "built", "waiting_for_approval", "sent", "failed")

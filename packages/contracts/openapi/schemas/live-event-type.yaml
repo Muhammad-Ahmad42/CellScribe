@@ -3,7 +3,8 @@ LiveEventType:
   description: >-
     What changed, named like the webhook events (07 §8). The stream will carry more types as their
     features arrive; a client ignores a type it does not follow. The two notification events reach only
-    their user, on the person's own channel (07 §8).
+    their user, on the person's own channel (07 §8); `reset` goes only to the stream that reconnected; every
+    other type goes on the workspace's channel to each member's open stream, carrying no content.
   enum:
     - approval.requested
     - approval.decided
@@ -18,20 +19,26 @@ LiveEventType:
     - report.ready
     - report.sent
     - reply.updated
+    - reply.sent
+    - quarantine.changed
+    - agent_run.updated
   x-enum-descriptions:
-    - An approval waits for someone (07 §8; DID Webhooks).
-    - An approval was decided (07 §8; DID Webhooks).
+    - An approval waits for someone (07 §8; DID Webhooks); version null (batch 5.5).
+    - An approval was decided (07 §8; DID Webhooks); version null (batch 5.5).
     - A membership, role or capability changed; refetch GET /v1/me (ADR 0007 F3).
     - Inferred (C1 §6; 07 §8 step 1C) a notification for the caller; sent only to that person.
     - Inferred (O3; 07 §8 step 1C) the caller read a notification; sent only to that person.
     - The Last-Event-ID is older than the replay window; refetch everything (ADR 0007 B7).
-    - A job moved on (07 §8); its resource is the run whose step moved (E1, E5, E6), the file being checked (E3, O11) or the load (E4).
+    - A job moved on (07 §8); its resource is the job itself (F4) until the per-kind resolvers arrive, then the run whose step moved (E1, E5, E6), the file being checked (E3, O11) or the load (E4). A source test (J7, J8) and a site list import (J7) have no resolver and no resource type of their own: they stay on the job.
     - A load failed (07 §8; DID Webhooks; D1).
-    - A run found a new issue (07 §8; DID Webhooks; D1).
-    - Someone labelled a cause, so D4 shows it without a reload (07 §8; 0010 · O8-Q4).
+    - A run found issues (07 §8; DID Webhooks; D1), sent once per run, not once per issue; its resource is the run (batch 5.3).
+    - Someone labelled a cause, so D4 shows it without a reload (07 §8; 0010 · O8-Q4); resource `cause`, the issue's ID, version null (batch 5.5).
     - A report was built (07 §8; DID Webhooks; D1, E6).
     - A report was sent (07 §8; DID Webhooks; D1, E6).
     - Inferred (07 §8; F5 §6) a reply's draft, approval or delivery changed.
+    - Inferred (F6-Q3 (a); batch 5.7) a reply was sent; resource `reply`, the reply's ID, with its version as `reply.updated` has; F6 and F5 read again.
+    - Inferred (P220; F7-Q7) an email was held, released or deleted, or a held email's sender was allowed; resource `email`, the held email's ID, version null; on the workspace's channel. F1's held count and F7's list read again.
+    - Inferred (F2-Q4, F3-Q7, F8-Q8; batch 5.7) an email's run moved, started or ended; resource `agent_run`, the run's ID, which is also a complaint's ID, version null; F1, F2, F3 and F8 read again.
   examples:
     - approval.requested
-# The LiveEventType enum: the event types the app frame, its notifications and the batch 3.1 screens follow.
+# The LiveEventType enum: the event types the app frame, its notifications, the batch 3.1 screens, quarantine and the email agent follow.

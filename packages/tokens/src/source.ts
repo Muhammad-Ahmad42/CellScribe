@@ -17,6 +17,7 @@ export type Source = {
   gallery: TokenMap;
   script: Script;
   email: TokenMap;
+  phone?: TokenMap;
 };
 
 export const SOURCE_URL = new URL("./tokens.json", import.meta.url);

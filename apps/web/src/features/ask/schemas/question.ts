@@ -118,7 +118,9 @@ export const answerSchema = z.object({
     z.object({
       matched: count,
       total: count,
-      mismatches: z.array(z.object({ figure: text, source_value: text })),
+      mismatches: z.array(
+        z.object({ figure: text, source_value: z.nullable(text) }),
+      ),
     }),
   ),
   data_used: z.array(text),

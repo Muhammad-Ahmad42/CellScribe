@@ -13,15 +13,21 @@ const sources = pathFiles.map((name) => ({
 
 const READS_SENT_AS_POST = ["invitation-preview.yaml"];
 const TOKEN_PATHS = ["invitation-preview.yaml", "invitation-accept.yaml"];
+const HOOKS = ["mail-routing-hook.yaml"];
+const PUBLIC_READS = ["field-config.yaml"];
+const DEVICE_SIGN_OUT = ["device-sign-out.yaml"];
+const DEVICE_TOKEN_PATHS = ["device-me.yaml", ...DEVICE_SIGN_OUT];
 const FRESH_CHECK_WRITES = ["agent-settings.yaml", "api-keys.yaml", "integrations.yaml", "membership-end.yaml",
   "membership.yaml", "memberships.yaml", "organisation-sso.yaml", "organisation-workspace-admins.yaml",
   "support-grant-extend.yaml", "support-grants.yaml"];
 const BASE_PATHS = [
   /^\/v1\/me$/,
-  /^\/v1\/devices$/,
+  /^\/v1\/devices(?:\/me(?:\/sign-out)?)?$/,
+  /^\/v1\/public\/field-config$/,
   /^\/v1\/workspaces\/\{ws\}\//,
   /^\/v1\/organisations\/\{organisationId\}(?:\/|$)/,
   /^\/v1\/invitations\/(?:preview|accept)$/,
+  /^\/v1\/hooks\/mail-routing$/,
 ];
 
 function yamlTexts(folder: string): string[] {
@@ -50,22 +56,23 @@ describe("the contract's conventions (DID · Conventions; 07 §5)", () => {
     expect(orphans).toEqual([]);
   });
 
-  it("puts every path under a workspace or an organisation, except /v1/me, the enrolment and the invitation's two", () => {
+  it("puts every path under a workspace or an organisation, except /v1/me, the device's three, the field config, the invitation's two and the hook", () => {
     const keys = [...root.matchAll(/^ {2}(\/\S+):/gm)].map((match) => match[1] ?? "");
     const outside = keys.filter((key) => !BASE_PATHS.some((base) => base.test(key)));
     expect(keys.length).toBe(pathFiles.length);
     expect(outside).toEqual([]);
   });
 
-  it("takes an Idempotency-Key on every POST that creates or sends", () => {
-    expect(missing(withMethod("post"), "parameters.yaml#/IdempotencyKey")).toEqual(READS_SENT_AS_POST);
+  it("takes an Idempotency-Key on every POST that creates or sends, but the hook, which dedupes by Message-ID, and the sign-out, which a repeat finds done", () => {
+    expect(missing(withMethod("post"), "parameters.yaml#/IdempotencyKey")).toEqual([...DEVICE_SIGN_OUT, ...READS_SENT_AS_POST, ...HOOKS]);
   });
 
-  it("opens only the invitation preview to a caller with no session (07 §17 item 7)", () => {
+  it("opens only the invitation preview and the field config to a caller with no session (07 §17 item 7)", () => {
     const open = sources.filter(({ text }) => /^ +security: \[\]$/m.test(text));
-    expect(open.map(({ name }) => name)).toEqual(["invitation-preview.yaml"]);
-    expect(open[0]?.text).toMatch(/const: no-store/);
-    expect(open[0]?.text).toMatch(/const: no-referrer/);
+    expect(open.map(({ name }) => name)).toEqual([...PUBLIC_READS, "invitation-preview.yaml"]);
+    const preview = open.find(({ name }) => name === "invitation-preview.yaml");
+    expect(preview?.text).toMatch(/const: no-store/);
+    expect(preview?.text).toMatch(/const: no-referrer/);
   });
 
   it("takes If-Match on every PATCH and answers 412 and 428", () => {
@@ -80,8 +87,9 @@ describe("the contract's conventions (DID · Conventions; 07 §5)", () => {
     for (const needle of ["#/TooManyRequests", "#/ServerError"]) {
       expect(missing(sources, needle)).toEqual([]);
     }
-    expect(missing(without(READS_SENT_AS_POST), "#/Unauthorized")).toEqual([]);
-    expect(missing(without(TOKEN_PATHS), "#/NotFound")).toEqual([]);
+    expect(missing(without([...READS_SENT_AS_POST, ...HOOKS, ...PUBLIC_READS, ...DEVICE_TOKEN_PATHS]), "#/Unauthorized")).toEqual([]);
+    expect(missing(sources.filter(({ name }) => DEVICE_TOKEN_PATHS.includes(name)), "#/DeviceTokenRefused")).toEqual([]);
+    expect(missing(without([...TOKEN_PATHS, ...HOOKS]), "#/NotFound")).toEqual([]);
   });
 
   it("answers a token's holder with not valid, used and expired apart, the same on both paths (A2-Q4)", () => {
@@ -157,10 +165,10 @@ describe("the contract's conventions (DID · Conventions; 07 §5)", () => {
       "schedule-resume.yaml", "alert-rules.yaml", "alert-rule.yaml", "alert-rule-pause.yaml", "alert-rule-resume.yaml",
       "library-actions.yaml", "library-action.yaml", "library-action-retire.yaml", "audit-verify.yaml",
       "audit-export.yaml", "issue.yaml", "issues-triage.yaml", "cell.yaml", "changes.yaml", "change-verifications.yaml",
-      "verification-acceptance.yaml", "questions.yaml", "knowledge-documents.yaml", "compliance-pack-approval.yaml",
+      "verification-acceptance.yaml", "report-file.yaml", "questions.yaml", "knowledge-documents.yaml", "compliance-pack-approval.yaml",
       "compliance-pack-cover-note.yaml", "organisation-sso.yaml", "organisation-sso-test.yaml", "integrations.yaml",
       "integration-test.yaml", "api-keys.yaml", "api-key.yaml", "device.yaml", "device-codes.yaml",
-      "device-enrolment.yaml", "organisation-subscription-change.yaml", "organisation-payment-session.yaml",
+      "device-enrolment.yaml", "device-sign-out.yaml", "organisation-subscription-change.yaml", "organisation-payment-session.yaml",
       "organisation-licence.yaml", "visits.yaml", "visit.yaml", "field-session-export.yaml", "change-proposals.yaml"];
     const silent = sources.filter(
       ({ name, text }) => writes.includes(name) && !/audit\s+event/.test(text),
@@ -170,8 +178,8 @@ describe("the contract's conventions (DID · Conventions; 07 §5)", () => {
 
   it("answers 403 with the roles that would allow it, on every path a member reaches (0010 · R6)", () => {
     const forbidden = readFileSync(new URL("responses.yaml", openapi), "utf8");
-    const shared = /"403": \{ \$ref: \.\.\/responses\.yaml#\/(?:Forbidden|MfaRequired) \}/;
-    const bare = without(["invitation-accept.yaml"]).filter(({ text }) => !shared.test(text));
+    const shared = /"403": \{ \$ref: \.\.\/(?:responses\.yaml#\/(?:Forbidden|MfaRequired)|responses-decisions\.yaml#\/ApprovalWithheld) \}/;
+    const bare = without(["invitation-accept.yaml", ...HOOKS, ...PUBLIC_READS, ...DEVICE_SIGN_OUT]).filter(({ text }) => !shared.test(text));
     expect(bare.map(({ name }) => name)).toEqual([]);
     expect(forbidden).toMatch(/required_roles: \[Reviewer, Manager\]/);
     expect(forbidden).toMatch(/required_roles: \[Workspace admin\]/);
@@ -183,8 +191,8 @@ describe("the contract's conventions (DID · Conventions; 07 §5)", () => {
     expect(missing(fresh, "max_age_minutes: ")).toEqual([]);
   });
 
-  it("answers every 202 with a job link (DID · Conventions: long work)", () => {
-    const accepted = sources.filter(({ text }) => text.includes('"202":'));
+  it("answers every 202 with a job link (DID · Conventions: long work), but the hook's, the same for every address", () => {
+    const accepted = without(HOOKS).filter(({ text }) => text.includes('"202":'));
     const linked = accepted.filter(({ text }) => {
       const schema = /"202":[\s\S]*?\.\.\/schemas\/([\w-]+\.yaml)#\/\w+/.exec(text)?.[1] ?? "";
       return readFileSync(new URL(`schemas/${schema}`, openapi), "utf8").includes("job-ref.yaml#/JobRef");

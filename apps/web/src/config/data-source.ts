@@ -95,6 +95,7 @@ export const PAGE_EXTENSIONS: string[] = DEV_PAGES_OPEN
 export const LIVE_SETTINGS = [
   "CELLSCRIBE_API_URL",
   "CELLSCRIBE_OIDC_CLIENT_SECRET",
+  "CELLSCRIBE_SESSION_SECRET",
 ] as const;
 
 type Environment = Readonly<Record<string, string | undefined>>;

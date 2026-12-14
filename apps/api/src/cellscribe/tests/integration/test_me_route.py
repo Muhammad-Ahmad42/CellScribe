@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -91,6 +91,18 @@ def test_me_needs_a_valid_token(client: TestClient) -> None:
     assert client.get("/v1/me").status_code == 401
     bad = client.get("/v1/me", headers={"Authorization": "Bearer a.b.c"})
     assert (bad.status_code, bad.json()["type"]) == (401, "/problems/unauthenticated")
+
+
+@pytest.mark.parametrize(("provider", "stored"), [(None, True), ("tenant-entra", False)])
+def test_the_stored_email_verified_follows_the_trust_rule(
+    client: TestClient, database: Database, provider: str | None, stored: bool
+) -> None:
+    subject = f"subject-{uuid4()}"
+    token = mint(KEY, claims(sub=subject, email=f"{subject}@example.com", identity_provider=provider))
+    assert client.get("/v1/me", headers={"Authorization": f"Bearer {token}"}).status_code == 200
+    with database.admin() as admin:
+        found = admin.execute("SELECT email_verified FROM core.app_user WHERE idp_subject = %s", (subject,))
+        assert found.fetchone() == (stored,)
 
 
 # GET /v1/me against a real database: memberships only, organisation admins, deactivation and the token.

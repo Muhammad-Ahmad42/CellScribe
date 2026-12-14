@@ -124,6 +124,10 @@
       "auditChainBroken": {
         "title": "The audit chain is broken",
         "line": "At event {seq} · {time}"
+      },
+      "adminAssigned": {
+        "title": "A new workspace admin",
+        "line": "{person} made themselves admin of {workspace} · {time}"
       }
     }
   }

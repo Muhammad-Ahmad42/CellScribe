@@ -29,7 +29,7 @@ get:
             proposed_by: { id: 019a6e8e-74a5-7d9f-9b48-2f6c5e0a7d93, name: Ali Example }
             requested_at: "2026-11-16T06:00:00Z"
             closed_at: "2026-11-16T07:10:00Z"
-            content_hash: sha256:fcde2b2edba56bf408601fb721fe9b5c
+            content_hash: sha256:4c9daaa3930a75bee2bb7f568fadbafd3f14fd15e4fbe78af3d0dcf57f020d37
             approval:
               id: 019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c03
               status: decided

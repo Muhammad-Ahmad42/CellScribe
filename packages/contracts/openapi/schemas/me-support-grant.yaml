@@ -1,0 +1,38 @@
+MeSupportGrant:
+  type: object
+  description: >-
+    A workspace the caller, a member of the CellScribe support team, holds an active read-only grant for
+    (P32; 0010 · J21-Q6; 07 §6). It is how a support person opens a workspace though `workspaces[]` lists
+    memberships only; the grant's own record is J21's `SupportGrant`. Batch 5.8, B108. Inferred.
+  x-cellscribe-label: inferred
+  required:
+    - workspace_id
+    - organisation_id
+    - workspace_name
+    - ends_at
+  properties:
+    workspace_id:
+      type: string
+      format: uuid
+      description: The workspace the grant opens, the `{ws}` of its paths.
+      examples:
+        - 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+    organisation_id:
+      type: string
+      format: uuid
+      description: The organisation that holds the workspace.
+      examples:
+        - 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+    workspace_name:
+      type: string
+      minLength: 1
+      description: The workspace's name, display text.
+      examples:
+        - North region
+    ends_at:
+      type: string
+      format: date-time
+      description: When access ends on its own, RFC 3339 in UTC; the grant is listed only while it is active.
+      examples:
+        - "2026-11-19T05:10:00Z"
+# The MeSupportGrant schema: a workspace a support person holds an active grant for, with its organisation and end.

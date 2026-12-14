@@ -37,12 +37,12 @@ describe("reportsService (http)", () => {
       data: new Blob(["x"]),
       headers: {
         "content-disposition":
-          'attachment; filename="Daily KPI report 17 Nov.xlsx"',
+          'attachment; filename="Daily KPI report 17 Nov.pdf"',
       },
     }));
-    const file = await reportsService.downloadFile(WS, REPORT, "xlsx");
-    expect(file.name).toBe("Daily KPI report 17 Nov.xlsx");
-    expect(adapter.requests[0]?.params).toEqual({ format: "xlsx" });
+    const file = await reportsService.downloadFile(WS, REPORT, "pdf");
+    expect(file.name).toBe("Daily KPI report 17 Nov.pdf");
+    expect(adapter.requests[0]?.params).toEqual({ format: "pdf" });
   });
 
   it("keeps a refused download's problem: its type, trace and roles (F1)", async () => {
@@ -50,7 +50,7 @@ describe("reportsService (http)", () => {
       new Blob([JSON.stringify(body)], { type: "application/problem+json" });
     const trace_id = "4bf92f3577b34da6a3ce929d0e0e4736";
     adapter = installFakeAdapter((request) =>
-      request.params?.format === "pdf"
+      request.params?.theme !== "dark"
         ? {
             status: 422,
             data: problem({
@@ -78,7 +78,7 @@ describe("reportsService (http)", () => {
       traceId: trace_id,
     });
     await expect(
-      reportsService.downloadFile(WS, REPORT, "xlsx"),
+      reportsService.downloadFile(WS, REPORT, "pdf", { theme: "dark" }),
     ).rejects.toMatchObject({
       kind: "permission",
       requiredRoles: ["Reviewer"],
@@ -100,6 +100,17 @@ describe("reportsService (http)", () => {
     expect((await reportsService.downloadFile(WS, REPORT, "pdf")).name).toBe(
       "North17 Nov.pdf",
     );
+  });
+
+  it("asks the API for an Excel file and lets its refusal through", async () => {
+    adapter = installFakeAdapter(() => ({
+      status: 422,
+      data: { type: "/problems/validation" },
+    }));
+    await expect(
+      reportsService.downloadFile(WS, REPORT, "xlsx"),
+    ).rejects.toBeDefined();
+    expect(adapter.requests).toHaveLength(1);
   });
 
   it("raises a defect when the report breaks the contract", async () => {

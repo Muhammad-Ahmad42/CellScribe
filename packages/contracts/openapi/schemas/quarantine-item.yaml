@@ -2,8 +2,16 @@ QuarantineItem:
   type: object
   description: >-
     One held email as F7's list shows it (intake.hold, 0010 · F7-Q5). Every string from the email is
-    untrusted, with bidirectional and zero-width control characters escaped by the API, and shown only as
-    text, never a link (F7 §6.2; F7-Q7). Inferred.
+    untrusted and shown only as text, never a link (F7 §6.2; F7-Q7). The API escapes each one the same way
+    in every quarantine shape, after masking. Every format character (Unicode category Cf, which includes
+    the bidirectional controls, the zero-width characters, U+061C, U+FEFF and the tag characters) and every
+    control character, U+0000 to U+001F and U+007F to U+009F, is replaced by the visible token `[U+XXXX]`,
+    its code point in upper-case hexadecimal with at least four digits, so U+202E becomes `[U+202E]` and
+    the tag character U+E0049 becomes `[U+E0049]`. The one exception is a tab and a line feed in
+    `body_text`, whose line breaks are first made line feeds (proposed). The line separator U+2028, the
+    paragraph separator U+2029 and the variation selectors, U+FE00 to U+FE0F and U+E0100 to U+E01EF, are
+    replaced the same way, as they hide as well (proposed). The rest of the text is kept as it came.
+    Length limits count the escaped text, and none of it reaches the logs (07 §15). Inferred.
   x-cellscribe-label: inferred
   required: [id, from, subject, received_at, held_at, reasons, attachment_count]
   properties:
@@ -15,7 +23,9 @@ QuarantineItem:
     from: { $ref: '#/QuarantineSender' }
     subject:
       type: [string, "null"]
-      description: The subject, masked by the API with intake's code (P66), untrusted; null when it had none.
+      description: >-
+        The subject, masked by the API with intake's code (P66) and escaped as QuarantineItem says, untrusted;
+        null when it had none. Shown to every reader of F7.
       examples: [Account statement]
     received_at:
       type: string
@@ -49,11 +59,13 @@ QuarantineSender:
       type: string
       minLength: 3
       maxLength: 320
-      description: The address the gate checked, untrusted text.
+      description: The From address the gate checked, untrusted text, escaped as QuarantineItem says.
       examples: [billing@unknown-sender.example]
     display_name:
       type: [string, "null"]
       minLength: 1
-      description: The display name it claimed, for `Shown as "{name}"`; null when none. Untrusted text.
+      description: >-
+        The display name it claimed, for `Shown as "{name}"`; null when none. Untrusted text, escaped as
+        QuarantineItem says; the gate never matches the allowlist on it.
       examples: [null]
 # The QuarantineItem and QuarantineSender schemas: a held email as the quarantine list shows it, and its sender.

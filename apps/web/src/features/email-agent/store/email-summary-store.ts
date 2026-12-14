@@ -16,6 +16,8 @@ export function emailSummarySource(
       "approval.requested",
       "approval.decided",
       "reply.updated",
+      "agent_run.updated",
+      "quarantine.changed",
       "reset",
     ],
     create: () =>

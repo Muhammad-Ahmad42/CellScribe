@@ -41,7 +41,8 @@ async function recover(connection: Connection) {
 function handlersFor(connection: Connection): StreamHandlers {
   return {
     onEvent(event, eventId) {
-      if (eventId) connection.lastEventId = eventId;
+      if (event.type === "reset") connection.lastEventId = null;
+      else if (eventId) connection.lastEventId = eventId;
       connection.push(event);
     },
     onOpen() {

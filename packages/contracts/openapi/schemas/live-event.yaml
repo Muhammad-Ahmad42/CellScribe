@@ -16,10 +16,23 @@ LiveEvent:
         - string
         - "null"
       description: >-
-        The kind of resource that changed, such as `approval`, `membership`, `notification`, or `run`,
-        `file` and `load` on `job.progress`; from V1 also `change` (a comparison, D10), `question` (an
-        answer's steps, D11) and `knowledge_document` (indexing, D12) on `job.progress`. Null on `reset`
-        (inferred).
+        The kind of resource that changed, one per event type as the API's event registry names them:
+        `approval` on `approval.requested` and `approval.decided`; `membership` on `membership.changed`;
+        `notification` on `notification.created` and `notification.read`; `job`, `run`, `file` and `load` on
+        `job.progress`, which also names `change` (a comparison, D10), `question` (an answer's steps,
+        D11), `report` (a report's build and send, G1 and G2; batch 5.6) and `audit_chain` (an on-demand check
+        of the workspace's chain, J14; its resource ID is the workspace's ID; batch 5.5), and from V1
+        `knowledge_document` (indexing, D12); `load` on `load.failed`; `run` on
+        `issue.created`, sent once per run that found issues and naming that run, not once per issue (batch 5.3;
+        `issue` stays a name it may carry); `cause` on `cause.labelled`, whose resource ID is the issue's ID,
+        since a cause has no ID of its own (batch 5.5); `report` on `report.ready` and `report.sent`; `reply`
+        on `reply.updated` and `reply.sent` (batch 5.7); `agent_run` on `agent_run.updated`, the run's ID, which
+        is also a complaint's ID (batch 5.7); `email` on `quarantine.changed`, the held email's inbound message
+        ID (P220). `job`
+        names a job of F4's queue by its decimal ID; once the per-kind resolvers arrive with intake and
+        analysis, a job maps to its run, file or load instead (ADR 0031 · 26, Q7). A source test and a site list
+        import never map: their `job.progress` stays on `job`, the ID of the 202's job. The API refuses to write
+        an event whose resource type its type does not name. Null on `reset` (inferred).
       examples:
         - approval
     resource_id:
@@ -35,7 +48,13 @@ LiveEvent:
         - "null"
       description: >-
         The resource's version after the change, the value of its ETag without the quotes (ADR 0007 B8);
-        a store that already holds it skips the refetch. Null on `reset` (inferred).
+        a store that already holds it skips the refetch. On `job.progress` naming a run it is the run's
+        version, the ETag of GET /runs/{runId}, which moves with every change to the run or one of its steps
+        (batch 5.3). Null on `reset`, and for a `job`, which has no
+        ETag (inferred; ADR 0031 · 26), and on `quarantine.changed`, as a held email has none either. Null
+        too on `approval.requested`, `approval.decided` and `cause.labelled` (batch 5.5), on
+        `agent_run.updated` (batch 5.7), and on a `job.progress` naming an `audit_chain` or a `report`, which
+        have no ETag (inferred).
       examples:
         - "4"
 # The LiveEvent schema: the data of one Server-Sent Events message.

@@ -36,6 +36,7 @@ export type Approval = Schemas["Approval"];
 export type ApprovalDecision = Schemas["ApprovalDecision"];
 
 export type IssueQuery = {
+  day?: string | null;
   runId?: string;
   severity?: Severity | null;
   group?: string | null;

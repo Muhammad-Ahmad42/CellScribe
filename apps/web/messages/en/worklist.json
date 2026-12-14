@@ -24,7 +24,8 @@
       "rejected": "Rejected",
       "expired": "Expired",
       "noNote": "No note written",
-      "minor": "Minor issues get no note"
+      "minor": "Minor issues get no note",
+      "unavailable": "Not available"
     },
     "nothingLost": "Nothing was lost.",
     "noAccess": "Your role in {workspace} doesn't allow this."
@@ -42,6 +43,9 @@
     "severity": "Severity",
     "emptyTitle": "No issues on {day}",
     "emptyLine": "All {cells} cells stayed within their normal range.",
+    "noRunTitle": "No analysis yet",
+    "noRunLine": "Issues appear here when the first analysis finishes.",
+    "titleNoRun": "Top issues",
     "openReport": "Open the report",
     "error": "Couldn't load issues"
   },
@@ -214,6 +218,7 @@
     "checkLead": "Number check:",
     "checkLine": "{matched} of {total} figures match the source rows",
     "heldBack": "Held back: {figure}; the source rows say {value}.",
+    "heldBackNoRow": "Held back: {figure}; it matches no source row.",
     "dataUsed": "Data used",
     "notChecked": "Not checked",
     "approve": "Approve note",
@@ -374,6 +379,7 @@
         "zero_division": "/0 in the source",
         "nil": "NIL in the source",
         "blank": "Blank in the source",
+        "not_a_number": "Text in a number column",
         "outage": "Cell in outage"
       },
       "column": {

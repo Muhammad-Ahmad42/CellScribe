@@ -5,8 +5,8 @@ get:
   summary: List the workspace's day-level loads, newest day first
   description: >-
     The path is the source's (04 §4, DID · Endpoints); each item is a day with its files' data health and
-    its run, the grain of E4-Q2 (a), which is inferred (D1-Q4). Home reads the newest with `limit=1`.
-    Needs `loads.read`.
+    its run, the grain of E4-Q2 (a), which is inferred (D1-Q4). Each item's `id` is the day's newest current
+    load, which GET /loads/{loadId} opens. Home reads the newest with `limit=1`. Needs `loads.read`.
   tags: [loads]
   parameters:
     - $ref: ../parameters.yaml#/Limit

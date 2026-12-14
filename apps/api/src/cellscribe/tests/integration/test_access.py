@@ -38,34 +38,34 @@ def member(database: Database, role: str) -> tuple[UUID, UUID, dict[str, str]]:
 def test_a_non_member_gets_not_found(client: TestClient, database: Database) -> None:
     _, _, headers = member(database, "viewer")
     _, elsewhere, _ = member(database, "viewer")
-    response = client.get(f"/v1/workspaces/{elsewhere}/audit", headers=headers)
+    response = client.get(f"/v1/workspaces/{elsewhere}/audit-probe", headers=headers)
     assert (response.status_code, response.json()["type"]) == (404, "/problems/not-found")
-    assert client.get(f"/v1/workspaces/{uuid7()}/audit", headers=headers).status_code == 404
+    assert client.get(f"/v1/workspaces/{uuid7()}/audit-probe", headers=headers).status_code == 404
 
 
 def test_a_member_with_the_capability_works_in_its_workspace(client: TestClient, database: Database) -> None:
     _, workspace, headers = member(database, "viewer")
-    response = client.get(f"/v1/workspaces/{workspace}/audit", headers=headers)
+    response = client.get(f"/v1/workspaces/{workspace}/audit-probe", headers=headers)
     assert (response.status_code, response.json()) == (200, str(workspace))
 
 
 def test_a_member_without_the_capability_gets_403_with_roles(client: TestClient, database: Database) -> None:
     _, workspace, headers = member(database, "viewer")
-    body = client.get(f"/v1/workspaces/{workspace}/settings", headers=headers).json()
+    body = client.get(f"/v1/workspaces/{workspace}/settings-probe", headers=headers).json()
     assert (body["status"], body["type"]) == (403, "/problems/forbidden")
     assert body["required_roles"] == ["Workspace admin"]
 
 
 def test_a_deactivated_person_gets_not_found(client: TestClient, database: Database) -> None:
     organisation, workspace, headers = member(database, "workspace_admin")
-    assert client.get(f"/v1/workspaces/{workspace}/settings", headers=headers).status_code == 200
+    assert client.get(f"/v1/workspaces/{workspace}/settings-probe", headers=headers).status_code == 200
     with database.admin() as admin:
         user = admin.execute(
             "SELECT user_id FROM core.membership WHERE workspace_id = %s", (workspace,)
         ).fetchone()
         assert user is not None
         deactivate(admin, organisation, UUID(str(user[0])))
-    assert client.get(f"/v1/workspaces/{workspace}/settings", headers=headers).status_code == 404
+    assert client.get(f"/v1/workspaces/{workspace}/settings-probe", headers=headers).status_code == 404
 
 
 def test_a_deactivated_organisation_admin_holds_no_admin_capability(
@@ -76,10 +76,10 @@ def test_a_deactivated_organisation_admin_holds_no_admin_capability(
         user, subject, email = person(admin)
         seed.org_admin(admin, organisation, user)
     headers = bearer(subject, email)
-    assert client.get(f"/v1/organisations/{organisation}/memberships", headers=headers).status_code == 200
+    assert client.get(f"/v1/organisations/{organisation}/probe", headers=headers).status_code == 200
     with database.admin() as admin:
         deactivate(admin, organisation, user)
-    assert client.get(f"/v1/organisations/{organisation}/memberships", headers=headers).status_code == 404
+    assert client.get(f"/v1/organisations/{organisation}/probe", headers=headers).status_code == 404
 
 
 def test_a_release_that_is_off_is_not_found(client: TestClient, database: Database) -> None:
@@ -99,18 +99,18 @@ def test_a_support_grant_needs_a_check_from_the_last_five_minutes(
         user, subject, email = person(admin)
         seed.member(admin, workspace, user, "workspace_admin")
     old = bearer(subject, email, auth_time=int(time.time()) - 360)
-    response = client.post(f"/v1/workspaces/{workspace}/support-grants", headers=old)
+    response = client.post(f"/v1/workspaces/{workspace}/support-probe", headers=old)
     body = response.json()
     assert (response.status_code, body["type"], body["max_age_minutes"]) == (403, "/problems/mfa-required", 5)
     fresh = bearer(subject, email, auth_time=int(time.time()) - 30)
-    assert client.post(f"/v1/workspaces/{workspace}/support-grants", headers=fresh).status_code == 200
+    assert client.post(f"/v1/workspaces/{workspace}/support-probe", headers=fresh).status_code == 200
 
 
 def test_the_first_sign_in_creates_the_user_once(client: TestClient, database: Database) -> None:
     subject = f"new-{uuid7()}"
     headers = bearer(subject, f"{subject}@example.com")
     for _ in range(2):
-        assert client.get(f"/v1/workspaces/{uuid7()}/audit", headers=headers).status_code == 404
+        assert client.get(f"/v1/workspaces/{uuid7()}/audit-probe", headers=headers).status_code == 404
     with database.admin() as admin:
         rows = admin.execute(
             "SELECT count(*) FROM core.app_user WHERE idp_subject = %s", (subject,)
@@ -120,7 +120,9 @@ def test_the_first_sign_in_creates_the_user_once(client: TestClient, database: D
 
 def test_a_bad_token_never_reaches_the_database(client: TestClient, database: Database) -> None:
     _, workspace, _ = member(database, "viewer")
-    response = client.get(f"/v1/workspaces/{workspace}/audit", headers={"Authorization": "Bearer x.y.z"})
+    response = client.get(
+        f"/v1/workspaces/{workspace}/audit-probe", headers={"Authorization": "Bearer x.y.z"}
+    )
     assert (response.status_code, response.headers["www-authenticate"]) == (401, "Bearer")
 
 

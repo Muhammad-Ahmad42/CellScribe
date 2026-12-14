@@ -8,6 +8,7 @@ AuditEntryPage:
     - data
     - total
     - next_cursor
+    - actor_label
   properties:
     data:
       type: array
@@ -29,23 +30,29 @@ AuditEntryPage:
       minLength: 1
       description: >-
         For an `actor` of one person or one run, its label for J14's "Only {label}" chip; null otherwise. Sent
-        on every page; optional only while F3's fixtures leave it out.
+        on every page (B81, P237).
       examples: [Email agent · Daily KPI report, 18 Nov]
 AuditEntry:
   type: object
   description: >-
     One entry of the audit log (DID · Audit chain): when, and what happened as display text from the owning
     module, which never holds an email's text (07 §15); then J14's place on the chain, actor, kind and target.
-    Every field is sent on every entry; the J14 fields are optional only while F3's fixtures leave them out.
+    Every field is sent on every entry (B81, P237).
   required:
     - id
     - at
     - label
+    - seq
+    - actor
+    - kind
+    - target
   properties:
     id:
       type: string
       format: uuid
-      description: The entry's ID.
+      description: >-
+        The entry's ID, derived and never stored: a UUID v5 of the workspace's ID and the entry's `seq`, so
+        the same entry has the same ID on every read (batch 5.5).
       examples: [019a8d24-5e6f-7a7b-8c8d-9e0f1a2b3c01]
     at:
       type: string

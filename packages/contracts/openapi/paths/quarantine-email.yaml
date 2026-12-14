@@ -14,8 +14,8 @@ get:
   description: >-
     Inferred (F7 §6; 0010 · F7-Q5 (a), F7-Q6 (b)): the held email's checks, files, verdicts and actions.
     Held mail is text only (P66): the body arrives as masked plain text in `body_text`, never as HTML, and
-    only to a caller who may release it. Every string is untrusted, control characters escaped; nothing from
-    it reaches logs (07 §15). A released one answers 200 with its `status` until it leaves the list. Needs
+    only to a caller who may release it. Every string is untrusted and escaped as QuarantineItem says; nothing
+    from it reaches logs (07 §15). F7 reads it again on `quarantine.changed` for its ID (P220). A released one answers 200 with its `status` until it leaves the list. Needs
     `quarantine.read`.
   x-cellscribe-label: inferred
   tags: [quarantine]
@@ -31,6 +31,10 @@ get:
               $ref: ../examples/quarantine-details.yaml#/QuarantineAccountStatement
             infected:
               $ref: ../examples/quarantine-details.yaml#/QuarantineInfected
+            notScanned:
+              $ref: ../examples/quarantine-details.yaml#/QuarantineNotScanned
+            unauthenticated:
+              $ref: ../examples/quarantine-details.yaml#/QuarantineUnauthenticated
             viewOnly:
               $ref: ../examples/quarantine-details.yaml#/QuarantineViewOnly
     "401": { $ref: ../responses.yaml#/Unauthorized }
@@ -44,9 +48,10 @@ delete:
   description: >-
     Inferred (F7 §6.1): the raw message and its attachments leave storage; the hold keeps who deleted it
     (07b · intake.hold) and the audit event stays. Sent after O13 confirms. Needs `quarantine.delete` and
-    `delete` in `allowed_actions`; an email no longer held answers 409. The key is made once per press and
+    `delete` in `allowed_actions`; an email no longer held answers 409. An email with an infected file, or
+    one that was never scanned, can always be deleted. The key is made once per press and
     reused on retries. Writes the audit event `quarantine.deleted` with the message ID and hold reasons,
-    never the text (F7 §6.2; the name inferred).
+    never the text (F7 §6.2; the name inferred), and the live event `quarantine.changed` (P220).
   x-cellscribe-label: inferred
   tags: [quarantine]
   parameters:
@@ -57,7 +62,8 @@ delete:
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
-    "409": { $ref: ../responses-email-agent.yaml#/QuarantineConflict }
+    "409": { $ref: ../responses-email-agent.yaml#/QuarantineDeleteConflict }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The held email path: read one held email as masked text, and delete it with its files (inferred).

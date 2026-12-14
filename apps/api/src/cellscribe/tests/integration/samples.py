@@ -29,22 +29,26 @@ SAMPLE_OVERRIDES: Mapping[str, Mapping[str, str]] = {
     "core.feature_flag": {"scope": "workspace"},
     "workflow.approval": {
         "status": "decided",
+        "decision": "rejected",
         "decided_by": _SAMPLE_USER,
         "decided_at": "2026-12-09T08:00:00+00:00",
     },
     "workflow.approver_assignment": {"user_id": _SAMPLE_USER},
     "intake.file": {"sha256": _SAMPLE_SHA256},
+    "net.topology_import": {"sha256": _SAMPLE_SHA256},
     "intake.attachment": {"sha256": _SAMPLE_SHA256},
     "intake.hold": {"reason_codes": "{sender_not_allowed}"},
     "delivery.schedule": {"formats": "{xlsx}"},
     "delivery.report": {"status": "failed", "failed_at": "2026-12-09T08:00:00+00:00"},
-    "ai.facts_packet": {"issue_id": _SAMPLE_SUBJECT},
-    "ai.note": {"none_reason": "minor issue"},
+    "ai.facts_packet": {"issue_id": _SAMPLE_SUBJECT, "owner_kind": "issue"},
+    "ai.note": {"none_reason": "minor issue", "state": "none"},
     "ai.label": {"cause_code": "capacity_peak"},
     "agent.agent_run": {"state": "waiting"},
+    "delivery.outbound_item": {"approval_id": _SAMPLE_SUBJECT},
 }
 
 _FIRST_LITERAL = re.compile(r"'((?:[^']|'')*)'")
+_FIRST_NUMBER = re.compile(r"ANY \(ARRAY\[\(?(\d+)\)?::")
 _VECTOR = re.compile(r"^vector\((\d+)\)$")
 
 TENANT_TABLES = """
@@ -138,7 +142,10 @@ def _literals(admin: psycopg.Connection[tuple[object, ...]], table: str) -> dict
     for column, definition in admin.execute(SINGLE_COLUMN_CHECKS, (table,)).fetchall():
         text = str(definition)
         literal = _FIRST_LITERAL.search(text)
-        if literal is not None and "ANY (ARRAY[" in text:
+        number = _FIRST_NUMBER.search(text)
+        if number is not None:
+            found[str(column)] = number.group(1)
+        elif literal is not None and "ANY (ARRAY[" in text:
             found[str(column)] = literal.group(1).replace("''", "'")
     return found
 
@@ -168,6 +175,8 @@ def sample_row(admin: psycopg.Connection[tuple[object, ...]], table: str, worksp
             values[column.name] = (
                 str(workspace) if column.name == "workspace_id" else _value(column, literals)
             )
+    if table == "ai.fact":
+        values["id"] = f"kpi_value.{secrets.token_hex(6)}"
     return Row(table, values)
 
 

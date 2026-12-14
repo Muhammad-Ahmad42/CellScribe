@@ -48,10 +48,12 @@ post:
   operationId: importTopology
   summary: Upload the site and cell list
   description: >-
-    Inferred (DID · Endpoints; J7 §7; approved, P78): one CSV or XLSX file up to 50 MB, scanned before it is
-    parsed (0010 · R17), then checked and imported by its job. Rows are added or updated by site code and cell
-    name; nothing is deleted, so no confirmation is asked. Needs `cells.manage`. Writes the audit event
-    `topology.imported` with its counts (07 §9; the name inferred).
+    Inferred (DID · Endpoints; J7 §7; approved, P78): one CSV or XLSX file up to 50,000,000 bytes (413 above,
+    415 for another type), scanned before it is parsed (0010 · R17), then checked and imported by its job.
+    Rows are added or updated by site code and cell name; nothing is deleted, so no confirmation is asked.
+    The columns, the Groups format and the band's technology are on the body's `file`. Needs `cells.manage`.
+    Writes the audit event `topology.imported` with its counts (07 §9; the name inferred). The job reports on
+    `job.progress` for resource `job`, the 202's job ID; there is no resource type of its own.
   x-cellscribe-label: inferred
   tags: [settings]
   parameters:
@@ -92,7 +94,7 @@ post:
     "404": { $ref: ../responses.yaml#/NotFound }
     "413": { $ref: ../responses-files.yaml#/FileTooLarge }
     "415": { $ref: ../responses-files.yaml#/UnsupportedFileType }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The topology imports path: list the site list imports with the totals, and upload a new site list.

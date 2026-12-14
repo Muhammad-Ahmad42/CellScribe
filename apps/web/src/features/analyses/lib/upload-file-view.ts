@@ -75,6 +75,9 @@ function failedPart(file: FileStatus, words: UploadRowWords): RowPart {
     const action = { kind: "mapping" } as const;
     return { ...failed, line: lines.formatNotRecognised, action };
   }
+  if (code === "type_not_allowed" || code === "archive_limits") {
+    return { ...failed, line: file.reason?.text ?? null };
+  }
   if (code === "rows_rejected") {
     const count = file.reason?.rows_rejected ?? 0;
     const line = fillTemplate(lines.rowsRejected, { count });

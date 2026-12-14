@@ -17,7 +17,7 @@ describe("E3's file checks before upload", () => {
 
   it("shows a small file as under 0.1 MB, never 0.0", () => {
     expect(megabytes(60)).toBe("< 0.1");
-    expect(megabytes(4404019)).toBe("4.2");
+    expect(megabytes(4200000)).toBe("4.2");
     expect(megabytes(0)).toBe("0.0");
   });
 

@@ -50,10 +50,12 @@ export function EpisodeCellCard(props: EpisodeCellCardProps) {
           </span>
         </span>
         <span className="text-meta text-text-muted tabular-nums">
-          {fillWords(own.cardSite, {
-            site: cell.cell.site,
-            impact: cellImpact(cell, shared),
-          })}
+          {cell.cell.site === null
+            ? cellImpact(cell, shared)
+            : fillWords(own.cardSite, {
+                site: cell.cell.site,
+                impact: cellImpact(cell, shared),
+              })}
         </span>
       </li>
     </Card>

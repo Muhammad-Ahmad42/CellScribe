@@ -13,7 +13,7 @@ type HeldBannerProps = {
 export function HeldBanner({ check, words }: HeldBannerProps) {
   if (!check.mismatches.length) return null;
   const held = check.mismatches.map(({ figure, source_value }) =>
-    fillTemplate(words.heldOne, { figure, source: source_value }),
+    fillTemplate(words.heldOne, { figure, source: source_value ?? "—" }),
   );
   return (
     <Banner tone="warning" icon={triangleAlertGlyph} compact>

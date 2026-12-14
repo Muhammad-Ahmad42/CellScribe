@@ -2,7 +2,7 @@ import json
 from collections.abc import Mapping
 
 from jwt import PyJWK
-from jwt.exceptions import PyJWKError
+from jwt.exceptions import PyJWTError
 
 ALLOWED_ALGORITHMS = frozenset({"RS256", "ES256"})
 DEFAULT_ALGORITHMS: Mapping[tuple[str, str | None], str] = {("RSA", None): "RS256", ("EC", "P-256"): "ES256"}
@@ -29,14 +29,14 @@ def signing_key(entry: object) -> tuple[str, PyJWK] | None:
         return None
     try:
         return kid, PyJWK(entry, algorithm=algorithm)
-    except PyJWKError:
+    except (PyJWTError, ValueError, TypeError, KeyError):
         return None
 
 
 def parse_key_set(body: bytes) -> dict[str, PyJWK]:
     try:
         document = json.loads(body)
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         raise KeySetError("the key set is not JSON") from error
     entries = document.get("keys") if isinstance(document, dict) else None
     if not isinstance(entries, list):

@@ -14,8 +14,9 @@ get:
   description: >-
     Inferred (D7 §6; 0010 · D7-Q2): the issues whose cause carries this signature, newest day first; D7's
     panel sends `limit=10` and each issue opens D4. D7 names `GET /issues?signature_id=`; this sub-path keeps
-    the day-and-run issue page apart from a list across days. From V1, D2 opens with `?signature=`. Needs
-    `fault_signatures.read` and `issues.read`.
+    the day-and-run issue page apart from a list across days. The issues are those of current runs only,
+    done and not superseded, newest day first, then by rank (batch 5.3). From V1, D2 opens with `?signature=`.
+    Needs `fault_signatures.read` and `issues.read`.
   x-cellscribe-label: inferred
   tags: [analyses]
   parameters:

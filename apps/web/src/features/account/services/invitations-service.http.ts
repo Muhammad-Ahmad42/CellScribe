@@ -9,14 +9,19 @@ import type {
 } from "./invitations-service";
 
 const previewSchema = z.object({
-  inviter_name: z.string(),
-  workspace_name: z.string(),
-  role: z.string(),
+  inviter_name: z.nullable(z.string()),
+  organisation_name: z.string(),
+  workspace_name: z.nullable(z.string()),
+  role: z.nullable(z.string()),
   email: z.email(),
   account_exists: z.boolean(),
 });
 
-const acceptedSchema = z.object({ workspace_id: z.uuid() });
+const acceptedSchema = z.object({
+  joined: z.enum(["workspace", "organisation"]),
+  organisation_id: z.uuid(),
+  workspace_id: z.nullable(z.uuid()),
+});
 
 const broke = (what: string) =>
   appError("defect", { title: `The ${what} answer broke the contract.` });

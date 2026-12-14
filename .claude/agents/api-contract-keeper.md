@@ -2,7 +2,7 @@
 name: api-contract-keeper
 description: Owns the CellScribe OpenAPI contract, the generated TypeScript types, the match between mock services and the contract, and the contract tests. Use when a feature needs an endpoint added or changed, or before a feature moves from mock services to the live API.
 tools: Read, Grep, Glob, Write, Edit, Bash
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 skills:
   - mock-api
 ---

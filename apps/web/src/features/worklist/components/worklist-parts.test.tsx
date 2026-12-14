@@ -130,9 +130,17 @@ describe("D4's parts", () => {
 });
 
 describe("E6's note states", () => {
-  const withNote = (row: IssueRow, note: Partial<IssueRow["note"]>) => ({
+  const withNote = (
+    row: IssueRow,
+    note: Partial<NonNullable<IssueRow["note"]>>,
+  ): IssueRow => ({
     ...row,
-    note: { ...row.note, waiting_for_you: false, figure_held: false, ...note },
+    note: {
+      ...row.note!,
+      waiting_for_you: false,
+      figure_held: false,
+      ...note,
+    },
   });
 
   it("E6 shows each note state in the issues", async () => {

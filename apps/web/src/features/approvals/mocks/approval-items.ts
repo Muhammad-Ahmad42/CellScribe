@@ -1,3 +1,5 @@
+import { mockContentHash } from "@/lib/mock";
+
 import type { Approval } from "../schemas/approval-schema";
 
 export const NORTH_ID = "019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10";
@@ -67,7 +69,7 @@ export const target = (
   query: { from: "approvals", ...query },
 });
 
-export const hashOf = (seed: string) => `sha256:${seed.padEnd(32, "0")}`;
+export const hashOf = (seed: string) => mockContentHash(seed);
 
 export const noteOnNr04122 = approvalItem(
   {
@@ -79,7 +81,8 @@ export const noteOnNr04122 = approvalItem(
     why: "Notes on critical issues: the assigned reviewer approves",
     approver_label: "Muhammad Aziz",
     target: target("worklist.issue", { issueId: NOTE_ISSUE_ID }),
-    content_hash: "sha256:5d41402abc4b2a76b9719d911017c592",
+    content_hash:
+      "sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b",
   },
   {
     severity: "critical",
@@ -97,7 +100,8 @@ export const regulatorDeskReply = approvalItem(
     why: "External replies: a manager approves",
     approver_label: "A manager",
     target: target("emailAgent.reply", { replyId: REGULATOR_REPLY_ID }),
-    content_hash: "sha256:9b74c9897bac770ffc029102a200c5de",
+    content_hash:
+      "sha256:b04f77f605ec755626a28950534d2454de23e2e559468ae5017c03df5ed67385",
   },
   { number_check: { matched: 6, total: 6, held_back: 0 } },
 );
@@ -116,7 +120,8 @@ export const week46Pack = approvalItem(
       {},
       { pack: "019a8d16-7d8e-7f90-a1b2-c3d4e5f60718" },
     ),
-    content_hash: "sha256:7215ee9c7d9dc229d2921a40e899ec5f",
+    content_hash:
+      "sha256:44810829c71943396b1e766e276e4d519d46ad68ab98b462973a435e155299b4",
   },
   { detail: "12 tables", built_at: "2026-11-18T03:45:00Z" },
 );

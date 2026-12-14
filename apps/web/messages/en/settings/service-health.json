@@ -25,6 +25,7 @@
     "over": "Over budget",
     "stopped": "AI stopped",
     "noBudget": "No budget set",
+    "notMetered": "Not metered",
     "above": "Above threshold",
     "below": "Below threshold"
   },
@@ -58,6 +59,7 @@
     "title": "AI spend today",
     "of": "of {budget} budget",
     "noBudget": "No budget set",
+    "notMetered": "Not metered: the model runs inside your network and has no price",
     "resets": "Budget resets",
     "heldOne": "{count} non-urgent job held",
     "heldOther": "{count} non-urgent jobs held",

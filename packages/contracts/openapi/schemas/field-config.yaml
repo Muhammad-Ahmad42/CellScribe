@@ -1,0 +1,29 @@
+FieldConfig:
+  type: object
+  description: >-
+    The server's public field settings (06c §5.4; 0010 · FA-9): enough to start the sign-in and to refuse an
+    app that is too old, with no tenant data and no secret. Inferred.
+  x-cellscribe-label: inferred
+  required: [server_name, issuer, client_id, min_app_version]
+  properties:
+    server_name:
+      type: string
+      minLength: 1
+      description: The install's name, for K1's "Connected to {serverName}."
+      examples: [CellScribe]
+    issuer:
+      type: string
+      format: uri
+      description: The sign-in issuer the field app opens in the system browser.
+      examples: [https://sign-in.example.com/realms/cellscribe]
+    client_id:
+      type: string
+      minLength: 1
+      description: The field app's public sign-in client, with PKCE and no secret.
+      examples: [cellscribe-field]
+    min_app_version:
+      type: string
+      pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+      description: The lowest field app version the server takes, semver.
+      examples: [1.0.0]
+# The FieldConfig schema: the public sign-in settings and version floor of a server for the field app.

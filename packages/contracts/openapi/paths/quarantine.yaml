@@ -6,7 +6,8 @@ get:
   description: >-
     Inferred (F7 §6; 0010 · F7-Q5 (a)): no source endpoint exists (04 §9.3). The emails held at the gate or
     after sorting and not yet released or deleted, newest first, cursor-paged at 50, with how many are held.
-    Every string from an email is untrusted, its control characters escaped. Needs `quarantine.read`.
+    Every string from an email is untrusted and escaped as QuarantineItem says. F1 and F7 read it again on
+    `quarantine.changed` and `reset` (P220). Needs `quarantine.read`.
   x-cellscribe-label: inferred
   tags: [quarantine]
   parameters:

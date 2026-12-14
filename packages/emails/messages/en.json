@@ -308,7 +308,8 @@
       "archive_limits": { "word": "Archive over the limits", "sentence": "An archive is nested too deep, holds too many files or unpacks too large." },
       "sender_limit": { "word": "Over the sender limit", "sentence": "Too many emails came from this sender at once." },
       "workspace_limit": { "word": "Over the workspace limit", "sentence": "Too many emails came for this workspace at once." },
-      "unknown_type": { "word": "No known email type", "sentence": "CellScribe couldn't tell what kind of email this is." }
+      "unknown_type": { "word": "No known email type", "sentence": "CellScribe couldn't tell what kind of email this is." },
+      "scan_unavailable": { "word": "Not scanned", "sentence": "The virus scan couldn't run on an attachment for a day." }
     },
     "held": {
       "subject": "An email was held in quarantine · {workspace}",

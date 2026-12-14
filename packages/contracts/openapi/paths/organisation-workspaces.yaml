@@ -36,7 +36,9 @@ post:
   description: >-
     Inferred (B3 §7): one transaction creates the workspace, its hosted mailbox (intake.mailbox) and the
     creator's admin membership (0009 · C4). The key is made once per click and reused on retries, so it is
-    never created twice. Needs `workspaces.manage`. A 422 names each bad field. Writes the audit event
+    never created twice. Needs `workspaces.manage`. A 422 names each bad field: the names under P184, the
+    mailbox's local part under P47 and P185. Each person has a limit of tries, a refused or taken try
+    included (P181), and past it the answer is 429 with Retry-After. Writes the audit event
     `workspace.created` on the organisation's chain, in the same transaction (0009 · C7; 07 §9; the name
     inferred).
   x-cellscribe-label: inferred
@@ -69,7 +71,7 @@ post:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-setup.yaml#/MailboxAddressTaken }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
-    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    "422": { $ref: ../responses-setup.yaml#/WorkspaceCreateRefused }
+    "429": { $ref: ../responses-setup.yaml#/WorkspaceTriesLimited }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The organisation's workspaces path: list them for I1, and create one with its mailbox, safe to retry (inferred).

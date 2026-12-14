@@ -78,9 +78,9 @@ Approval:
       description: The item's page, which Review and the title open, as M8's link (E7 §4.2).
     content_hash:
       type: string
-      minLength: 1
+      pattern: '^sha256:[0-9a-f]{64}$'
       description: The hash of the version waiting, sent back with the decision (07b §2; 0010 · E7-Q5).
-      examples: [sha256:5d41402abc4b2a76b9719d911017c592]
+      examples: [sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b]
     status:
       $ref: ./approval-state.yaml#/ApprovalState
     decision:

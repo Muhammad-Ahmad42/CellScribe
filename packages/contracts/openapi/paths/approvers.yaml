@@ -4,8 +4,9 @@ get:
   operationId: getApprovers
   summary: Get the named approvers and the complaint rota
   description: >-
-    Inferred (J10 §6; 0010 · J10-Q4): owned by the workflow module, with its own version. Needs
-    `agent_settings.read`.
+    Inferred (J10 §6; 0010 · J10-Q4): owned by the workflow module, with its own version: one version for the
+    whole form, the rows and the complaint rota together, whichever of them changes (batch 5.5, decision 1
+    (a)). Needs `agent_settings.read`.
   x-cellscribe-label: inferred
   tags: [settings]
   responses:
@@ -49,9 +50,11 @@ put:
   operationId: replaceApprovers
   summary: Replace the named approvers and the complaint rota
   description: >-
-    Inferred (J10 §6.1): the whole form, in order. Needs `approvers.manage`. A person who may not decide a type
-    answers 422 on `/rows/{i}/user_ids/{j}`. Writes the audit event `approvers.changed` with the old and new
-    names (07 §9; the name inferred).
+    Inferred (J10 §6.1): the whole form, in order, under one version and one If-Match. Needs
+    `approvers.manage`. A person who may not decide a type answers 422 on `/rows/{i}/user_ids/{j}`, as does a
+    row whose type is not `editable`; a complaint assignee who is not a care agent answers 422 on
+    `/complaint_assignees/{j}`. Writes the audit event `approvers.changed` with the old and new user IDs,
+    never names (07 §9; the name inferred; batch 5.5).
   x-cellscribe-label: inferred
   tags: [settings]
   parameters:
@@ -95,7 +98,7 @@ put:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }

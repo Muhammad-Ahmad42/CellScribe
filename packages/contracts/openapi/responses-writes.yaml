@@ -64,4 +64,72 @@ IssueSuperseded:
         status: 409
         detail: A newer analysis replaced this issue.
         trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
-# The problem+json responses of writes: already decided, changed, If-Match required, too large and superseded.
+NoteConflict:
+  description: >-
+    The note cannot be changed (batch 5.4; D4 §7): `/problems/approval-already-decided` when its approval is
+    decided or has expired, because a person's edit never reopens a decision, or `/problems/issue-superseded`
+    when a newer analysis replaced the issue. The web reloads the note. Re-review after a decision exists only
+    through `add_answer`. The problem types are inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        approvalAlreadyDecided:
+          summary: The note was approved, rejected or expired before the edit arrived
+          value:
+            type: /problems/approval-already-decided
+            title: Already decided
+            status: 409
+            detail: This note was already decided, so its text can't be changed.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        issueSuperseded:
+          summary: A newer analysis replaced the issue
+          value:
+            type: /problems/issue-superseded
+            title: Replaced by a newer analysis
+            status: 409
+            detail: A newer analysis replaced this issue.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+NoteUpdateRefused:
+  description: >-
+    The change is not valid (batch 5.4; D4 §6): text that is empty or over 4,000 characters, ticked
+    `action_ids` that are not current library actions (a retired or replaced version), or `add_answer`, which
+    answers 422 on `/add_answer` until D11 is built (V1, batch 5.9). `errors[]` names each bad input. A
+    missing or malformed body answers as ValidationFailed does. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        textTooLong:
+          summary: Text over 4,000 characters
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /text
+                detail: Write 4,000 characters or fewer.
+        actionNotCurrent:
+          summary: A ticked action was replaced by a newer version
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /action_ids/0
+                detail: This action is no longer in the library. Reload the note and tick again.
+        answerNotAvailable:
+          summary: D11's answer, which waits for V1
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /add_answer
+                detail: Adding an answer to a note is not available yet.
+# The problem+json responses of writes: already decided, changed, If-Match required, too large, superseded and notes.

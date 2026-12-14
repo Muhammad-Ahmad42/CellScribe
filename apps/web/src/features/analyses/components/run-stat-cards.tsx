@@ -34,7 +34,8 @@ export function RunStatCards({ workspaceId, runId, words }: RunStatCardsProps) {
   const summary = resource.data?.summary;
   const { stats, load } = words;
   if (!summary) return <RunStatsSkeleton label={stats.label} />;
-  const held = figureLine(summary, stats);
+  const { notes, figures } = summary;
+  const held = figures.value === null ? null : figureLine(figures.value, stats);
   return (
     <ul aria-label={stats.label} className="grid grid-fit-kpi-grid gap-4">
       <StatCard label={stats.issues} figure={formatCount(summary.issues.all)}>
@@ -55,31 +56,43 @@ export function RunStatCards({ workspaceId, runId, words }: RunStatCardsProps) {
           {episodeLine(summary, stats)}
         </span>
       </StatCard>
-      <StatCard
-        label={stats.notes}
-        figure={formatCount(summary.notes.waiting)}
-        tint
-      >
-        <span className={LINE}>
-          {noteParts(summary, stats).join(load.separator)}
-        </span>
-      </StatCard>
+      {notes.value === null ? (
+        <StatCard label={stats.notes} figure={load.dash} tint>
+          <span className={`${LINE} text-text-muted`}>
+            {stats.notesUnavailable}
+          </span>
+        </StatCard>
+      ) : (
+        <StatCard
+          label={stats.notes}
+          figure={formatCount(notes.value.waiting)}
+          tint
+        >
+          <span className={LINE}>
+            {noteParts(notes.value, stats).join(load.separator)}
+          </span>
+        </StatCard>
+      )}
       <StatCard
         label={stats.figures}
         figure={
-          <>
-            {`${formatCount(summary.figures.matched)} `}
-            <span className="text-figure-unit text-text-muted">
-              {fillTemplate(stats.of, { total: summary.figures.total })}
-            </span>
-          </>
+          figures.value === null ? (
+            load.dash
+          ) : (
+            <>
+              {`${formatCount(figures.value.matched)} `}
+              <span className="text-figure-unit text-text-muted">
+                {fillTemplate(stats.of, { total: figures.value.total })}
+              </span>
+            </>
+          )
         }
       >
         <span
-          className={`inline-flex items-center gap-stack-tight text-secondary ${held.held ? TONES.warning : "text-text-muted"}`}
+          className={`inline-flex items-center gap-stack-tight text-secondary ${held?.held ? TONES.warning : "text-text-muted"}`}
         >
-          {held.held ? <Icon glyph={triangleAlertGlyph} /> : null}
-          {held.text}
+          {held?.held ? <Icon glyph={triangleAlertGlyph} /> : null}
+          {held?.text ?? stats.figuresUnavailable}
         </span>
       </StatCard>
     </ul>

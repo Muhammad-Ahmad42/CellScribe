@@ -19,8 +19,9 @@ DuplicateFile:
           load_id: 019a8779-3b4c-7d5e-9f60-7b8c9d0e1f2a
 FileTooLarge:
   description: >-
-    The file is over 50 MB (P63). The edge proxy's limit matches, and the forwarder passes the API's answer
-    through; the browser checks first, so this is rare (E3 §6).
+    The file is over 50 MB, 50,000,000 bytes (P63; P236), by its declared or its counted size. The edge
+    proxy's limit matches, and the forwarder passes the API's answer through; the browser checks first, so
+    this is rare (E3 §6).
   content:
     application/problem+json:
       schema:
@@ -33,10 +34,12 @@ FileTooLarge:
         trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
         limits:
           media_types: [text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet]
-          max_bytes: 52428800
+          max_bytes: 50000000
           max_files: 10
 UnsupportedFileType:
-  description: The file is not CSV or XLSX (P63); the browser checks first, so this is rare (E3 §6).
+  description: >-
+    The file's content is not CSV or XLSX (P63), whatever its name or declared type says: a macro workbook,
+    an old Excel file or a PDF is refused here. The browser checks first, so this is rare (E3 §6).
   content:
     application/problem+json:
       schema:
@@ -49,6 +52,31 @@ UnsupportedFileType:
         trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
         limits:
           media_types: [text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet]
-          max_bytes: 52428800
+          max_bytes: 50000000
           max_files: 10
-# The problem+json responses of uploads: a refused duplicate, a file too large and a type CellScribe does not read.
+FileNotReloadable:
+  description: >-
+    The file cannot be loaded again now (J8 §7): its last load did not fail, or a load of it is still
+    running. Nothing was queued; the web reads the file again. `detail` is the intake module's text. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        notFailed:
+          summary: The last load did not fail
+          value:
+            type: /problems/file-not-reloadable
+            title: Can't load this file again
+            status: 409
+            detail: This file's last load didn't fail, so it can't be loaded again.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+        running:
+          summary: A load of the file is still running
+          value:
+            type: /problems/file-not-reloadable
+            title: Can't load this file again
+            status: 409
+            detail: A load of this file is still running.
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+# The problem+json responses of uploads: a duplicate, a file too large, a wrong type, and a file that cannot load again.

@@ -27,7 +27,7 @@ export function useLoadCells(
   useEffect(() => {
     openStore(list);
   }, [list]);
-  useLiveEvent(["reset"], () => {
+  useLiveEvent(["job.progress", "reset"], () => {
     void list.getState().refresh();
   });
   const resource = useShallowStore(list, (state) => state.resource);

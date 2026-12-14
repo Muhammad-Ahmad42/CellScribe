@@ -4,8 +4,9 @@ get:
   operationId: getAgentSettings
   summary: Get the email agent's settings
   description: >-
-    Inferred (J10 §6; 04 §9.3 names none): the agent's level, confidence floor, release rules and the daily
-    reply's list, owned by the agent module (0010 · J10-Q4). Needs `agent_settings.read`.
+    Inferred (J10 §6; 04 §9.3 names none): the agent's level, confidence floor, release rules, the daily
+    reply's list and the company's inside email domains, owned by the agent module (0010 · J10-Q4; batch 5.7,
+    decision 2). Needs `agent_settings.read`.
   x-cellscribe-label: inferred
   tags: [settings]
   responses:
@@ -35,6 +36,7 @@ get:
                 list_options:
                   - { id: 019a6f40-5e6f-7a8b-9c0d-1e2f3a4b5c61, name: Optimisation team }
                   - { id: 019a6f41-6f7a-7b8c-8d1e-2f3a4b5c6d72, name: RAN optimisation }
+                inside_domains: [operator.example]
                 version: 7
                 allowed_actions: [edit]
                 withheld_actions: []
@@ -47,7 +49,9 @@ patch:
   operationId: updateAgentSettings
   summary: Change the email agent's settings
   description: >-
-    Inferred (J10 §6.1): the changed fields only. Needs `agent_settings.manage`. Turning reviewer first off
+    Inferred (J10 §6.1): the changed fields only, `inside_domains` as a whole list. Needs
+    `agent_settings.manage`. Answers 422 for a reviewer-first change on a rule that is not `editable`, for
+    `act_with_approval` while its flag is off, and for a list outside `list_options`. Turning reviewer first off
     needs a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with
     `max_age_minutes: 10` (0010 · Values, Security). Writes the audit event `agent.settings_changed` with the
     old and new values (07 §9; the name inferred).
@@ -86,6 +90,7 @@ patch:
             kpi_report_list: { id: 019a6f40-5e6f-7a8b-9c0d-1e2f3a4b5c61, name: Optimisation team }
             list_options:
               - { id: 019a6f40-5e6f-7a8b-9c0d-1e2f3a4b5c61, name: Optimisation team }
+            inside_domains: [operator.example]
             version: 8
             allowed_actions: [edit]
             withheld_actions: []
@@ -93,7 +98,7 @@ patch:
     "403": { $ref: ../responses.yaml#/MfaRequired }
     "404": { $ref: ../responses.yaml#/NotFound }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses-email-agent.yaml#/AgentSettingsRefused }
     "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }

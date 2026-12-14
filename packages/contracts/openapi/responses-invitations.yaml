@@ -71,7 +71,7 @@ InvitationRowsRefused:
     At least one row failed, so nothing was created and every row's errors come back (0010 · O12-Q3).
     `already_member` and `invitation_waiting` point at the workspace in the row's `workspace_ids`, whose
     name their words need (O12 §6; the index inferred); `role_not_offered` points at the row's `role`.
-    Other bad inputs carry no code.
+    Other bad inputs carry no code. Or the key came back with a different request, as IdempotencyKeyReused.
   content:
     application/problem+json:
       schema:
@@ -91,4 +91,6 @@ InvitationRowsRefused:
               - pointer: /invitations/1/workspace_ids/0
                 detail: This person already works in North region.
                 code: already_member
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
 # The problem+json responses of invitations: not valid, used, expired, refused and refused rows.

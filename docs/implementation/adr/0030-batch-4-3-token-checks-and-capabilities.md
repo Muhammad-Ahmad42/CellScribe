@@ -25,10 +25,10 @@ All are permissive. Nothing else was added.
 | `CELLSCRIBE_OIDC_ISSUER` | The pinned issuer, matched exactly | `http://localhost:8180/realms/cellscribe` |
 | `CELLSCRIBE_OIDC_JWKS_URL` | The key set address; never taken from a token | `http://localhost:8180/realms/cellscribe/protocol/openid-connect/certs` |
 | `CELLSCRIBE_OIDC_AUDIENCE` | Required in `aud` | `cellscribe-api` |
-| `CELLSCRIBE_OIDC_CLIENTS` | Allowed `azp` values | `cellscribe-web,cellscribe-field` |
+| `CELLSCRIBE_OIDC_CLIENTS` | Allowed `azp` values | `cellscribe-web` (the field client joins with the field batch; security review L3) |
 | `CELLSCRIBE_OIDC_LEEWAY_SECONDS` | Clock-skew leeway, 0 to 300 | `30` |
 | `CELLSCRIBE_OIDC_JWKS_CACHE_SECONDS` | Key set cache lifetime, 60 to 86,400 | `300` |
-| `CELLSCRIBE_OIDC_MFA_ACR_VALUES` | `acr` values that mean a second factor | must match part 1's realm (see the questions) |
+| `CELLSCRIBE_OIDC_MFA_ACR_VALUES` | `acr` values that mean a second factor; `0` and `1` are refused | empty: the second factor is read from `amr` (security review M1) |
 | `CELLSCRIBE_OIDC_PLATFORM_PROVIDERS` | Brokered provider aliases CellScribe controls (B102); may be empty or absent | empty |
 | `CELLSCRIBE_TRUSTED_FORWARDERS` | Networks whose `traceparent` is accepted (B93); required, may be empty | `127.0.0.1/32,::1/128` |
 
@@ -128,3 +128,20 @@ No package was added. PostgreSQL 18's `transaction_timeout` and `idle_in_transac
 | 8 | The contract gives `GET /v1/me` an `ETag` header from the profile's version, but `core.app_user` has no `version` column | (a) Add `version` to `core.app_user` with `PATCH /v1/me`, and send the ETag then. (b) Derive it from a hash of the profile | (a). Not sent now |
 | 9 | The timeout values above | Keep them, or raise `cs_app`'s 120 s for workers that run under `cs_app` | Keep them. Long work commits in chunks |
 | 10 | The start route copies the web mock's rule | Keep it, or move the rule into the registry as data | Keep it until the field app's pages exist |
+
+## Security review fixes (10 Dec 2026)
+
+From `reviews/4.3/security.md`. No package and no migration was added.
+
+- **M1.** Question 1 is settled by the review: the second factor is read from `amr`, not `acr`. `IdentitySettings` refuses the `acr` values `0` and `1`, and the development value of `CELLSCRIBE_OIDC_MFA_ACR_VALUES` is empty. The realm's one-time-code step now carries the reference value `otp` (ADR 0029). Proven on a throwaway stack: an OTP sign-in gives `amr` `["pwd", "otp"]` and passes the fresh check (200); a password sign-in gives `["pwd"]` and gets 403 `/problems/mfa-required`; a re-authentication from the SSO cookie gives `acr` `0`, `amr` `[]` and the same `auth_time`, so it can never pass the check.
+- **L1.** `alg`, `kid` and `typ` must be text before any lookup; a list or an object is a 401, not a 500. Refusal reasons quote the header value with `repr`, so a line break stays escaped.
+- **L2.** A key-set entry PyJWT cannot load is skipped and the others are kept; a body that is not JSON or nests too deeply is a key-set error; `refresh` catches every error, logs its type and keeps the last keys.
+- **Also:** `exp`, `iat` and `nbf` must be numbers. PyJWT accepted a numeric string for `exp` (seen in the reviewer's probe).
+- **L3.** The development value of `CELLSCRIBE_OIDC_CLIENTS` is `cellscribe-web` only. The API still takes a list.
+- **L5.** `signed_in` stores `may_accept_invitation_by_email(claims, settings)` as `email_verified`, so a tenant provider's verified email is stored as unverified.
+- **L6.** On return to the pool the reset runs `RESET ROLE`, `RESET ALL`, `DISCARD TEMP`, `UNLISTEN *` and `pg_advisory_unlock_all()`, each on its own (not `DISCARD ALL`, which needs autocommit and deallocates the driver's prepared statements).
+- **L7.** The start-up check also refuses a login that belongs, directly or through other roles, to any role with superuser or BYPASSRLS, or to `pg_read_server_files`, `pg_write_server_files` or `pg_execute_server_program`.
+- **L8 (part).** The bootstrap revokes `CONNECT` and `TEMPORARY` on the CellScribe database from PUBLIC; each login keeps its own `CONNECT`. Proven: the `keycloak` login gets "permission denied for database".
+- **Error table.** `25P03`, `25P04` and `57014` join the retryable states (503 with `Retry-After: 1`), and so does a lost connection: an operational error with no SQLSTATE, class `08`, or `57P01` to `57P03`.
+- **Fresh-check guard.** `require` and `require_organisation` return check objects that carry what the route declared (`core/access/declared.py`). `tests/test_route_guard.py` walks every route of the app and fails when a write route (POST, PUT, PATCH, DELETE) under a capability the registry marks skips the fresh check.
+- **Logs.** `create_app()` attaches one JSON-lines handler at INFO to the `cellscribe` logger (`core/logs.py`): time, level, logger and message, escaped. Token refusals now appear with their reason and never the token. Tagging lines with trace, job and workspace IDs (07 §15) comes with the tracing work.

@@ -40,6 +40,7 @@ post:
               summary: No account for the address yet (invitationNew)
               value:
                 inviter_name: Layla Haddad
+                organisation_name: Sample Telecom
                 workspace_name: North region
                 role: Engineer
                 email: sara.nasser@example.com
@@ -48,10 +49,20 @@ post:
               summary: The address has an account (invitationExistingAccount)
               value:
                 inviter_name: Layla Haddad
+                organisation_name: Sample Telecom
                 workspace_name: South region
                 role: Viewer
                 email: muhammad.aziz@example.com
                 account_exists: true
+            organisationAdmin:
+              summary: The CellScribe team invites the first organisation admin (P51)
+              value:
+                inviter_name: null
+                organisation_name: Sample Telecom
+                workspace_name: null
+                role: null
+                email: layla.haddad@example.com
+                account_exists: false
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses-invitations.yaml#/InvitationInvalid }
     "409": { $ref: ../responses-invitations.yaml#/InvitationUsed }

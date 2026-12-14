@@ -25,6 +25,11 @@ ROW_AUDITED: Mapping[str, tuple[str, ...]] = {
     "workflow.approver_assignment": ("id",),
     "workflow.complaint_rota": ("user_id",),
 }
+LATER_ROW_AUDITED: Mapping[str, tuple[str, ...]] = {
+    "intake.file_rule_set": ("workspace_id",),
+    "workflow.approver_setting": ("workspace_id",),
+}
+ALL_ROW_AUDITED: Mapping[str, tuple[str, ...]] = {**ROW_AUDITED, **LATER_ROW_AUDITED}
 
 
 def append_only(table: str, scope_column: str) -> list[str]:

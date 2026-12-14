@@ -17,6 +17,7 @@ export const HELD_IDS = {
   photos: "019a8d2e-5c6d-7e7f-8a8b-9c0d1e2f3a06",
   statement: "019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01",
   report: "019a8d2e-5c6d-7e7f-8a8b-9c0d1e2f3a08",
+  notScanned: "019a8d2e-5c6d-7e7f-8a8b-9c0d1e2f3a09",
 } as const;
 
 const engineer = { address: "r.engineer@example.com", display_name: null };
@@ -141,14 +142,9 @@ const details: QuarantinedEmail[] = [
     checks: checksOf({
       allowlist: failedCheck,
       authentication: { ...notChecked, results: null },
-      attachments: notChecked,
       rate_limit: notChecked,
     }),
-    attachments: [
-      fileOf("statement.pdf", "application/pdf", 240_000, {
-        verdict: "not_checked",
-      }),
-    ],
+    attachments: [fileOf("statement.pdf", "application/pdf", 240_000)],
     body_text:
       "Dear customer, your statement for [name] is attached. Call [phone number] with questions.",
   }),
@@ -170,6 +166,32 @@ const details: QuarantinedEmail[] = [
   }),
 ];
 
+const notScanned = heldEmail({
+  id: HELD_IDS.notScanned,
+  from: engineer,
+  subject: "Week 47 KPI export",
+  received_at: "2026-11-18T03:52:00Z",
+  reasons: ["scan_unavailable"],
+  checks: checksOf({ attachments: notChecked }),
+  attachments: [
+    fileOf("week47_kpis.zip", "application/zip", 1_850_000, {
+      verdict: "not_checked",
+    }),
+  ],
+  sender_allowed: true,
+  allowed_actions: ["delete"],
+  withheld_actions: [
+    {
+      action: "release",
+      code: "quarantine_not_scanned",
+      reason:
+        "Some of this email was never scanned for viruses, so it can't be released.",
+      required_roles: [],
+    },
+  ],
+  body_text: "Here is the week 47 export. [name]",
+});
+
 function longDetails(count: number): QuarantinedEmail[] {
   return Array.from({ length: count }, (_, index) =>
     heldEmail({
@@ -188,9 +210,10 @@ function longDetails(count: number): QuarantinedEmail[] {
 
 export const quarantineFixtures = {
   details,
+  notScanned,
   list: details.map(itemOf),
   long: longDetails(60).map(itemOf),
   longDetails: () => longDetails(60),
   empty: [] as QuarantinedEmail[],
 };
-// Mock only: the eight held emails of 18 Nov as the admin reads them, newest first, the hostile one among them, and a list of 60.
+// Mock only: the eight held emails of 18 Nov as the admin reads them, one never scanned apart, and a list of 60.

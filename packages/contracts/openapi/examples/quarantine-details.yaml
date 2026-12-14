@@ -1,5 +1,5 @@
 QuarantineAccountStatement:
-  summary: The account statement, sender not on the allowlist, read by a workspace admin (quarantineFixtures.detail)
+  summary: The account statement, an authenticated sender not on the allowlist, read by a workspace admin (quarantineFixtures.detail)
   value:
     id: 019a8d26-7a8b-7c9d-8e0f-1a2b3c4d5e01
     from: { address: billing@unknown-sender.example, display_name: null }
@@ -10,14 +10,14 @@ QuarantineAccountStatement:
     attachment_count: 1
     checks:
       allowlist: { result: failed }
-      authentication: { result: not_checked, results: null }
-      attachments: { result: not_checked }
+      authentication: { result: passed, results: { spf: pass, dkim: pass, dmarc: pass } }
+      attachments: { result: passed }
       rate_limit: { result: not_checked }
     attachments:
       - name: statement.pdf
         media_type: application/pdf
         size_bytes: 240000
-        verdict: not_checked
+        verdict: allowed
         threat_name: null
     body_text: "Dear customer, your statement for [name] is attached. Call [phone number] with questions."
     sender_allowed: false
@@ -58,6 +58,38 @@ QuarantineInfected:
         code: infected_attachment
         reason: An attachment failed the virus scan, so this email can't be released.
         required_roles: []
+QuarantineNotScanned:
+  summary: The week 47 export, whose virus scan could not run, so it is never released but can be deleted (quarantineFixtures.notScanned)
+  value:
+    id: 019a8d2e-5c6d-7e7f-8a8b-9c0d1e2f3a09
+    from: { address: r.engineer@example.com, display_name: null }
+    subject: Week 47 KPI export
+    received_at: "2026-11-18T03:52:00Z"
+    held_at: gate
+    reasons: [scan_unavailable]
+    attachment_count: 1
+    checks:
+      allowlist: { result: passed }
+      authentication: { result: passed, results: { spf: pass, dkim: pass, dmarc: pass } }
+      attachments: { result: not_checked }
+      rate_limit: { result: passed }
+    attachments:
+      - name: week47_kpis.zip
+        media_type: application/zip
+        size_bytes: 1850000
+        verdict: not_checked
+        threat_name: null
+    body_text: "Here is the week 47 export. [name]"
+    sender_allowed: true
+    status: held
+    released_by: null
+    released_at: null
+    allowed_actions: [delete]
+    withheld_actions:
+      - action: release
+        code: quarantine_not_scanned
+        reason: Some of this email was never scanned for viruses, so it can't be released.
+        required_roles: []
 QuarantineViewOnly:
   summary: The account statement read by the Manager, who may not release, so no text (quarantineFixtures.detail, meFixtures.twoWorkspaces)
   value:
@@ -70,11 +102,11 @@ QuarantineViewOnly:
     attachment_count: 1
     checks:
       allowlist: { result: failed }
-      authentication: { result: not_checked, results: null }
-      attachments: { result: not_checked }
+      authentication: { result: passed, results: { spf: pass, dkim: pass, dmarc: pass } }
+      attachments: { result: passed }
       rate_limit: { result: not_checked }
     attachments:
-      - { name: statement.pdf, media_type: application/pdf, size_bytes: 240000, verdict: not_checked, threat_name: null }
+      - { name: statement.pdf, media_type: application/pdf, size_bytes: 240000, verdict: allowed, threat_name: null }
     body_text: null
     sender_allowed: false
     status: held
@@ -94,4 +126,31 @@ QuarantineViewOnly:
         code: missing_capability
         reason: Workspace admins can change the allowlist.
         required_roles: [Workspace admin]
-# Examples of a held email: an admin's read, an infected one that is never released, and a read with no text.
+QuarantineUnauthenticated:
+  summary: The payment email, whose sender failed DMARC, so allow_sender is withheld (P227; quarantineFixtures.details, payment)
+  value:
+    id: 019a8d2e-5c6d-7e7f-8a8b-9c0d1e2f3a03
+    from: { address: accounts@finance-team.example, display_name: Finance team }
+    subject: Payment details changed
+    received_at: "2026-11-18T04:48:00Z"
+    held_at: gate
+    reasons: [authentication_failed, sender_not_allowed]
+    attachment_count: 0
+    checks:
+      allowlist: { result: failed }
+      authentication: { result: failed, results: { spf: softfail, dkim: none, dmarc: fail } }
+      attachments: { result: passed }
+      rate_limit: { result: passed }
+    attachments: []
+    body_text: "Our bank details changed. Pay to the new account today.\nhttps://pay.example/login\nInvoice: [U+202E]fdp.exe\nQuestions: [name], [phone number]."
+    sender_allowed: false
+    status: held
+    released_by: null
+    released_at: null
+    allowed_actions: [release, delete]
+    withheld_actions:
+      - action: allow_sender
+        code: sender_not_authenticated
+        reason: This email failed authentication, so its sender can't be trusted.
+        required_roles: []
+# Examples of a held email: an admin's read, an infected one, one never scanned, an unauthenticated sender, and a read with no text.

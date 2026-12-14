@@ -134,6 +134,8 @@ const analysesSchema = z.object({
       "of",
       "allMatch",
       "noFigures",
+      "notesUnavailable",
+      "figuresUnavailable",
     ]).shape,
     folded: plural,
     held: plural,

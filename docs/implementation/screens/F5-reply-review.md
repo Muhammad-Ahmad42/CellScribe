@@ -116,7 +116,7 @@ Instants arrive in UTC and show in the workspace zone, named as P59 sets (06 §1
 | Error | `AppError` | seconds | section 8 | problem+json [06 §6.2] | `lib/mock/problem.fixtures.ts` · `problemFixtures.timeout`, `.rateLimited`, `.forbidden`, `.notFound`, `.approvalAlreadyDecided` (409), `.contentChanged` (412) |
 
 - **Approve:** `POST …/approvals/{approvalId}/decision` with `{ "decision": "approved", "content_hash" }` and an `Idempotency-Key` made once per click [07 §11; 06 §6.4]; the hash as E7 sends it (E7-Q5). An external reply posts only after O6 confirms (V1).
-- **Edit:** `PATCH …/replies/{replyId}` with `{ "body" }` and `If-Match` (**inferred**); the answer is the new draft version with its content hash and number check [07 §11.5].
+- **Edit:** `PATCH …/replies/{replyId}` with `{ "body" }` and `If-Match` (**inferred**), allowed with `replies.edit`, or with `complaints.reply` on a complaint reply assigned to the caller (F8 §1, P221; batch 5.7); the answer is the new draft version with its content hash and number check [07 §11.5].
 - **Reject:** O7's write [INV · O7].
 - **Mocks.** A mock decision changes the in-memory copy: the approval is decided by "You" at the clock's time, delivery is sent the same minute, the steps follow, and `approval.decided` and `reply.updated` are raised, so E7, D1 and C1's count agree [06 §7]. The approved capture uses `.regulatorDeskSent` (08:14), not a mock write at 08:40.
 - **Live updates** [06 §6.5]: the store follows `approval.requested` and `approval.decided` for its approval, `reply.updated` for the reply (**inferred**: 07 §8 names no reply event), and `reset`.

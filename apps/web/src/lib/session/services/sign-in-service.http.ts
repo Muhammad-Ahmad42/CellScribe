@@ -1,18 +1,23 @@
-import { appError } from "@/lib/errors";
+import type { SignInCredentials, SignInService } from "./sign-in-service";
 
-import type { SignInAnswer, SignInService } from "./sign-in-service";
+export const SIGN_IN_PATH = "/auth/sign-in";
 
-const HANDED_OVER =
-  "Sign-in is served by the identity provider's own page, not by an API call (ADR 0005 §1).";
+export function signInAddress(search: string, email: string | null): string {
+  const query = new URLSearchParams();
+  const returnTo = new URLSearchParams(search).get("returnTo");
+  if (returnTo) query.set("returnTo", returnTo);
+  if (email) query.set("hint", email);
+  const text = query.toString();
+  return text ? `${SIGN_IN_PATH}?${text}` : SIGN_IN_PATH;
+}
 
-function handedOver(): Promise<SignInAnswer> {
-  return Promise.reject(
-    appError("unavailable", { title: HANDED_OVER, cause: "server" }),
-  );
+function handOver(email: string | null): Promise<never> {
+  window.location.assign(signInAddress(window.location.search, email));
+  return new Promise<never>(() => undefined);
 }
 
 export const signInService: SignInService = {
-  signIn: handedOver,
-  signInWithCompany: handedOver,
+  signIn: (credentials: SignInCredentials) => handOver(credentials.email),
+  signInWithCompany: () => handOver(null),
 };
-// The live sign-in until Keycloak serves A1 (P2): no API takes a password, so it fails as unavailable and A1 shows its banner.
+// The live sign-in: the person is sent to Keycloak's own page through /auth/sign-in, which starts the code flow with PKCE (ADR 0005 §1).

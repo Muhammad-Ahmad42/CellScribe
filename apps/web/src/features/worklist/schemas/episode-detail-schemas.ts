@@ -108,7 +108,7 @@ export const episodeCellPageSchema = z.object({
       cell: z.object({
         id: z.number(),
         name: z.string(),
-        site: z.string(),
+        site: maybeText,
         sector: maybeNumber,
         band: maybeText,
       }),

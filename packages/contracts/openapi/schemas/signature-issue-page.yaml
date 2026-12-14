@@ -1,8 +1,8 @@
 SignatureIssuePage:
   type: object
   description: >-
-    One page of the issues a fault signature raised, newest day first, then by rank; D7's panel reads its
-    10 latest (D7 §6; 0010 · D7-Q2). Inferred.
+    One page of the issues a fault signature raised, over current runs only (done, not superseded), newest
+    day first, then by rank; D7's panel reads its 10 latest (D7 §6; 0010 · D7-Q2). Inferred.
   x-cellscribe-label: inferred
   required:
     - data

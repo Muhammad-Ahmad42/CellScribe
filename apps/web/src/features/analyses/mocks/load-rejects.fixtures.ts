@@ -8,10 +8,13 @@ const FIRST_ROW = 418;
 const REASONS: readonly RejectedRow["reason"][] = [
   {
     code: "unknown_cell",
-    text: "The cell isn't in this workspace's cell list",
+    text: "The cell name is missing",
   },
   { code: "bad_date", text: "The date can't be read" },
-  { code: "outside_period", text: "The date is outside the file's period" },
+  {
+    code: "outside_period",
+    text: "The date is in the future or too old to keep",
+  },
   { code: "repeated_row", text: "The same cell and day appear twice" },
 ];
 

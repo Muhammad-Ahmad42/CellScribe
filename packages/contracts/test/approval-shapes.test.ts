@@ -11,12 +11,12 @@ type Decision = Schemas["ApprovalDecision"];
 
 const approve = {
   decision: "approved",
-  content_hash: "sha256:5d41402abc4b2a76b9719d911017c592",
+  content_hash: "sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b",
 } satisfies Decision;
 
 const reject = {
   decision: "rejected",
-  content_hash: "sha256:9b74c9897bac770ffc029102a200c5de",
+  content_hash: "sha256:b04f77f605ec755626a28950534d2454de23e2e559468ae5017c03df5ed67385",
   reason_code: "needs_person",
   note: "The regulator desk wants the operations lead to answer.",
 } satisfies Decision;

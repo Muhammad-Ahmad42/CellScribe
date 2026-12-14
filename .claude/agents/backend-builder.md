@@ -1,7 +1,7 @@
 ---
 name: backend-builder
 description: Builds one approved CellScribe API module to spec, with its migration, models, repository, service, router, jobs and tests. Use only for a backend module the user has approved in the build plan.
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 effort: medium
 skills:
   - backend-module

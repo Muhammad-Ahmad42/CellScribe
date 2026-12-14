@@ -22,7 +22,7 @@ post:
       application/json:
         schema:
           $ref: ../schemas/compliance-pack-parts.yaml#/PackApprovalRequest
-        example: { content_hash: "sha256:9e107d9d372bb6826bd81d3542a419d6" }
+        example: { content_hash: "sha256:955e6b0e5c578b1709ef87fbba45eea5d2cf6de022a11e9e56fe73a4e89dbf99" }
   responses:
     "201":
       description: The approval, pending with the approver.
@@ -45,7 +45,7 @@ post:
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-v1.yaml#/PackAlreadyWaiting }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The compliance pack approval path: send a pack for approval with the hash seen (V1, inferred).

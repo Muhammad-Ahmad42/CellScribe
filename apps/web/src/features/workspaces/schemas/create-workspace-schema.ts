@@ -26,7 +26,7 @@ export const EMPTY_WORKSPACE: WorkspaceValues = {
   mailboxLocalPart: "",
 };
 
-export const MAILBOX_PATTERN = /^[a-z0-9][a-z0-9.-]{1,38}[a-z0-9]$/;
+export const MAILBOX_PATTERN = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/;
 
 const FIELDS = Object.keys(EMPTY_WORKSPACE) as WorkspaceField[];
 

@@ -20,7 +20,9 @@ Approvers:
     version:
       type: integer
       minimum: 1
-      description: The approvers' version, sent as the strong ETag and checked by If-Match on PUT.
+      description: >-
+        The approvers' one version for the whole form, the rows and the rota together, sent as the strong ETag
+        and checked by If-Match on PUT.
       examples: [3]
     allowed_actions:
       type: array

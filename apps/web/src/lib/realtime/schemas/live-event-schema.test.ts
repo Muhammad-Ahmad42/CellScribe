@@ -33,7 +33,7 @@ describe("the live event schema (06 §6.5, B7)", () => {
   });
 
   it("parses every event in the frame's and the screens' fixtures", () => {
-    expect(allEvents).toHaveLength(13);
+    expect(allEvents).toHaveLength(18);
     for (const event of allEvents) {
       expect(liveEventSchema.safeParse(event).success, event.type).toBe(true);
     }

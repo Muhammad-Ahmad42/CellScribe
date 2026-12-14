@@ -14,7 +14,7 @@ get:
   summary: List the rows a test would reject
   description: >-
     Inferred (J8 §8): the rows the test would reject, in row order, with E4's reason codes, for "Rows the test
-    rejected" and "Show more rows". Needs `sources.read`.
+    rejected" and "Show more rows". Kept with its test, 30 days. Needs `sources.read`.
   x-cellscribe-label: inferred
   tags: [settings]
   parameters:
@@ -34,7 +34,7 @@ get:
             data:
               - row: 418
                 column: Cell Name
-                reason: { code: unknown_cell, text: The cell isn't in this workspace's cell list }
+                reason: { code: unknown_cell, text: The cell name is missing }
             next_cursor: eyJyb3ciOjQxOH0
     "401": { $ref: ../responses.yaml#/Unauthorized }
     "403": { $ref: ../responses.yaml#/Forbidden }

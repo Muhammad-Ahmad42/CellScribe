@@ -47,9 +47,9 @@ function advance(
   storeSource(workspaceId, { ...source, last_test: next });
   emitMockLiveEvent({
     type: "job.progress",
-    resource_type: "source_test",
+    resource_type: "job",
     resource_id: jobId,
-    version: String(at),
+    version: null,
   });
   if (step) schedule(workspaceId, sourceId, jobId, at + 1);
 }
@@ -83,4 +83,4 @@ export function startMockTest(
   schedule(workspaceId, sourceId, job.id, 1);
   return { test: structuredClone(test), job };
 }
-// Mock only: J7's test as a job (0010 · J7-Q6): running through its steps, each raising job.progress, then passed; one at a time.
+// Mock only: J7's test as a job (0010 · J7-Q6): each step raises job.progress on resource job, then it passes; one at a time.

@@ -6,7 +6,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.testclient import TestClient
 from psycopg.pq import DiagnosticField
 from pydantic import BaseModel
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DBAPIError, OperationalError
 
 from cellscribe.core.database_errors import problem_for_database_error
 from cellscribe.core.field_errors import MAX_FIELD_ERRORS
@@ -78,6 +78,30 @@ def mapped(app: FastAPI) -> TestClient:
 def test_sqlstates_map_to_problem_types(state: str, message: str, status: int, kind: str) -> None:
     found = problem_for_database_error(DBAPIError("SELECT 1", {}, database_error(state, message)))
     assert (found.kind.status, found.kind.uri) == (status, kind)
+
+
+@pytest.mark.parametrize("state", ["25P03", "25P04", "57014", "40P01"])
+def test_timeouts_and_cancels_are_retryable(state: str) -> None:
+    found = problem_for_database_error(DBAPIError("SELECT 1", {}, database_error(state, "timeout")))
+    assert (found.kind.status, found.headers) == (503, {"Retry-After": "1"})
+
+
+@pytest.mark.parametrize(
+    "cause",
+    [
+        psycopg.OperationalError("the connection is closed"),
+        psycopg.errors.AdminShutdown("terminating connection"),
+        psycopg.errors.ConnectionFailure("server closed the connection"),
+    ],
+)
+def test_a_lost_connection_is_retryable(cause: psycopg.Error) -> None:
+    found = problem_for_database_error(OperationalError("SELECT 1", {}, cause))
+    assert (found.kind.uri, found.headers) == ("/problems/unavailable", {"Retry-After": "1"})
+
+
+def test_a_serialisation_failure_keeps_its_own_state() -> None:
+    cause = psycopg.errors.SerializationFailure("could not serialize")
+    assert problem_for_database_error(cause).kind.status == 503
 
 
 def test_the_last_admin_problem_says_what_to_do(mapped: TestClient) -> None:

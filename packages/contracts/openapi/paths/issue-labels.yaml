@@ -17,8 +17,10 @@ post:
     rejects with the right cause, or says "Not sure yet" (P101). The issue's causes do not change. No
     If-Match: a label is added, never edited (O8 §6). A superseded issue answers 409. Needs `issues.label`
     and the verdict's action in the cause's `allowed_actions` (P60). Writes the live event `cause.labelled`
-    (07 §8) and, in the same transaction, an audit event of that name (07 §9; the name inferred, in the form
-    of DID · Audit chain). The body is inferred (D4 §6; O8 §6).
+    (07 §8), whose resource is `cause` with the issue's ID as its resource ID, since a cause has no ID of its
+    own, and whose version is null; and, in the same transaction, an audit event of that name (07 §9; the
+    name inferred, in the form of DID · Audit chain). Both carry codes only, never the note. `Cause.label` then
+    shows the newest verdict by anyone (P101). The body is inferred (D4 §6; O8 §6).
   tags: [worklist]
   parameters:
     - $ref: ../parameters.yaml#/IdempotencyKey
@@ -60,7 +62,7 @@ post:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-writes.yaml#/IssueSuperseded }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The cause label path: a person's verdict on one likely cause, with the right cause, safe to retry with its key.

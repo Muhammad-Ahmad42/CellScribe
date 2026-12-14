@@ -135,18 +135,22 @@ def test_a_zone_change_is_kept_per_workspace_and_audited(database: Database) -> 
     org = _org(database)
     with database.admin() as admin:
         assert "core.workspace_zone" in tenant_tables(admin)
-    insert = (
+    insert = "SELECT core.set_workspace_zone(:w, 'Asia/Riyadh', 1)"
+    params = {"w": org.busy}
+    assert run(database, insert, params, As(workspace=org.busy, user=org.owner)) is not None
+    insertion = (
         "INSERT INTO core.workspace_zone (workspace_id, time_zone, effective_on, set_by) "
         "VALUES (:w, 'Asia/Riyadh', :d, :u)"
     )
-    params = {"w": org.busy, "d": date(2026, 12, 11), "u": org.owner}
-    assert run(database, insert, params, As(workspace=org.busy, user=org.owner)) == 1
+    direct = {"w": org.busy, "d": date(2026, 12, 11), "u": org.owner}
+    assert refusal(run(database, insertion, direct, As(workspace=org.busy, user=org.owner))) == "42501"
     elsewhere = As(workspace=org.quiet, user=org.owner)
-    assert refusal(run(database, insert, params, elsewhere)) == "42501"
+    count = "SELECT count(*) FROM core.workspace_zone WHERE workspace_id = :w"
+    assert scalar(database, count, params, elsewhere) == 0
     removal = "DELETE FROM core.workspace_zone WHERE workspace_id = :w"
     assert refusal(run(database, removal, {"w": org.busy}, As(workspace=org.busy))) == "42501"
     with database.admin() as admin:
-        assert actions(admin, org.busy) == ["core.workspace_zone.insert"]
+        assert "core.workspace_zone.insert" in actions(admin, org.busy)
 
 
 # Batch 4.3 database rules: no-key locks and timeouts (B105), unknown support users (B107), workspace zones.

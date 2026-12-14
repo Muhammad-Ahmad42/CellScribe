@@ -34,6 +34,8 @@ export const EXEMPT_PATHS = [
   /\.(gen|generated)\.[a-z]+$/,
   /(^|\/)next-env\.d\.ts$/,
   /(^|\/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|uv\.lock|poetry\.lock|bun\.lockb?)$/,
+  /(^|\/)fonts\/LICENSE\.txt$/,
+  /^\.playwright-mcp\//,
 ];
 
 export const SIZE_EXEMPT_PATHS = [/^packages\/contracts\/openapi\/cellscribe\.yaml$/];

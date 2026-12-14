@@ -60,6 +60,7 @@ PART_TWO_B_TABLES = {
     "delivery.report",
     "delivery.report_run",
     "ai.facts_packet",
+    "ai.fact",
     "ai.note",
     "ai.note_version",
     "ai.number_check",
@@ -78,12 +79,39 @@ PART_TWO_B_TABLES = {
 }
 PART_THREE_TABLES = {"audit.event"}
 
+PART_FIVE_ONE_TABLES = {"intake.file_rule_set"}
+PART_FIVE_TWO_TABLES = {
+    "intake.source_test",
+    "intake.source_test_reject",
+    "intake.duplicate",
+    "kpi.load_row",
+    "net.topology_import",
+    "net.topology_reject",
+}
+PART_FIVE_THREE_TABLES = {"analysis.run_load", "analysis.run_step", "analysis.cause_type"}
+PART_FIVE_FIVE_TO_EIGHT_TABLES = {
+    "workflow.approver_setting",
+    "delivery.outbound_item",
+    "agent.reply",
+    "delivery.branding_logo",
+}
+
 
 def test_every_tenant_table_isolates_workspaces(database: Database) -> None:
     problems: list[str] = []
     with database.admin() as admin:
         tables = tenant_tables(admin)
-        assert set(tables) >= PART_ONE_TABLES | PART_TWO_A_TABLES | PART_TWO_B_TABLES | PART_THREE_TABLES
+        assert (
+            set(tables)
+            >= PART_ONE_TABLES
+            | PART_TWO_A_TABLES
+            | PART_TWO_B_TABLES
+            | PART_THREE_TABLES
+            | PART_FIVE_ONE_TABLES
+            | PART_FIVE_TWO_TABLES
+            | PART_FIVE_THREE_TABLES
+            | PART_FIVE_FIVE_TO_EIGHT_TABLES
+        )
         org = seed.organisation(admin)
         a, b = seed.workspace(admin, org), seed.workspace(admin, org)
         for table in tables:

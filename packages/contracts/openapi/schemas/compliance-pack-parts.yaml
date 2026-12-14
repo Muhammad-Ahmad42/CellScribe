@@ -109,8 +109,8 @@ PackApprovalRequest:
   properties:
     content_hash:
       type: string
-      minLength: 1
-      maxLength: 128
+      pattern: '^sha256:[0-9a-f]{64}$'
+      maxLength: 71
       description: The pack's `content_hash` as read; a stale one answers 412.
-      examples: [sha256:9e107d9d372bb6826bd81d3542a419d6]
+      examples: [sha256:955e6b0e5c578b1709ef87fbba45eea5d2cf6de022a11e9e56fe73a4e89dbf99]
 # The parts of a compliance pack: a KPI against its threshold, the cover note, its edit and the approval request.

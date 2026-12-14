@@ -3,7 +3,8 @@ SupportGrant:
   description: >-
     Time-limited, read-only support access to the workspace (07b §1 core.support_grant; P32, P85; 0009 · C11).
     J21 shows who, why, who granted it, from and until, how it ended and its last use, never what support
-    read. Inferred.
+    read (that is J14's). The grant opens read-only GET routes on an allowlist; everything else answers 404
+    (batch 5.8; see `grantSupportAccess`). Inferred.
   x-cellscribe-label: inferred
   required: [id, grantee, granted_by, reason, starts_at, ends_at, state, revoked_at, revoked_by, last_used_at,
     version, allowed_actions, withheld_actions]

@@ -149,7 +149,8 @@ export const riverside: Complaint = complaintOf({
     ],
     number_check: { matched: 0, total: 0, mismatches: [] },
     reply_id: RIVERSIDE_REPLY_ID,
-    content_hash: "sha256:c0a10000000000000000000000000000",
+    content_hash:
+      "sha256:e75caf026a8e278fc631d830b65b6cde984a996955bd64f7d64048765149593f",
   },
   approval: approvalOf({ id: RIVERSIDE_APPROVAL }),
   steps: stepsOf(

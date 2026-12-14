@@ -5,7 +5,8 @@ get:
   summary: List a run's notes by state
   description: >-
     Inferred (E6 §6, E6-Q6): no source endpoint lists notes. E6 reads a run's notes waiting for review,
-    oldest request first. Needs `notes.read`.
+    oldest request first, then by the note's creation, so notes with no approval yet (before batch 5.5) come in
+    the order they were written. Needs `notes.read`.
   x-cellscribe-label: inferred
   tags: [notes]
   parameters:

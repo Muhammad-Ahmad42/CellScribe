@@ -22,8 +22,9 @@ QuarantineReleaseAccepted:
 AllowlistEntry:
   type: object
   description: >-
-    The allowlist entry for a held email's sender (intake.sender_allowlist, 07b §1). The API adds the
-    address the gate checked; the web sends none. Later mail from it still needs SPF, DKIM and DMARC.
+    The allowlist entry for a held email's sender (intake.sender_allowlist, 07b §1). The API adds the exact
+    From address the gate authenticated, never a domain (P227); the web sends none. Later mail from it
+    still needs SPF, DKIM and DMARC.
   required: [id, pattern, added_by, added_at]
   properties:
     id:
@@ -34,8 +35,10 @@ AllowlistEntry:
     pattern:
       type: string
       minLength: 3
-      maxLength: 320
-      description: The address or domain allowed, untrusted text.
+      maxLength: 254
+      description: >-
+        The address allowed, lower-cased, at most 254 characters as the allowlist stores it (SenderEntry);
+        always one address here, never a domain (P227). Untrusted text.
       examples: [billing@unknown-sender.example]
     added_by: { $ref: ./person-ref.yaml#/PersonRef }
     added_at:

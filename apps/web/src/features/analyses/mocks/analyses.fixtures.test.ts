@@ -49,7 +49,7 @@ describe("the analyses fixtures parse with the contract's schemas", () => {
       major: 11,
       minor: 16,
     });
-    expect(runsFixtures.day17Nov.summary?.figures).toEqual({
+    expect(runsFixtures.day17Nov.summary?.figures.value).toEqual({
       matched: 147,
       total: 148,
       held: 1,

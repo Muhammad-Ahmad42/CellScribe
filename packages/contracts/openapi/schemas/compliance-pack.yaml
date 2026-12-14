@@ -51,9 +51,9 @@ CompliancePack:
         - type: "null"
     content_hash:
       type: string
-      minLength: 1
+      pattern: '^sha256:[0-9a-f]{64}$'
       description: The hash of the pack as built, sent with a decision; it changes when the cover note is saved.
-      examples: [sha256:9e107d9d372bb6826bd81d3542a419d6]
+      examples: [sha256:955e6b0e5c578b1709ef87fbba45eea5d2cf6de022a11e9e56fe73a4e89dbf99]
     kpis:
       type: array
       description: The regulator's KPIs, in the pack's order.

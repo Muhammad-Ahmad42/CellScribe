@@ -40,12 +40,15 @@ export const loadPeriod = (load: LoadHealth) =>
 export const scoreText = (score: number | null, words: LoadHealthWords) =>
   score === null ? words.metaNoScore : fillTemplate(words.metaScore, { score });
 
+export const cellsExpectedOf = (load: LoadHealth) =>
+  load.cells.expected ?? load.cells.reported;
+
 export function metaOf(load: LoadHealth, words: LoadHealthWords): string {
   const files = load.files.filter((file) => file.load_id !== null).length;
   return fillTemplate(words.meta, {
     files: pluralTemplate(words.metaFiles, files),
     reported: load.cells.reported,
-    expected: load.cells.expected,
+    expected: cellsExpectedOf(load),
     score: scoreText(load.health_score, words),
   });
 }

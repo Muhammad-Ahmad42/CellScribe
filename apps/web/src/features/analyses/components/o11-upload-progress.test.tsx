@@ -38,7 +38,6 @@ async function upload(container: HTMLElement, names: string[]) {
     container,
     names.map((name) => fileNamed(name)),
   );
-  (await screen.findByRole("button", { name: /^Upload \d+ files?$/ })).click();
   return within(await screen.findByRole("region", { name: "Uploads" }));
 }
 

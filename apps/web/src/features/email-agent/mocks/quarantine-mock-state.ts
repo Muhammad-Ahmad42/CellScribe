@@ -16,6 +16,7 @@ import {
   forcedReadProblem,
   forcedWriteProblem,
 } from "./quarantine-problems";
+import { isUnscanned } from "./quarantine-scan";
 import {
   asSeenBy,
   CAPABILITY,
@@ -105,6 +106,7 @@ function writable(workspaceId: string, emailId: string, action: HeldAction) {
 export function releaseMockEmail(workspaceId: string, emailId: string) {
   const { who, email } = writable(workspaceId, emailId, "release");
   if (email.reasons.includes("infected")) failHeld("quarantineInfected");
+  if (isUnscanned(email)) failHeld("quarantineNotScanned");
   const by = { id: who.userId, name: who.userName };
   const done = { by, at: new Date(now()).toISOString() };
   mock.released.set(emailId, done);

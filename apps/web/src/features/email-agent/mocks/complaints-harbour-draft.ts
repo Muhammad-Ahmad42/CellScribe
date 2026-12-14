@@ -56,7 +56,8 @@ export function harbourDraft(held = false): ComplaintDraft {
     reply_id: "019a8d29-0d1e-7f2a-9b3c-4d5e6f7a8b01",
     version: 1,
     to_label: CARE_DESK.name,
-    content_hash: "sha256:3c59dc048e8850243be8079a5c74d079",
+    content_hash:
+      "sha256:1b34d5bff5b863962dca217fc9107f9d7877c65c353b88445fdd7a5a5d6fc73e",
   };
 }
 // Mock only: Harbour Road's draft as the model wrote it, with one figure the facts hold, or the same one written as 3 and held back.

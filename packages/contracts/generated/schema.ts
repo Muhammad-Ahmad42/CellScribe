@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * Get the signed-in person
-         * @description The person, their organisations and their workspace memberships with capabilities, flags, role text and start route (ADR 0009; 07 §6). Refetched on `membership.changed` and after a 403.
+         * @description The person, their organisations and their workspace memberships with capabilities, flags, role text and start route (ADR 0009; 07 §6), and, for a member of the CellScribe support team, the workspaces they hold an active support grant for in `support_grants` (0010 · J21-Q6; B108). Refetched on `membership.changed` and after a 403. `assigned_only` marks a member who reads only their assigned complaints (P218).
          */
         get: operations["getMe"];
         put?: never;
@@ -59,7 +59,7 @@ export interface paths {
         put?: never;
         /**
          * Join the workspace an invitation names
-         * @description Inferred path (A2 §7) for a decided function: `core.accept_invitation` checks that the signed-in person's email is verified and is the invited one, and that the token is unused and unexpired, then consumes it and creates the membership in one step (0009 · C4). No capability applies. The key is made once per press and reused on retries, so a retry after a lost answer gets the first one, not 409. Writes the audit event `invitation.accepted` on the workspace's chain, in the same transaction (07 §9; the name inferred).
+         * @description Inferred path (A2 §7) for a decided function: `core.accept_invitation` checks that the signed-in person's email is verified and is the invited one, and that the token is unused and unexpired, then consumes it and creates the membership in one step (0009 · C4); for an organisation-admin invitation it makes the person an organisation admin instead (P51, P182), and the answer's `joined` says which. A different address answers 403 `/problems/invitation-email-mismatch`, an unverified one 403 `/problems/email-not-verified` (A2). No capability applies. The key is made once per press and reused on retries, so a retry after a lost answer gets the first one, not 409. Writes the audit event `invitation.accepted` on the workspace's chain, in the same transaction (07 §9; the name inferred).
          */
         post: operations["acceptInvitation"];
         delete?: never;
@@ -82,6 +82,86 @@ export interface paths {
          * @description Inferred (06c §5.2 step 4; K1 §7; 0010 · FA-17): the DID's `POST /devices` sits under a workspace the phone does not know yet, so the code names it. Called by the field app at the API's own address with the Keycloak access token as a bearer, not through the web's forwarder. Tries are counted before the lookup: 5 per person per 15 minutes and 10 per address of origin, then 429 (0010 · R8). The code's workspace is found by its hash; an unknown, used or expired code is one answer, 422 `/problems/device-code-invalid`. A sign-in whose `auth_time` is older than 10 minutes answers 401 `/problems/sign-in-too-old` (K1-Q13, proposed). The person must hold `devices.enroll` there, else 403 `/problems/enrol-not-allowed`. The API stores the token's hash only, so a replay stores nothing secret. Writes the audit event `device.enrolled` on the workspace's chain (07 §9; the name inferred). Flag `field`; with it off, 404.
          */
         post: operations["enrolDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/devices/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the enrolled phone's session (field app, V1)
+         * @description Inferred (06c §5.2 steps 6 and 9, §5.4): called with the device token. The API hashes the token and finds it by its hash only (`field.device_lookup`), then checks revocation, then the token's life (180 days from enrolment, 30 days idle), then `X-App-Version`, then the person's membership, the release flag `field` and `devices.enroll`, on every call. A revoked phone answers 401 `/problems/device-revoked` and wipes itself; an expired one answers 401 `/problems/device-expired` and keeps its data; an unknown token answers 401 `/problems/unauthenticated`. A 403 or 404 means the person's role or membership changed. Calls are counted per address of origin before the lookup.
+         */
+        get: operations["getDeviceSession"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/devices/me/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign the phone out (field app, V1)
+         * @description Inferred (06c §5.2 step 10; K9): called with the device token, which it revokes in the same transaction; the phone then wipes its data. It takes no Idempotency-Key: a repeat finds the token revoked and answers 401 `/problems/device-revoked`, which the phone treats as done. It needs no capability and works with the release flag off or an old app, so a person can always leave. Writes the audit event `device.signed_out` (07 §9; the name inferred).
+         */
+        post: operations["signOutDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/field-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the server's public settings for the field app (V1)
+         * @description Inferred (06c §5.2 step 1, §5.4; 0010 · FA-9): what K1 needs before anyone signs in, read at the server's own address with no session: the server's name, the sign-in issuer, the field app's public client ID and the lowest app version it takes. It holds no tenant data and no secret. An install that has not set up the field app answers 404, so K1 says the address isn't a CellScribe server.
+         */
+        get: operations["getFieldConfig"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/hooks/mail-routing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take one email from the hosted mailbox's edge worker (internal)
+         * @description Inferred (07 §12; ARCH · Integrations; 0009 · C3, C17a; P36). Internal: only the edge worker in `apps/mail-edge` calls it, at the API's own address; no screen calls it, and the web tier's forwarder never passes /v1/hooks/** on (proposed). No session and no workspace in the path: the `mailRouting` signature is the only credential. In order: the body is capped at 26,214,400 bytes and its header block at 65,536 (413); the body is read and hashed; the key ID, the signature in constant time and the timestamp are checked, and any failure, a missing or malformed signed header included, is the same 401. Then the call counts against the key's and the recipient's hourly limits, before any lookup (429 with Retry-After; the values are settings). Then the envelope recipient is normalised and its mailbox found with `intake.resolve_mailbox`, whose answer alone fixes the workspace (0009 · C3). An address no mailbox has gets the same 202 and nothing is written. Otherwise the API parses the header block only, stores the raw message, writes the message once per mailbox and Message-ID (one without a Message-ID is known by `<sha256:` and the body's hex SHA-256 `>`), and queues its `gate` job in that workspace with no person. A repeat inside the 300 seconds finds the row and adds nothing; outside them it fails the time check. A paused mailbox still takes mail. 503 when storage, the database or the queue cannot take it, so the platform delivers it again. The edge treats 429 like 503 (proposed). No Idempotency-Key: the message's own ID dedupes. No job link: the 202 is the same for every address, so it never says whether a mailbox exists. No audit event of its own: the message row and its job record what arrived, and the gate audits its verdict (proposed).
+         */
+        post: operations["receiveRoutedMail"];
         delete?: never;
         options?: never;
         head?: never;
@@ -113,7 +193,7 @@ export interface paths {
         head?: never;
         /**
          * Save an organisation's name, type and country
-         * @description Inferred (B2 §7): records what B2 asks for, If-Match required (B2-Q3). Nothing is sent when nothing changed (B2-Q5). Needs `organisations.manage`. A 422 names each bad field, such as `/name`. Writes the audit event `organisation.updated` on the organisation's chain, in the change's transaction (0009 · C7; 07 §9; the name inferred).
+         * @description Inferred (B2 §7): records what B2 asks for, If-Match required (B2-Q3). Nothing is sent when nothing changed (B2-Q5). Needs `organisations.manage`. A 422 names each bad field, such as `/name`, which refuses control and direction characters, angle brackets, address-like text and links (P184). Writes the audit event `organisation.updated` on the organisation's chain, in the change's transaction (0009 · C7; 07 §9; the name inferred).
          */
         patch: operations["updateOrganisation"];
         trace?: never;
@@ -139,7 +219,7 @@ export interface paths {
         put?: never;
         /**
          * Create a workspace with its hosted mailbox
-         * @description Inferred (B3 §7): one transaction creates the workspace, its hosted mailbox (intake.mailbox) and the creator's admin membership (0009 · C4). The key is made once per click and reused on retries, so it is never created twice. Needs `workspaces.manage`. A 422 names each bad field. Writes the audit event `workspace.created` on the organisation's chain, in the same transaction (0009 · C7; 07 §9; the name inferred).
+         * @description Inferred (B3 §7): one transaction creates the workspace, its hosted mailbox (intake.mailbox) and the creator's admin membership (0009 · C4). The key is made once per click and reused on retries, so it is never created twice. Needs `workspaces.manage`. A 422 names each bad field: the names under P184, the mailbox's local part under P47 and P185. Each person has a limit of tries, a refused or taken try included (P181), and past it the answer is 429 with Retry-After. Writes the audit event `workspace.created` on the organisation's chain, in the same transaction (0009 · C7; 07 §9; the name inferred).
          */
         post: operations["createWorkspace"];
         delete?: never;
@@ -170,7 +250,7 @@ export interface paths {
         put?: never;
         /**
          * Make someone the workspace's admin
-         * @description Inferred (I1 §6.1; 0010 · I1-Q4): the API checks `core.is_org_admin`, then runs the audited definer function `core.assign_workspace_admin`, which makes the person the workspace's admin member (a member already gets the Workspace admin role) without reading the workspace's data. Needs `members.manage` (org), `assign_me_admin` in the row's `allowed_actions` and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Values: role changes; S1); on I1 the person is always the caller. The key is made once per click and reused on retries. Writes the audit event `workspace.admin_assigned` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred), notifies the workspace's admins, and raises `membership.changed`. Answers the workspace's row as I1 lists it, now with the caller as a member.
+         * @description Inferred (I1 §6.1; 0010 · I1-Q4): the API checks `core.is_org_admin`, then runs the audited definer function `core.assign_workspace_admin`, which makes the person the workspace's admin member (a member already gets the Workspace admin role; one whose membership ended gets the same row back, batch 5.8, decision 2) without reading the workspace's data. Needs `members.manage` (org), `assign_me_admin` in the row's `allowed_actions` and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Values: role changes; S1); on I1 the person is always the caller. The key is made once per click and reused on retries. Writes the audit event `membership.admin_assigned` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred), notifies the workspace's admins, and raises `membership.changed`. Answers the workspace's row as I1 lists it, now with the caller as a member.
          */
         post: operations["assignWorkspaceAdmin"];
         delete?: never;
@@ -200,7 +280,7 @@ export interface paths {
         put?: never;
         /**
          * Give a person in the organisation a role in a workspace
-         * @description Inferred (I2 §6.1): the API checks `core.is_org_admin`, that the person is active in the organisation and that the role is one of the workspace's `role_options`, then runs `core.change_membership`. Needs `members.manage` (org) and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Values: role changes; S1). The key is made once per click and reused on retries. Writes the audit event `membership.added` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred), and an outbox `membership.changed` on that workspace (07 §8).
+         * @description Inferred (I2 §6.1): the API checks `core.is_org_admin`, that the person is active in the organisation and that the role is one of the workspace's `role_options`, then runs `core.change_membership`. Needs `members.manage` (org) and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Values: role changes; S1). A person whose membership in the workspace ended is added by reopening the same membership row, with the same `id`, while they are still active in the organisation and not deactivated; one deactivated, or outside the organisation, is refused (batch 5.8, decision 2). The key is made once per click and reused on retries. Writes the audit event `membership.changed` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred), and an outbox `membership.changed` on that workspace (07 §8).
          */
         post: operations["addMembership"];
         delete?: never;
@@ -250,7 +330,7 @@ export interface paths {
         };
         /**
          * Find people who can be added to a workspace
-         * @description Inferred (I2 §6): people active in the organisation who hold no current role in the workspace, by name, matching `q` on name or email. Needs `members.manage` (org); read through the same definer function as the list (0010 · R7).
+         * @description Inferred (I2 §6): people active in the organisation who hold no current role in the workspace, by name, matching `q` on name or email. That includes someone whose membership in it ended, whom adding brings back on the same membership row (batch 5.8, decision 2); a deactivated person is left out. Needs `members.manage` (org); read through the same definer function as the list (0010 · R7). The search keeps `q` at 1 to 80 characters, with no minimum of 2.
          */
         get: operations["listMembershipCandidates"];
         put?: never;
@@ -287,7 +367,7 @@ export interface paths {
         head?: never;
         /**
          * Change a person's role in a workspace
-         * @description Inferred (I2 §6.1): `If-Match` carries the row's `version` (0007 · B8); a stale one gets 412. The API checks `core.is_org_admin` and runs `core.change_membership`; demoting the workspace's last admin answers 409, checked inside the function with a lock on the workspace row (0010 · I2-Q4). Needs `members.manage` (org), `change_role` in the row's `allowed_actions` and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Values: role changes; S1). Writes the audit event `membership.role_changed` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred), and an outbox `membership.changed` (07 §8).
+         * @description Inferred (I2 §6.1): `If-Match` carries the row's `version` (0007 · B8); a stale one gets 412. The API checks `core.is_org_admin` and runs `core.change_membership`; demoting the workspace's last admin answers 409, checked inside the function with a lock on the workspace row (0010 · I2-Q4). Needs `members.manage` (org), `change_role` in the row's `allowed_actions` and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Values: role changes; S1). Writes the audit event `membership.changed` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred), and an outbox `membership.changed` (07 §8).
          */
         patch: operations["changeMembershipRole"];
         trace?: never;
@@ -338,7 +418,7 @@ export interface paths {
         };
         /**
          * List the people in the organisation
-         * @description Inferred (J3 §6.1; 04 names `GET /members` under a workspace path, which a non-member admin cannot call): current members of the organisation's workspaces, its organisation admins and the people deactivated here (J3-Q6a open), by name, 50 a page, with `total` for the tab. Memberships come from the organisation memberships definer function (0010 · J3-Q6, R7). Needs `users.manage` (org); someone in the organisation without it gets 403.
+         * @description Inferred (J3 §6.1; 04 names `GET /members` under a workspace path, which a non-member admin cannot call): current members of the organisation's workspaces, its organisation admins, the people deactivated here and the people with no current membership, listed with `memberships: []` (J3-Q6a; batch 5.8, decision 6), by name, 50 a page, with `total` for the tab. Memberships come from the organisation memberships definer function (0010 · J3-Q6, R7). Needs `users.manage` (org); someone in the organisation without it gets 403.
          */
         get: operations["listOrganisationUsers"];
         put?: never;
@@ -371,7 +451,7 @@ export interface paths {
         put?: never;
         /**
          * Deactivate a person's account in the organisation
-         * @description Inferred (J3 §6.3; 0010 · J3-Q5 (c), R9): sets the database mark per user and organisation, the authority; ends every membership in the organisation (never deletes them, 0009 · C5), withdraws their waiting invitations and revokes their phones in the same transaction (FA-10). Turning the Keycloak account off, when they belong to no other organisation, is a retried job, and the mark records whether it did. Refuses with 409 the caller's own account (`/problems/own-account`) and, in the MVP, an organisation admin (`/problems/organisation-admin`; P75), as the row's withheld reasons say. Needs `users.manage` (org) and `deactivate` in the row's `allowed_actions`. The key is made once per click and reused on retries. Writes the audit event `user.deactivated` on the organisation's chain, with a reference on each workspace's chain whose membership ended (0009 · C7; 07 §9; the name inferred), and an outbox `membership.changed` per workspace (07 §8).
+         * @description Inferred (J3 §6.3; 0010 · J3-Q5 (c), R9): sets the database mark per user and organisation, the authority; ends every membership in the organisation (never deletes them, 0009 · C5), withdraws their waiting invitations and revokes their phones in the same transaction (FA-10). Turning the Keycloak account off, when they belong to no other organisation, is a retried job, and the mark records whether it did. Refuses with 409 the caller's own account (`/problems/own-account`), in the MVP an organisation admin (`/problems/organisation-admin`; P75), and a workspace's last admin (`/problems/last-workspace-admin`; P280), as the row's withheld reasons say. Needs `users.manage` (org) and `deactivate` in the row's `allowed_actions`. The key is made once per click and reused on retries. Writes the audit event `person.deactivated` on the organisation's chain, with a reference on each workspace's chain whose membership ended (0009 · C7; 07 §9; the name inferred), and an outbox `membership.changed` per workspace (07 §8).
          */
         post: operations["deactivateUser"];
         delete?: never;
@@ -402,7 +482,7 @@ export interface paths {
         put?: never;
         /**
          * Turn a person's account back on in the organisation
-         * @description Inferred (J3 §6.3; P74; 0010 · J3-Q5): clears the mark and restores only what deactivation turned off in Keycloak, as a retried job. Ended memberships and revoked phones do not come back; access is given again on I2. Needs `users.manage` (org) and `reactivate` in the row's `allowed_actions`. The key is made once per click and reused on retries. Writes the audit event `user.reactivated` on the organisation's chain (0009 · C7; 07 §9; the name inferred).
+         * @description Inferred (J3 §6.3; P74; 0010 · J3-Q5): clears the mark and restores only what deactivation turned off in Keycloak, as a retried job. Ended memberships and revoked phones do not come back; access is given again on I2. Needs `users.manage` (org) and `reactivate` in the row's `allowed_actions`. The key is made once per click and reused on retries. Writes the audit event `person.reactivated` on the organisation's chain (0009 · C7; 07 §9; the name inferred).
          */
         post: operations["reactivateUser"];
         delete?: never;
@@ -432,7 +512,7 @@ export interface paths {
         put?: never;
         /**
          * Invite people to the organisation's workspaces
-         * @description Inferred (O12 §6): one request for every row, 20 people at most (P105), checked whole before anything is created (0010 · O12-Q3). Each person and workspace makes one invitation, lasting 7 days (P45), and one M1 by a `send` job in the same transaction (M1 §3). The key is made once per click and reused on retries, so nobody is emailed twice. Needs `users.manage`; limits answer 429, set with the pilot (07 §5). Writes the audit event `invitation.sent` for each, on its workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred).
+         * @description Inferred (O12 §6): one request for every row, 20 people at most (P105), checked whole before anything is created (0010 · O12-Q3). Each person and workspace makes one invitation, lasting 7 days (P45), and one M1 by a `send` job in the same transaction (M1 §3). The key is made once per click and reused on retries, so nobody is emailed twice. Needs `users.manage`; limits answer 429, set with the pilot (07 §5). Writes the audit event `invitation.created` for each, on its workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred).
          */
         post: operations["sendInvitations"];
         delete?: never;
@@ -463,7 +543,7 @@ export interface paths {
         put?: never;
         /**
          * Send an invitation again
-         * @description Inferred (J3 §6.3; J3-Q7, recommended): the same row gets a new token, whose hash replaces the old one so the earlier link stops working, a new `created_at` and an `expires_at` 7 days on (P45); M1 goes again by a `send` job in the same transaction. Waiting or expired only; joined or withdrawn answers 409. Needs `users.manage` (org) and `resend` in the row's `allowed_actions`; resends count against the rate limits, set with the pilot (07 §5). The key is made once per click and reused on retries, so nobody is emailed twice. Writes the audit event `invitation.resent` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred).
+         * @description Inferred (J3 §6.3; J3-Q7, recommended): the same row gets a new token, whose hash replaces the old one so the earlier link stops working, a new `created_at` and an `expires_at` 7 days on (P45); M1 goes again by a `send` job in the same transaction. Waiting or expired only; joined or withdrawn answers 409. Needs `users.manage` (org) and `resend` in the row's `allowed_actions`; resends count against the rate limits, set with the pilot (07 §5). The key is made once per click and reused on retries, so nobody is emailed twice. Writes the audit event `invitation.reissued` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred).
          */
         post: operations["resendInvitation"];
         delete?: never;
@@ -1067,7 +1147,7 @@ export interface paths {
         put?: never;
         /**
          * Approve or reject an approval
-         * @description The source's decision (07 §11 step 4; DID · Endpoints), sent from E7, D4, D14, F5 and O7. The API checks the subject type's capability and the item's `allowed_actions`, decides only a pending approval, compares `content_hash` with the waiting version, enqueues the decision job, writes `approval.decided` and an audit event. A rejection stores its reason code and note (0010 · O7-Q3). The key is made once per press and reused on retries. The guard against a changed item is `content_hash` in the body (07 §11 step 4; 0010 · E7-Q5), so the decision takes no If-Match; D4 §6 and its AC8 still name one. Approving a `change_draft` records the sign-off only; nothing is changed on the network (D14 §7, V2).
+         * @description The source's decision (07 §11 step 4; DID · Endpoints), sent from E7, D4, D14, F5 and O7. The API checks the subject type's capability and the item's `allowed_actions`, decides only a pending approval, compares `content_hash` with the waiting version, enqueues the decision job, writes `approval.decided` and an audit event. A rejection stores its reason code and note (0010 · O7-Q3). The key is made once per press and reused on retries. The guard against a changed item is `content_hash` in the body (07 §11 step 4; 0010 · E7-Q5), so the decision takes no If-Match; D4 §6 and its AC8 still name one. Approving a `change_draft` records the sign-off only; nothing is changed on the network (D14 §7, V2). The checks run in this order: 404, 403, 409, 403 for a withheld action, 412, 422. A decided approval answers 409 before any withheld check, since it has no actions left. A withheld action answers 403 with its own problem type: `/problems/figure-held`, `/problems/author-cannot-approve`, `/problems/assigned-elsewhere` or `/problems/approval-superseded`; 403 `/problems/forbidden` with `required_roles` is for a caller without the type's capability. 422 names `/reason_code` for a reason outside the type's list and `/note` for `other` without a note.
          */
         post: operations["decideApproval"];
         delete?: never;
@@ -1259,7 +1339,7 @@ export interface paths {
         put?: never;
         /**
          * Upload one KPI file
-         * @description The source's upload (DID · Endpoints `POST /files`), from E3 and E4's "Replace"; the body and answer are inferred (E3 §6). One file a request, CSV or XLSX, at most 50 MB (P63); the browser sends at most 10 at a time, one after another. The file is scanned before parsing, failing closed (0010 · E3-Q2), then checked and loaded by its job; GET /files/{fileId} follows it. A file known by its SHA-256 answers 409. Needs `files.upload`. The key is made once per file and reused on its retries, so a file is never loaded twice. Writes the audit event `file.uploaded`, with the replaced load when it replaces one, in the same transaction (07 §9; the name inferred, in the form of DID · Audit chain).
+         * @description The source's upload (DID · Endpoints `POST /files`), from E3 and E4's "Replace"; the body and answer are inferred (E3 §6). One file a request, CSV or XLSX, at most 50 MB, 50,000,000 bytes, in decimal MB as every size is (P63; P236); the request may add 65,536 bytes of multipart wrapping, and a larger declared or counted size is 413. The browser sends at most 10 at a time, one after another. The request names no source: the API files every upload under the workspace's own upload source, one per workspace, which J7 lists. The API decides the type from the file's content alone and ignores the part's declared Content-Type and the file's extension, so a workbook renamed `.csv`, or a macro workbook named `.xlsx`, is judged by what it is (415 when it is neither CSV nor XLSX). It keeps the name's base only, in NFC, without control or bidirectional characters, at most 255 characters, and never uses it in a storage key. The file is scanned before parsing, failing closed (0010 · E3-Q2), then checked and loaded by its job; GET /files/{fileId} follows it. A file known by its SHA-256 answers 409. Needs `files.upload`. The key is made once per file and reused on its retries, so a file is never loaded twice; the API matches a retry by the file's SHA-256, its cleaned name and `replaces_load_id`, not by the multipart bytes, whose boundary changes (proposed). Writes the audit event `file.uploaded`, with the replaced load when it replaces one, in the same transaction (07 §9; the name inferred, in the form of DID · Audit chain).
          */
         post: operations["uploadFile"];
         delete?: never;
@@ -1340,7 +1420,7 @@ export interface paths {
         };
         /**
          * List the workspace's day-level loads, newest day first
-         * @description The path is the source's (04 §4, DID · Endpoints); each item is a day with its files' data health and its run, the grain of E4-Q2 (a), which is inferred (D1-Q4). Home reads the newest with `limit=1`. Needs `loads.read`.
+         * @description The path is the source's (04 §4, DID · Endpoints); each item is a day with its files' data health and its run, the grain of E4-Q2 (a), which is inferred (D1-Q4). Each item's `id` is the day's newest current load, which GET /loads/{loadId} opens. Home reads the newest with `limit=1`. Needs `loads.read`.
          */
         get: operations["listLoads"];
         put?: never;
@@ -1362,7 +1442,7 @@ export interface paths {
                  */
                 ws: components["parameters"]["Workspace"];
                 /**
-                 * @description The load's ID; one parse of one file (DID · Table catalogue).
+                 * @description A load's ID; one parse of one file (DID · Table catalogue). Any load of a day is accepted, current, superseded or failed, and the read answers for that load's days. A load of another workspace, or none, is 404.
                  * @example 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
                  */
                 loadId: string;
@@ -1371,7 +1451,7 @@ export interface paths {
         };
         /**
          * Get a load's data health with its files and rejected rows
-         * @description The source's load read, "load status with rejected rows" (DID · Endpoints); the shape is inferred (E4 §6). It shows the load's days with every current file for them, so the score is the one D1 and E6 show for the day (0010 · E4-Q2). While `checking`, E4 reads it again on each `job.progress` naming the load or one of its files. Needs `loads.read`.
+         * @description The source's load read, "load status with rejected rows" (DID · Endpoints); the shape is inferred (E4 §6). It shows the load's days with every current file for them, so the score is the one D1 and E6 show for the day (0010 · E4-Q2). Any load of the day opens it: `GET /loads` names the day's newest current load, and each file row names its own. While `checking`, E4 reads it again on each `job.progress` naming the load or one of its files. Needs `loads.read`.
          */
         get: operations["getLoad"];
         put?: never;
@@ -1527,7 +1607,7 @@ export interface paths {
         put?: never;
         /**
          * Cancel a run after its current step
-         * @description Inferred (E5 §6; 0010 · E5-Q1): the run moves to `stopping`, stops after the step in progress, then `cancelled`, the later steps `not_run`; the files and their data health stay. Needs `analyses.run` and `cancel` in the run's `allowed_actions`; a run that already ended answers 409. No If-Match: the run's version moves with every step, and the state check is the guard. The key is made once per press after O13 and reused on retries. Writes the audit event `run.cancel_requested` in the change's transaction (07 §9; the name inferred, in the form of DID · Audit chain).
+         * @description Inferred (E5 §6; 0010 · E5-Q1): the run moves to `stopping`, stops after the step in progress, then `cancelled`, the later steps `not_run`; the files and their data health stay. Needs `analyses.run` and `cancel` in the run's `allowed_actions`; a run that already ended answers 409 `run-not-cancellable`. A cancelled run keeps no results (O13), so its read has no summary. No If-Match: the run's version moves with every step, and the state check is the guard. The key is made once per press after O13 and reused on retries. Writes the audit event `run.cancel_requested` in the change's transaction (07 §9; the name inferred, in the form of DID · Audit chain).
          */
         post: operations["cancelRun"];
         delete?: never;
@@ -1558,7 +1638,7 @@ export interface paths {
         put?: never;
         /**
          * Retry a run's failed step
-         * @description Inferred (E5 §6; 0010 · E5-Q1): puts the failed step's job back in the queue, as core.retry_job does (07b §3), and the run resumes from that step, which returns to `waiting`. A file that could not be read is not retried: its fix is the file or its mapping. Needs `analyses.run` and `retry` in the run's `allowed_actions` (0010 · E5-Q4); a run with no failed step answers 409. No If-Match, as for a cancel. The key is made once per press and reused on retries. Writes the audit event `run.step_retried` in the change's transaction (07 §9; the name inferred).
+         * @description Inferred (E5 §6; 0010 · E5-Q1): puts the failed step's job back in the queue, as core.retry_job does (07b §3), and the run resumes from that step, which returns to `waiting`. A file that could not be read (failure code `file_unreadable`) is not retried: its fix is the file or its mapping. Needs `analyses.run` and `retry` in the run's `allowed_actions` (0010 · E5-Q4); a run with no failed step, or one that failed on an unreadable file, answers 409 `run-not-retryable`. No If-Match, as for a cancel. The key is made once per press and reused on retries. Writes the audit event `run.step_retried` in the change's transaction (07 §9; the name inferred).
          */
         post: operations["retryRun"];
         delete?: never;
@@ -1582,7 +1662,7 @@ export interface paths {
         };
         /**
          * List a run's network-wide episodes
-         * @description Inferred (E6 §6, E6-Q6): no source endpoint lists episodes (01 · 5.2); they come from analysis.episode_group (07b §1). Most severe first. Needs `issues.read`.
+         * @description Inferred (E6 §6, E6-Q6): no source endpoint lists episodes (01 · 5.2); they come from analysis.episode_group (07b §1). Ordered by severity (critical first), then cells (most first), then start (earliest first), then ID (proposed, batch 5.3), so the order is total. The cursor is an opaque keyset position over that order, so a page never skips or repeats an episode while the list is read. Days only in the MVP: `start` and `end` are dates (hourly instants come with V1). Needs `issues.read`.
          */
         get: operations["listEpisodes"];
         put?: never;
@@ -1701,7 +1781,7 @@ export interface paths {
         };
         /**
          * List the fault signatures with how often each fired
-         * @description Inferred (D7 §6, Q4): the multi-KPI rules the workspace runs (analysis.fault_signature, 07b §1), each with the KPIs it reads and its counts over analysis.cause. Retired rules are left out. Read only (D7-Q3). Needs `fault_signatures.read`.
+         * @description Inferred (D7 §6, Q4): the multi-KPI rules the workspace runs (analysis.fault_signature, 07b §1), each with the KPIs it reads and its counts over analysis.cause. The counts cover current runs only, those that are done and not superseded, with a cell counted once a day (batch 5.3). Retired rules are left out. Read only (D7-Q3). Needs `fault_signatures.read`.
          */
         get: operations["listFaultSignatures"];
         put?: never;
@@ -1732,7 +1812,7 @@ export interface paths {
         };
         /**
          * List the issues a fault signature raised
-         * @description Inferred (D7 §6; 0010 · D7-Q2): the issues whose cause carries this signature, newest day first; D7's panel sends `limit=10` and each issue opens D4. D7 names `GET /issues?signature_id=`; this sub-path keeps the day-and-run issue page apart from a list across days. From V1, D2 opens with `?signature=`. Needs `fault_signatures.read` and `issues.read`.
+         * @description Inferred (D7 §6; 0010 · D7-Q2): the issues whose cause carries this signature, newest day first; D7's panel sends `limit=10` and each issue opens D4. D7 names `GET /issues?signature_id=`; this sub-path keeps the day-and-run issue page apart from a list across days. The issues are those of current runs only, done and not superseded, newest day first, then by rank (batch 5.3). From V1, D2 opens with `?signature=`. Needs `fault_signatures.read` and `issues.read`.
          */
         get: operations["listSignatureIssues"];
         put?: never;
@@ -1758,7 +1838,7 @@ export interface paths {
         };
         /**
          * List ranked issues for a day or a run
-         * @description The source's ranked issues (DID · Endpoints, Examples; 04 §4), ranked by impact. Home reads the latest day's top five, one per episode (P163); E6 reads a run's, by severity and group. `run_id`, `group` and the page's day, run, counts and group are inferred (D1 §6; E6 §6). With neither `day` nor `run_id`, the latest day's current run. Needs `issues.read`.
+         * @description The source's ranked issues (DID · Endpoints, Examples; 04 §4), ranked by impact. Home reads the latest day's top five, one per episode (P163); E6 reads a run's, by severity and group. `run_id`, `group` and the page's day, run, counts and group are inferred (D1 §6; E6 §6). With neither `day` nor `run_id`, the day view of the latest analysed day; `day` alone is that day's view. The day view lists a day's current issues: among its runs that are done and not superseded, the latest finished one that covered a cell and KPI wins, ranked by impact; the page's `run_id` is the lead run and its `counts` follow the listed issues (batch 5.3). Before any run exists the answer is 200 with empty `data`, and `day` and `run_id` null. Needs `issues.read`.
          */
         get: operations["listIssues"];
         put?: never;
@@ -1852,7 +1932,7 @@ export interface paths {
         put?: never;
         /**
          * Give a verdict on one of an issue's causes
-         * @description The source's labels (DID · Endpoints; 04 §4), written to ai.label with the facts that produced the cause: added, never edited, the latest per person counting (0010 · O8-Q4). D4 accepts a cause here; O8 accepts, rejects with the right cause, or says "Not sure yet" (P101). The issue's causes do not change. No If-Match: a label is added, never edited (O8 §6). A superseded issue answers 409. Needs `issues.label` and the verdict's action in the cause's `allowed_actions` (P60). Writes the live event `cause.labelled` (07 §8) and, in the same transaction, an audit event of that name (07 §9; the name inferred, in the form of DID · Audit chain). The body is inferred (D4 §6; O8 §6).
+         * @description The source's labels (DID · Endpoints; 04 §4), written to ai.label with the facts that produced the cause: added, never edited, the latest per person counting (0010 · O8-Q4). D4 accepts a cause here; O8 accepts, rejects with the right cause, or says "Not sure yet" (P101). The issue's causes do not change. No If-Match: a label is added, never edited (O8 §6). A superseded issue answers 409. Needs `issues.label` and the verdict's action in the cause's `allowed_actions` (P60). Writes the live event `cause.labelled` (07 §8), whose resource is `cause` with the issue's ID as its resource ID, since a cause has no ID of its own, and whose version is null; and, in the same transaction, an audit event of that name (07 §9; the name inferred, in the form of DID · Audit chain). Both carry codes only, never the note. `Cause.label` then shows the newest verdict by anyone (P101). The body is inferred (D4 §6; O8 §6).
          */
         post: operations["labelIssueCause"];
         delete?: never;
@@ -1994,7 +2074,7 @@ export interface paths {
         };
         /**
          * Get one KPI's values for a cell over a period
-         * @description The source's cell series (DID · Endpoints; 04 §4); the query is inferred (D4 §6). D4 reads 14 days to the issue's day, and from V1 the issue's day by hour (`grain=hour`, flag `hourly_data`). D5 reads 14, 28 or 90 days, and "By hour" one day with `grain=hour&from={day}&to={day}`, with the baseline's window, its gap and the episodes. Needs `kpis.read`.
+         * @description The source's cell series (DID · Endpoints; 04 §4); the query is inferred (D4 §6). D4 reads 14 days to the issue's day, and from V1 the issue's day by hour (`grain=hour`, flag `hourly_data`). D5 reads 14, 28 or 90 days, and "By hour" one day with `grain=hour&from={day}&to={day}`, with the baseline's window, its gap and the episodes. A series covers at most 366 days (proposed, batch 5.3). In the MVP the grain is the day; `grain=hour` answers 422 until hourly facts exist (V1). A 422 also answers `from` after `to`, a range over 366 days and a KPI code the workspace does not have. Needs `kpis.read`.
          */
         get: operations["getCellSeries"];
         put?: never;
@@ -2118,7 +2198,7 @@ export interface paths {
         };
         /**
          * Get the computed fact behind a figure, with its chain
-         * @description Inferred (O5 §6): no source reads one fact, while the API exposes the chain on each note (DID · Lineage). The fact, its KPI and formula, calculation, scope, period, coverage, the loads and files with their hashes, the first 25 source rows and the facts packet. The API applies the owner's read check to the fact itself (`issues.read`, `reports.read`, `replies.read` or `questions.ask`) and answers 404 for an unknown ID or another workspace's (0010 · O5-Q3). While parts remain it answers 200 with their `removed_at`; once the fact is removed, 410 (0010 · O5-Q4). A fact does not change, so no event follows it.
+         * @description Inferred (O5 §6): no source reads one fact, while the API exposes the chain on each note (DID · Lineage). The fact, its KPI and formula, calculation, scope, period, coverage, the loads and files with their hashes, the first 25 source rows and the facts packet. A fact has one owner, the kind of its facts packet, and the API applies that owner's read check to the fact itself: an `issue` needs `issues.read`, a `report` needs `reports.read`, a `reply` needs `replies.read` and an `answer` needs `questions.ask`. It answers 404, the same in each case, for an unknown ID, another workspace's, or a fact the caller may not read (0010 · O5-Q3). Facts of a reply (batch 5.7) and of an answer (batch 5.9) answer 404 until their batch. While parts remain it answers 200 with their `removed_at`; once the fact is removed, 410 (0010 · O5-Q4). A fact does not change, so no event follows it.
          */
         get: operations["getFact"];
         put?: never;
@@ -2149,7 +2229,7 @@ export interface paths {
         };
         /**
          * List more of a fact's source rows
-         * @description Inferred (O5 §6, §7): "Show more rows" pages on from the fact read's `rows.next_cursor`; O5 sends `limit=25`. The same read check as the fact. Needs the opener's capability, as GET /facts/{factId}.
+         * @description Inferred (O5 §6, §7): "Show more rows" pages on from the fact read's `rows.next_cursor`; O5 sends `limit=25`. The same read check as the fact: the capability of its owner, `issues.read` for an issue, `reports.read` for a report, `replies.read` for a reply or `questions.ask` for an answer, and the same 404 for an unknown, foreign or unreadable fact. Rows of a reply (batch 5.7) and of an answer (batch 5.9) answer 404 until their batch.
          */
         get: operations["listFactRows"];
         put?: never;
@@ -2175,7 +2255,7 @@ export interface paths {
         };
         /**
          * List a run's notes by state
-         * @description Inferred (E6 §6, E6-Q6): no source endpoint lists notes. E6 reads a run's notes waiting for review, oldest request first. Needs `notes.read`.
+         * @description Inferred (E6 §6, E6-Q6): no source endpoint lists notes. E6 reads a run's notes waiting for review, oldest request first, then by the note's creation, so notes with no approval yet (before batch 5.5) come in the order they were written. Needs `notes.read`.
          */
         get: operations["listNotes"];
         put?: never;
@@ -2216,7 +2296,7 @@ export interface paths {
         head?: never;
         /**
          * Edit a note's text or tick its actions
-         * @description The source's note edit (DID · Endpoints), If-Match required (DID · Conventions). New text runs the number check again and writes a new version, "Edited by you"; `action_ids` is inferred, and so is D11's `add_answer` (V1), which adds a checked answer and returns the note to review. Needs `notes.edit` and `edit` or `select_actions` in the note's `allowed_actions`. Writes the audit event `note.edited` in the change's transaction (07 §9; the name inferred, in the form of DID · Audit chain).
+         * @description The source's note edit (DID · Endpoints), If-Match required (DID · Conventions). New text runs the number check again and writes a new version, "Edited by you"; `action_ids` is inferred, and so is D11's `add_answer` (V1), which adds a checked answer and returns the note to review. Needs `notes.edit` and `edit` or `select_actions` in the note's `allowed_actions`. Writes the audit event `note.edited` in the change's transaction (07 §9; the name inferred, in the form of DID · Audit chain). A note whose approval is decided or has expired, or whose issue a newer analysis replaced, answers 409 (`/problems/approval-already-decided`, `/problems/issue-superseded`); a person's edit never reopens a decision, and a decided note is reviewed again only through `add_answer`. Ticked `action_ids` must name current library actions, else 422 on `/action_ids/{i}`; `add_answer` answers 422 on `/add_answer` until D11 is built (V1, batch 5.9). Text over 4,000 characters answers 422 on `/text`.
          */
         patch: operations["updateNote"];
         trace?: never;
@@ -2302,7 +2382,7 @@ export interface paths {
         };
         /**
          * Download a report as Excel or PDF
-         * @description The source's report file (04 §4; 02 · S9); the `format` and `theme` parameters are inferred (D1 §6, E6 §6, O9 §6). The file renders from the stored, structured report (0010 · R12) at once, up to 50,000 rows or 200 PDF pages within 20 s, else 422; files are cached by report and look (0010 · O9-Q1). A PDF is light unless O9 asks for dark (02 · I10). A download changes nothing, so it writes no audit event (O9-Q3, for the security review). Needs `reports.read`.
+         * @description The source's report file (04 §4; 02 · S9); the `format` and `theme` parameters are inferred (D1 §6, E6 §6, O9 §6). The file renders from the stored, structured report (0010 · R12) at once, up to 50,000 rows or 200 PDF pages within 20 s, else 422; files are cached by report and look (0010 · O9-Q1). A PDF is light unless O9 asks for dark (02 · I10). A download changes nothing, yet each one writes the audit event `report.downloaded` with the workspace, the report, the format and the person, never the file or its rows (P207; the name inferred, in the form of DID · Audit chain). Needs `reports.read`.
          */
         get: operations["downloadReportFile"];
         put?: never;
@@ -2862,7 +2942,7 @@ export interface paths {
         head?: never;
         /**
          * Edit a reply's text
-         * @description Inferred (F5 §6; 0010 · F5-Q3): writes a new draft version under the same reply ID, runs the number check on it again and gives the waiting approval the new content hash (07 §11 step 5). Needs `replies.edit` and `edit` in the reply's `allowed_actions`; If-Match required. The API checks the edited text's links against the workspace's `link_allowlist` again, as the output filter does for the agent's text (07 §10; 07b §1; on a person's edit inferred). Writes the audit event `reply.edited` in the change's transaction (07 §9; the name inferred, in the form of DID · Audit chain).
+         * @description Inferred (F5 §6; 0010 · F5-Q3): writes a new draft version under the same reply ID, runs the number check on it again and gives the waiting approval the new content hash (07 §11 step 5). Needs `replies.edit`, or `complaints.reply` on a complaint reply assigned to the caller (F8 §1, P221), and `edit` in the reply's `allowed_actions`; If-Match required. The API checks the edited text's links against the workspace's `link_allowlist` again, as the output filter does for the agent's text (07 §10; 07b §1; on a person's edit inferred). Writes the audit event `reply.edited` in the change's transaction (07 §9; the name inferred, in the form of DID · Audit chain).
          */
         patch: operations["updateReply"];
         trace?: never;
@@ -2965,7 +3045,7 @@ export interface paths {
         };
         /**
          * Get one incoming email with its gate checks and run
-         * @description Inferred (F3 §6; 0010 · F3-Q3 (a)): the source reads a thread (DID · Endpoints). The message, its files, the gate's checks, the hold and release, and its run's latest attempt, composed by the agent module. The body is untrusted: HTML is sanitised at read and again in the web, through `safe-email-body` only; a held email's body is null (P66). Needs `agent_runs.read`; a care agent reads only their assigned complaints' emails, and any other answers 404 (0010 · E7-Q4).
+         * @description Inferred (F3 §6; 0010 · F3-Q3 (a)): the source reads a thread (DID · Endpoints). The message, its files, the gate's checks, the hold and release, and its run's latest attempt, composed by the agent module. The body is untrusted: in the MVP it is the stored masked text, `format` `text`, and HTML waits (batch 5.7, decision 4), so "sanitised at read" holds only because no HTML is sent; the web still sanitises again and shows it through `safe-email-body` only. A held email's body is null (P66). Needs `agent_runs.read`, which a care agent lacks, so a care agent reads complaints on F8 instead.
          */
         get: operations["getEmail"];
         put?: never;
@@ -3136,7 +3216,7 @@ export interface paths {
         };
         /**
          * List held emails, newest first
-         * @description Inferred (F7 §6; 0010 · F7-Q5 (a)): no source endpoint exists (04 §9.3). The emails held at the gate or after sorting and not yet released or deleted, newest first, cursor-paged at 50, with how many are held. Every string from an email is untrusted, its control characters escaped. Needs `quarantine.read`.
+         * @description Inferred (F7 §6; 0010 · F7-Q5 (a)): no source endpoint exists (04 §9.3). The emails held at the gate or after sorting and not yet released or deleted, newest first, cursor-paged at 50, with how many are held. Every string from an email is untrusted and escaped as QuarantineItem says. F1 and F7 read it again on `quarantine.changed` and `reset` (P220). Needs `quarantine.read`.
          */
         get: operations["listQuarantine"];
         put?: never;
@@ -3167,14 +3247,14 @@ export interface paths {
         };
         /**
          * Get one held email as masked text
-         * @description Inferred (F7 §6; 0010 · F7-Q5 (a), F7-Q6 (b)): the held email's checks, files, verdicts and actions. Held mail is text only (P66): the body arrives as masked plain text in `body_text`, never as HTML, and only to a caller who may release it. Every string is untrusted, control characters escaped; nothing from it reaches logs (07 §15). A released one answers 200 with its `status` until it leaves the list. Needs `quarantine.read`.
+         * @description Inferred (F7 §6; 0010 · F7-Q5 (a), F7-Q6 (b)): the held email's checks, files, verdicts and actions. Held mail is text only (P66): the body arrives as masked plain text in `body_text`, never as HTML, and only to a caller who may release it. Every string is untrusted and escaped as QuarantineItem says; nothing from it reaches logs (07 §15). F7 reads it again on `quarantine.changed` for its ID (P220). A released one answers 200 with its `status` until it leaves the list. Needs `quarantine.read`.
          */
         get: operations["getQuarantinedEmail"];
         put?: never;
         post?: never;
         /**
          * Delete a held email and its files
-         * @description Inferred (F7 §6.1): the raw message and its attachments leave storage; the hold keeps who deleted it (07b · intake.hold) and the audit event stays. Sent after O13 confirms. Needs `quarantine.delete` and `delete` in `allowed_actions`; an email no longer held answers 409. The key is made once per press and reused on retries. Writes the audit event `quarantine.deleted` with the message ID and hold reasons, never the text (F7 §6.2; the name inferred).
+         * @description Inferred (F7 §6.1): the raw message and its attachments leave storage; the hold keeps who deleted it (07b · intake.hold) and the audit event stays. Sent after O13 confirms. Needs `quarantine.delete` and `delete` in `allowed_actions`; an email no longer held answers 409. An email with an infected file, or one that was never scanned, can always be deleted. The key is made once per press and reused on retries. Writes the audit event `quarantine.deleted` with the message ID and hold reasons, never the text (F7 §6.2; the name inferred), and the live event `quarantine.changed` (P220).
          */
         delete: operations["deleteQuarantinedEmail"];
         options?: never;
@@ -3204,7 +3284,7 @@ export interface paths {
         put?: never;
         /**
          * Release a held email for processing
-         * @description Inferred (F7 §6.1; 0010 · F7-Q5 (a)): records who released it on the hold, keeps the gate verdict as written (07b §2) and queues the run; an email held after sorting goes to a person and no tools run (F7-Q4). An email with an infected file is never released (P66): the API withholds `release` and answers 409 `/problems/quarantine-infected`. One no longer held answers 409. Needs `quarantine.release` and `release` in `allowed_actions`. The key is made once per press and reused on retries. Writes the audit event `quarantine.released` with the message ID and hold reasons, never the text (the name inferred).
+         * @description Inferred (F7 §6.1; 0010 · F7-Q5 (a)): records who released it on the hold, keeps the gate verdict as written (07b §2) and queues the run; an email held after sorting goes to a person and no tools run (F7-Q4). An email with an infected file is never released (P66): the API withholds `release` and answers 409 `/problems/quarantine-infected`. An email with a part that was never scanned, because the virus scan could not run or it was held at the message limits, is never released either: the API withholds `release` and answers 409 `/problems/quarantine-not-scanned`, and the email can still be deleted. One no longer held answers 409. Needs `quarantine.release` and `release` in `allowed_actions`. The key is made once per press and reused on retries. Writes the audit event `quarantine.released` with the message ID and hold reasons, never the text (the name inferred), and the live event `quarantine.changed` (P220). Of two releases at once, only the first is taken; the second answers 409.
          */
         post: operations["releaseQuarantinedEmail"];
         delete?: never;
@@ -3235,7 +3315,7 @@ export interface paths {
         put?: never;
         /**
          * Add a held email's sender to the allowlist
-         * @description Inferred (F7 §6.1): the API adds the address the gate checked to intake.sender_allowlist (07b §1); the web sends no address and no body. The email stays held. Later mail from the address still needs SPF, DKIM and DMARC. 201 with the new entry, or 200 when it is already there; an email no longer held answers 409. Needs `agent_settings.manage` and `allow_sender` in `allowed_actions`. The key is made once per press and reused on retries. Writes the audit event `allowlist.sender_added`, as every J10 change is (INV · J10; the name inferred).
+         * @description Inferred (F7 §6.1; P227): the API adds the exact From address the gate authenticated to intake.sender_allowlist (07b §1), lower-cased, never a domain; the web sends no address and no body, and confirms through O13 first. Only an authenticated sender is ever allowed: when the email's authentication check did not pass (failed or not checked), or its From names more than one address, the API withholds `allow_sender` with `sender_not_authenticated` and answers 409 `/problems/sender-not-authenticated`. A From longer than 254 characters can never be allowed: the API withholds `allow_sender` with `sender_address_too_long` and answers 409 `/problems/sender-address-too-long`. The email stays held. Later mail from the address still needs SPF, DKIM and DMARC. 201 with the new entry, or 200 when it is already there; an email no longer held answers 409. Needs `agent_settings.manage` and `allow_sender` in `allowed_actions`. The key is made once per press and reused on retries. Writes the audit event `allowlist.sender_added`, as every J10 change is (INV · J10; the name inferred), and the live event `quarantine.changed` for the email (P220).
          */
         post: operations["allowQuarantinedSender"];
         delete?: never;
@@ -3348,6 +3428,7 @@ export interface paths {
         /**
          * List audit entries, newest first
          * @description The source's audit log read (DID · Endpoints: GET /audit); the filters and the shape are inferred (F3 §6; J14 §6; 06b · J14). F3 reads one run's entries with `actor=agent:{runId}` and `limit=5`; J14 reads 50 a page with `actor`, `kind`, `since` and `until`, both `agent` forms holding (02b §3). A filter the API does not know answers 422. Labels never hold an email's text (07 §15), and no prompt or output text is listed (P83). Reading the log writes no event. Needs `audit.read`.
+         *     The email agent's audit action names, listed once (batch 5.7). Its screens write `agent_run.rerun`, `reply.edited`, `replies.exported`, `complaint.sent_for_approval`, `agent.settings_changed`, `file_rules.changed`, `allowlist.sender_added`, `quarantine.released` and `quarantine.deleted`, each named by its operation. The engine writes, as `agent:{runId}` and late in the transaction (B105), a state change, a tool call and a model call: `agent_run.state_changed` and `agent_run.tool_called` (proposed names), and `model.called` (batch 5.4), which holds versions and hashes and never text.
          */
         get: operations["listAuditEntries"];
         put?: never;
@@ -3401,7 +3482,7 @@ export interface paths {
         put?: never;
         /**
          * Check the audit chain
-         * @description The source's chain check (DID · Endpoints: POST /audit/verify), as a job: inferred (J14 §6; 0010 · J14-Q4). One check per chain at a time, else 409; at most one every 10 minutes, else 429 with Retry-After. `job.progress` names `audit_chain` and the workspace's ID; the web then reads GET /audit/chain. A broken chain repairs nothing; the workspace admins are told in O3 (P83). Needs `audit.verify`. Writes the audit event `audit.verified` with the result (J14-Q4; the name inferred).
+         * @description The source's chain check (DID · Endpoints: POST /audit/verify), as a job: inferred (J14 §6; 0010 · J14-Q4). One check per chain at a time, else 409; at most one every 10 minutes, else 429 with Retry-After, the seconds left until 10 minutes after the newest on-demand result. `job.progress` names `audit_chain` and the workspace's ID, with version null; the web then reads GET /audit/chain. A broken chain repairs nothing; the workspace admins are told in O3 (P83). Needs `audit.verify`. Writes the audit event `audit.verified` with the result (J14-Q4; the name inferred).
          */
         post: operations["verifyAuditChain"];
         delete?: never;
@@ -3550,7 +3631,7 @@ export interface paths {
         put?: never;
         /**
          * Retire an action for good
-         * @description Inferred (J13 §6; approved, P82): after O13's short form, the action stops being offered on new notes; notes that list it keep it, and the row stays for them and the audit log. Retiring is final: there is no way back. An action already retired answers 404. Needs `library_actions.manage`. Writes the audit event `library_action.retired` (07 §9; the name inferred).
+         * @description Inferred (J13 §6; approved, P82): after O13's short form, the action stops being offered on new notes; notes that list it keep it, and the row stays for them and the audit log. Retiring is final: there is no way back. An action already retired answers 404. Retiring does not move the version: it marks the current version retired in place (`retired_at`, `retired_by`), as the table allows, so the answer carries the same `version` and ETag that the request's If-Match named (batch 5.8). Needs `library_actions.manage`. Writes the audit event `library_action.retired` (07 §9; the name inferred).
          */
         post: operations["retireLibraryAction"];
         delete?: never;
@@ -3652,7 +3733,7 @@ export interface paths {
         };
         /**
          * List the workspace's cause list by family
-         * @description Inferred (O8 §6, as J13 §6): the families, then the workspace's causes, for O8's "Another cause" and J13's cause cards, chips and Select. One read-only reader in the web's `lib/reference` (0010 · R2, O8-Q5); no screen edits the list in the MVP (N15). Needs `issues.read` or `library_actions.read`.
+         * @description Inferred (O8 §6, as J13 §6): the families, then the workspace's causes, for O8's "Another cause" and J13's cause cards, chips and Select. One read-only reader in the web's `lib/reference` (0010 · R2, O8-Q5); no screen edits the list in the MVP (N15). The families are the eight of 07b §1; a family with no cause is left out. Needs `issues.read` or `library_actions.read`.
          */
         get: operations["listCauses"];
         put?: never;
@@ -4463,7 +4544,7 @@ export interface paths {
         head?: never;
         /**
          * Change the workspace's settings
-         * @description Inferred (J6 §7): only the changed fields, one write, all or nothing. Each field is checked against its capability: name, operator, region and the two limits `settings.manage`, the zone `workspaces.manage` (org); a refused field answers 403 with `errors[0].pointer` naming it (0010 · J6-Q7). A new zone takes effect at the next local midnight and is kept in `core.workspace_zone` (0010 · J6-Q6). Writes the audit event `workspace.settings_changed` on the workspace's chain with the old and new values (07 §9; the name inferred). A changed name or zone shows in GET /v1/me, which the web refetches.
+         * @description Inferred (J6 §7): only the changed fields, one write, all or nothing. Each field is checked against its capability: name, operator, region and the two limits `settings.manage`, the zone `workspaces.manage` (org); a refused field answers 403 with `errors[0].pointer` naming it (0010 · J6-Q7). A new zone takes effect at the next local midnight and is kept in `core.workspace_zone` (0010 · J6-Q6). Writes the audit event `workspace.settings_changed` on the workspace's chain with the old and new values (07 §9; the name inferred). A changed name or zone shows in GET /v1/me, which the web refetches; no `workspace.updated` event is sent, so another session sees the change at its next `/v1/me` (J6-Q8; batch 5.8, decision 7). A 422 names each bad field: the name, operator and region refuse control and direction characters, angle brackets, address-like text and links (P184); the data-health threshold is 0 to 100 and the stale limit 24 to 72 hours (P73).
          */
         patch: operations["updateWorkspaceSettings"];
         trace?: never;
@@ -4520,7 +4601,7 @@ export interface paths {
         head?: never;
         /**
          * Change one KPI's limits or formula
-         * @description Inferred (DID · Endpoints `PATCH /kpis/{slot}`; J6 §7; J8 §7): one request per changed KPI, each with its own If-Match. Needs `kpis.manage`. A formula change makes a new definition from the next load, and one job recomputes that KPI's rollups and baselines from stored inputs; finished runs, issues, notes and sent reports never change (0010 · J8-Q7). Writes the audit event `kpi.updated` with the old and new values (07 §9; the name inferred).
+         * @description Inferred (DID · Endpoints `PATCH /kpis/{slot}`; J6 §7; J8 §7): one request per changed KPI, each with its own If-Match. Needs `kpis.manage`. A formula change makes a new definition from the next load, and one job recomputes that KPI's rollups and baselines from stored inputs; finished runs, issues, notes and sent reports never change (0010 · J8-Q7). P73's rules answer 422 with a pointer on the field, such as `/alarm_at`: a target or alarm level may be empty, a percentage stays within 0 to 100, the alarm level sits on the worse side of the target, and the unit never changes (P78). Writes the audit event `kpi.updated` with the old and new values (07 §9; the name inferred).
          */
         patch: operations["updateKpiSetting"];
         trace?: never;
@@ -4604,7 +4685,7 @@ export interface paths {
         put?: never;
         /**
          * Test a source's last file with the saved or a draft map
-         * @description Inferred (DID · Endpoints `POST /sources/{id}/test`; 0010 · J7-Q6, J8-Q6): a job parses the source's last file with the saved map, or with J8's draft in the body, and writes nothing to `kpi`. The saved map's last result is kept on the source, a draft's in the job; GET /sources/{sourceId}/tests/{testId} reads it again on `job.progress`. One test per source at a time (409). Needs `sources.manage`. Writes the audit event `source.tested` (07 §9; the name inferred).
+         * @description Inferred (DID · Endpoints `POST /sources/{id}/test`; 0010 · J7-Q6, J8-Q6): a job parses the source's last file with the saved map, or with J8's draft in the body, and writes nothing to `kpi` or `net`. Every result is kept as a test of its own for 30 days, a draft's too; the saved map's last result is also kept on the source as `last_test`, without changing its version. GET /sources/{sourceId}/tests/{testId} reads a test again on `job.progress` for resource `job`, the 202's job ID; there is no resource type of its own. One test per source at a time (409). Needs `sources.manage`. Writes the audit event `source.tested` (07 §9; the name inferred).
          */
         post: operations["testSource"];
         delete?: never;
@@ -4638,7 +4719,7 @@ export interface paths {
         };
         /**
          * Get a source test's state and result
-         * @description Inferred (J8 §6): the test's step while it runs and its counts once it ends, read again on `job.progress` for its job (07 §8). Needs `sources.read`.
+         * @description Inferred (J8 §6): the test's step while it runs and its counts once it ends, read again on `job.progress` for resource `job`, the job ID of the 202 (07 §8). A test is kept 30 days, a draft's too, then answers 404; the saved map's last result stays on the source as `last_test`. Needs `sources.read`.
          */
         get: operations["getSourceTest"];
         put?: never;
@@ -4674,7 +4755,7 @@ export interface paths {
         };
         /**
          * List the rows a test would reject
-         * @description Inferred (J8 §8): the rows the test would reject, in row order, with E4's reason codes, for "Rows the test rejected" and "Show more rows". Needs `sources.read`.
+         * @description Inferred (J8 §8): the rows the test would reject, in row order, with E4's reason codes, for "Rows the test rejected" and "Show more rows". Kept with its test, 30 days. Needs `sources.read`.
          */
         get: operations["listSourceTestRejects"];
         put?: never;
@@ -4715,7 +4796,7 @@ export interface paths {
         head?: never;
         /**
          * Save a new version of a source's column map
-         * @description Inferred (J8 §7; 0010 · J8-Q5, J8-Q7): the whole map, saved as a new version that files loaded from then on use; loads already made keep theirs. J8's mapping rules answer 422 with a pointer per row (P78). Needs `sources.manage`. Writes the audit event `column_map.saved` with both versions (07 §9; the name inferred).
+         * @description Inferred (J8 §7; 0010 · J8-Q5, J8-Q7): the whole map, saved as a new version that files loaded from then on use; loads already made keep theirs. J8's mapping rules answer 422 with a pointer per row, such as `/columns/4/target` (P78); nothing is saved then. Needs `sources.manage`. Writes the audit event `column_map.saved` with both versions (07 §9; the name inferred).
          */
         patch: operations["saveColumnMap"];
         trace?: never;
@@ -4742,7 +4823,7 @@ export interface paths {
         put?: never;
         /**
          * Load a file again with the saved map
-         * @description Inferred (J8 §7; approved, P78): once a mapping is fixed, the last failed file is read again as a new load; the file is not uploaded again. Needs `sources.manage`. Writes the audit event `file.reloaded` (07 §9; the name inferred).
+         * @description Inferred (J8 §7; approved, P78): once a mapping is fixed, the last failed file is read again as a new load; the file is not uploaded again. Only a file whose last load failed, with no load of it running, is read again; any other answers 409. Needs `sources.manage`. Writes the audit event `file.reloaded` (07 §9; the name inferred).
          */
         post: operations["loadFileAgain"];
         delete?: never;
@@ -4772,7 +4853,7 @@ export interface paths {
         put?: never;
         /**
          * Upload the site and cell list
-         * @description Inferred (DID · Endpoints; J7 §7; approved, P78): one CSV or XLSX file up to 50 MB, scanned before it is parsed (0010 · R17), then checked and imported by its job. Rows are added or updated by site code and cell name; nothing is deleted, so no confirmation is asked. Needs `cells.manage`. Writes the audit event `topology.imported` with its counts (07 §9; the name inferred).
+         * @description Inferred (DID · Endpoints; J7 §7; approved, P78): one CSV or XLSX file up to 50,000,000 bytes (413 above, 415 for another type), scanned before it is parsed (0010 · R17), then checked and imported by its job. Rows are added or updated by site code and cell name; nothing is deleted, so no confirmation is asked. The columns, the Groups format and the band's technology are on the body's `file`. Needs `cells.manage`. Writes the audit event `topology.imported` with its counts (07 §9; the name inferred). The job reports on `job.progress` for resource `job`, the 202's job ID; there is no resource type of its own.
          */
         post: operations["importTopology"];
         delete?: never;
@@ -4827,7 +4908,7 @@ export interface paths {
         };
         /**
          * Get the email agent's settings
-         * @description Inferred (J10 §6; 04 §9.3 names none): the agent's level, confidence floor, release rules and the daily reply's list, owned by the agent module (0010 · J10-Q4). Needs `agent_settings.read`.
+         * @description Inferred (J10 §6; 04 §9.3 names none): the agent's level, confidence floor, release rules, the daily reply's list and the company's inside email domains, owned by the agent module (0010 · J10-Q4; batch 5.7, decision 2). Needs `agent_settings.read`.
          */
         get: operations["getAgentSettings"];
         put?: never;
@@ -4837,7 +4918,7 @@ export interface paths {
         head?: never;
         /**
          * Change the email agent's settings
-         * @description Inferred (J10 §6.1): the changed fields only. Needs `agent_settings.manage`. Turning reviewer first off needs a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Values, Security). Writes the audit event `agent.settings_changed` with the old and new values (07 §9; the name inferred).
+         * @description Inferred (J10 §6.1): the changed fields only, `inside_domains` as a whole list. Needs `agent_settings.manage`. Answers 422 for a reviewer-first change on a rule that is not `editable`, for `act_with_approval` while its flag is off, and for a list outside `list_options`. Turning reviewer first off needs a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (0010 · Values, Security). Writes the audit event `agent.settings_changed` with the old and new values (07 §9; the name inferred).
          */
         patch: operations["updateAgentSettings"];
         trace?: never;
@@ -4857,12 +4938,12 @@ export interface paths {
         };
         /**
          * Get the named approvers and the complaint rota
-         * @description Inferred (J10 §6; 0010 · J10-Q4): owned by the workflow module, with its own version. Needs `agent_settings.read`.
+         * @description Inferred (J10 §6; 0010 · J10-Q4): owned by the workflow module, with its own version: one version for the whole form, the rows and the complaint rota together, whichever of them changes (batch 5.5, decision 1 (a)). Needs `agent_settings.read`.
          */
         get: operations["getApprovers"];
         /**
          * Replace the named approvers and the complaint rota
-         * @description Inferred (J10 §6.1): the whole form, in order. Needs `approvers.manage`. A person who may not decide a type answers 422 on `/rows/{i}/user_ids/{j}`. Writes the audit event `approvers.changed` with the old and new names (07 §9; the name inferred).
+         * @description Inferred (J10 §6.1): the whole form, in order, under one version and one If-Match. Needs `approvers.manage`. A person who may not decide a type answers 422 on `/rows/{i}/user_ids/{j}`, as does a row whose type is not `editable`; a complaint assignee who is not a care agent answers 422 on `/complaint_assignees/{j}`. Writes the audit event `approvers.changed` with the old and new user IDs, never names (07 §9; the name inferred; batch 5.5).
          */
         put: operations["replaceApprovers"];
         post?: never;
@@ -4974,12 +5055,12 @@ export interface paths {
         };
         /**
          * Get the attachment rules
-         * @description Inferred (J10 §6; 07b §1 intake.file_rule): the types the gate lets through, their largest size and the fixed archive limits. Needs `agent_settings.read`.
+         * @description Inferred (J10 §6; 07b §1 intake.file_rule): the types the gate lets through, their largest size and the fixed archive limits. The set has one version, whatever the number of types, and the ETag carries it. Needs `agent_settings.read`.
          */
         get: operations["getFileRules"];
         /**
          * Replace the attachment rules
-         * @description Inferred (J10 §6.1): every type with its Switch and size. Needs `agent_settings.manage`. Writes the audit event `file_rules.changed` with the old and new values (07 §9; the name inferred).
+         * @description Inferred (J10 §6.1): every one of the three types with its Switch and size, written as one set under one If-Match, so two people editing different types still meet the 412; a body that leaves a type out or repeats one answers 422 on `/rules`, and no type is dropped. The hosted mailbox cannot carry an attachment of 25 or 50 MB (a message is at most 25 MiB, about 19.6 MB of attachment), so those sizes do not bring in larger files by mail there (B132). Needs `agent_settings.manage`. Writes the audit event `file_rules.changed` with the old and new values (07 §9; the name inferred).
          */
         put: operations["replaceFileRules"];
         post?: never;
@@ -5034,18 +5115,18 @@ export interface paths {
         };
         /**
          * Get the logo image
-         * @description Inferred (P230; 0010 · J20-Q5): the re-encoded PNG, never the uploaded file, the path `logo_url` names on J20 and on G2's report. `version` gives the logo of that branding version, so a built report keeps its logo after a change or a removal; without it, the current logo. Needs `branding.read` or `reports.read`.
+         * @description Inferred (P230; 0010 · J20-Q5): the re-encoded PNG, never the uploaded file, the path `logo_url` names on J20 and on G2's report. `version` gives the logo of that branding version, so a built report keeps its logo after a change or a removal: an old version keeps being served, for the workspace's life, with private, immutable caching; without it, the current logo, with `private, no-cache`. A version that showed no logo answers 404. Served as `image/png` with `nosniff`. Needs `branding.read` or `reports.read`.
          */
         get: operations["getBrandingLogo"];
         put?: never;
         /**
          * Upload or replace the logo
-         * @description Inferred (J20 §6, §7): the file is scanned first, failing closed, decoded with a pixel limit in a worker, re-encoded to PNG with its metadata stripped, and kept as a master at most 512 px high with the email derivative (0010 · J20-Q5, R17). PNG or JPEG, at most 2 MB and 2,000 × 2,000 pixels, at least 80 pixels high (P84); a refused file answers 413, 415 or 422 on `/logo`. Needs `branding.manage`. Writes the audit event `branding.logo_changed` (07 §9; the name inferred).
+         * @description Inferred (J20 §6, §7): the file is scanned first, failing closed, decoded with a pixel limit in a worker, re-encoded to PNG with its metadata stripped, and kept as a master at most 512 px high with the email derivative (0010 · J20-Q5, R17). PNG or JPEG, at most 2 MB (2,000,000 bytes, decimal MB, P236) and 2,000 × 2,000 pixels, at least 80 pixels high (P84). The type the client declares is ignored: the type comes from the bytes. A refused file answers 413 for its size, 415 for its type, and 422 on `/logo` for its dimensions or a file that cannot be decoded; the 422 also answers a reused key. If the virus scan is down the answer is 503 with Retry-After and nothing is accepted. A replaced logo keeps its old version for reports already built. Needs `branding.manage`. Writes the audit event `branding.logo_changed` (07 §9; the name inferred).
          */
         post: operations["uploadBrandingLogo"];
         /**
          * Remove the logo
-         * @description Inferred (J20 §7; approved, P84): after O13's short form, reports built from now on show the name alone; reports already built keep their logo. Needs `branding.manage`. Writes the audit event `branding.logo_removed` (07 §9; the name inferred).
+         * @description Inferred (J20 §7; approved, P84): after O13's short form, reports built from now on show the name alone; reports already built keep their logo, which `?version=N` still serves. Needs `branding.manage`. Writes the audit event `branding.logo_removed` (07 §9; the name inferred).
          */
         delete: operations["removeBrandingLogo"];
         options?: never;
@@ -5127,6 +5208,7 @@ export interface paths {
         /**
          * Grant support read-only access
          * @description Inferred (J21 §6; P32, P85; 0010 · J21-Q6): the API sets the start and end, at most 168 hours. Needs `support_grants.manage` and a two-step check from the last 5 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 5` (0010 · Values). A second active grant for the person answers 409. The definer function writes the audit event `support.granted` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred). No email tells the support person (P85).
+         *     What the grant opens (batch 5.8, decision 5): read only, and only an explicit allowlist of GET routes kept by the API, the routes whose tables are open to support (04b `support_read`), not every `*.read` capability. Tables that hold secrets, the text of model calls and the agent's drafts are not on it. A write, a route off the allowlist, and a workspace with no active grant all answer 404, as for a person who is not a member; a support token with no second factor answers 403 `/problems/mfa-required`. Support never acts as another user, and each request writes an audit record that also moves `last_used_at`.
          */
         post: operations["grantSupportAccess"];
         delete?: never;
@@ -5695,7 +5777,7 @@ export interface components {
             locale: string;
         };
         /**
-         * @description An action the caller may take, from the capability registry (07b §4): `<resource>.<verb>` with an optional `.<qualifier>`, lowercase snake_case words. The first twelve are organisation capabilities, returned in `organisations[].capabilities`; the rest are workspace capabilities, returned in `workspaces[].capabilities`. The API maps roles to capabilities on every request; the web never maps them back (ADR 0009 C13). Proposed names.
+         * @description An action the caller may take, from the capability registry (07b §4): `<resource>.<verb>` with an optional `.<qualifier>`, lowercase snake_case words. The first twelve are organisation capabilities, returned in `organisations[].capabilities`; the rest are workspace capabilities, returned in `workspaces[].capabilities`. The API maps roles to capabilities on every request; the web never maps them back (ADR 0009 C13). The three device capabilities (`devices.enroll`, `devices.read`, `devices.manage`) are released ahead of V1, so a main-release server returns them to every role whose grant holds them. Proposed names.
          * @example approvals.read
          * @enum {string}
          */
@@ -5783,6 +5865,11 @@ export interface components {
              *     ]
              */
             capabilities: components["schemas"]["Capability"][];
+            /**
+             * @description Whether the member reads only the complaints assigned to them and those complaints' replies, as a care agent does (P67; P218 (a)). The API computes it from the member's scope (`core/authz/scopes.py`), and F6 uses it to show complaint replies only, with no kind chips. A capability test does the same job until batch 6.1 moves F6 to the marker (batch 5.7). There is no `scope` on the sent replies page.
+             * @example false
+             */
+            assigned_only: boolean;
             flags: components["schemas"]["Flags"];
             /**
              * @description The path in the web app that the logo, `/` and the workspace switcher open, computed by the API from the registry with Home as the fallback (ADR 0009 C13). Always a same-origin path: it starts with one `/`, never `//` or `/\`, and holds no backslash or white space.
@@ -5790,20 +5877,51 @@ export interface components {
              */
             start_route: string;
         };
-        /** @description The signed-in person, their organisations and their workspace memberships (ADR 0009, the shape of GET /v1/me; 07 §6). The session's expiry and the last workspace are not in it. */
+        /** @description A workspace the caller, a member of the CellScribe support team, holds an active read-only grant for (P32; 0010 · J21-Q6; 07 §6). It is how a support person opens a workspace though `workspaces[]` lists memberships only; the grant's own record is J21's `SupportGrant`. Batch 5.8, B108. Inferred. */
+        MeSupportGrant: {
+            /**
+             * Format: uuid
+             * @description The workspace the grant opens, the `{ws}` of its paths.
+             * @example 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+             */
+            workspace_id: string;
+            /**
+             * Format: uuid
+             * @description The organisation that holds the workspace.
+             * @example 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+             */
+            organisation_id: string;
+            /**
+             * @description The workspace's name, display text.
+             * @example North region
+             */
+            workspace_name: string;
+            /**
+             * Format: date-time
+             * @description When access ends on its own, RFC 3339 in UTC; the grant is listed only while it is active.
+             * @example 2026-11-19T05:10:00Z
+             */
+            ends_at: string;
+        };
+        /** @description The signed-in person, their organisations, their workspace memberships and, for CellScribe support staff, their active support grants (ADR 0009, the shape of GET /v1/me; 07 §6). The session's expiry and the last workspace are not in it. */
         Me: {
             user: components["schemas"]["MeUser"];
             /** @description The organisations the caller belongs to. */
             organisations: components["schemas"]["MeOrganisation"][];
             /** @description The caller's workspace memberships, in the order the API returns them. */
             workspaces: components["schemas"]["MeWorkspace"][];
+            /**
+             * @description The workspaces the caller holds an active support grant for, soonest end first; empty for everyone but CellScribe support staff (0010 · J21-Q6; 07 §6; batch 5.8, B108). A grant is not a membership, so these workspaces are not in `workspaces`.
+             * @example []
+             */
+            support_grants: components["schemas"]["MeSupportGrant"][];
         };
         /**
          * @description Why one input of a 422 was refused, for the web to pick its words by (0010 · R4; O12 §6, inferred). More codes join with their features; a client that does not know one shows the error's `detail`.
          * @example invitation_waiting
          * @enum {string}
          */
-        FieldErrorCode: "already_member" | "invitation_waiting" | "role_not_offered" | "unknown_cells" | "no_load_for_day" | "range_too_long" | "no_analysed_day" | "list_not_usable" | "schedule_cells_not_allowed";
+        FieldErrorCode: "already_member" | "invitation_waiting" | "role_not_offered" | "unknown_cells" | "no_load_for_day" | "range_too_long" | "no_analysed_day" | "list_not_usable" | "schedule_cells_not_allowed" | "from_after_to" | "unknown_kpi" | "grain_not_available" | "name_not_allowed" | "reserved_name";
         /** @description One bad input in a 400, 409 or 422 answer, as RFC 9457 and the DID example give it. */
         ProblemFieldError: {
             /**
@@ -5889,23 +6007,28 @@ export interface components {
              */
             token: string;
         };
-        /** @description What A2 shows the token's holder before sign-in: the names, the role, the invited address and whether that address has an account (A2 §6; 07b §3, `core.invitation_preview`). Inferred. */
+        /** @description What A2 shows the token's holder before sign-in: the names, the role, the invited address and whether that address has an account (A2 §6; 07b §3, `core.invitation_preview`). An invitation is to a workspace or, when the CellScribe team invites an organisation admin, to the organisation itself (P182, P51; batch 5.8). Inferred. */
         InvitationPreview: {
             /**
-             * @description Who sent it, a display name, never an address (0009 · C5; A2-Q3).
+             * @description Who sent it, a display name, never an address (0009 · C5; A2-Q3); null when the CellScribe team sent it, so A2 words it as from CellScribe (P182).
              * @example Layla Haddad
              */
-            inviter_name: string;
+            inviter_name: string | null;
             /**
-             * @description The workspace it is for.
+             * @description The organisation the person is invited to, or whose workspace it is (P182).
+             * @example Sample Telecom
+             */
+            organisation_name: string;
+            /**
+             * @description The workspace it is for; null for an organisation-admin invitation.
              * @example North region
              */
-            workspace_name: string;
+            workspace_name: string | null;
             /**
-             * @description The role, display text in the request's locale; shown, never compared (0009 · C13).
+             * @description The role, display text in the request's locale; shown, never compared (0009 · C13); null for an organisation-admin invitation, whose role is organisation admin.
              * @example Engineer
              */
-            role: string;
+            role: string | null;
             /**
              * Format: email
              * @description The invited address, the only one that may accept it (0009 · C4).
@@ -5918,14 +6041,26 @@ export interface components {
              */
             account_exists: boolean;
         };
-        /** @description The membership that accepting made (A2 §6, inferred). */
+        /** @description What accepting made (A2 §6, inferred): a workspace membership, or, for an organisation-admin invitation, the person's organisation admin role (P182; batch 5.8). */
         InvitationAccepted: {
             /**
+             * @description Whether a workspace or the organisation was joined, so A2 opens the right page.
+             * @example workspace
+             * @enum {string}
+             */
+            joined: "workspace" | "organisation";
+            /**
              * Format: uuid
-             * @description The workspace joined; the web refreshes /v1/me and opens its `start_route` (0009 · C13).
+             * @description The organisation the invitation was for.
+             * @example 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+             */
+            organisation_id: string;
+            /**
+             * Format: uuid
+             * @description The workspace joined; the web refreshes /v1/me and opens its `start_route` (0009 · C13). Null when `joined` is `organisation`.
              * @example 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
              */
-            workspace_id: string;
+            workspace_id: string | null;
         };
         /** @description The phone's enrolment, K1 step 5 (06c §5.2 step 4): the code, the token the phone made and its facts. The API keeps the token's hash only. Inferred (FA-17). */
         DeviceEnrolment: {
@@ -6019,6 +6154,125 @@ export interface components {
              */
             min_app_version: string;
         };
+        /** @description The person the phone is bound to, with the role code they hold in the workspace. */
+        DevicePerson: {
+            /**
+             * Format: uuid
+             * @description The person's user ID.
+             * @example 019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01
+             */
+            id: string;
+            /**
+             * @description The person's display name.
+             * @example Hamza Qureshi
+             */
+            name: string;
+            /**
+             * @description The role's code, such as `field_engineer`; the app branches on capabilities, not on it.
+             * @example field_engineer
+             */
+            role: string;
+        };
+        /** @description The workspace the phone is enrolled to, with the zone its days are counted in. */
+        DeviceWorkspace: {
+            /**
+             * Format: uuid
+             * @description The workspace's ID.
+             * @example 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+             */
+            id: string;
+            /**
+             * @description The workspace's name.
+             * @example North region
+             */
+            name: string;
+            /**
+             * @description The workspace's IANA time zone.
+             * @example Asia/Riyadh
+             */
+            zone: string;
+        };
+        /** @description The enrolled phone's session (06c §5.4): the person, the workspace with its zone, what the person may do and the release flags on, read again on every start and sync. It never carries the token. Inferred. */
+        DeviceSession: {
+            /**
+             * Format: uuid
+             * @description The phone's device ID, the row J16 lists.
+             * @example 019a9a30-1a2b-7c3d-8e4f-5a6b7c8d9e01
+             */
+            device_id: string;
+            person: components["schemas"]["DevicePerson"];
+            workspace: components["schemas"]["DeviceWorkspace"];
+            /**
+             * @description The phone's model, as it reported it.
+             * @example Pixel 8
+             */
+            device_name: string;
+            /**
+             * @description The person's workspace capabilities now, sorted; a role change counts from the next read.
+             * @example [
+             *       "devices.enroll",
+             *       "field_sessions.record",
+             *       "visits.read"
+             *     ]
+             */
+            capabilities: string[];
+            /**
+             * @description The release flags on for the workspace, sorted.
+             * @example [
+             *       "field"
+             *     ]
+             */
+            flags: string[];
+            /**
+             * @description The lowest field app version the server takes, semver.
+             * @example 1.0.0
+             */
+            min_app_version: string;
+            /**
+             * Format: date-time
+             * @description The server's clock, RFC 3339 in UTC, so the phone can tell its own clock is off.
+             * @example 2026-11-18T05:40:00Z
+             */
+            server_time: string;
+        };
+        /** @description The server's public field settings (06c §5.4; 0010 · FA-9): enough to start the sign-in and to refuse an app that is too old, with no tenant data and no secret. Inferred. */
+        FieldConfig: {
+            /**
+             * @description The install's name, for K1's "Connected to {serverName}."
+             * @example CellScribe
+             */
+            server_name: string;
+            /**
+             * Format: uri
+             * @description The sign-in issuer the field app opens in the system browser.
+             * @example https://sign-in.example.com/realms/cellscribe
+             */
+            issuer: string;
+            /**
+             * @description The field app's public sign-in client, with PKCE and no secret.
+             * @example cellscribe-field
+             */
+            client_id: string;
+            /**
+             * @description The lowest field app version the server takes, semver.
+             * @example 1.0.0
+             */
+            min_app_version: string;
+        };
+        /**
+         * Format: binary
+         * @description One email exactly as the routing platform received it: RFC 5322 bytes, its header block first, at most 65,536 bytes, and the whole at most 26,214,400 bytes (25 MiB). The API reads the body as bytes whatever the Content-Type says, parses the header block only and stores the raw message; the gate reads the rest. Every byte is untrusted. Inferred (07 §12; the raw message travels in the body until the storage driver arrives, B120).
+         * @example From: billing@unknown-sender.example
+         *     To: kpi-reports@mail.cellscribe.example
+         *     Subject: Account statement
+         *     Date: Wed, 18 Nov 2026 03:12:00 +0000
+         *     Message-ID: <statement-1118@unknown-sender.example>
+         *     MIME-Version: 1.0
+         *     Content-Type: text/plain; charset=utf-8
+         *
+         *     Dear customer, your statement is attached.
+         */
+        RoutedMessage: string;
         /**
          * @description The organisation's type, which B2 records (`kind` in core.organisation, 07b §2): an operator that runs its own network, or a managed service provider that runs networks for operators.
          * @example operator
@@ -6065,7 +6319,7 @@ export interface components {
         /** @description A change to an organisation's details, the changed fields only (B2 §7, inferred). A type and a country, once recorded, change but are never cleared. */
         OrganisationUpdate: {
             /**
-             * @description The name, trimmed by the sender, 2 to 120 characters on one line (P52).
+             * @description The name, trimmed by the sender, 2 to 120 characters on one line (P52). It holds no control or direction character, angle bracket, address-like text or link (P184), else 422 on `/name` with code `name_not_allowed`.
              * @example Sample Telecom
              */
             name?: string;
@@ -6122,11 +6376,11 @@ export interface components {
              */
             action: string;
             /**
-             * @description Why: a capability the caller lacks; the item waits for another approver; a newer analysis replaced it; a figure is held back (P61); an author may not approve their own list change (P33); a complaint reply was already sent for approval (F8 §7); a held email has an infected file, so it is never released (P66); a workspace keeps its last admin (0010 · I2-Q4); nobody deactivates their own account; the CellScribe team manages organisation admins in the MVP (P75); a recipient list has a change waiting, one at a time (0010 · J11-Q4), or a plan change waits (J18); a compliance pack waits for approval, so its cover note is not edited until it is decided (G3 §7, V1); a field visit has sessions, so it keeps its engineer (K13); nothing of a field session has arrived yet (K14).
+             * @description Why: a capability the caller lacks; the item waits for another approver; a newer analysis replaced it; a figure is held back (P61); an author may not approve their own list change (P33); a complaint reply was already sent for approval (F8 §7); a held email has an infected file, so it is never released (P66); a workspace keeps its last admin (0010 · I2-Q4); nobody deactivates their own account; the CellScribe team manages organisation admins in the MVP (P75); a recipient list has a change waiting, one at a time (0010 · J11-Q4), or a plan change waits (J18); a compliance pack waits for approval, so its cover note is not edited until it is decided (G3 §7, V1); a field visit has sessions, so it keeps its engineer (K13); nothing of a field session has arrived yet (K14); a held email's sender did not pass authentication, so only an authenticated From address is ever allowed (P227); a held email has a part that was never scanned, so it is never released, though it can be deleted; a held email's From address is longer than 254 characters, so it can never be allowed (B132; batch 5.7).
              * @example figure_held
              * @enum {string}
              */
-            code: "missing_capability" | "assigned_elsewhere" | "superseded" | "figure_held" | "author_cannot_approve" | "already_sent" | "infected_attachment" | "last_workspace_admin" | "own_account" | "organisation_admin" | "change_waiting" | "waiting_for_approval" | "has_sessions" | "nothing_arrived";
+            code: "missing_capability" | "assigned_elsewhere" | "superseded" | "figure_held" | "author_cannot_approve" | "already_sent" | "infected_attachment" | "last_workspace_admin" | "own_account" | "organisation_admin" | "change_waiting" | "waiting_for_approval" | "has_sessions" | "nothing_arrived" | "sender_not_authenticated" | "quarantine_not_scanned" | "sender_address_too_long";
             /**
              * @description The reason shown on hover and focus, display text in the request's locale.
              * @example A figure doesn't match its source rows.
@@ -6212,20 +6466,20 @@ export interface components {
              */
             next_cursor: string | null;
         };
-        /** @description A new workspace for one operator's network, with its region, time zone and hosted mailbox (INV · B3). Its lengths are approved (P52); the sender trims each text. The body is inferred (B3 §6). */
+        /** @description A new workspace for one operator's network, with its region, time zone and hosted mailbox (INV · B3). Its lengths are approved (P52); the sender trims each text. The names follow P184, and the mailbox's local part follows P47 and P185 (batch 5.8). The body is inferred (B3 §6). */
         WorkspaceCreate: {
             /**
-             * @description The workspace's name, 2 to 80 characters (P52; B3-Q3, inferred).
+             * @description The workspace's name, 2 to 80 characters (P52; B3-Q3, inferred). It holds no control or direction character, angle bracket, address-like text or link (P184), else 422 on `/name` with code `name_not_allowed`.
              * @example North region
              */
             name: string;
             /**
-             * @description The operator whose KPI files the workspace reads, 2 to 120 characters (P52).
+             * @description The operator whose KPI files the workspace reads, 2 to 120 characters (P52), under P184 as `name` is, else 422 on `/operator_name` with code `name_not_allowed`.
              * @example Sample Telecom
              */
             operator_name: string;
             /**
-             * @description The part of the network the workspace covers, open text, 2 to 80 characters (P48, P52). Not the data region, which the deployment and the customer's contract set.
+             * @description The part of the network the workspace covers, open text, 2 to 80 characters (P48, P52), under P184 as `name` is, else 422 on `/region` with code `name_not_allowed`. Not the data region, which the deployment and the customer's contract set.
              * @example North
              */
             region: string;
@@ -6235,7 +6489,7 @@ export interface components {
              */
             time_zone: string;
             /**
-             * @description The part of the mailbox address before the @, 3 to 40 lowercase letters, digits, dots or hyphens, starting and ending with a letter or digit (P47). An address in use gets 409.
+             * @description The part of the mailbox address before the @, 3 to 40 lowercase letters, digits, dots or hyphens, starting and ending with a letter or digit, with no two dots or hyphens in a row (P47, P185). A name on the reserved list, such as `postmaster`, `abuse`, `admin` or `no-reply`, answers 422 on `/mailbox_local_part` with code `reserved_name`; the list lives in the API. An address in use gets 409, and each try counts toward a limit per person (P181).
              * @example kpi-reports
              */
             mailbox_local_part: string;
@@ -6255,7 +6509,7 @@ export interface components {
             mailbox: {
                 /**
                  * Format: email
-                 * @description The whole address as the API made it, shown on B5 and B7; the web never builds it. Whether it carries a random part is open (0010 · 07 §17 item 8 against P47).
+                 * @description The whole address as the API made it, the typed local part and the hosted domain (P47, P181), shown on B5 and B7; the web never builds it.
                  * @example kpi-reports@mail.cellscribe.example
                  */
                 address: string;
@@ -6341,7 +6595,7 @@ export interface components {
         Membership: {
             /**
              * Format: uuid
-             * @description The membership's ID, the row's key.
+             * @description The membership's ID, the row's key: one per workspace and person, kept when the person comes back, so adding someone whose membership ended reopens the same row with the same ID (batch 5.8, decision 2).
              * @example 019a8c70-1a2b-7c3d-8e4f-5a6b7c8d9e01
              */
             id: string;
@@ -7226,11 +7480,11 @@ export interface components {
             expires_at: string;
         };
         /**
-         * @description Why a figure is missing. A client that does not know a code shows the reason's text. Inferred, except the four value codes of the source (DID · Missing values and outages).
+         * @description Why a figure is missing. A client that does not know a code shows the reason's text. Inferred, except the value codes of the source (DID · Missing values and outages): `zero_division`, `nil`, `blank`, `not_a_number` for text in a number column (batch 5.2), and `outage`.
          * @example not_scored_yet
          * @enum {string}
          */
-        MissingCode: "not_scored_yet" | "file_unreadable" | "not_ranked_yet" | "stopped_before_ranking" | "still_checking" | "not_counted" | "zero_division" | "nil" | "blank" | "outage";
+        MissingCode: "not_scored_yet" | "file_unreadable" | "not_ranked_yet" | "stopped_before_ranking" | "still_checking" | "not_counted" | "zero_division" | "nil" | "blank" | "not_a_number" | "outage";
         /** @description Why a figure is missing, so the web shows a dash with its reason, never 0: a code to branch on and the owning module's text in the request's locale beside it (0010 · R4; 05 §4.3). Inferred. */
         MissingReason: {
             code: components["schemas"]["MissingCode"];
@@ -7904,7 +8158,7 @@ export interface components {
             target: components["schemas"]["NotificationTarget"];
             /**
              * @description The hash of the version waiting, sent back with the decision (07b §2; 0010 · E7-Q5).
-             * @example sha256:5d41402abc4b2a76b9719d911017c592
+             * @example sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b
              */
             content_hash: string;
             status: components["schemas"]["ApprovalState"];
@@ -7956,7 +8210,7 @@ export interface components {
             decision: "approved";
             /**
              * @description The `content_hash` of the item as read.
-             * @example sha256:5d41402abc4b2a76b9719d911017c592
+             * @example sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b
              */
             content_hash: string;
         } | {
@@ -7968,7 +8222,7 @@ export interface components {
             decision: "rejected";
             /**
              * @description The `content_hash` of the item as read.
-             * @example sha256:5d41402abc4b2a76b9719d911017c592
+             * @example sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b
              */
             content_hash: string;
             reason_code: components["schemas"]["ApprovalReasonCode"];
@@ -8076,7 +8330,7 @@ export interface components {
             };
             /**
              * @description The hash of what is shown, sent back with the decision (07 §11 step 4).
-             * @example sha256:9b74c9897bac770ffc029102a200c5de
+             * @example sha256:b04f77f605ec755626a28950534d2454de23e2e559468ae5017c03df5ed67385
              */
             content_hash: string;
         };
@@ -8085,7 +8339,7 @@ export interface components {
          * @example approval_requested
          * @enum {string}
          */
-        NotificationKind: "approval_requested" | "alert" | "report_sent" | "analysis_finished" | "quarantine_held" | "service_alert" | "reply_send_failed" | "report_not_built" | "hand_over" | "audit_chain_broken";
+        NotificationKind: "approval_requested" | "alert" | "report_sent" | "analysis_finished" | "quarantine_held" | "service_alert" | "reply_send_failed" | "report_not_built" | "hand_over" | "audit_chain_broken" | "admin_assigned";
         /**
          * @description The state of what the notification is about when it is read (O3 §6; ADR 0010 O3-Q4): `open`, `decided` (an approval someone has decided) or `gone` (removed, or no longer readable). Inferred.
          * @example open
@@ -8245,11 +8499,11 @@ export interface components {
             kind: "analysis_finished";
         };
         /**
-         * @description Why an email is held in quarantine, F7's reason codes (F7 §8.1, proposed), shared by F7 and O3.
+         * @description Why an email is held in quarantine, F7's reason codes (F7 §8.1, proposed), shared by F7 and O3. `scan_unavailable` means the virus scan could not run on an attachment for a day, so the gate holds the email rather than pass it unscanned; the attachment's verdict stays `not_checked`.
          * @example sender_not_allowed
          * @enum {string}
          */
-        HoldReason: "sender_not_allowed" | "authentication_failed" | "type_not_allowed" | "too_large" | "infected" | "archive_limits" | "sender_limit" | "workspace_limit" | "unknown_type";
+        HoldReason: "sender_not_allowed" | "authentication_failed" | "type_not_allowed" | "too_large" | "infected" | "archive_limits" | "sender_limit" | "workspace_limit" | "unknown_type" | "scan_unavailable";
         /** @description An email was held in quarantine (O3 §6.1; F7). Inferred. */
         NotificationQuarantineHeld: components["schemas"]["NotificationCommon"] & {
             /**
@@ -8431,8 +8685,35 @@ export interface components {
              */
             kind: "audit_chain_broken";
         };
+        /** @description An organisation admin made themselves the admin of a workspace (I1 §6.1; I1-Q4), told to the workspace's admins (batch 5.8, decision 9). It is in-app only: no email goes with it, and J2 does not list it, so it cannot be turned off. Inferred. */
+        NotificationAdminAssigned: components["schemas"]["NotificationCommon"] & {
+            /**
+             * @example admin_assigned
+             * @constant
+             */
+            kind: "admin_assigned";
+            /** @description The parts of the item's line. */
+            params: {
+                /**
+                 * @description Who became the workspace's admin, a display name.
+                 * @example Layla Haddad
+                 */
+                person_name: string;
+                /**
+                 * @description The workspace they became admin of, display text.
+                 * @example North region
+                 */
+                workspace_name: string;
+            };
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "admin_assigned";
+        };
         /** @description One in-app notification for the signed-in person, one variant per kind, told apart by `kind` (O3 §6, §6.1). Its line is built in the web from `params`; the web never decides who receives it. Inferred (ADR 0010 O3-Q4). */
-        Notification: components["schemas"]["NotificationApprovalRequested"] | components["schemas"]["NotificationAlert"] | components["schemas"]["NotificationReportSent"] | components["schemas"]["NotificationAnalysisFinished"] | components["schemas"]["NotificationQuarantineHeld"] | components["schemas"]["NotificationServiceAlert"] | components["schemas"]["NotificationReplySendFailed"] | components["schemas"]["NotificationReportNotBuilt"] | components["schemas"]["NotificationHandOver"] | components["schemas"]["NotificationAuditChainBroken"];
+        Notification: components["schemas"]["NotificationApprovalRequested"] | components["schemas"]["NotificationAlert"] | components["schemas"]["NotificationReportSent"] | components["schemas"]["NotificationAnalysisFinished"] | components["schemas"]["NotificationQuarantineHeld"] | components["schemas"]["NotificationServiceAlert"] | components["schemas"]["NotificationReplySendFailed"] | components["schemas"]["NotificationReportNotBuilt"] | components["schemas"]["NotificationHandOver"] | components["schemas"]["NotificationAuditChainBroken"] | components["schemas"]["NotificationAdminAssigned"];
         /** @description One page of the person's notifications, cursor-paged as every list is, with `data` and `next_cursor` (DID Conventions; 06 §6.1). Inferred. */
         NotificationPage: {
             /** @description The notifications on this page, unread first, then newest first. */
@@ -8453,16 +8734,16 @@ export interface components {
             up_to: string;
         };
         /**
-         * @description What changed, named like the webhook events (07 §8). The stream will carry more types as their features arrive; a client ignores a type it does not follow. The two notification events reach only their user, on the person's own channel (07 §8).
+         * @description What changed, named like the webhook events (07 §8). The stream will carry more types as their features arrive; a client ignores a type it does not follow. The two notification events reach only their user, on the person's own channel (07 §8); `reset` goes only to the stream that reconnected; every other type goes on the workspace's channel to each member's open stream, carrying no content.
          * @example approval.requested
          * @enum {string}
          */
-        LiveEventType: "approval.requested" | "approval.decided" | "membership.changed" | "notification.created" | "notification.read" | "reset" | "job.progress" | "load.failed" | "issue.created" | "cause.labelled" | "report.ready" | "report.sent" | "reply.updated";
+        LiveEventType: "approval.requested" | "approval.decided" | "membership.changed" | "notification.created" | "notification.read" | "reset" | "job.progress" | "load.failed" | "issue.created" | "cause.labelled" | "report.ready" | "report.sent" | "reply.updated" | "reply.sent" | "quarantine.changed" | "agent_run.updated";
         /** @description One message on the event stream: a type, a resource reference and a version, never content. Clients refetch through the API, so its read checks stay the only gate (ADR 0007 B7; 06 §6.5). */
         LiveEvent: {
             type: components["schemas"]["LiveEventType"];
             /**
-             * @description The kind of resource that changed, such as `approval`, `membership`, `notification`, or `run`, `file` and `load` on `job.progress`; from V1 also `change` (a comparison, D10), `question` (an answer's steps, D11) and `knowledge_document` (indexing, D12) on `job.progress`. Null on `reset` (inferred).
+             * @description The kind of resource that changed, one per event type as the API's event registry names them: `approval` on `approval.requested` and `approval.decided`; `membership` on `membership.changed`; `notification` on `notification.created` and `notification.read`; `job`, `run`, `file` and `load` on `job.progress`, which also names `change` (a comparison, D10), `question` (an answer's steps, D11), `report` (a report's build and send, G1 and G2; batch 5.6) and `audit_chain` (an on-demand check of the workspace's chain, J14; its resource ID is the workspace's ID; batch 5.5), and from V1 `knowledge_document` (indexing, D12); `load` on `load.failed`; `run` on `issue.created`, sent once per run that found issues and naming that run, not once per issue (batch 5.3; `issue` stays a name it may carry); `cause` on `cause.labelled`, whose resource ID is the issue's ID, since a cause has no ID of its own (batch 5.5); `report` on `report.ready` and `report.sent`; `reply` on `reply.updated` and `reply.sent` (batch 5.7); `agent_run` on `agent_run.updated`, the run's ID, which is also a complaint's ID (batch 5.7); `email` on `quarantine.changed`, the held email's inbound message ID (P220). `job` names a job of F4's queue by its decimal ID; once the per-kind resolvers arrive with intake and analysis, a job maps to its run, file or load instead (ADR 0031 · 26, Q7). A source test and a site list import never map: their `job.progress` stays on `job`, the ID of the 202's job. The API refuses to write an event whose resource type its type does not name. Null on `reset` (inferred).
              * @example approval
              */
             resource_type: string | null;
@@ -8472,7 +8753,7 @@ export interface components {
              */
             resource_id: string | null;
             /**
-             * @description The resource's version after the change, the value of its ETag without the quotes (ADR 0007 B8); a store that already holds it skips the refetch. Null on `reset` (inferred).
+             * @description The resource's version after the change, the value of its ETag without the quotes (ADR 0007 B8); a store that already holds it skips the refetch. On `job.progress` naming a run it is the run's version, the ETag of GET /runs/{runId}, which moves with every change to the run or one of its steps (batch 5.3). Null on `reset`, and for a `job`, which has no ETag (inferred; ADR 0031 · 26), and on `quarantine.changed`, as a held email has none either. Null too on `approval.requested`, `approval.decided` and `cause.labelled` (batch 5.5), on `agent_run.updated` (batch 5.7), and on a `job.progress` naming an `audit_chain` or a `report`, which have no ETag (inferred).
              * @example 4
              */
             version: string | null;
@@ -8481,7 +8762,7 @@ export interface components {
         FileUpload: {
             /**
              * Format: binary
-             * @description The file's bytes, CSV or XLSX, at most 52,428,800 bytes (50 MB, P63).
+             * @description The file's bytes, CSV or XLSX, at most 50,000,000 bytes (50 MB, P63; P236). The API judges the type from these bytes only, never from the part's declared type or the file's extension.
              */
             file: string;
             /**
@@ -8500,11 +8781,11 @@ export interface components {
         /** @description Why a file failed, a code with the intake module's text beside it (0010 · R4; E3 §6). Inferred. */
         FileFailure: {
             /**
-             * @description No column mapping matches; the file would not parse; the job failed after its attempts; the scan found malware (`malware_found` inferred, for the `infected` state).
+             * @description No column mapping matches, or the file is over the reading limits; the file would not parse; the job failed after its attempts; the scan found malware (`malware_found` inferred, for the `infected` state); the content is not CSV or XLSX (`type_not_allowed`); an archive is nested too deep, holds too many files or unpacks too large (`archive_limits`). The last two were `format_not_recognised` before batch 5.2 (ADR 0033, question 2).
              * @example rows_rejected
              * @enum {string}
              */
-            code: "format_not_recognised" | "rows_rejected" | "attempts_exhausted" | "malware_found";
+            code: "format_not_recognised" | "rows_rejected" | "attempts_exhausted" | "malware_found" | "type_not_allowed" | "archive_limits";
             /**
              * @description The reason, display text in the request's locale.
              * @example The file couldn't be read: 214 rows were rejected.
@@ -8530,7 +8811,7 @@ export interface components {
              */
             id: string;
             /**
-             * @description The file's name as it was sent.
+             * @description The file's name as it was sent, cleaned by the API: its base only, in NFC, without control or bidirectional characters, at most 255 characters (proposed).
              * @example KPI_NR_17Nov.xlsx
              */
             name: string;
@@ -8593,7 +8874,7 @@ export interface components {
              */
             replaces_load_id: string | null;
         };
-        /** @description The job link of a 202 (DID · Conventions: long work answers 202 with a job link). Progress arrives as `job.progress` events naming the job's subject, a run or a file, so the web follows the subject, not the job (07 §8; 06 §6.5). Inferred. */
+        /** @description The job link of a 202 (DID · Conventions: long work answers 202 with a job link). Progress arrives as `job.progress` events naming the job's subject, a run or a file, so the web follows the subject, not the job (07 §8; 06 §6.5). Until the per-kind resolvers arrive, the API names the job itself, resource type `job` (ADR 0031 · Q7). Inferred. */
         JobRef: {
             /**
              * @description The job's ID, core.job's bigint as decimal digits, so no client loses precision (07b §3).
@@ -8646,7 +8927,7 @@ export interface components {
                 load_id: string | null;
             };
         };
-        /** @description The limits of an upload, published with the contract (E3-Q5; approved, P63): CSV or XLSX, up to 50 MB a file, 10 files at a time, with the edge proxy's limit set to match (07 §12). The browser checks type and size before sending; the count is the browser's rule, as each file is its own POST. */
+        /** @description The limits of an upload, published with the contract (E3-Q5; approved, P63): CSV or XLSX, up to 50 MB a file, 50,000,000 bytes, as every size counts decimal MB (P236), 10 files at a time, with the edge proxy's limit set to match (07 §12). The browser checks type and size before sending; the count is the browser's rule, as each file is its own POST. */
         UploadLimits: {
             /**
              * @description The media types accepted, CSV and XLSX.
@@ -8657,11 +8938,11 @@ export interface components {
              */
             media_types: ("text/csv" | "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")[];
             /**
-             * @description The largest file, in bytes, 50 MB.
-             * @example 52428800
+             * @description The largest file, in bytes, 50 MB in decimal MB (P236).
+             * @example 50000000
              * @constant
              */
-            max_bytes: 52428800;
+            max_bytes: 50000000;
             /**
              * @description The most files chosen at a time, in files.
              * @example 10
@@ -8834,7 +9115,7 @@ export interface components {
         LoadSummary: {
             /**
              * Format: uuid
-             * @description The load's ID, the `loadId` that E4 opens.
+             * @description The day's newest current load, the `loadId` that E4 opens; E4 reads the whole day from it.
              * @example 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
              */
             id: string;
@@ -9044,14 +9325,14 @@ export interface components {
             /** @description Why, a code with the intake module's text beside it (0010 · R4). */
             reason: {
                 /**
-                 * @description Proposed first codes (E4 §6, Q6): the cell is not in the cell list; the date cannot be read; the date is outside the file's period; the same cell and day appear twice.
+                 * @description Proposed codes (E4 §6, Q6; batch 5.2, decision 2). `unknown_cell`: the row has no cell name, or the cell is new and the column map has no vendor pack to give its technology; a cell new to the workspace is otherwise created from the file. `bad_date`: the date cannot be read. `outside_period`: the date is after today in the workspace's zone, or before the oldest day kept. `repeated_row`: the same cell and day appear twice.
                  * @example unknown_cell
                  * @enum {string}
                  */
                 code: "unknown_cell" | "bad_date" | "outside_period" | "repeated_row";
                 /**
-                 * @description The reason, display text in the request's locale.
-                 * @example The cell isn't in this workspace's cell list
+                 * @description The reason, display text in the request's locale. `unknown_cell` reads "The cell name is missing" for a row with no name and "The cell is new and its technology isn't known" for a new cell with no vendor pack; `bad_date` "The date can't be read"; `outside_period` "The date is in the future or too old to keep"; `repeated_row` "The same cell and day appear twice".
+                 * @example The cell name is missing
                  */
                 text: string;
             };
@@ -9070,7 +9351,7 @@ export interface components {
              */
             file_name: string;
             /**
-             * @description Rows rejected in the file, in rows.
+             * @description Rows rejected in the file, in rows. All are counted; the first 10,000 are kept and listed, so a page can end below the total.
              * @example 214
              */
             total: number;
@@ -9092,12 +9373,12 @@ export interface components {
             checked_at: string;
             /**
              * Format: uuid
-             * @description The load's ID, the `loadId` of E4's address.
+             * @description The load asked for, the `loadId` of E4's address. It may be any load of the day: the day's newest current load from `GET /loads`, a file's own load from `files[].load_id`, or a superseded or failed one. The days, files and score are the same whichever load of the day it is.
              * @example 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
              */
             id: string;
             /**
-             * @description The load's state (DID · Time, loads and corrections); the banners and the title's pill.
+             * @description The asked-for load's own state (DID · Time, loads and corrections); the banners and the title's pill.
              * @example loaded
              * @enum {string}
              */
@@ -9138,10 +9419,10 @@ export interface components {
             /** @description Cells expected and reported over the days, "944 of 956 cells reported". */
             cells: {
                 /**
-                 * @description Cells expected, in cells.
+                 * @description Cells expected, in cells; null while the workspace has no cell list yet, as `cells_expected` of a loaded day.
                  * @example 956
                  */
-                expected: number;
+                expected: number | null;
                 /**
                  * @description Cells that reported, in cells.
                  * @example 944
@@ -9415,9 +9696,9 @@ export interface components {
              */
             kpi_slots: number[] | null;
         };
-        /** @description The 202 of POST /runs: one run per day of the range (0010 · E2-Q1), and the job that starts them. One run opens E5; several open E1 (E2 §7). Inferred. */
+        /** @description The 202 of POST /runs: one run per day of the range (0010 · E2-Q1), each with its own job (batch 5.3: the API makes one job per run). `job` beside `runs` is the first run's job, for a client that follows one. One run opens E5; several open E1 (E2 §7). Inferred. */
         RunsStarted: {
-            /** @description The runs made, one per day, oldest day first. */
+            /** @description The runs made, one per day, oldest day first, each with its job. */
             runs: {
                 /**
                  * Format: uuid
@@ -9431,7 +9712,10 @@ export interface components {
                  * @example 2026-11-18
                  */
                 day: string;
+                /** @description The run's own job, which starts it. */
+                job: components["schemas"]["JobRef"];
             }[];
+            /** @description The first run's job, the same as `runs[0].job`. */
             job: components["schemas"]["JobRef"];
         };
         /** @description What a run covers, as it was asked for, so E5's side card shows it and E2's `?run=` copies it (E5 §6, §7; E2 §3). Inferred. */
@@ -9505,7 +9789,7 @@ export interface components {
         /** @description A warning on a done step, while the run goes on (E5 §6; ARCH · When things go wrong): the code to branch on and the analysis module's text beside it (0010 · R4). Inferred. */
         StepWarning: {
             /**
-             * @description Cells with too few days for a baseline; notes on the fixed template because the model did not answer; figures held back by the number check.
+             * @description Cells with too few days for a baseline; notes that use the fixed template and the facts table, both when the number check failed twice and when the model did not answer (batch 5.4); figures held back by the number check.
              * @example figures_held_back
              * @enum {string}
              */
@@ -9608,7 +9892,68 @@ export interface components {
              */
             health_score: number | null;
         };
-        /** @description E6's four stat cards for a run, composed by the API (E6 §6 `summary`; 0010 · R3). The summary stays the run's when a group filter is set (E6-Q8). Inferred. */
+        /** @description Whether one part of the read answered in time, and when. */
+        HealthPartMeta: {
+            /**
+             * @description `unavailable` when the part failed or took over 2 s; its card shows its own error.
+             * @example ok
+             * @enum {string}
+             */
+            status: "ok" | "unavailable";
+            /**
+             * Format: date-time
+             * @description When the part was checked, RFC 3339 in UTC.
+             * @example 2026-11-18T05:40:00Z
+             */
+            checked_at: string;
+            /**
+             * @description For an unavailable part, the trace ID shown as its reference; null otherwise.
+             * @example null
+             */
+            trace_id: string | null;
+        };
+        /** @description A run's notes by where they wait, in notes. */
+        NoteCounts: {
+            /**
+             * @description Notes waiting for review, in notes.
+             * @example 6
+             */
+            waiting: number;
+            /**
+             * @description Of those, waiting for the caller, in notes; 0 until batch 5.5 builds approvals, since no note has an approver before then.
+             * @example 1
+             */
+            for_you: number;
+            /**
+             * @description Of those, waiting for others, in notes; equal to `waiting` until batch 5.5 builds approvals.
+             * @example 5
+             */
+            for_others: number;
+            /**
+             * @description Notes approved, in notes.
+             * @example 9
+             */
+            approved: number;
+        };
+        /** @description A run's number checks, in figures. */
+        FigureCounts: {
+            /**
+             * @description Figures that match their source rows, in figures.
+             * @example 147
+             */
+            matched: number;
+            /**
+             * @description Figures checked, in figures.
+             * @example 148
+             */
+            total: number;
+            /**
+             * @description Figures held back, in figures.
+             * @example 1
+             */
+            held: number;
+        };
+        /** @description E6's four stat cards for a run (E6 §6 `summary`; 0010 · R3). The issues and episodes are analysis's own; the notes and the number checks are ai's, so each of those two is a composed part with its own `status` and `checked_at` (07 §5; P155): `unavailable`, with `value` null, when ai's read failed or took over 2 s, or its step has not run (before batch 5.4). A part that is not available is never sent as zeros. The summary stays the run's when a group filter is set (E6-Q8). Inferred. */
         RunSummary: {
             issues: components["schemas"]["SeverityCounts"];
             /** @description Network-wide episodes, "2 · 32 cells folded into 2 rows". */
@@ -9624,49 +9969,18 @@ export interface components {
                  */
                 cells: number;
             };
-            /** @description Notes, "6 · 1 for you · 5 for others · 9 approved". */
-            notes: {
-                /**
-                 * @description Notes waiting for review, in notes.
-                 * @example 6
-                 */
-                waiting: number;
-                /**
-                 * @description Of those, waiting for the caller, in notes.
-                 * @example 1
-                 */
-                for_you: number;
-                /**
-                 * @description Of those, waiting for others, in notes.
-                 * @example 5
-                 */
-                for_others: number;
-                /**
-                 * @description Notes approved, in notes.
-                 * @example 9
-                 */
-                approved: number;
+            /** @description Notes, "6 · 1 for you · 5 for others · 9 approved"; a composed part from ai. */
+            notes: components["schemas"]["HealthPartMeta"] & {
+                /** @description The note counts; null when the part is unavailable. */
+                value: components["schemas"]["NoteCounts"] | null;
             };
-            /** @description Number checks, "147 of 148 · 1 figure held back". */
-            figures: {
-                /**
-                 * @description Figures that match their source rows, in figures.
-                 * @example 147
-                 */
-                matched: number;
-                /**
-                 * @description Figures checked, in figures.
-                 * @example 148
-                 */
-                total: number;
-                /**
-                 * @description Figures held back, in figures.
-                 * @example 1
-                 */
-                held: number;
+            /** @description Number checks, "147 of 148 · 1 figure held back"; a composed part from ai. */
+            figures: components["schemas"]["HealthPartMeta"] & {
+                /** @description The number-check counts; null when the part is unavailable. */
+                value: components["schemas"]["FigureCounts"] | null;
             };
         };
-        /** @description An analysis run as E5 and E6 read it, with its steps, summary and marks (DID · Endpoints `GET /runs/{id}`). The source gives `kind`, `day`, the state, `started_at` and `finished_at`; the rest is inferred (E5 §6; E6 §6). */
+        /** @description An analysis run as E5 and E6 read it, with its steps, summary and marks (DID · Endpoints `GET /runs/{id}`). The source gives `kind`, `day`, the state, `started_at` and `finished_at`; the rest is inferred (E5 §6; E6 §6). The run's version is the ETag of the read, and the `version` that a `job.progress` event naming the run carries (batch 5.3). A run whose job died on its last attempt reads as `failed` with the code `attempts_exhausted`, never as `running`. */
         Run: {
             trigger: components["schemas"]["RunTrigger"];
             scope: components["schemas"]["RunScope"];
@@ -9682,7 +9996,7 @@ export interface components {
              * @example 2026-11-18T04:55:00Z
              */
             superseded_by_started_at: string | null;
-            /** @description The eight steps in their order (E5 §4); composed from the run's jobs (inferred). */
+            /** @description The eight steps in their order (E5 §4), kept with the run as its job moves through them, so they outlast the job (inferred; batch 5.3). Each change to a step moves the run's version, the ETag. */
             steps: components["schemas"]["RunStep"][];
             /** @description The files it reads, for E5's side card (inferred). */
             files: components["schemas"]["RunFile"][];
@@ -9759,7 +10073,7 @@ export interface components {
              * @example The load step could not read KPI_NR_17Nov.xlsx.
              */
             failure: string | null;
-            /** @description The four stat cards; null until the run is done. */
+            /** @description The four stat cards; null until the run is done, and for a cancelled run, whose results are deleted (O13) and never shown. */
             summary: components["schemas"]["RunSummary"] | null;
             partial: components["schemas"]["PartialMark"] | null;
             stale: components["schemas"]["StaleMark"] | null;
@@ -9828,12 +10142,12 @@ export interface components {
             name: string;
             severity: components["schemas"]["Severity"];
             /**
-             * @description When it started: a day, YYYY-MM-DD, or once hourly facts exist (V1), an RFC 3339 instant in UTC.
-             * @example 2026-11-15T22:00:00Z
+             * @description When it started: a day, YYYY-MM-DD in the workspace's zone. In the MVP it is always a day; once hourly facts exist (V1) it may be an RFC 3339 instant in UTC.
+             * @example 2026-11-16
              */
             start: string;
             /**
-             * @description When it ended, in the same form as `start`; null while it lasts ("still open").
+             * @description When it ended, in the same form as `start` (a day in the MVP); null while it lasts ("still open").
              * @example null
              */
             end: string | null;
@@ -9876,7 +10190,7 @@ export interface components {
             } | null;
             spark: components["schemas"]["Spark"];
         };
-        /** @description One page of a run's episodes, most severe first (inferred), cursor-paged (DID · Conventions). */
+        /** @description One page of a run's episodes, by severity, then cells (most first), then start, then ID (inferred; batch 5.3), cursor-paged with a keyset cursor (DID · Conventions). */
         EpisodePage: {
             /**
              * Format: date-time
@@ -10184,10 +10498,10 @@ export interface components {
              */
             name: string;
             /**
-             * @description The site's code.
+             * @description The site's code; null when the cell has no site, as `net.cell.site_id` may be (batch 5.3), and the line then leaves "site 0412" out.
              * @example 0412
              */
-            site: string;
+            site: string | null;
             /**
              * @description The sector on the site; null when the site upload does not give it (inferred).
              * @example 2
@@ -10286,12 +10600,12 @@ export interface components {
                 condition: string;
             }[];
             /**
-             * @description Cells it fired on today, in cells; 0 is a true count; null with `counts_missing`.
+             * @description Cells it fired on in the latest counted day, in cells, a cell once; 0 is a true count; null with `counts_missing`.
              * @example 23
              */
             fired_cells_today: number | null;
             /**
-             * @description Times it fired in the last 90 days, in times; null with `counts_missing`.
+             * @description Times it fired in the last 90 days, in times, over current runs only; null with `counts_missing`.
              * @example 4
              */
             fired_90d: number | null;
@@ -10309,7 +10623,7 @@ export interface components {
              */
             version: number;
         };
-        /** @description One page of the workspace's fault signatures, retired rules left out (D7 §6, Q4), with when the counts were made and the stale mark. Inferred. */
+        /** @description One page of the workspace's fault signatures, retired rules left out (D7 §6, Q4), with when the counts were made and the stale mark. The counts cover current runs only (done, not superseded), a cell once a day. Inferred. */
         FaultSignaturePage: {
             /** @description The rules on this page, in the order `sort` asks. */
             data: components["schemas"]["FaultSignature"][];
@@ -10320,11 +10634,11 @@ export interface components {
             next_cursor: string | null;
             /**
              * Format: date-time
-             * @description What the counts are counted to, RFC 3339 in UTC, "Counts to 17 Nov 2026 · 23:00".
+             * @description What the counts are counted to, RFC 3339 in UTC, "Counts to 17 Nov 2026 · 23:00": the end of the latest counted day in the workspace's zone.
              * @example 2026-11-17T20:00:00Z
              */
             as_of: string;
-            /** @description Set when the data is older than the stale limit, for D7's banner. */
+            /** @description Set when no file has arrived for longer than the workspace's stale limit (the stale mark's rule), for D7's banner; not from the age of `as_of`, which is old each morning before the day's file arrives. */
             stale: components["schemas"]["StaleMark"] | null;
         };
         /** @description One issue a rule raised, "NR_0412_2 · Critical · 17 Nov", which opens D4. */
@@ -10353,7 +10667,7 @@ export interface components {
              */
             day: string;
         };
-        /** @description One page of the issues a fault signature raised, newest day first, then by rank; D7's panel reads its 10 latest (D7 §6; 0010 · D7-Q2). Inferred. */
+        /** @description One page of the issues a fault signature raised, over current runs only (done, not superseded), newest day first, then by rank; D7's panel reads its 10 latest (D7 §6; 0010 · D7-Q2). Inferred. */
         SignatureIssuePage: {
             /** @description The issues on this page. */
             data: components["schemas"]["SignatureIssue"][];
@@ -10407,7 +10721,7 @@ export interface components {
          * @enum {string}
          */
         NoteState: "waiting" | "approved" | "rejected" | "expired" | "none";
-        /** @description One ranked issue in a list, as D1's Top issues and E6's table show it; the API composes the cause, the trend and the note's state per row (D1 §6; E6 §6; DID · Examples). The source and 07b name the ID `id`; D1 and E6 call it `issue_id`. */
+        /** @description One ranked issue in a list, as D1's Top issues and E6's table show it; the API composes the cause, the trend and the note's state per row (D1 §6; E6 §6; DID · Examples). The source and 07b name the ID `id`; D1 and E6 call it `issue_id`. The note state is ai's, a composed part that can be null (P155). */
         IssueRow: {
             /**
              * Format: uuid
@@ -10471,7 +10785,7 @@ export interface components {
             severity: components["schemas"]["Severity"];
             /** @description The last 14 days with the cell's normal band, for D1's Sparkline (inferred). */
             trend: components["schemas"]["Spark"];
-            /** @description The state of the issue's note, for E6's Note column (inferred). */
+            /** @description The state of the issue's note, for E6's Note column (inferred). ai's part: null when the page's `note_part` is `unavailable` (its read failed, or its step has not run before batch 5.4), never a made-up `none`. */
             note: {
                 state: components["schemas"]["NoteState"];
                 /**
@@ -10495,9 +10809,9 @@ export interface components {
                  * @example false
                  */
                 figure_held: boolean;
-            };
+            } | null;
         };
-        /** @description One page of ranked issues, cursor-paged (DID · Conventions), with the day, the run, the counts the severity filter shows and the group filter in force (D1 §6; E6 §6). The fields beside `data` and `next_cursor` are inferred. */
+        /** @description One page of ranked issues, cursor-paged (DID · Conventions), with the day, the run, the counts the severity filter shows and the group filter in force (D1 §6; E6 §6). In the day view (`day`, or neither `day` nor `run_id`) the issues are the day's current ones: the latest finished run that covered each cell and KPI wins (0010 · E2-Q2; batch 5.3). Before any run exists the page is empty, with `day` and `run_id` null. The fields beside `data` and `next_cursor` are inferred. */
         IssuePage: {
             /**
              * Format: date-time
@@ -10514,22 +10828,22 @@ export interface components {
             next_cursor: string | null;
             /**
              * Format: date
-             * @description The day the issues are for, YYYY-MM-DD in the workspace's zone; the latest by default.
+             * @description The day the issues are for, YYYY-MM-DD in the workspace's zone; the latest by default; null before any run exists.
              * @example 2026-11-17
              */
-            day: string;
+            day: string | null;
             /**
              * Format: uuid
-             * @description The run that found them, for "Open results" (E6).
+             * @description The run that found them, for "Open results" (E6). In the day view it is the day's lead run: its current whole-day run, else its latest finished scoped run; null before any run exists.
              * @example 019a8c3a-4e65-7f76-b087-c19daebfc005
              */
-            run_id: string;
+            run_id: string | null;
             /**
              * @description The cells the run analysed, in cells, for "All 956 cells stayed within their normal range."
              * @example 956
              */
             cell_count: number;
-            /** @description The issues of the run, or of the group when one is set, by severity, whatever the severity filter. */
+            /** @description The issues the page lists (the day view's, or the run's), or the group's when one is set, by severity, whatever the severity filter and with or without `one_per_episode`; zeros before any run. */
             counts: components["schemas"]["SeverityCounts"];
             /** @description The group filter in force (`?group=`, 06 Q16); null without one. */
             group: {
@@ -10545,6 +10859,8 @@ export interface components {
                  */
                 name: string;
             } | null;
+            /** @description Whether ai's note state for these rows answered in time (07 §5; P155). `unavailable` when its read failed or took over 2 s, or the notes step has not run (before batch 5.4); every row's `note` is then null. */
+            note_part: components["schemas"]["HealthPartMeta"];
         };
         /**
          * @description The triage state (DID · Examples `state`; 04b · workflow.issue_state): "New", "Assigned", "Watching"; `dismissed` leaves the list (D2-Q1). A watched issue stays on tomorrow's list.
@@ -10729,7 +11045,7 @@ export interface components {
          * @enum {string}
          */
         CauseVerdict: "accepted" | "rejected" | "not_sure";
-        /** @description A person's verdict on a cause, added and never edited; the latest per person counts (0010 · O8-Q4). Shown as "Accepted by you" or "Rejected by you" (D4 §6 `label`), and as O8's line "Sara Nasser rejected this cause at 07:58." (P101). Inferred; `right_cause_code` and `at` are O8's. */
+        /** @description A person's verdict on a cause, added and never edited; the latest per person counting (0010 · O8-Q4). `Cause.label` carries the newest verdict by anyone (P101): "Accepted by you" or "Rejected by you" when `by_you` is true (D4 §6 `label`), and O8's line "Sara Nasser rejected this cause at 07:58." when it is not. Inferred; `right_cause_code` and `at` are O8's. */
         CauseLabel: {
             /**
              * @description The cause the verdict is on.
@@ -10743,7 +11059,7 @@ export interface components {
              */
             right_cause_code: string | null;
             /**
-             * @description Who gave it, display name.
+             * @description Who gave it, display name; "Former member" once the person has left.
              * @example Muhammad Aziz
              */
             by_name: string;
@@ -10797,17 +11113,17 @@ export interface components {
              * @example 019a6f60-3b4c-7d5e-8f60-718293a4b5c6
              */
             signature_id: string | null;
-            /** @description The caller's latest verdict on it; null when they have given none (0010 · O8-Q4). */
+            /** @description The newest verdict on it by anyone in the workspace, with `by_you` saying whether the caller gave it and `by_name` who did (P101; 0010 · O8-Q3, O8-Q4); null when nobody has given one, and until labels exist (batch 5.5). Labels only add, so a null from a failed read hides nothing. */
             label: components["schemas"]["CauseLabel"] | null;
             /**
-             * @description What the caller may do with it now, over `issues.label` (P60).
+             * @description What the caller may do with it now, over `issues.label` (P60): `accept` and `reject` for a caller who holds it on a current run, offered from batch 5.3 although the labelling route (`labelIssueCause`) waits for batch 5.5. Otherwise each is in `withheld_actions`.
              * @example [
              *       "accept",
              *       "reject"
              *     ]
              */
             allowed_actions: ("accept" | "reject")[];
-            /** @description Each action offered but not allowed, with its reason. */
+            /** @description Each action offered but not allowed, with its reason: `missing_capability` with `required_roles`, or `superseded` when a newer run replaced the issue's run (D4 AC16). */
             withheld_actions: components["schemas"]["WithheldAction"][];
         };
         /** @description One line of evidence for or against the leading cause, each source opening its rows in O5 ("evidence for and against", PLAN · Functionality map; D4 §6). Inferred. */
@@ -10948,7 +11264,7 @@ export interface components {
              * @example 56
              */
             baseline_window_days: number | null;
-            /** @description The hours the day's facts cover (DID · Examples). */
+            /** @description The hours the day's facts cover (DID · Examples); null on daily data, which keeps no hour count (DM2), as a series point's `coverage` is. A workspace with hourly facts (V1) gets the count. */
             coverage: {
                 /**
                  * @description Hours with data, in hours.
@@ -10960,7 +11276,7 @@ export interface components {
                  * @example 24
                  */
                 of: number;
-            };
+            } | null;
             partial: components["schemas"]["PartialMark"] | null;
             stale: components["schemas"]["StaleMark"] | null;
             severity: components["schemas"]["Severity"];
@@ -11013,13 +11329,13 @@ export interface components {
         /** @description The body of a cause label (DID · Endpoints `POST /issues/{id}/labels`; the body inferred, D4 §6, O8 §6). D4 and O8's check form send `accepted`; O8's reject form sends `rejected` with the right cause, or `not_sure` for "Not sure yet", its own value left out of retraining (0010 · O8-Q4; P122). The API answers 422 on `/right_cause_code` when `rejected` comes without one, or the others with one. */
         CauseLabelRequest: {
             /**
-             * @description The cause the verdict is on, one of the issue's `causes[].code`.
+             * @description The cause the verdict is on, one of the issue's `causes[].code`, at most 64 characters (batch 5.5).
              * @example x2_link_fault
              */
             cause_code: string;
             verdict: components["schemas"]["CauseVerdict"];
             /**
-             * @description With `rejected`, the cause the person names instead: another of the issue's causes or one of GET /causes (O8 §4.2). Left out or null with `accepted` and `not_sure`.
+             * @description With `rejected`, the cause the person names instead: another of the issue's causes or one of GET /causes (O8 §4.2), at most 64 characters. Left out or null with `accepted` and `not_sure`.
              * @example missing_neighbour
              */
             right_cause_code?: string | null;
@@ -12262,11 +12578,11 @@ export interface components {
                 [key: string]: number | string | null;
             };
             /**
-             * @description For each null value, why it is missing, by column key.
+             * @description For each null value, why it is missing, by column key; `not_a_number` is text in a number column (batch 5.2).
              * @example {}
              */
             missing: {
-                [key: string]: "zero_division" | "nil" | "blank" | "outage";
+                [key: string]: "zero_division" | "nil" | "blank" | "not_a_number" | "outage";
             };
             /**
              * @description The row's flags (DID · kpi.cell_hour `flags`), shown as words.
@@ -12409,23 +12725,23 @@ export interface components {
             kpi_short_name: string;
             number_check: components["schemas"]["NumberCheckSummary"];
             /**
-             * @description Who it waits for, a person or a named group, display text.
+             * @description Who it waits for, a person or a named group, display text; null while no approval exists for the note, which is every note until batch 5.5 builds approvals.
              * @example Muhammad Aziz
              */
-            approver_name: string;
+            approver_name: string | null;
             /**
-             * @description Whether it waits for the caller, shown as "You".
+             * @description Whether it waits for the caller, shown as "You"; false while no approval exists for the note.
              * @example true
              */
             waiting_for_you: boolean;
             /**
              * Format: date-time
-             * @description When its approval was asked for, RFC 3339 in UTC.
+             * @description When its approval was asked for, RFC 3339 in UTC; null while no approval exists for the note.
              * @example 2026-11-18T03:40:00Z
              */
-            requested_at: string;
+            requested_at: string | null;
         };
-        /** @description One page of notes, oldest request first (inferred), cursor-paged (DID · Conventions). */
+        /** @description One page of notes, oldest request first, then by the note's creation (inferred), cursor-paged (DID · Conventions). */
         NotePage: {
             /**
              * Format: date-time
@@ -12511,10 +12827,10 @@ export interface components {
                  */
                 figure: string;
                 /**
-                 * @description What the source rows say, with its unit.
+                 * @description What the source rows say, with its unit; null when the figure matches no source row at all, as a stray number in a person's edit does (batch 5.4). D4 then reads "Held back: {figure}; it matches no source row."
                  * @example 0.64%
                  */
-                source_value: string;
+                source_value: string | null;
             }[];
         };
         /** @description What replaces the text after two failed number checks: the API's fixed sentence and a facts table, each value a FigureLink (07 §10; D4 §4.3; F5 §6). Inferred. */
@@ -12575,7 +12891,7 @@ export interface components {
             requested_at: string;
             /**
              * @description The hash of the note's waiting version, sent with the decision (0010 · E7-Q5).
-             * @example sha256:5d41402abc4b2a76b9719d911017c592
+             * @example sha256:4914e23374bb211e3dca0df7636fefffc7fedd94f1340ae81c7d6c07b7113e9b
              */
             content_hash: string;
             decision: components["schemas"]["ApprovalOutcome"] | null;
@@ -12783,7 +13099,7 @@ export interface components {
         /** @description Why a report failed: its build or its delivery, when, and the owning module's text (G1 §6; G2 §6; P111). Set only when `status` is `failed`. Inferred (G1-Q1). */
         ReportFailure: {
             /**
-             * @description What failed, the build or the delivery.
+             * @description What failed, the build or the delivery. `delivery` is the stage that ADR 0010 · E-A4 calls `send` (batch 5.6, decision 4).
              * @example delivery
              * @enum {string}
              */
@@ -13569,7 +13885,7 @@ export interface components {
             proposed_by: components["schemas"]["PersonRef"];
             approved_by: components["schemas"]["PersonRef"];
         };
-        /** @description A recipient list with who it reaches, whether it is approved, what sends to it and its waiting change (J11 §6; 07b §2 delivery.recipient_list). Every field is sent on every row; the J11 fields are optional only while O10's choice fixtures leave them out. Inferred. */
+        /** @description A recipient list with who it reaches, whether it is approved, what sends to it and its waiting change (J11 §6; 07b §2 delivery.recipient_list). Every field is sent on every row (B81, P237). Inferred. */
         RecipientList: {
             /**
              * Format: uuid
@@ -13598,27 +13914,27 @@ export interface components {
              * @description How many approved members it has, in members, "3 members".
              * @example 3
              */
-            member_count?: number;
+            member_count: number;
             /** @description What sends to it, in J11's order; empty for "not used yet". */
-            used_by?: components["schemas"]["RecipientListUse"][];
+            used_by: components["schemas"]["RecipientListUse"][];
             /** @description The change waiting for approval, in brief; null when none, since one waits at a time (0010 · J11-Q4). */
-            pending_change?: components["schemas"]["RecipientListPendingChange"] | null;
+            pending_change: components["schemas"]["RecipientListPendingChange"] | null;
             /** @description The last change applied, with who proposed and who approved it (P33); null before the first. */
-            last_change?: components["schemas"]["RecipientListLastChange"] | null;
+            last_change: components["schemas"]["RecipientListLastChange"] | null;
             /**
              * @description The list's version, sent as If-Match on a proposed change and kept as its `base_version` (0007 · B8).
              * @example 4
              */
-            version?: number;
+            version: number;
             /**
              * @description `edit`, to propose a change, over `recipient_lists.manage` while no change waits.
              * @example [
              *       "edit"
              *     ]
              */
-            allowed_actions?: "edit"[];
+            allowed_actions: "edit"[];
             /** @description `edit` withheld with `missing_capability`, or `change_waiting` ("A change to this list is waiting for approval."). */
-            withheld_actions?: components["schemas"]["WithheldAction"][];
+            withheld_actions: components["schemas"]["WithheldAction"][];
         };
         /** @description One page of the workspace's recipient lists, cursor-paged (J11 §6; O10 §6). Without `purpose`, the lists with a change waiting for the caller come first, then the rest by name; with `purpose=reports`, by name. Inferred: no source endpoint lists them. */
         RecipientListPage: {
@@ -13630,12 +13946,12 @@ export interface components {
              */
             next_cursor: string | null;
             /**
-             * @description How many lists match, in lists, J11's "Lists · 3". Sent on every page; optional only while O10's choice fixtures leave it out.
+             * @description How many lists match, in lists, J11's "Lists · 3". Sent on every page (B81, P237).
              * @example 3
              */
-            total?: number;
-            /** @description `create` withheld without `recipient_lists.manage`, with the roles that would allow it (J11 §7). Sent on every page; optional as `total` is. */
-            withheld_actions?: components["schemas"]["WithheldAction"][];
+            total: number;
+            /** @description `create` withheld without `recipient_lists.manage`, with the roles that would allow it (J11 §7). Sent on every page, empty when nothing is withheld (B81, P237). */
+            withheld_actions: components["schemas"]["WithheldAction"][];
         };
         /** @description An address on a list with the name shown beside it (07b §1 delivery.recipient_list_member). */
         RecipientListMemberInput: {
@@ -13760,7 +14076,7 @@ export interface components {
             closed_at: string | null;
             /**
              * @description The hash of the change as proposed, sent back with the decision (07 §11 step 4).
-             * @example sha256:9b74c9897bac770ffc029102a200c5de
+             * @example sha256:b04f77f605ec755626a28950534d2454de23e2e559468ae5017c03df5ed67385
              */
             content_hash: string;
             approval: components["schemas"]["RecipientListChangeApproval"];
@@ -14350,7 +14666,7 @@ export interface components {
             /** @description Set when no file arrived within the stale limit, for F6's banner (02 · N17). */
             stale: components["schemas"]["StaleMark"] | null;
         };
-        /** @description The incoming email a reply answers, with the gate's checks (intake.mail_message; F5 §6). The API sanitises the body at read and the web shows it in a sandboxed frame, remote images never loaded (0010 · F5-Q5). Inferred. */
+        /** @description The incoming email a reply answers, with the gate's checks (intake.mail_message; F5 §6). In the MVP the body is the stored masked text, `format` `text` (batch 5.7, decision 4); if HTML is sent later the API sanitises it at read, and the web shows it in a sandboxed frame, remote images never loaded (0010 · F5-Q5). Inferred. */
         ReplyMessage: {
             /**
              * @description The sender's display name.
@@ -14376,7 +14692,7 @@ export interface components {
             subject: string;
             body: {
                 /**
-                 * @description Whether `content` is HTML, sanitised at read, or plain text.
+                 * @description Whether `content` is HTML, sanitised at read, or plain text; `text` in the MVP.
                  * @example text
                  * @enum {string}
                  */
@@ -14514,7 +14830,7 @@ export interface components {
             reason_label: string | null;
             /**
              * @description The hash of the waiting draft version, sent with the decision (0010 · E7-Q5).
-             * @example sha256:9b74c9897bac770ffc029102a200c5de
+             * @example sha256:b04f77f605ec755626a28950534d2454de23e2e559468ae5017c03df5ed67385
              */
             content_hash: string;
             /**
@@ -14871,11 +15187,11 @@ export interface components {
         /** @description The detail line after an email's state Pill (F2 §8): the step while processing, how it was sent, who it waits for, why it is held, failed or handed over. Codes for the web to branch on; names are display text (0010 · R4). Inferred (F2-Q2). */
         EmailStateDetail: {
             /**
-             * @description Sent on its own or after approval; failed by delivery, a step, a limit or needing attention; handed over by the type's rule, the Observe level, a rejection or an expiry. Null for the other states.
+             * @description Sent on its own or after approval; failed by delivery, a step, a limit or needing attention; handed over by the type's rule, the Observe level, a rejection or an expiry, a type the agent was not sure of (`low_confidence`, P109), a sender who did not answer its question in 24 hours (`no_answer`, P109) or the loop guard, which stops an automatic message to a machine sender or a list (`loop_guard`, M6-Q6). Null for the other states. A client that does not know a code shows the state alone.
              * @example delivery_failed
              * @enum {string|null}
              */
-            code: "on_its_own" | "after_approval" | "delivery_failed" | "step_failed" | "limit_reached" | "needs_attention" | "type_rule" | "observe_level" | "reply_rejected" | "approval_expired" | null;
+            code: "on_its_own" | "after_approval" | "delivery_failed" | "step_failed" | "limit_reached" | "needs_attention" | "type_rule" | "observe_level" | "reply_rejected" | "approval_expired" | "low_confidence" | "no_answer" | "loop_guard" | null;
             /**
              * @description The current step while processing, and the step that failed for `step_failed`; else null.
              * @example running_tools
@@ -15026,10 +15342,10 @@ export interface components {
              * @example Daily KPI report, North region
              */
             subject: string;
-            /** @description The body, untrusted. HTML is sanitised by the API at read, inline styles stripped (0010 · F5-Q5); the web sanitises it again and shows it only through `safe-email-body`, in a sandboxed frame with remote images never loaded (MP 6.9; 06 §16). A complaint's body arrives masked, as stored (03 §10). Null while the email is held: held mail is read only on F7, as masked text (P66). */
+            /** @description The body, untrusted. In the MVP it is the stored masked text and `format` is always `text` (batch 5.7, decision 4); a later release may send HTML, which the API sanitises at read, inline styles stripped (0010 · F5-Q5). The web sanitises it again and shows it only through `safe-email-body`, in a sandboxed frame with remote images never loaded (MP 6.9; 06 §16). A complaint's body arrives masked, as stored (03 §10). Null while the email is held: held mail is read only on F7, as masked text (P66). */
             body: {
                 /**
-                 * @description Whether `content` is sanitised HTML or plain text.
+                 * @description Whether `content` is sanitised HTML or plain text; `text` in the MVP.
                  * @example text
                  * @enum {string}
                  */
@@ -15602,17 +15918,17 @@ export interface components {
         /** @description The sender as the email gave it, untrusted. */
         QuarantineSender: {
             /**
-             * @description The address the gate checked, untrusted text.
+             * @description The From address the gate checked, untrusted text, escaped as QuarantineItem says.
              * @example billing@unknown-sender.example
              */
             address: string;
             /**
-             * @description The display name it claimed, for `Shown as "{name}"`; null when none. Untrusted text.
+             * @description The display name it claimed, for `Shown as "{name}"`; null when none. Untrusted text, escaped as QuarantineItem says; the gate never matches the allowlist on it.
              * @example null
              */
             display_name: string | null;
         };
-        /** @description One held email as F7's list shows it (intake.hold, 0010 · F7-Q5). Every string from the email is untrusted, with bidirectional and zero-width control characters escaped by the API, and shown only as text, never a link (F7 §6.2; F7-Q7). Inferred. */
+        /** @description One held email as F7's list shows it (intake.hold, 0010 · F7-Q5). Every string from the email is untrusted and shown only as text, never a link (F7 §6.2; F7-Q7). The API escapes each one the same way in every quarantine shape, after masking. Every format character (Unicode category Cf, which includes the bidirectional controls, the zero-width characters, U+061C, U+FEFF and the tag characters) and every control character, U+0000 to U+001F and U+007F to U+009F, is replaced by the visible token `[U+XXXX]`, its code point in upper-case hexadecimal with at least four digits, so U+202E becomes `[U+202E]` and the tag character U+E0049 becomes `[U+E0049]`. The one exception is a tab and a line feed in `body_text`, whose line breaks are first made line feeds (proposed). The line separator U+2028, the paragraph separator U+2029 and the variation selectors, U+FE00 to U+FE0F and U+E0100 to U+E01EF, are replaced the same way, as they hide as well (proposed). The rest of the text is kept as it came. Length limits count the escaped text, and none of it reaches the logs (07 §15). Inferred. */
         QuarantineItem: {
             /**
              * Format: uuid
@@ -15622,7 +15938,7 @@ export interface components {
             id: string;
             from: components["schemas"]["QuarantineSender"];
             /**
-             * @description The subject, masked by the API with intake's code (P66), untrusted; null when it had none.
+             * @description The subject, masked by the API with intake's code (P66) and escaped as QuarantineItem says, untrusted; null when it had none. Shown to every reader of F7.
              * @example Account statement
              */
             subject: string | null;
@@ -15695,7 +16011,7 @@ export interface components {
             attachments: components["schemas"]["QuarantineCheck"];
             rate_limit: components["schemas"]["QuarantineCheck"];
         };
-        /** @description One file of a held email with the gate's verdict; never opened, previewed or downloaded from F7. The name is untrusted text, its control characters escaped (F7 §6.2). */
+        /** @description One file of a held email with the gate's verdict; never opened, previewed or downloaded from F7. The name is untrusted text, escaped as QuarantineItem says (F7 §6.2). */
         QuarantineAttachment: {
             /**
              * @description The file's name as sent, untrusted text.
@@ -15713,7 +16029,7 @@ export interface components {
              */
             size_bytes: number;
             /**
-             * @description The gate's verdict on the file.
+             * @description The gate's verdict on the file: let through; its type, judged from its content, not allowed; over its type's size; infected; over the archive limits; or not checked, as when the virus scan could not run (the hold reason `scan_unavailable`).
              * @example infected
              * @enum {string}
              */
@@ -15724,7 +16040,7 @@ export interface components {
              */
             threat_name: string | null;
         };
-        /** @description One held email as F7's detail reads it. Held mail is text only (P66; 0010 · F7-Q6): the body arrives as masked plain text in `body_text`, and the shape has no HTML field, so no HTML reaches the page. Every string from the email is untrusted, control characters escaped. Inferred (F7-Q5). */
+        /** @description One held email as F7's detail reads it. Held mail is text only (P66; 0010 · F7-Q6): the body arrives as masked plain text in `body_text`, and the shape has no HTML field, so no HTML reaches the page. Every string from the email is untrusted and escaped as QuarantineItem says. Inferred (F7-Q5). */
         QuarantinedEmail: {
             /**
              * Format: uuid
@@ -15734,7 +16050,7 @@ export interface components {
             id: string;
             from: components["schemas"]["QuarantineSender"];
             /**
-             * @description The subject, masked, untrusted; null when it had none.
+             * @description The subject, masked and escaped, untrusted; null when it had none. Shown to every reader of F7.
              * @example Account statement
              */
             subject: string | null;
@@ -15761,7 +16077,7 @@ export interface components {
             /** @description Its files with their verdicts; empty when none. */
             attachments: components["schemas"]["QuarantineAttachment"][];
             /**
-             * @description The body as plain text, masked by intake's code (names, phone numbers, IMSIs), links as text. Sent only to a caller who may release; null for the others, who see the hidden line (P66).
+             * @description The body as plain text, links as text, masked by intake's code and escaped, at most 20,000 characters. The code masks phone numbers, IMSIs, email addresses and the names the message's own headers give; other names in free text cannot be found reliably, so some may show (P66, the limit recorded). Sent only to a caller who holds `quarantine.release`, the people who may release it; null for every other reader, who sees the hidden line (P66).
              * @example Dear customer, your statement for [name] is attached. Call [phone number] with questions.
              */
             body_text: string | null;
@@ -15785,7 +16101,7 @@ export interface components {
              */
             released_at: string | null;
             /**
-             * @description What the caller may do: `release` over `quarantine.release`, never with an infected file (P66); `delete` over `quarantine.delete`; `allow_sender` over `agent_settings.manage`, absent once allowed.
+             * @description What the caller may do: `release` over `quarantine.release`, never with an infected file (P66) or a part that was never scanned; `delete` over `quarantine.delete`; `allow_sender` over `agent_settings.manage`, only when the authentication check passed and the From names one address (P227), absent once allowed.
              * @example [
              *       "release",
              *       "delete",
@@ -15793,7 +16109,7 @@ export interface components {
              *     ]
              */
             allowed_actions: ("release" | "delete" | "allow_sender")[];
-            /** @description Each action offered but not allowed, with its reason, such as `infected_attachment` on release. */
+            /** @description Each action offered but not allowed, with its reason: `infected_attachment` or `quarantine_not_scanned` on release; `sender_not_authenticated` on allow_sender when authentication failed or was not checked (P227). */
             withheld_actions: components["schemas"]["WithheldAction"][];
         };
         /** @description The 202 of a release: who released it and when, and the job that takes the email on to sorting, or to a person when it was held after sorting (F7-Q4). The gate verdict stays as written (07b §2). Inferred. */
@@ -15813,7 +16129,7 @@ export interface components {
             released_at: string;
             job: components["schemas"]["JobRef"];
         };
-        /** @description The allowlist entry for a held email's sender (intake.sender_allowlist, 07b §1). The API adds the address the gate checked; the web sends none. Later mail from it still needs SPF, DKIM and DMARC. */
+        /** @description The allowlist entry for a held email's sender (intake.sender_allowlist, 07b §1). The API adds the exact From address the gate authenticated, never a domain (P227); the web sends none. Later mail from it still needs SPF, DKIM and DMARC. */
         AllowlistEntry: {
             /**
              * Format: uuid
@@ -15822,7 +16138,7 @@ export interface components {
              */
             id: string;
             /**
-             * @description The address or domain allowed, untrusted text.
+             * @description The address allowed, lower-cased, at most 254 characters as the allowlist stores it (SenderEntry); always one address here, never a domain (P227). Untrusted text.
              * @example billing@unknown-sender.example
              */
             pattern: string;
@@ -16032,7 +16348,7 @@ export interface components {
             to_label: string;
             /**
              * @description The hash of this version, sent with the send for approval.
-             * @example sha256:3c59dc048e8850243be8079a5c74d079
+             * @example sha256:1b34d5bff5b863962dca217fc9107f9d7877c65c353b88445fdd7a5a5d6fc73e
              */
             content_hash: string;
         };
@@ -16185,7 +16501,7 @@ export interface components {
         ComplaintApprovalRequest: {
             /**
              * @description The draft's `content_hash`; a stale one gets 412.
-             * @example sha256:3c59dc048e8850243be8079a5c74d079
+             * @example sha256:1b34d5bff5b863962dca217fc9107f9d7877c65c353b88445fdd7a5a5d6fc73e
              */
             content_hash: string;
         };
@@ -16230,11 +16546,11 @@ export interface components {
             /** @description The page to open; null when the target has no page, shown as plain text. */
             nav: components["schemas"]["NotificationTarget"] | null;
         };
-        /** @description One entry of the audit log (DID · Audit chain): when, and what happened as display text from the owning module, which never holds an email's text (07 §15); then J14's place on the chain, actor, kind and target. Every field is sent on every entry; the J14 fields are optional only while F3's fixtures leave them out. */
+        /** @description One entry of the audit log (DID · Audit chain): when, and what happened as display text from the owning module, which never holds an email's text (07 §15); then J14's place on the chain, actor, kind and target. Every field is sent on every entry (B81, P237). */
         AuditEntry: {
             /**
              * Format: uuid
-             * @description The entry's ID.
+             * @description The entry's ID, derived and never stored: a UUID v5 of the workspace's ID and the entry's `seq`, so the same entry has the same ID on every read (batch 5.5).
              * @example 019a8d24-5e6f-7a7b-8c8d-9e0f1a2b3c01
              */
             id: string;
@@ -16253,11 +16569,11 @@ export interface components {
              * @description Its place on the workspace's chain, "48,236"; GET /audit/{seq} opens it.
              * @example 48236
              */
-            seq?: number;
-            actor?: components["schemas"]["AuditActor"];
-            kind?: components["schemas"]["AuditKind"];
+            seq: number;
+            actor: components["schemas"]["AuditActor"];
+            kind: components["schemas"]["AuditKind"];
             /** @description What it is about; null when it is about the whole workspace, "—" with its reason. */
-            target?: components["schemas"]["AuditTarget"] | null;
+            target: components["schemas"]["AuditTarget"] | null;
         };
         /** @description One page of audit entries, newest first, with how many match the filter (F3 §6; J14 §6). Inferred: the source names `GET /audit` with no shape. */
         AuditEntryPage: {
@@ -16274,11 +16590,11 @@ export interface components {
              */
             next_cursor: string | null;
             /**
-             * @description For an `actor` of one person or one run, its label for J14's "Only {label}" chip; null otherwise. Sent on every page; optional only while F3's fixtures leave it out.
+             * @description For an `actor` of one person or one run, its label for J14's "Only {label}" chip; null otherwise. Sent on every page (B81, P237).
              * @example Email agent · Daily KPI report
              * @example 18 Nov
              */
-            actor_label?: string | null;
+            actor_label: string | null;
         };
         /** @description One finished check of the chain. */
         AuditChainCheck: {
@@ -16760,7 +17076,7 @@ export interface components {
         /** @description A family of causes, a heading in O8's Select; its causes in order. */
         CauseFamily: {
             /**
-             * @description The family's code; D4's board names a "Radio" family outside 07b's eight (O8-Q8).
+             * @description The family's code, one of the eight families of FaultFamily (07b §1; 0010 · O8-Q8: there is no ninth "Radio" family, radio causes sit under `interference` or `coverage`).
              * @example transport
              */
             code: string;
@@ -18273,7 +18589,7 @@ export interface components {
             reason_label: string | null;
             /**
              * @description The hash of the draft as read, sent back with the decision so a changed one is not approved.
-             * @example sha256:7c9e6679f0b24f0a9d3b2a1c8e5f4d21
+             * @example sha256:937de78923e1122c7a17af11d3323fec8a9528e01078651307c68320824ab8b8
              */
             content_hash: string;
         };
@@ -18991,7 +19307,7 @@ export interface components {
             approval: components["schemas"]["ReportApproval"] | null;
             /**
              * @description The hash of the pack as built, sent with a decision; it changes when the cover note is saved.
-             * @example sha256:9e107d9d372bb6826bd81d3542a419d6
+             * @example sha256:955e6b0e5c578b1709ef87fbba45eea5d2cf6de022a11e9e56fe73a4e89dbf99
              */
             content_hash: string;
             /** @description The regulator's KPIs, in the pack's order. */
@@ -19062,7 +19378,7 @@ export interface components {
         PackApprovalRequest: {
             /**
              * @description The pack's `content_hash` as read; a stale one answers 412.
-             * @example sha256:9e107d9d372bb6826bd81d3542a419d6
+             * @example sha256:955e6b0e5c578b1709ef87fbba45eea5d2cf6de022a11e9e56fe73a4e89dbf99
              */
             content_hash: string;
         };
@@ -19073,26 +19389,6 @@ export interface components {
              * @example Week 46 availability was 98.4% against the regulator's 99.0%.
              */
             text: string;
-        };
-        /** @description Whether one part of the read answered in time, and when. */
-        HealthPartMeta: {
-            /**
-             * @description `unavailable` when the part failed or took over 2 s; its card shows its own error.
-             * @example ok
-             * @enum {string}
-             */
-            status: "ok" | "unavailable";
-            /**
-             * Format: date-time
-             * @description When the part was checked, RFC 3339 in UTC.
-             * @example 2026-11-18T05:40:00Z
-             */
-            checked_at: string;
-            /**
-             * @description For an unavailable part, the trace ID shown as its reference; null otherwise.
-             * @example null
-             */
-            trace_id: string | null;
         };
         /** @description The workspace's availability against its target (H1-Q1 (a), proposed; J6). */
         AvailabilityFigure: {
@@ -19608,17 +19904,17 @@ export interface components {
         /** @description The changed fields of J6's two cards, only those that changed (J6 §7). One write, all or nothing: a field the caller may not change refuses the whole write with 403 and an `errors[]` pointer at that field (0010 · J6-Q7). Inferred. */
         WorkspaceSettingsUpdate: {
             /**
-             * @description The workspace's name, trimmed, 2 to 80 characters (P52); `settings.manage`.
+             * @description The workspace's name, trimmed, 2 to 80 characters (P52); `settings.manage`. Under P184, else 422 on `/name` with code `name_not_allowed`.
              * @example North region
              */
             name?: string;
             /**
-             * @description The operator's name, trimmed, 2 to 120 characters (P52); `settings.manage`.
+             * @description The operator's name, trimmed, 2 to 120 characters (P52); `settings.manage`. Under P184, else 422 on `/operator_name` with code `name_not_allowed`.
              * @example Sample Telecom
              */
             operator_name?: string;
             /**
-             * @description The region, trimmed, 2 to 80 characters (P48, P52); `settings.manage`.
+             * @description The region, trimmed, 2 to 80 characters (P48, P52); `settings.manage`. Under P184, else 422 on `/region` with code `name_not_allowed`.
              * @example North
              */
             region?: string;
@@ -19679,7 +19975,7 @@ export interface components {
              */
             weight_slot: number | null;
             /**
-             * @description Whether the saved column map gives this rate its numerator and denominator, for the formula text.
+             * @description Whether every current column map that carries this KPI gives it both its numerator and its denominator, for the formula text; false when no current map carries it.
              * @example true
              */
             has_counters: boolean;
@@ -19764,7 +20060,7 @@ export interface components {
              */
             load_id: string | null;
             /**
-             * @description Whether it is being checked, loaded, loaded with gaps, or could not be read.
+             * @description Whether it is being checked, loaded, loaded with gaps, or could not be read. `partial` is loaded with some columns not mapped (the load's `columns_unmapped` is above 0); rows rejected fail the whole load, so they never make it partial.
              * @example loaded
              * @enum {string}
              */
@@ -19917,7 +20213,7 @@ export interface components {
             usual_arrival: string | null;
             /** @description The newest file from this source; null for "No file yet". */
             last_file: components["schemas"]["SourceLastFile"] | null;
-            /** @description The saved map's last test on this source (0010 · J7-Q6); null for "Not tested yet". */
+            /** @description The saved map's last test on this source (0010 · J7-Q6); null for "Not tested yet". A test of the saved map sets it without changing `version`, so the source's ETag stays. A draft's result is not kept here. */
             last_test: components["schemas"]["SourceTest"] | null;
             /** @description For a mailbox source, its address and state; null for uploads. */
             mailbox: components["schemas"]["Mailbox"] | null;
@@ -20016,7 +20312,7 @@ export interface components {
              */
             file_name: string;
             /**
-             * @description Rows the test would reject, in rows.
+             * @description Rows the test would reject, in rows. All are counted; the first 10,000 are kept and listed.
              * @example 214
              */
             total: number;
@@ -20108,7 +20404,7 @@ export interface components {
                  */
                 received_at: string;
                 /**
-                 * @description Its load's state; `failed` when its columns match nothing.
+                 * @description Its load's state: `checking`; `loaded`; `partial`, loaded with some columns not mapped (the load's `columns_unmapped` is above 0); `failed`, as when its columns match nothing.
                  * @example loaded
                  * @enum {string}
                  */
@@ -20117,7 +20413,7 @@ export interface components {
             /** @description The last file's columns in file order, then mapped columns the file lacks. */
             columns: components["schemas"]["MappedColumn"][];
             /**
-             * @description `save`, `test` and `load_again` over `sources.manage`, as the file allows.
+             * @description `save`, `test` and `load_again` over `sources.manage`, as the file allows; `load_again` only while the last file's load has failed.
              * @example [
              *       "save",
              *       "test"
@@ -20250,11 +20546,11 @@ export interface components {
             next_cursor: string | null;
             totals: components["schemas"]["TopologyTotals"];
         };
-        /** @description The multipart body of POST /topology-imports, one CSV or XLSX file up to 50 MB (P78). Inferred. */
+        /** @description The multipart body of POST /topology-imports, one CSV or XLSX file up to 50,000,000 bytes (50 MB in decimal MB, P78, P236). Inferred. */
         TopologyImportUpload: {
             /**
              * Format: binary
-             * @description The file's bytes, with the columns Site, Cell, Latitude, Longitude, Band, Sector, Azimuth (optional) and Groups, at most 52,428,800 bytes.
+             * @description The file's bytes, at most 50,000,000 bytes (50 MB in decimal MB, P236), with the columns Site, Cell, Latitude, Longitude, Band, Sector, Azimuth (optional) and Groups. There is no technology column: it comes from the band, `n` for NR, `L`, `B` or `E` for LTE, `U` or `W` for UMTS, `G`, `DCS` or `PCS` for GSM, and any other band rejects the row as `unknown_band`. Groups are separated by `;`, each with an optional `kind:` prefix of `region`, `cluster`, `vendor` or `custom`, `custom` when none, as in `region:North;cluster:Harbour`. A row's groups add memberships and never remove one (proposed).
              */
             file: string;
         };
@@ -20278,13 +20574,13 @@ export interface components {
             /** @description Why, a code with the network module's text beside it (0010 · R4). */
             reason: {
                 /**
-                 * @description Proposed codes (J7 §6; J9 §8): the site code is missing; a coordinate is missing; out of range; a cell twice; the azimuth is not 0 to 359; the cell name is missing.
+                 * @description Proposed codes (J7 §6; J9 §8): the site code is missing; a coordinate is missing; out of range; a cell twice; the azimuth is not 0 to 359; the cell name is missing; the band gives no technology (`unknown_band`, batch 5.2, provisional until B38). A band starting with `n` is NR; `L`, `B` or `E` is LTE; `U` or `W` is UMTS; `G`, `DCS` or `PCS` is GSM; any other band is `unknown_band`.
                  * @example missing_coordinates
                  * @enum {string}
                  */
-                code: "missing_site" | "missing_coordinates" | "bad_coordinates" | "repeated_cell" | "bad_azimuth" | "missing_cell_name";
+                code: "missing_site" | "missing_coordinates" | "bad_coordinates" | "repeated_cell" | "bad_azimuth" | "missing_cell_name" | "unknown_band";
                 /**
-                 * @description The reason, display text in the request's locale.
+                 * @description The reason, display text in the request's locale. `unknown_band` reads "The band isn't recognised".
                  * @example Latitude or longitude is missing
                  */
                 text: string;
@@ -20304,7 +20600,7 @@ export interface components {
              */
             file_name: string;
             /**
-             * @description Rows rejected, in rows.
+             * @description Rows rejected, in rows. All are counted; the first 10,000 are kept and listed.
              * @example 4
              */
             total: number;
@@ -20341,6 +20637,11 @@ export interface components {
              */
             editable: boolean;
         };
+        /**
+         * @description One company email domain in lower case, a host name such as `operator.example`, with no `@`.
+         * @example operator.example
+         */
+        InsideDomain: string;
         /** @description J10's Agent tab, the root of the agent's settings (07b §1 agent.setting, agent.release_rule; J10 §6). The budgets and link allowlist are CellScribe's fixed values and are not sent (02b §3). Inferred. */
         AgentSettings: {
             autonomy: components["schemas"]["AgentAutonomy"];
@@ -20356,6 +20657,13 @@ export interface components {
             /** @description The approved internal lists the API offers for it, so J10 imports nothing from J11 (P39). */
             list_options: components["schemas"]["RecipientListOption"][];
             /**
+             * @description The company's own email domains, which decide who counts as inside (ADR 0010 rule 26; M6-Q8; agent.setting.inside_domains): the agent replies on its own only to addresses at these domains, and an empty list means every address is outside, so no reply goes out on its own (R26). Batch 5.7, decision 2 (a); the limit of 20 is proposed.
+             * @example [
+             *       "operator.example"
+             *     ]
+             */
+            inside_domains: components["schemas"]["InsideDomain"][];
+            /**
              * @description agent.setting.version, raised by any rule change, sent as the strong ETag and checked by If-Match.
              * @example 7
              */
@@ -20370,7 +20678,7 @@ export interface components {
             /** @description `edit` withheld without `agent_settings.manage`, with the roles that would allow it. */
             withheld_actions: components["schemas"]["WithheldAction"][];
         };
-        /** @description J10's changed Agent fields only (J10 §6.1). `act_with_approval` with its flag off, or a reviewer-first change on a rule that is not `editable`, answers 422. Inferred. */
+        /** @description J10's changed Agent fields only (J10 §6.1). Three refusals answer 422 on the field: a reviewer-first change on a rule that is not `editable` (`/release_rules/{i}/reviewer_first`), `act_with_approval` with its flag off (`/autonomy`), and a list that is not one of `list_options` (`/kpi_report_list_id`). A domain that is not a plain host name answers 422 on `/inside_domains/{i}` as any body does that breaks its schema. Inferred. */
         AgentSettingsUpdate: {
             autonomy?: components["schemas"]["AgentAutonomy"];
             /**
@@ -20384,6 +20692,14 @@ export interface components {
              * @example 019a6f40-5e6f-7a8b-9c0d-1e2f3a4b5c61
              */
             kpi_report_list_id?: string;
+            /**
+             * @description The company's own email domains, the whole new list; an empty list makes every address outside (R26). Batch 5.7, decision 2 (a).
+             * @example [
+             *       "operator.example",
+             *       "subsidiary.example"
+             *     ]
+             */
+            inside_domains?: components["schemas"]["InsideDomain"][];
             /** @description The changed reviewer-first switches. */
             release_rules?: {
                 email_type: components["schemas"]["EmailType"];
@@ -20422,7 +20738,7 @@ export interface components {
             /** @description The care agents who take new complaints, in turn order. */
             complaint_assignees: components["schemas"]["PersonRef"][];
             /**
-             * @description The approvers' version, sent as the strong ETag and checked by If-Match on PUT.
+             * @description The approvers' one version for the whole form, the rows and the rota together, sent as the strong ETag and checked by If-Match on PUT.
              * @example 3
              */
             version: number;
@@ -20545,7 +20861,7 @@ export interface components {
          */
         AttachmentMediaType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" | "text/csv" | "application/zip";
         /**
-         * @description The largest attachment, in bytes, one of 5, 10, 25 and 50 MB in decimal MB (P63, P79; default 25 MB).
+         * @description The largest attachment, in bytes, one of 5, 10, 25 and 50 MB in decimal MB (P63, P79; default 25 MB). The hosted mailbox carries a message of at most 25 MiB, which with base64 is about 19.6 MB of attachment, so mail cannot bring in a file of 25 or 50 MB there; those choices matter only where the mailbox allows them (B132; batch 5.7).
          * @example 25000000
          * @enum {integer}
          */
@@ -20593,7 +20909,7 @@ export interface components {
                 max_ratio: number;
             };
             /**
-             * @description The rules' version, sent as the strong ETag and checked by If-Match on PUT.
+             * @description The version of the whole rule set, one for every type together, not one per type: any change to any type moves it on. Sent as the strong ETag and checked by If-Match on PUT (0010 · J10-Q4).
              * @example 2
              */
             version: number;
@@ -20607,9 +20923,9 @@ export interface components {
             /** @description `edit` withheld without `agent_settings.manage`, with the roles that would allow it. */
             withheld_actions: components["schemas"]["WithheldAction"][];
         };
-        /** @description J10's whole Attachments form (J10 §6.1); the archive limits are not sent. Inferred. */
+        /** @description J10's whole Attachments form (J10 §6.1); the archive limits are not sent. All three types are sent, each once: a type left out is not dropped but refused with 422 on `/rules` (B132; batch 5.7). Inferred. */
         FileRulesUpdate: {
-            /** @description Every type with its Switch and largest size. */
+            /** @description Every one of the three types, once, with its Switch and largest size. */
             rules: {
                 media_type: components["schemas"]["AttachmentMediaType"];
                 /**
@@ -20644,7 +20960,7 @@ export interface components {
              */
             height_px: number;
             /**
-             * @description The uploaded file's size, in bytes.
+             * @description The uploaded file's size, in bytes, at most 2,000,000 (2 MB in decimal MB, P236).
              * @example 104858
              */
             size_bytes: number;
@@ -20693,11 +21009,11 @@ export interface components {
              */
             display_name: string;
         };
-        /** @description The multipart body of POST /branding/logo: one PNG or JPEG, at most 2 MB and 2,000 × 2,000 pixels and at least 80 pixels high (P84; 0010 · J20-Q5). Inferred. */
+        /** @description The multipart body of POST /branding/logo: one PNG or JPEG, at most 2 MB, 2,000,000 bytes in decimal MB (P236), and 2,000 × 2,000 pixels and at least 80 pixels high (P84; 0010 · J20-Q5; batch 5.8). The API judges the type from the bytes and ignores the type the client declares. Inferred. */
         LogoUpload: {
             /**
              * Format: binary
-             * @description The image's bytes, at most 2,097,152 bytes.
+             * @description The image's bytes, at most 2,000,000 bytes.
              */
             logo: string;
         };
@@ -20896,11 +21212,11 @@ export interface components {
              */
             currency: string;
             /**
-             * @description Within budget, over it (non-urgent jobs held), stopped (from 120 %), or no budget set.
+             * @description Within budget, over it (non-urgent jobs held), stopped (from 120 %), no budget set, or not metered: a self-hosted install, whose model runs inside the client's network and has no price (P85; V1). With `not_metered` and `no_budget`, `budget` is null and nothing is held.
              * @example within
              * @enum {string}
              */
-            state: "within" | "over" | "stopped" | "no_budget";
+            state: "within" | "over" | "stopped" | "no_budget" | "not_metered";
             /**
              * @description Non-urgent AI jobs held, in jobs.
              * @example 0
@@ -20974,7 +21290,7 @@ export interface components {
             /** @description The support people, by name; empty unless `available`. */
             people: components["schemas"]["SupportPerson"][];
         };
-        /** @description Time-limited, read-only support access to the workspace (07b §1 core.support_grant; P32, P85; 0009 · C11). J21 shows who, why, who granted it, from and until, how it ended and its last use, never what support read. Inferred. */
+        /** @description Time-limited, read-only support access to the workspace (07b §1 core.support_grant; P32, P85; 0009 · C11). J21 shows who, why, who granted it, from and until, how it ended and its last use, never what support read (that is J14's). The grant opens read-only GET routes on an allowlist; everything else answers 404 (batch 5.8; see `grantSupportAccess`). Inferred. */
         SupportGrant: {
             /**
              * Format: uuid
@@ -22234,26 +22550,12 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description The request is not valid: a missing header or a body that fails its schema; `errors[]` names each bad input (DID Conventions; 06 §6.2). */
-        ValidationFailed: {
+        /** @description The 422 of a request that takes an Idempotency-Key (07 §5; ADR 0031 · 33, 34). `/problems/idempotency-key-reused` when the same person sent the key within 24 hours with a different request: another method, path, query or body (keys are kept per person and workspace). Nothing ran; the web makes a new key only for a new action. Or `/problems/validation`, as ValidationFailed: a missing key, or a body that fails its schema. */
+        IdempotencyKeyReused: {
             headers: {
                 [name: string]: unknown;
             };
             content: {
-                /**
-                 * @example {
-                 *       "type": "/problems/validation",
-                 *       "title": "The request is not valid",
-                 *       "status": 422,
-                 *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
-                 *       "errors": [
-                 *         {
-                 *           "pointer": "/up_to",
-                 *           "detail": "must be an RFC 3339 time"
-                 *         }
-                 *       ]
-                 *     }
-                 */
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
@@ -22340,6 +22642,29 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
+        /** @description The request is not valid: a missing header or a body that fails its schema; `errors[]` names each bad input (DID Conventions; 06 §6.2). */
+        ValidationFailed: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "/problems/validation",
+                 *       "title": "The request is not valid",
+                 *       "status": 422,
+                 *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+                 *       "errors": [
+                 *         {
+                 *           "pointer": "/up_to",
+                 *           "detail": "must be an RFC 3339 time"
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
         /** @description The signed-in person may not accept it: their address is not the invited one, or is not verified (0009 · C4). It names no role. The forwarder's same-origin refusal is /problems/forbidden. */
         InvitationRefused: {
             headers: {
@@ -22349,7 +22674,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description The phone was not enrolled (K1 §8): an unknown, used or expired code is one answer, so nothing tells them apart (0010 · R8, FA-17); a code issued to someone else is its own. Inferred. */
+        /** @description The phone was not enrolled (K1 §8): an unknown, used or expired code is one answer, so nothing tells them apart (0010 · R8, FA-17); a code issued to someone else is its own. Or the key came back with a different request, as IdempotencyKeyReused. Inferred. */
         DeviceCodeRefused: {
             headers: {
                 [name: string]: unknown;
@@ -22377,6 +22702,81 @@ export interface components {
                 "application/problem+json": components["schemas"]["AppTooOldProblem"];
             };
         };
+        /** @description The device token was refused (06c §5.2 steps 6 and 8; 0010 · FA-8): an unknown token is the plain 401; a revoked one wipes the phone; an expired one keeps its data and asks for a new enrolment. Inferred. */
+        DeviceTokenRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The call is not the edge worker's: a signed header missing or malformed, an unknown key ID, a signature that does not match, or a timestamp more than 300 seconds away. Every case gets this same answer with no detail, so it never says which check failed; nothing is read past the check. The edge worker rejects the message. Inferred. */
+        SignatureRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "/problems/signature-invalid",
+                 *       "title": "Signature not accepted",
+                 *       "status": 401,
+                 *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The body is over 26,214,400 bytes (25 MiB, the routing platform's own message limit), by its Content-Length or as counted while read, or its header block is over 65,536 bytes; nothing is stored. The edge worker checks the size first and rejects the message. Inferred. */
+        MessageTooLarge: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "/problems/message-too-large",
+                 *       "title": "Message too large",
+                 *       "status": 413,
+                 *       "detail": "Larger than the 25 MiB limit.",
+                 *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Storage, the database or the queue cannot take the message now, and nothing is kept. The edge worker fails the delivery so the routing platform tries again later. Inferred. */
+        HookUnavailable: {
+            headers: {
+                /**
+                 * @description How long to wait before trying again, in seconds, when the API knows.
+                 * @example 30
+                 */
+                "Retry-After"?: number;
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "/problems/unavailable",
+                 *       "title": "Service unavailable",
+                 *       "status": 503,
+                 *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The organisation's details were not saved (P52, P184; batch 5.8): a name with a control or direction character, an angle bracket, address-like text or a link (`/name`, code `name_not_allowed`), or a country that is not on the list (`/country`). Nothing changed. */
+        OrganisationUpdateRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
         /** @description The mailbox address is in use (P47; B3 §6); nothing was created. `errors[]` points at the field. The problem type is inferred. */
         MailboxAddressTaken: {
             headers: {
@@ -22395,6 +22795,38 @@ export interface components {
                  *           "detail": "That address is taken. Try another."
                  *         }
                  *       ]
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The workspace was not created (P184, P185; batch 5.8): a name with a control or direction character, an angle bracket, address-like text or a link, `errors[]` pointing at `/name`, `/operator_name` or `/region` with code `name_not_allowed`; or a mailbox local part with two dots or hyphens in a row, or on the reserved list, pointing at `/mailbox_local_part` (code `reserved_name` for the list); or an unknown time zone. Nothing was created, and the try counts toward the per-person limit (P181). Or the key came back with a different request, as IdempotencyKeyReused. */
+        WorkspaceCreateRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Too many tries to create a workspace from this person (P181; batch 5.8). A taken address counts as a try, so a person cannot read out which addresses are in use. Retry-After says when to try again. */
+        WorkspaceTriesLimited: {
+            headers: {
+                /**
+                 * @description How long to wait before trying again, in seconds.
+                 * @example 600
+                 */
+                "Retry-After": number;
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "/problems/rate-limited",
+                 *       "title": "Too many requests",
+                 *       "status": 429,
+                 *       "detail": "Too many tries to create a workspace. Try again in 10 minutes.",
+                 *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
                  *     }
                  */
                 "application/problem+json": components["schemas"]["Problem"];
@@ -22469,7 +22901,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description The account cannot be deactivated (J3 §6.3; P75; S5 of the batch 3.6 security review): `/problems/already-deactivated` when it already is; `/problems/own-account` for the caller's own account; `/problems/organisation-admin` for an organisation admin, whom the CellScribe team manages in the MVP. The last two match the row's withheld codes `own_account` and `organisation_admin`, so a direct request gets the same reason; show `detail`. Inferred. */
+        /** @description The account cannot be deactivated (J3 §6.3; P75; S5 of the batch 3.6 security review): `/problems/already-deactivated` when it already is; `/problems/own-account` for the caller's own account; `/problems/organisation-admin` for an organisation admin, whom the CellScribe team manages in the MVP; `/problems/last-workspace-admin` for a person who is the last admin of a workspace, which would be left with none (P280). The last three match the row's withheld codes `own_account`, `organisation_admin` and `last_workspace_admin`, so a direct request gets the same reason; show `detail`. Nothing is deactivated. Inferred. */
         DeactivateRefused: {
             headers: {
                 [name: string]: unknown;
@@ -22495,7 +22927,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description At least one row failed, so nothing was created and every row's errors come back (0010 · O12-Q3). `already_member` and `invitation_waiting` point at the workspace in the row's `workspace_ids`, whose name their words need (O12 §6; the index inferred); `role_not_offered` points at the row's `role`. Other bad inputs carry no code. */
+        /** @description At least one row failed, so nothing was created and every row's errors come back (0010 · O12-Q3). `already_member` and `invitation_waiting` point at the workspace in the row's `workspace_ids`, whose name their words need (O12 §6; the index inferred); `role_not_offered` points at the row's `role`. Other bad inputs carry no code. Or the key came back with a different request, as IdempotencyKeyReused. */
         InvitationRowsRefused: {
             headers: {
                 [name: string]: unknown;
@@ -22594,8 +23026,17 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description The licence was not installed (J19 §6, §8; J19-Q2): not a licence, a signature that does not match the release's key, another organisation's file, or a file issued before the licence in force (`/problems/licence-older`, proposed; batch 3.8 security review S9); the old licence stays. Inferred. */
+        /** @description The licence was not installed (J19 §6, §8; J19-Q2): not a licence, a signature that does not match the release's key, another organisation's file, or a file issued before the licence in force (`/problems/licence-older`, proposed; batch 3.8 security review S9); the old licence stays. Or the key came back with a different request, as IdempotencyKeyReused. Inferred. */
         LicenceRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The 403 of a decision (batch 5.5; 07 §11 step 4): `/problems/forbidden` with `required_roles` when the caller lacks the subject type's capability, as Forbidden; or one problem type for each reason the API withholds an action it recomputed from the item's `allowed_actions` (B65) and the web names in `withheld_actions[].code`: `/problems/figure-held` (a figure is held back, P61), `/problems/author-cannot-approve` (the author of a list change, P33), `/problems/assigned-elsewhere` (another approver is named) and `/problems/approval-superseded` (a newer analysis replaced the item). The web reloads the item and shows the reason. The four problem types are inferred. */
+        ApprovalWithheld: {
             headers: {
                 [name: string]: unknown;
             };
@@ -22618,6 +23059,15 @@ export interface components {
                  *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
                  *     }
                  */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The decision is not valid (batch 5.5; 0010 · O7-Q3): `errors[]` names `/reason_code` for a reason outside the subject type's list (P100), or `/note` when `other` comes without a note. A missing key or a bad body answers as IdempotencyKeyReused does. Or the key came back with a different request, as IdempotencyKeyReused. */
+        DecisionRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
@@ -22645,7 +23095,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["DuplicateFileProblem"];
             };
         };
-        /** @description The file is over 50 MB (P63). The edge proxy's limit matches, and the forwarder passes the API's answer through; the browser checks first, so this is rare (E3 §6). */
+        /** @description The file is over 50 MB, 50,000,000 bytes (P63; P236), by its declared or its counted size. The edge proxy's limit matches, and the forwarder passes the API's answer through; the browser checks first, so this is rare (E3 §6). */
         FileTooLarge: {
             headers: {
                 [name: string]: unknown;
@@ -22663,7 +23113,7 @@ export interface components {
                  *           "text/csv",
                  *           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                  *         ],
-                 *         "max_bytes": 52428800,
+                 *         "max_bytes": 50000000,
                  *         "max_files": 10
                  *       }
                  *     }
@@ -22671,7 +23121,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["UploadRefusedProblem"];
             };
         };
-        /** @description The file is not CSV or XLSX (P63); the browser checks first, so this is rare (E3 §6). */
+        /** @description The file's content is not CSV or XLSX (P63), whatever its name or declared type says: a macro workbook, an old Excel file or a PDF is refused here. The browser checks first, so this is rare (E3 §6). */
         UnsupportedFileType: {
             headers: {
                 [name: string]: unknown;
@@ -22689,7 +23139,7 @@ export interface components {
                  *           "text/csv",
                  *           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                  *         ],
-                 *         "max_bytes": 52428800,
+                 *         "max_bytes": 50000000,
                  *         "max_files": 10
                  *       }
                  *     }
@@ -22697,7 +23147,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["UploadRefusedProblem"];
             };
         };
-        /** @description The run was not started (E2 §6; E4 §7): unknown cell names, a day with no current load, or a range over 31 days (0010 · E2-Q1). `errors[]` points at the field with a code; nothing was started. Inferred. */
+        /** @description The run was not started (E2 §6; E4 §7): unknown cell names (at most 5,000 names), a day with no current load, a range over 31 days (0010 · E2-Q1), or cells left out that are not distinct, positive numbers, or are over 5,000. `errors[]` points at the field with a code where the web has its words for it; nothing was started. Or the key came back with a different request, as IdempotencyKeyReused. Inferred. */
         RunRequestRefused: {
             headers: {
                 [name: string]: unknown;
@@ -22733,6 +23183,15 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
+        /** @description The series was not read (D4 §6; D5 §6; batch 5.3): `from` after `to`, a range over 366 days, a KPI code the workspace does not have, or `grain=hour`, which waits for hourly facts (V1; flag `hourly_data`). `errors[]` points at the query parameter by name, as `/from`, with a code. A missing or malformed parameter answers as ValidationFailed does. Inferred. */
+        CellSeriesRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
         /** @description The fact itself is no longer kept: it was removed after the workspace's retention period, and the audit log keeps its hash (O5 §8; 0010 · O5-Q4: 200 with `removed_at` while parts remain, then 410). Inferred. */
         FactGone: {
             headers: {
@@ -22752,7 +23211,25 @@ export interface components {
                 "application/problem+json": components["schemas"]["GoneProblem"];
             };
         };
-        /** @description The report was not created (O10 §6): no analysed day in the period, unknown cell names, a list that may not receive reports, a period over 92 days, or a schedule over named cells. `errors[]` points at the field with a code; nothing was created. Inferred. */
+        /** @description The note cannot be changed (batch 5.4; D4 §7): `/problems/approval-already-decided` when its approval is decided or has expired, because a person's edit never reopens a decision, or `/problems/issue-superseded` when a newer analysis replaced the issue. The web reloads the note. Re-review after a decision exists only through `add_answer`. The problem types are inferred. */
+        NoteConflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The change is not valid (batch 5.4; D4 §6): text that is empty or over 4,000 characters, ticked `action_ids` that are not current library actions (a retired or replaced version), or `add_answer`, which answers 422 on `/add_answer` until D11 is built (V1, batch 5.9). `errors[]` names each bad input. A missing or malformed body answers as ValidationFailed does. Inferred. */
+        NoteUpdateRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The report was not created (O10 §6): no analysed day in the period, unknown cell names, a list that may not receive reports, a period over 92 days, or a schedule over named cells. `errors[]` points at the field with a code; nothing was created. Or the key came back with a different request, as IdempotencyKeyReused. Inferred. */
         ReportRequestRefused: {
             headers: {
                 [name: string]: unknown;
@@ -22883,8 +23360,35 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description The held email's state does not allow it: someone already released or deleted it (F7 §6.1), or it has an infected file, so it is never released (P66). Inferred. */
-        QuarantineConflict: {
+        /** @description The held email's state does not allow its deletion: someone already released or deleted it (F7 §6.1). Inferred. */
+        QuarantineDeleteConflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "/problems/quarantine-already-handled",
+                 *       "title": "Already handled",
+                 *       "status": 409,
+                 *       "detail": "Ali Example already released this email.",
+                 *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The held email's state does not allow its release: someone already released or deleted it (F7 §6.1); it has an infected file, so it is never released (P66); or a part of it was never scanned, because the virus scan could not run or it was held at the message limits, so it is not released either. An email that was never scanned can still be deleted. Inferred. */
+        QuarantineReleaseConflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The held email's sender cannot be allowed now: someone already released or deleted the email (F7 §6.1), or its sender did not pass authentication, or its address is longer than 254 characters, so the API withholds `allow_sender` and never adds the address (P227; B132). The web reads the email again. Inferred. */
+        AllowSenderConflict: {
             headers: {
                 [name: string]: unknown;
             };
@@ -22970,7 +23474,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description The change was not registered (D9 §6, §8): a field fails its bounds, or a cell the workspace does not have, at `/cell_ids/{n}` with the code `unknown_cells`. Nothing was registered. Inferred. */
+        /** @description The change was not registered (D9 §6, §8): a field fails its bounds, or a cell the workspace does not have, at `/cell_ids/{n}` with the code `unknown_cells`. Nothing was registered. Or the key came back with a different request, as IdempotencyKeyReused. Inferred. */
         ChangeRefused: {
             headers: {
                 [name: string]: unknown;
@@ -23016,7 +23520,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["ProposalExistsProblem"];
             };
         };
-        /** @description The question was not asked (D11 §8): empty, over 500 characters, or naming what the workspace does not have; the web shows `detail` under the field and keeps the text. Inferred. */
+        /** @description The question was not asked (D11 §8): empty, over 500 characters, or naming what the workspace does not have; the web shows `detail` under the field and keeps the text. Or the key came back with a different request, as IdempotencyKeyReused. Inferred. */
         QuestionRefused: {
             headers: {
                 [name: string]: unknown;
@@ -23102,6 +23606,24 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
+        /** @description The settings were not saved, and nothing changed (J6 §7; P184; batch 5.8): a workspace, operator or region name with a control or direction character, an angle bracket, address-like text or a link (`/name`, `/operator_name` or `/region`, code `name_not_allowed`), or a value out of range, such as the data-health threshold or the stale limit. A field the caller may not change answers 403 instead. Or the key came back with a different request, as IdempotencyKeyReused. */
+        WorkspaceSettingsRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The change breaks a rule (P73, P78), so nothing was saved: a target or alarm level that is not a number or is outside 0 to 100 for a percentage, an alarm level on the better side of the target, a weight that names no KPI or is missing for a rate without counters, or a field the body does not allow, such as the unit. `errors[]` holds one entry per bad field, its pointer `/target`, `/alarm_at`, `/weight_slot` or the field's own name, and `detail` is the rule's text. Or the key came back with a different request, as IdempotencyKeyReused. Inferred. */
+        KpiSettingRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
         /** @description A test is already running for this source; one test per source at a time (0010 · J7-Q6). Inferred. */
         TestRunning: {
             headers: {
@@ -23117,6 +23639,33 @@ export interface components {
                  *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
                  *     }
                  */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The map breaks one of J8's rules (P78), so no version was saved: one column for the cell name and one for the date, a target once, a numerator with its denominator. `errors[]` holds one entry per bad row, its pointer `/columns/{index}/target` (index into the body's `columns`), and `/columns` for the cell and date rule when none is mapped. `detail` is the rule's text, and no code is sent. Or the key came back with a different request, as IdempotencyKeyReused. Inferred. */
+        ColumnMapRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The file cannot be loaded again now (J8 §7): its last load did not fail, or a load of it is still running. Nothing was queued; the web reads the file again. `detail` is the intake module's text. Inferred. */
+        FileNotReloadable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The change is refused (batch 5.7; J10 §6.1): a reviewer-first change on a rule that is not `editable`, `act_with_approval` while its flag is off, or a kpi report list that is not one of `list_options`; `errors[]` points at the field. A body that breaks its schema, such as a domain that is not a plain host name, answers as ValidationFailed does. Or the key came back with a different request, as IdempotencyKeyReused. Inferred. */
+        AgentSettingsRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
@@ -23144,7 +23693,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description The logo is over 2 MB (P84); the browser checks first, so this is rare (J20 §6). Inferred. */
+        /** @description The logo is over 2 MB, 2,000,000 bytes, counted in decimal MB (P84; P236; J20 §6); the browser checks first, so this is rare. Inferred. */
         LogoTooLarge: {
             headers: {
                 [name: string]: unknown;
@@ -23168,7 +23717,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description The logo is not PNG or JPEG; SVG is never taken in the MVP (P84; J20 §6). Inferred. */
+        /** @description The logo's bytes are not PNG or JPEG; SVG is never taken in the MVP (P84; J20 §6). The API judges the type from the bytes and ignores the type the client declares. Inferred. */
         LogoTypeRefused: {
             headers: {
                 [name: string]: unknown;
@@ -23187,6 +23736,38 @@ export interface components {
                  *           "detail": "Use a PNG or JPEG file."
                  *         }
                  *       ]
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The logo was not saved (P84; J20 §6; batch 5.8): the image is under 80 pixels high or over 2,000 × 2,000 pixels, or it cannot be decoded, `errors[]` pointing at `/logo`. Nothing changed. Or the key came back with a different request, as IdempotencyKeyReused. */
+        LogoRefused: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description The virus scan could not run, so the logo was not accepted: uploads fail closed (P84; J20 §6; batch 5.8). Nothing was stored. Retry-After says when to try again. */
+        ScannerUnavailable: {
+            headers: {
+                /**
+                 * @description How long to wait before trying again, in seconds.
+                 * @example 60
+                 */
+                "Retry-After": number;
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "/problems/unavailable",
+                 *       "title": "Try again in a moment",
+                 *       "status": 503,
+                 *       "detail": "The file could not be checked just now. Nothing was saved.",
+                 *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
                  *     }
                  */
                 "application/problem+json": components["schemas"]["Problem"];
@@ -23234,27 +23815,12 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description The visit was not planned (K13 §8): a field fails its bounds, a cell the workspace does not have at `/cell_ids/{n}` with `unknown_cells`, or an engineer who no longer is one at `/assignee_id`. Inferred. */
+        /** @description The visit was not planned (K13 §8): a field fails its bounds, a cell the workspace does not have at `/cell_ids/{n}` with `unknown_cells`, or an engineer who no longer is one at `/assignee_id`. Or the key came back with a different request, as IdempotencyKeyReused. Inferred. */
         VisitRefused: {
             headers: {
                 [name: string]: unknown;
             };
             content: {
-                /**
-                 * @example {
-                 *       "type": "/problems/validation",
-                 *       "title": "The request is not valid",
-                 *       "status": 422,
-                 *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
-                 *       "errors": [
-                 *         {
-                 *           "pointer": "/cell_ids/0",
-                 *           "detail": "No cell called NR_9999_1 in this workspace.",
-                 *           "code": "unknown_cells"
-                 *         }
-                 *       ]
-                 *     }
-                 */
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
@@ -23284,10 +23850,40 @@ export interface components {
          */
         IfMatch: string;
         /**
-         * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+         * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
          * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
          */
         IdempotencyKey: string;
+        /**
+         * @description The field app's version, sent on every device call (0010 · FA-9).
+         * @example 1.2.0
+         */
+        AppVersion: string;
+        /**
+         * @description When the edge worker signed the call, in whole seconds since 1970-01-01T00:00:00Z (Unix time, UTC), as ten decimal digits; signed as sent. More than 300 seconds from the API's clock, either way, is the hook's one 401.
+         * @example 1794971520
+         */
+        HookTimestamp: string;
+        /**
+         * @description The ID of the signing key the edge worker used, one of at most two the API's settings hold at a time (rotation); signed as sent. An unknown ID is the hook's one 401.
+         * @example edge-2026-11
+         */
+        HookKeyId: string;
+        /**
+         * @description The envelope sender (SMTP MAIL FROM) the routing platform received, empty for a bounce's null sender. In this header and the two below, each byte outside U+0021 to U+007E, and each `%`, is sent as `%` and two upper-case hex digits of its UTF-8 (RFC 3986 percent-encoding), so a value holds no space or line break; the API checks the signature on the value as sent and decodes it after. Untrusted: the allowlist checks the message's From address, never this one.
+         * @example billing@unknown-sender.example
+         */
+        EnvelopeFrom: string;
+        /**
+         * @description The one envelope recipient (SMTP RCPT TO) this copy is for, encoded as the envelope sender is. The API decodes and lower-cases it, then finds the mailbox by it alone through `intake.resolve_mailbox`, never by the message's To or Cc (0009 · C3; the normalisation proposed).
+         * @example kpi-reports@mail.cellscribe.example
+         */
+        EnvelopeTo: string;
+        /**
+         * @description The routing platform's own SPF, DKIM and DMARC results for the message: the RFC 8601 result string of the topmost Authentication-Results or ARC-Authentication-Results field that carries the platform's authserv-id, encoded as the envelope sender is; empty when the platform gave none. Only this signed value counts: a results field the sender wrote is never read (07 §12). The gate decides from it: authentication passes when DMARC passes, or when the domain publishes no DMARC policy and an aligned SPF or DKIM result passes.
+         * @example mx.routing.example;%20spf=pass%20smtp.mailfrom=unknown-sender.example;%20dkim=pass%20header.d=unknown-sender.example;%20dmarc=pass%20header.from=unknown-sender.example
+         */
+        AuthResults: string;
         /**
          * @description The organisation's ID; the API accepts it only for a person who belongs to it, as an admin or a member of one of its workspaces, else 404 (07 §5 step 5; 0007 · B3; 0010 · R6).
          * @example 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
@@ -23533,7 +24129,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -23578,7 +24174,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -23635,7 +24231,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -23660,11 +24256,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    /**
-                     * @example {
-                     *       "workspace_id": "019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10"
-                     *     }
-                     */
                     "application/json": components["schemas"]["InvitationAccepted"];
                 };
             };
@@ -23673,7 +24264,7 @@ export interface operations {
             404: components["responses"]["InvitationInvalid"];
             409: components["responses"]["InvitationUsed"];
             410: components["responses"]["InvitationExpired"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -23683,15 +24274,15 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
                 /**
-                 * @description The field app's version, sent on every call (0010 · FA-9).
+                 * @description The field app's version, sent on every device call (0010 · FA-9).
                  * @example 1.2.0
                  */
-                "X-App-Version": string;
+                "X-App-Version": components["parameters"]["AppVersion"];
             };
             path?: never;
             cookie?: never;
@@ -23740,6 +24331,177 @@ export interface operations {
             422: components["responses"]["DeviceCodeRefused"];
             426: components["responses"]["AppTooOld"];
             429: components["responses"]["TooManyRequests"];
+            "5XX": components["responses"]["ServerError"];
+        };
+    };
+    getDeviceSession: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description The field app's version, sent on every device call (0010 · FA-9).
+                 * @example 1.2.0
+                 */
+                "X-App-Version": components["parameters"]["AppVersion"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The person, the workspace and what the phone may do now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "device_id": "019a9a30-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+                     *       "person": {
+                     *         "id": "019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01",
+                     *         "name": "Hamza Qureshi",
+                     *         "role": "field_engineer"
+                     *       },
+                     *       "workspace": {
+                     *         "id": "019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10",
+                     *         "name": "North region",
+                     *         "zone": "Asia/Riyadh"
+                     *       },
+                     *       "device_name": "Pixel 8",
+                     *       "capabilities": [
+                     *         "devices.enroll",
+                     *         "field_sessions.record",
+                     *         "visits.read"
+                     *       ],
+                     *       "flags": [
+                     *         "field"
+                     *       ],
+                     *       "min_app_version": "1.0.0",
+                     *       "server_time": "2026-11-18T05:40:00Z"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DeviceSession"];
+                };
+            };
+            401: components["responses"]["DeviceTokenRefused"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            426: components["responses"]["AppTooOld"];
+            429: components["responses"]["TooManyRequests"];
+            "5XX": components["responses"]["ServerError"];
+        };
+    };
+    signOutDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The token is revoked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["DeviceTokenRefused"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            "5XX": components["responses"]["ServerError"];
+        };
+    };
+    getFieldConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The public field settings. */
+            200: {
+                headers: {
+                    /**
+                     * @description Kept for 5 minutes at most, so a raised version floor reaches phones soon.
+                     * @example public, max-age=300
+                     */
+                    "Cache-Control"?: "public, max-age=300";
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "server_name": "CellScribe",
+                     *       "issuer": "https://sign-in.example.com/realms/cellscribe",
+                     *       "client_id": "cellscribe-field",
+                     *       "min_app_version": "1.0.0"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FieldConfig"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            "5XX": components["responses"]["ServerError"];
+        };
+    };
+    receiveRoutedMail: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description When the edge worker signed the call, in whole seconds since 1970-01-01T00:00:00Z (Unix time, UTC), as ten decimal digits; signed as sent. More than 300 seconds from the API's clock, either way, is the hook's one 401.
+                 * @example 1794971520
+                 */
+                "CellScribe-Timestamp": components["parameters"]["HookTimestamp"];
+                /**
+                 * @description The ID of the signing key the edge worker used, one of at most two the API's settings hold at a time (rotation); signed as sent. An unknown ID is the hook's one 401.
+                 * @example edge-2026-11
+                 */
+                "CellScribe-Key-Id": components["parameters"]["HookKeyId"];
+                /**
+                 * @description The envelope sender (SMTP MAIL FROM) the routing platform received, empty for a bounce's null sender. In this header and the two below, each byte outside U+0021 to U+007E, and each `%`, is sent as `%` and two upper-case hex digits of its UTF-8 (RFC 3986 percent-encoding), so a value holds no space or line break; the API checks the signature on the value as sent and decodes it after. Untrusted: the allowlist checks the message's From address, never this one.
+                 * @example billing@unknown-sender.example
+                 */
+                "CellScribe-Envelope-From": components["parameters"]["EnvelopeFrom"];
+                /**
+                 * @description The one envelope recipient (SMTP RCPT TO) this copy is for, encoded as the envelope sender is. The API decodes and lower-cases it, then finds the mailbox by it alone through `intake.resolve_mailbox`, never by the message's To or Cc (0009 · C3; the normalisation proposed).
+                 * @example kpi-reports@mail.cellscribe.example
+                 */
+                "CellScribe-Envelope-To": components["parameters"]["EnvelopeTo"];
+                /**
+                 * @description The routing platform's own SPF, DKIM and DMARC results for the message: the RFC 8601 result string of the topmost Authentication-Results or ARC-Authentication-Results field that carries the platform's authserv-id, encoded as the envelope sender is; empty when the platform gave none. Only this signed value counts: a results field the sender wrote is never read (07 §12). The gate decides from it: authentication passes when DMARC passes, or when the domain publishes no DMARC policy and an aligned SPF or DKIM result passes.
+                 * @example mx.routing.example;%20spf=pass%20smtp.mailfrom=unknown-sender.example;%20dkim=pass%20header.d=unknown-sender.example;%20dmarc=pass%20header.from=unknown-sender.example
+                 */
+                "CellScribe-Auth-Results": components["parameters"]["AuthResults"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The raw message, RFC 5322, at most 26,214,400 bytes (25 MiB). */
+        requestBody: {
+            content: {
+                "message/rfc822": components["schemas"]["RoutedMessage"];
+            };
+        };
+        responses: {
+            /** @description Taken and queued for the gate, or addressed to no mailbox; the same empty answer either way. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["SignatureRefused"];
+            413: components["responses"]["MessageTooLarge"];
+            429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["HookUnavailable"];
             "5XX": components["responses"]["ServerError"];
         };
     };
@@ -23822,7 +24584,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["OrganisationUpdateRefused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -23876,7 +24638,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -23928,8 +24690,8 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["MailboxAddressTaken"];
-            422: components["responses"]["ValidationFailed"];
-            429: components["responses"]["TooManyRequests"];
+            422: components["responses"]["WorkspaceCreateRefused"];
+            429: components["responses"]["WorkspaceTriesLimited"];
             "5XX": components["responses"]["ServerError"];
         };
     };
@@ -23938,7 +24700,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -24004,7 +24766,7 @@ export interface operations {
             403: components["responses"]["MfaRequired"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["AlreadyWorkspaceAdmin"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -24062,7 +24824,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -24133,7 +24895,7 @@ export interface operations {
             403: components["responses"]["MfaRequired"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["MembershipExists"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -24324,7 +25086,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -24365,6 +25127,7 @@ export interface operations {
             403: components["responses"]["MfaRequired"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["LastWorkspaceAdmin"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -24417,7 +25180,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -24472,6 +25235,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["DeactivateRefused"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -24481,7 +25245,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -24533,6 +25297,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["AlreadyActive"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -24585,7 +25350,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -24627,7 +25392,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -24684,6 +25449,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["InvitationNotOpen"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -24693,7 +25459,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -24747,6 +25513,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["InvitationNotOpen"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -24828,7 +25595,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -24939,7 +25706,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["SsoNotTested"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -24950,7 +25717,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -24989,7 +25756,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -25061,7 +25828,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -25099,7 +25866,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["PlanChangeWaiting"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -25109,7 +25876,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -25143,6 +25910,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -25319,7 +26087,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -25420,7 +26188,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -25482,7 +26250,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -25807,7 +26575,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -25842,11 +26610,11 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
+            403: components["responses"]["ApprovalWithheld"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["AlreadyDecided"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["DecisionRefused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -25970,7 +26738,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -26001,7 +26769,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -26011,7 +26779,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -26053,7 +26821,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -26106,7 +26874,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -26141,7 +26909,7 @@ export interface operations {
             409: components["responses"]["DuplicateFile"];
             413: components["responses"]["FileTooLarge"];
             415: components["responses"]["UnsupportedFileType"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -26279,7 +27047,7 @@ export interface operations {
                  */
                 ws: components["parameters"]["Workspace"];
                 /**
-                 * @description The load's ID; one parse of one file (DID · Table catalogue).
+                 * @description A load's ID; one parse of one file (DID · Table catalogue). Any load of a day is accepted, current, superseded or failed, and the read answers for that load's days. A load of another workspace, or none, is 404.
                  * @example 019a8c39-5f76-7087-9198-d2a3b4c5d6e7
                  */
                 loadId: string;
@@ -26471,7 +27239,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -26554,7 +27322,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -26593,6 +27361,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["RunStateConflict"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -26602,7 +27371,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -26641,6 +27410,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["RunStateConflict"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -27143,7 +27913,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -27217,7 +27987,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -27268,7 +28038,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -27336,7 +28106,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["IssueSuperseded"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -27347,7 +28117,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -27395,7 +28165,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["IssueSuperseded"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -27753,7 +28523,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -27801,7 +28571,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -27826,7 +28596,7 @@ export interface operations {
                  */
                 to: string;
                 /**
-                 * @description By day, or by hour from V1.
+                 * @description By day, or by hour from V1; `hour` answers 422 in the MVP.
                  * @example day
                  */
                 grain?: "day" | "hour";
@@ -27860,7 +28630,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["CellSeriesRefused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -28331,8 +29101,9 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["NoteConflict"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["NoteUpdateRefused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -28404,7 +29175,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -28637,7 +29408,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -28708,7 +29479,7 @@ export interface operations {
                      *         },
                      *         "requested_at": "2026-11-18T05:20:00Z",
                      *         "closed_at": null,
-                     *         "content_hash": "sha256:2c26b46b68ffc68ff99b453c1d304134",
+                     *         "content_hash": "sha256:c3cae16ed6122c0e42a7f66f686a14ec382eb3ca6d21f7bb5624d8313c6843f5",
                      *         "approval": {
                      *           "id": "019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c02",
                      *           "status": "pending",
@@ -28755,7 +29526,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["ListNameTaken"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -28832,7 +29603,7 @@ export interface operations {
                      *         },
                      *         "requested_at": "2026-11-18T05:12:00Z",
                      *         "closed_at": null,
-                     *         "content_hash": "sha256:9b74c9897bac770ffc029102a200c5de",
+                     *         "content_hash": "sha256:b04f77f605ec755626a28950534d2454de23e2e559468ae5017c03df5ed67385",
                      *         "approval": {
                      *           "id": "019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c01",
                      *           "status": "pending",
@@ -28953,7 +29724,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -29021,7 +29792,7 @@ export interface operations {
                      *       },
                      *       "requested_at": "2026-11-18T05:12:00Z",
                      *       "closed_at": null,
-                     *       "content_hash": "sha256:9b74c9897bac770ffc029102a200c5de",
+                     *       "content_hash": "sha256:b04f77f605ec755626a28950534d2454de23e2e559468ae5017c03df5ed67385",
                      *       "approval": {
                      *         "id": "019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c01",
                      *         "status": "pending",
@@ -29057,7 +29828,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["ListChangeConflict"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -29110,7 +29881,7 @@ export interface operations {
                      *       },
                      *       "requested_at": "2026-11-16T06:00:00Z",
                      *       "closed_at": "2026-11-16T07:10:00Z",
-                     *       "content_hash": "sha256:fcde2b2edba56bf408601fb721fe9b5c",
+                     *       "content_hash": "sha256:4c9daaa3930a75bee2bb7f568fadbafd3f14fd15e4fbe78af3d0dcf57f020d37",
                      *       "approval": {
                      *         "id": "019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c03",
                      *         "status": "decided",
@@ -29141,7 +29912,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -29191,7 +29962,7 @@ export interface operations {
                      *       },
                      *       "requested_at": "2026-11-18T05:12:00Z",
                      *       "closed_at": "2026-11-18T05:30:00Z",
-                     *       "content_hash": "sha256:9b74c9897bac770ffc029102a200c5de",
+                     *       "content_hash": "sha256:b04f77f605ec755626a28950534d2454de23e2e559468ae5017c03df5ed67385",
                      *       "approval": {
                      *         "id": "019a8d61-4e5f-7a6b-9c7d-8e9f0a1b2c01",
                      *         "status": "expired",
@@ -29211,6 +29982,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["AlreadyDecided"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -29356,7 +30128,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -29454,7 +30226,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -29469,7 +30241,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -29560,7 +30332,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -29576,7 +30348,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -29661,6 +30433,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -29676,7 +30449,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -29757,6 +30530,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -29876,7 +30650,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -29952,7 +30726,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["AlertRuleExists"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -29967,7 +30741,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -30045,7 +30819,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["AlertRuleExists"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -30061,7 +30835,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -30132,6 +30906,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -30147,7 +30922,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -30215,6 +30990,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -30652,7 +31428,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -30686,6 +31462,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["AgentRunNotRerunnable"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -30774,7 +31551,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -30808,6 +31585,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["JobNotFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -30896,7 +31674,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -30927,7 +31705,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            409: components["responses"]["QuarantineConflict"];
+            409: components["responses"]["QuarantineDeleteConflict"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -30937,7 +31716,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -30970,7 +31749,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            409: components["responses"]["QuarantineConflict"];
+            409: components["responses"]["QuarantineReleaseConflict"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -30980,7 +31760,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -31022,7 +31802,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            409: components["responses"]["QuarantineConflict"];
+            409: components["responses"]["AllowSenderConflict"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -31111,7 +31892,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -31150,7 +31931,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["AlreadySentForApproval"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -31279,7 +32060,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -31315,6 +32096,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["AuditCheckRunning"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -31563,7 +32345,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -31645,7 +32427,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["ActionTitleTaken"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -31660,7 +32442,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -31737,7 +32519,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["ActionTitleTaken"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -31753,7 +32535,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -31778,8 +32560,8 @@ export interface operations {
             200: {
                 headers: {
                     /**
-                     * @description The action's new version, `"<version>"`.
-                     * @example "2"
+                     * @description The action's version, unchanged by retiring, `"<version>"`.
+                     * @example "1"
                      */
                     ETag?: string;
                     [name: string]: unknown;
@@ -31805,7 +32587,7 @@ export interface operations {
                      *         "id": "019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60",
                      *         "name": "Muhammad Aziz"
                      *       },
-                     *       "version": 2,
+                     *       "version": 1,
                      *       "allowed_actions": [],
                      *       "withheld_actions": []
                      *     }
@@ -31817,6 +32599,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -32554,7 +33337,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -32728,7 +33511,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -32770,6 +33553,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["VerificationRunning"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -32872,7 +33656,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -32911,6 +33695,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -33057,7 +33842,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -33100,7 +33885,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["ProposalExists"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -33207,7 +33992,7 @@ export interface operations {
                      *         "decided_by": null,
                      *         "decided_at": null,
                      *         "reason_label": null,
-                     *         "content_hash": "sha256:7c9e6679f0b24f0a9d3b2a1c8e5f4d21"
+                     *         "content_hash": "sha256:937de78923e1122c7a17af11d3323fec8a9528e01078651307c68320824ab8b8"
                      *       },
                      *       "allowed_actions": [
                      *         "approve",
@@ -33233,7 +34018,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -33433,7 +34218,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -33487,7 +34272,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             413: components["responses"]["KnowledgeFileTooLarge"];
             415: components["responses"]["KnowledgeFileType"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -33759,7 +34544,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -33782,7 +34567,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "content_hash": "sha256:9e107d9d372bb6826bd81d3542a419d6"
+                 *       "content_hash": "sha256:955e6b0e5c578b1709ef87fbba45eea5d2cf6de022a11e9e56fe73a4e89dbf99"
                  *     }
                  */
                 "application/json": components["schemas"]["PackApprovalRequest"];
@@ -33816,7 +34601,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["PackAlreadyWaiting"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -33831,7 +34616,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -33879,7 +34664,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -34394,7 +35179,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -34455,7 +35240,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["WorkspaceSettingsRefused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -34514,7 +35299,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -34578,7 +35363,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["KpiSettingRefused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -34637,7 +35422,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -34716,7 +35501,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -34727,7 +35512,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -34815,7 +35600,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["TestRunning"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -34914,7 +35699,7 @@ export interface operations {
                      *           "column": "Cell Name",
                      *           "reason": {
                      *             "code": "unknown_cell",
-                     *             "text": "The cell isn't in this workspace's cell list"
+                     *             "text": "The cell name is missing"
                      *           }
                      *         }
                      *       ],
@@ -34983,7 +35768,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -35091,7 +35876,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["ColumnMapRefused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -35102,7 +35887,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -35144,6 +35929,8 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            409: components["responses"]["FileNotReloadable"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -35196,7 +35983,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -35254,7 +36041,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             413: components["responses"]["FileTooLarge"];
             415: components["responses"]["UnsupportedFileType"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -35371,7 +36158,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -35435,6 +36222,9 @@ export interface operations {
                      *           "name": "Optimisation team"
                      *         }
                      *       ],
+                     *       "inside_domains": [
+                     *         "operator.example"
+                     *       ],
                      *       "version": 8,
                      *       "allowed_actions": [
                      *         "edit"
@@ -35449,7 +36239,7 @@ export interface operations {
             403: components["responses"]["MfaRequired"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["AgentSettingsRefused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -35501,7 +36291,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -35583,7 +36373,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -35686,7 +36476,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -35738,7 +36528,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["SenderAlreadyAllowed"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -35796,7 +36586,7 @@ export interface operations {
             200: {
                 headers: {
                     /**
-                     * @description The rules' version, `"<version>"`, for If-Match on PUT.
+                     * @description The rule set's one version, `"<version>"`, for If-Match on PUT.
                      * @example "2"
                      */
                     ETag?: string;
@@ -35823,7 +36613,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -35843,9 +36633,19 @@ export interface operations {
                  * @example {
                  *       "rules": [
                  *         {
+                 *           "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                 *           "allowed": true,
+                 *           "max_bytes": 25000000
+                 *         },
+                 *         {
                  *           "media_type": "text/csv",
                  *           "allowed": true,
                  *           "max_bytes": 10000000
+                 *         },
+                 *         {
+                 *           "media_type": "application/zip",
+                 *           "allowed": true,
+                 *           "max_bytes": 25000000
                  *         }
                  *       ]
                  *     }
@@ -35858,7 +36658,7 @@ export interface operations {
             200: {
                 headers: {
                     /**
-                     * @description The rules' new version, `"<version>"`.
+                     * @description The rule set's new version, `"<version>"`.
                      * @example "3"
                      */
                     ETag?: string;
@@ -35869,11 +36669,25 @@ export interface operations {
                      * @example {
                      *       "rules": [
                      *         {
+                     *           "media_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                     *           "label": "Excel workbook",
+                     *           "extension": ".xlsx",
+                     *           "allowed": true,
+                     *           "max_bytes": 25000000
+                     *         },
+                     *         {
                      *           "media_type": "text/csv",
                      *           "label": "CSV file",
                      *           "extension": ".csv",
                      *           "allowed": true,
                      *           "max_bytes": 10000000
+                     *         },
+                     *         {
+                     *           "media_type": "application/zip",
+                     *           "label": "Zip archive",
+                     *           "extension": ".zip",
+                     *           "allowed": true,
+                     *           "max_bytes": 25000000
                      *         }
                      *       ],
                      *       "archive_limits": {
@@ -35895,7 +36709,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -35947,7 +36761,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -36002,7 +36816,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -36060,7 +36874,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -36123,9 +36937,10 @@ export interface operations {
             412: components["responses"]["ContentChanged"];
             413: components["responses"]["LogoTooLarge"];
             415: components["responses"]["LogoTypeRefused"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["LogoRefused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["ScannerUnavailable"];
             "5XX": components["responses"]["ServerError"];
         };
     };
@@ -36317,7 +37132,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -36389,7 +37204,7 @@ export interface operations {
             403: components["responses"]["MfaRequired"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["SupportGrantExists"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -36404,7 +37219,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -36480,7 +37295,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["SupportGrantEnded"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -36496,7 +37311,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -36558,6 +37373,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["SupportGrantEnded"];
             412: components["responses"]["ContentChanged"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -36599,7 +37415,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -36658,7 +37474,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["MfaRequired"];
             404: components["responses"]["NotFound"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -36668,7 +37484,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -36701,6 +37517,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -36753,7 +37570,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -36830,7 +37647,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["MfaRequired"];
             404: components["responses"]["NotFound"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -37001,7 +37818,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -37053,7 +37870,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -37271,7 +38088,7 @@ export interface operations {
             query?: never;
             header: {
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -37340,7 +38157,7 @@ export interface operations {
                  */
                 "If-Match": components["parameters"]["IfMatch"];
                 /**
-                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2).
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
                  * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
                  */
                 "Idempotency-Key": components["parameters"]["IdempotencyKey"];
@@ -37389,7 +38206,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             409: components["responses"]["VisitHasSessions"];
             412: components["responses"]["ContentChanged"];
-            422: components["responses"]["ValidationFailed"];
+            422: components["responses"]["IdempotencyKeyReused"];
             428: components["responses"]["IfMatchRequired"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
@@ -37821,11 +38638,12 @@ export const pathsV1WorkspacesWsMembersGetParametersQueryRoleValues: ReadonlyArr
 export const pathsV1WorkspacesWsSessionsSessionIdExportGetParametersQueryFormatValues: ReadonlyArray<FlattenedDeepRequired<paths>["/v1/workspaces/{ws}/sessions/{sessionId}/export"]["get"]["parameters"]["query"]["format"]> = ["xlsx"];
 export const capabilityValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Capability"]> = ["organisations.manage", "workspaces.read", "workspaces.manage", "users.manage", "members.manage", "roles.read", "sso.manage", "usage.read", "billing.manage", "licence.read", "licence.manage", "deployments.read", "jobs.read", "jobs.retry", "sources.read", "sources.manage", "files.upload", "loads.read", "threads.read", "quarantine.read", "quarantine.release", "quarantine.delete", "kpis.read", "kpis.manage", "groups.read", "cells.manage", "cells.read", "cells.locate", "issues.read", "analyses.read", "analyses.run", "fault_signatures.read", "forecasts.read", "energy_savings.read", "notes.read", "notes.edit", "notes.approve", "issues.label", "library_actions.read", "library_actions.manage", "questions.ask", "knowledge.read", "knowledge.manage", "approvals.read", "approvals.decide.reply", "approvals.decide.complaint_reply", "approvals.decide.report", "approvals.decide.recipient_list_change", "approvals.decide.external_reply", "approvals.decide.compliance_pack", "approvals.decide.ticket", "approvals.decide.change_draft", "approvers.manage", "issues.triage", "changes.read", "changes.register", "verifications.run", "change_proposals.read", "change_proposals.create", "reports.read", "reports.create", "compliance_packs.read", "compliance_packs.edit", "recipient_lists.read", "recipient_lists.manage", "schedules.read", "schedules.manage", "branding.read", "branding.manage", "agent_runs.read", "agent_runs.rerun", "agent_settings.read", "agent_settings.manage", "replies.read", "replies.edit", "complaints.read", "complaints.reply", "visits.read", "visits.plan", "field_sessions.read", "field_sessions.record", "field_sessions.export", "devices.enroll", "devices.read", "devices.manage", "members.read", "settings.read", "settings.manage", "audit.read", "audit.verify", "service_health.read", "support_grants.manage", "diagnostics.download", "integrations.read", "integrations.manage", "api_keys.manage", "manager_views.read"];
 export const flagNameValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FlagName"]> = ["web_workspace", "alarms", "hourly_data", "changes", "ask", "knowledge_base", "manager_pages", "compliance_packs", "p1_tickets", "external_sends", "single_sign_on", "sites_and_cells", "integrations", "field", "self_hosted", "plans_and_licence", "energy_advisor", "change_proposals", "field_kit", "anomaly_detection", "white_label"];
-export const fieldErrorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FieldErrorCode"]> = ["already_member", "invitation_waiting", "role_not_offered", "unknown_cells", "no_load_for_day", "range_too_long", "no_analysed_day", "list_not_usable", "schedule_cells_not_allowed"];
+export const fieldErrorCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FieldErrorCode"]> = ["already_member", "invitation_waiting", "role_not_offered", "unknown_cells", "no_load_for_day", "range_too_long", "no_analysed_day", "list_not_usable", "schedule_cells_not_allowed", "from_after_to", "unknown_kpi", "grain_not_available", "name_not_allowed", "reserved_name"];
+export const invitationAcceptedJoinedValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["InvitationAccepted"]["joined"]> = ["workspace", "organisation"];
 export const deviceEnrolmentPlatformValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DeviceEnrolment"]["platform"]> = ["android", "ios"];
 export const organisationKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OrganisationKind"]> = ["operator", "msp"];
 export const workspaceLoadStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WorkspaceLoadState"]> = ["analysed", "analysing", "analysis_failed", "load_failed", "partial", "not_arrived", "stale"];
-export const withheldActionCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WithheldAction"]["code"]> = ["missing_capability", "assigned_elsewhere", "superseded", "figure_held", "author_cannot_approve", "already_sent", "infected_attachment", "last_workspace_admin", "own_account", "organisation_admin", "change_waiting", "waiting_for_approval", "has_sessions", "nothing_arrived"];
+export const withheldActionCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WithheldAction"]["code"]> = ["missing_capability", "assigned_elsewhere", "superseded", "figure_held", "author_cannot_approve", "already_sent", "infected_attachment", "last_workspace_admin", "own_account", "organisation_admin", "change_waiting", "waiting_for_approval", "has_sessions", "nothing_arrived", "sender_not_authenticated", "quarantine_not_scanned", "sender_address_too_long"];
 export const organisationWorkspaceAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OrganisationWorkspace"]["allowed_actions"]> = ["assign_me_admin"];
 export const mfaRequiredProblemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MfaRequiredProblem"]["type"]> = ["/problems/mfa-required", "/problems/forbidden"];
 export const mfaRequiredProblemMax_age_minutesValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MfaRequiredProblem"]["max_age_minutes"]> = [5, 10];
@@ -37846,7 +38664,7 @@ export const planLimitUnitValues: ReadonlyArray<FlattenedDeepRequired<components
 export const subscriptionStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Subscription"]["status"]> = ["active", "pilot", "past_due", "cancelled"];
 export const subscriptionReadAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SubscriptionRead"]["allowed_actions"]> = ["change_plan", "update_card", "download_invoices"];
 export const planChangeResultStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PlanChangeResult"]["status"]> = ["accepted", "needs_payment"];
-export const missingCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MissingCode"]> = ["not_scored_yet", "file_unreadable", "not_ranked_yet", "stopped_before_ranking", "still_checking", "not_counted", "zero_division", "nil", "blank", "outage"];
+export const missingCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MissingCode"]> = ["not_scored_yet", "file_unreadable", "not_ranked_yet", "stopped_before_ranking", "still_checking", "not_counted", "zero_division", "nil", "blank", "not_a_number", "outage"];
 export const licenceStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Licence"]["state"]> = ["valid", "expiring", "grace", "read_only"];
 export const licenceReadAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LicenceRead"]["allowed_actions"]> = ["upload"];
 export const notificationPreferenceKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationPreferenceKind"]> = ["approval_requested", "alert", "report_sent", "quarantine_held", "service_alert"];
@@ -37865,7 +38683,7 @@ export const approvalStateValues: ReadonlyArray<FlattenedDeepRequired<components
 export const approvalOutcomeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApprovalOutcome"]> = ["approved", "edited", "rejected"];
 export const approvalAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Approval"]["allowed_actions"]> = ["approve", "reject"];
 export const outgoingMessageSubject_typeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OutgoingMessage"]["subject_type"]> = ["external_reply", "compliance_pack"];
-export const notificationKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationKind"]> = ["approval_requested", "alert", "report_sent", "analysis_finished", "quarantine_held", "service_alert", "reply_send_failed", "report_not_built", "hand_over", "audit_chain_broken"];
+export const notificationKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationKind"]> = ["approval_requested", "alert", "report_sent", "analysis_finished", "quarantine_held", "service_alert", "reply_send_failed", "report_not_built", "hand_over", "audit_chain_broken", "admin_assigned"];
 export const notificationSubjectStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationSubjectState"]> = ["open", "decided", "gone"];
 export const notificationApprovalRequestedKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationApprovalRequested"]["kind"]> = ["approval_requested"];
 export const alertDirectionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AlertDirection"]> = ["below", "above"];
@@ -37873,7 +38691,7 @@ export const notificationAlertKindValues: ReadonlyArray<FlattenedDeepRequired<co
 export const reportKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ReportKind"]> = ["daily", "weekly", "monthly", "on_demand"];
 export const notificationReportSentKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationReportSent"]["kind"]> = ["report_sent"];
 export const notificationAnalysisFinishedKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationAnalysisFinished"]["kind"]> = ["analysis_finished"];
-export const holdReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["HoldReason"]> = ["sender_not_allowed", "authentication_failed", "type_not_allowed", "too_large", "infected", "archive_limits", "sender_limit", "workspace_limit", "unknown_type"];
+export const holdReasonValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["HoldReason"]> = ["sender_not_allowed", "authentication_failed", "type_not_allowed", "too_large", "infected", "archive_limits", "sender_limit", "workspace_limit", "unknown_type", "scan_unavailable"];
 export const notificationQuarantineHeldKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationQuarantineHeld"]["kind"]> = ["quarantine_held"];
 export const serviceAlertKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ServiceAlertKind"]> = ["report_late", "data_health_low", "ai_spend_over", "parse_failed", "licence_expiring", "device_silent"];
 export const notificationServiceAlertKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationServiceAlert"]["kind"]> = ["service_alert"];
@@ -37883,9 +38701,10 @@ export const reportNotBuiltReasonValues: ReadonlyArray<FlattenedDeepRequired<com
 export const notificationReportNotBuiltKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationReportNotBuilt"]["kind"]> = ["report_not_built"];
 export const notificationHandOverKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationHandOver"]["kind"]> = ["hand_over"];
 export const notificationAuditChainBrokenKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationAuditChainBroken"]["kind"]> = ["audit_chain_broken"];
-export const liveEventTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LiveEventType"]> = ["approval.requested", "approval.decided", "membership.changed", "notification.created", "notification.read", "reset", "job.progress", "load.failed", "issue.created", "cause.labelled", "report.ready", "report.sent", "reply.updated"];
+export const notificationAdminAssignedKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["NotificationAdminAssigned"]["kind"]> = ["admin_assigned"];
+export const liveEventTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LiveEventType"]> = ["approval.requested", "approval.decided", "membership.changed", "notification.created", "notification.read", "reset", "job.progress", "load.failed", "issue.created", "cause.labelled", "report.ready", "report.sent", "reply.updated", "reply.sent", "quarantine.changed", "agent_run.updated"];
 export const fileStepValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FileStep"]> = ["waiting_for_scan", "checking_file", "mapping_columns", "loading_rows", "scoring_health"];
-export const fileFailureCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FileFailure"]["code"]> = ["format_not_recognised", "rows_rejected", "attempts_exhausted", "malware_found"];
+export const fileFailureCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FileFailure"]["code"]> = ["format_not_recognised", "rows_rejected", "attempts_exhausted", "malware_found", "type_not_allowed", "archive_limits"];
 export const fileStatusStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FileStatus"]["state"]> = ["received", "checking", "loading", "loaded", "failed", "infected"];
 export const uploadLimitsMedia_typesValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["UploadLimits"]["media_types"]> = ["text/csv", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"];
 export const uploadRefusedProblemTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["UploadRefusedProblem"]["type"]> = ["/problems/file-too-large", "/problems/unsupported-file-type"];
@@ -37905,6 +38724,7 @@ export const runStepStateValues: ReadonlyArray<FlattenedDeepRequired<components>
 export const stepFigureUnitValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepFigure"]["unit"]> = ["points", "figures", "issues"];
 export const stepWarningCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepWarning"]["code"]> = ["baseline_days", "template_notes", "figures_held_back"];
 export const stepFailureCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["StepFailure"]["code"]> = ["file_unreadable", "attempts_exhausted", "unexpected"];
+export const healthPartMetaStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["HealthPartMeta"]["status"]> = ["ok", "unavailable"];
 export const runAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Run"]["allowed_actions"]> = ["cancel", "retry"];
 export const groupRefKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["GroupRef"]["kind"]> = ["region", "cluster", "vendor", "custom"];
 export const impactUnitValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ImpactUnit"]> = ["failed", "users", "drops"];
@@ -37940,7 +38760,7 @@ export const factKpiAggValues: ReadonlyArray<FlattenedDeepRequired<components>["
 export const factPeriodGrainValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FactPeriod"]["grain"]> = ["day", "hour", "range"];
 export const factFileViaValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FactFile"]["via"]> = ["mailbox", "upload"];
 export const factLoadStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FactLoad"]["state"]> = ["current", "superseded"];
-export const factRowMissingValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FactRow"]["missing"][string]> = ["zero_division", "nil", "blank", "outage"];
+export const factRowMissingValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FactRow"]["missing"][string]> = ["zero_division", "nil", "blank", "not_a_number", "outage"];
 export const factRowMarksValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FactRow"]["marks"]> = ["outage", "partial_hour", "corrected"];
 export const segmentOneOf1FigureCheckValues: ReadonlyArray<Extract<Extract<FlattenedDeepRequired<components>["schemas"]["Segment"], {
     figure: unknown;
@@ -38091,7 +38911,6 @@ export const packRecipientKindValues: ReadonlyArray<FlattenedDeepRequired<compon
 export const packKpiStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PackKpi"]["status"]> = ["meets", "below", "not_enough_data"];
 export const coverNoteAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CoverNote"]["allowed_actions"]> = ["edit"];
 export const compliancePackAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["CompliancePack"]["allowed_actions"]> = ["submit", "approve", "reject"];
-export const healthPartMetaStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["HealthPartMeta"]["status"]> = ["ok", "unavailable"];
 export const workloadRowKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WorkloadRow"]["kind"]> = ["person", "not_assigned"];
 export const workloadRowLongest_waitOneOf0KindValues: ReadonlyArray<Extract<FlattenedDeepRequired<components>["schemas"]["WorkloadRow"]["longest_wait"], {
     kind: unknown;
@@ -38118,7 +38937,7 @@ export const columnMapLast_fileOneOf0StateValues: ReadonlyArray<Extract<Flattene
 }>["state"]> = ["checking", "loaded", "partial", "failed"];
 export const columnMapAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ColumnMap"]["allowed_actions"]> = ["save", "test", "load_again"];
 export const topologyImportStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TopologyImport"]["state"]> = ["checking", "imported", "failed"];
-export const topologyRejectedRowReasonCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TopologyRejectedRow"]["reason"]["code"]> = ["missing_site", "missing_coordinates", "bad_coordinates", "repeated_cell", "bad_azimuth", "missing_cell_name"];
+export const topologyRejectedRowReasonCodeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TopologyRejectedRow"]["reason"]["code"]> = ["missing_site", "missing_coordinates", "bad_coordinates", "repeated_cell", "bad_azimuth", "missing_cell_name", "unknown_band"];
 export const releaseRuleRuleValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ReleaseRule"]["rule"]> = ["send", "approve", "hand_over", "quarantine"];
 export const agentSettingsAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AgentSettings"]["allowed_actions"]> = ["edit"];
 export const approversAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Approvers"]["allowed_actions"]> = ["edit"];
@@ -38131,7 +38950,7 @@ export const brandingAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<
 export const healthAlertKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["HealthAlertKind"]> = ["mailbox_disconnected", "report_late", "data_health_low", "ai_spend_over", "ai_spend_stopped", "parse_failed", "jobs_waiting"];
 export const healthAlertSeverityValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["HealthAlert"]["severity"]> = ["critical", "warning"];
 export const reportArrivalStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ReportArrival"]["state"]> = ["arrived", "expected", "late", "no_usual_time"];
-export const aiSpendStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AiSpend"]["state"]> = ["within", "over", "stopped", "no_budget"];
+export const aiSpendStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AiSpend"]["state"]> = ["within", "over", "stopped", "no_budget", "not_metered"];
 export const supportStaffModeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupportStaff"]["mode"]> = ["available", "none_set_up", "air_gapped"];
 export const supportGrantStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupportGrant"]["state"]> = ["active", "expired", "ended"];
 export const supportGrantAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SupportGrant"]["allowed_actions"]> = ["extend", "end"];

@@ -110,9 +110,9 @@ ChangeProposalApproval:
       examples: [not enough evidence]
     content_hash:
       type: string
-      minLength: 1
+      pattern: '^sha256:[0-9a-f]{64}$'
       description: The hash of the draft as read, sent back with the decision so a changed one is not approved.
-      examples: [sha256:7c9e6679f0b24f0a9d3b2a1c8e5f4d21]
+      examples: [sha256:937de78923e1122c7a17af11d3323fec8a9528e01078651307c68320824ab8b8]
 ChangeProposalDecision:
   type: string
   description: How a change draft was decided; it is approved or rejected, never edited (D14-Q1).

@@ -107,6 +107,10 @@ export const notificationSchema = z.discriminatedUnion("kind", [
     "audit_chain_broken",
     z.strictObject({ broken_at_seq: z.int().check(z.gte(1)) }),
   ),
+  variant(
+    "admin_assigned",
+    z.strictObject({ person_name: text(), workspace_name: text() }),
+  ),
 ]);
 
 export const notificationPageSchema = z.object({

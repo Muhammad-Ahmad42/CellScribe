@@ -59,7 +59,9 @@ KpiSetting:
       examples: [null]
     has_counters:
       type: boolean
-      description: Whether the saved column map gives this rate its numerator and denominator, for the formula text.
+      description: >-
+        Whether every current column map that carries this KPI gives it both its numerator and its denominator,
+        for the formula text; false when no current map carries it.
       examples: [true]
     target:
       type: [number, "null"]

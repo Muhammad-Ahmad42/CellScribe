@@ -97,7 +97,7 @@ def test_hs256_signed_with_the_public_key_is_refused() -> None:
     signing_input = f"{header}.{segment(claims())}"
     signature = hmac.new(public, signing_input.encode(), hashlib.sha256).digest()
     forged = f"{signing_input}.{base64.urlsafe_b64encode(signature).rstrip(b'=').decode()}"
-    assert refused(verifier_for(KeyServer([key])), forged) == "algorithm not allowed: HS256"
+    assert refused(verifier_for(KeyServer([key])), forged) == "algorithm not allowed: 'HS256'"
 
 
 def test_an_rs256_header_on_an_ec_key_is_refused() -> None:

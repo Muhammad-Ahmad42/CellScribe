@@ -48,12 +48,12 @@ Inside the app frame (C1); main as the shell gives it, at most 1180 wide, paddin
 | Name | string | — | "X2 degradation", shown as "Transport · X2 degradation" [board D4] | the same, `data[].name` | `faultSignaturesSample` (the export's rule; the other rows are **proposed**, Q1) |
 | Code | string | — | not shown; used for the row id and the link | the same, `data[].code` | `faultSignaturesSample` |
 | KPIs it reads | array of `{ kpi_name, condition }` | — | KPI name, then the condition in words, as D4: "PSCell change success" · "More than 10 points below normal"; "X2 setup success" · "Below 95%"; "SgNB addition success" · "Falls in the same hour". The table cell shows the names, joined with commas, truncated with a tooltip | the same, `data[].kpis` (from `rule jsonb`) | `faultSignaturesSample` |
-| Fired today | integer | cells | "23 cells"; tabular numerals; the day in the workspace zone | the same, `data[].fired_cells_today` (**inferred**; count over `analysis.cause`) | `faultSignaturesSample` (23) |
-| Fired in the last 90 days | integer | times | "4 times" [board D4] | the same, `data[].fired_90d` (**inferred**) | `faultSignaturesSample` (4) |
+| Fired today | integer | cells | "23 cells"; tabular numerals; the latest counted day in the workspace zone | the same, `data[].fired_cells_today` (**inferred**; count over `analysis.cause`, over current runs only, those done and not superseded, a cell once a day; batch 5.3) | `faultSignaturesSample` (23) |
+| Fired in the last 90 days | integer | times | "4 times" [board D4] | the same, `data[].fired_90d` (**inferred**; over current runs only) | `faultSignaturesSample` (4) |
 | Last fired | day, `YYYY-MM-DD` | — | "17 Nov 2026"; a dash with the reason "Has not fired" when null | the same, `data[].last_fired_day` (**inferred**) | `faultSignaturesSample`; `faultSignaturesNeverFired` |
 | Retired | RFC 3339, UTC, or null | — | a retired rule is hidden; no toggle in the MVP (Q4) | the same, `data[].retired_at` | `faultSignaturesSample` |
-| Counted to | RFC 3339, UTC | — | "Counts to 17 Nov 2026 · 23:00 {zone}" in the Mist line | the same, `as_of` (**inferred**) | `faultSignaturesSample`; `faultSignaturesStale` |
-| Issues it raised | array: issue id, cell name, severity, day | — | up to 10 latest; severity as icon and word, Critical, Major or Minor [02 · S11]; cell name as D4 ("NR_0412_2") | `GET /v1/workspaces/{workspaceId}/issues?signature_id={id}` (**inferred**; `GET /issues` is named [04 · 4]) | `features/worklist/mocks/issues.fixtures.ts` · `issuesForSignature` |
+| Counted to | RFC 3339, UTC | — | "Counts to 17 Nov 2026 · 23:00 {zone}" in the Mist line: the end of the latest counted day | the same, `as_of` (**inferred**) | `faultSignaturesSample`; `faultSignaturesStale` |
+| Issues it raised | array: issue id, cell name, severity, day | — | up to 10 latest, newest day first, then by rank, over current runs only (batch 5.3); severity as icon and word, Critical, Major or Minor [02 · S11]; cell name as D4 ("NR_0412_2") | `GET /v1/workspaces/{workspaceId}/fault-signatures/{signatureId}/issues` (P192; **inferred**; `GET /issues` is named [04 · 4]) | `features/worklist/mocks/issues.fixtures.ts` · `issuesForSignature` |
 | Workspace time zone | IANA zone | — | named in the Mist line | `GET /v1/me` → `workspaces[].time_zone` [0009 · /v1/me] | `lib/session/mocks/me.fixtures.ts` · `meFixtures.engineer` |
 | Version | integer | — | read only here | the same, `data[].version` | every fixture |
 
@@ -82,7 +82,7 @@ A disabled action stays focusable (`aria-disabled`) and shows its reason on hove
 | Error | the list fails (error scenario) | In the table card: critical icon and "Couldn't load the fault signatures" · the shared cause line and "Nothing was lost." (06 §9), such as "The request timed out. Nothing was lost." · "Retry" |
 | Error, issues | the issues of one rule fail | In the panel: "Couldn't load the issues" · cause line · "Nothing was lost." · "Retry"; the table keeps working |
 | Partial data | `partial` names rows (partial scenario) | Warning banner above the table: "**Some counts are missing.** Those rules show a dash; the rest is current." The cells show "—" with the tooltip "Couldn't count this rule." Never a zero |
-| Stale | `as_of` older than 26 hours [02 · N17] | `StaleBanner` in amber: "**Counts may be out of date.** The last data arrived {day} · {time} {zone}." |
+| Stale | `stale` is set: no file has arrived for longer than the workspace's stale limit, 26 hours by default [02 · N17]; not the age of `as_of`, which is old each morning before the day's file arrives (batch 5.3) | `StaleBanner` in amber: "**Counts may be out of date.** The last data arrived {day} · {time} {zone}." |
 | No permission | no `fault_signatures.read`, or 403 | Access denied (A8) in place |
 | Rate limited | 429 | Alert toast: "Too many requests. Try again in {seconds} seconds." |
 
@@ -125,7 +125,7 @@ Waiting for approval, Offline, Validation and Success do not apply: no approval,
 | 3 | A row opens the conditions table with the KPI and condition of each slot | "D7 shows a rule's KPI conditions" |
 | 4 | "Open issues" opens the issues the rule raised; each opens D4 | Playwright: "D7 opens the issues a rule raised" |
 | 5 | A missing count shows a dash and its reason, never zero; a real zero shows 0 | "D7 never shows a missing count as zero" |
-| 6 | Stale data shows the amber banner past 26 hours | "D7 shows the stale banner" |
+| 6 | The amber banner shows when the page's `stale` mark is set, that is when no file has arrived for 26 hours | "D7 shows the stale banner" |
 | 7 | Without `fault_signatures.read` the page shows A8 | "D7 shows access denied without the capability" |
 | 8 | The error state shows the cause line, "Nothing was lost." and Retry | "D7 shows the error state and retries" |
 | 9 | Rows become cards under 768 | Playwright: "D7 shows cards on a phone" |

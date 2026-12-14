@@ -1,4 +1,5 @@
 import { galleryCss, themeCss } from "./css.ts";
+import { phoneCss, phoneTheme } from "./native.ts";
 import { resolveAll } from "./resolve.ts";
 import { themeMap, type Source, type TokenMap } from "./source.ts";
 
@@ -91,6 +92,8 @@ export function buildOutputs(source: Source): Record<string, string> {
     "tokens.ts": typescript("tokens", scriptObject(source)),
     "email/tokens.ts": typescript("email", { ...widths, tokens: strip(light) }),
     "native/tokens.ts": typescript("native", { light: strip(light), dark: strip(dark) }),
+    "native/theme.json": `${JSON.stringify(phoneTheme(light, source.phone), null, 2)}\n`,
+    "native/nativewind.css": `${phoneCss(light, dark)}/* ${NOTE} */\n`,
   };
 }
 // Builds every output of the token package: the Tailwind theme, the gallery variables, and the script, email and phone objects.

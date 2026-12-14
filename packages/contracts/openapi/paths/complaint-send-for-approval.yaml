@@ -32,7 +32,7 @@ post:
         examples:
           harbourRoad:
             summary: Harbour Road's first draft (complaintsFixtures.detail)
-            value: { content_hash: "sha256:3c59dc048e8850243be8079a5c74d079" }
+            value: { content_hash: "sha256:1b34d5bff5b863962dca217fc9107f9d7877c65c353b88445fdd7a5a5d6fc73e" }
   responses:
     "201":
       description: The approval, pending with the care lead.
@@ -58,7 +58,7 @@ post:
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-email-agent.yaml#/AlreadySentForApproval }
     "412": { $ref: ../responses-writes.yaml#/ContentChanged }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The send-for-approval path: ask for a complaint reply's approval with the hash seen (inferred).

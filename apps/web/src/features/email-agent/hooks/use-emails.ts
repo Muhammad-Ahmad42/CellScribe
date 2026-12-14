@@ -19,6 +19,8 @@ const EVENTS = [
   "approval.requested",
   "approval.decided",
   "reply.updated",
+  "agent_run.updated",
+  "quarantine.changed",
   "reset",
 ] as const;
 

@@ -26,9 +26,9 @@ ComplaintDraft:
           examples: [Care desk]
         content_hash:
           type: string
-          minLength: 1
+          pattern: '^sha256:[0-9a-f]{64}$'
           description: The hash of this version, sent with the send for approval.
-          examples: [sha256:3c59dc048e8850243be8079a5c74d079]
+          examples: [sha256:1b34d5bff5b863962dca217fc9107f9d7877c65c353b88445fdd7a5a5d6fc73e]
 ComplaintApproval:
   type: object
   description: >-
@@ -89,8 +89,8 @@ ComplaintApprovalRequest:
   properties:
     content_hash:
       type: string
-      minLength: 1
-      maxLength: 128
+      pattern: '^sha256:[0-9a-f]{64}$'
+      maxLength: 71
       description: The draft's `content_hash`; a stale one gets 412.
-      examples: [sha256:3c59dc048e8850243be8079a5c74d079]
+      examples: [sha256:1b34d5bff5b863962dca217fc9107f9d7877c65c353b88445fdd7a5a5d6fc73e]
 # The ComplaintDraft, ComplaintApproval and ComplaintApprovalRequest schemas: a complaint's draft, approval and send for approval.

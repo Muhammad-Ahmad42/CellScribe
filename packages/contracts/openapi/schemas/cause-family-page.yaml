@@ -27,7 +27,9 @@ CauseFamily:
     code:
       type: string
       pattern: '^[a-z0-9]+(?:_[a-z0-9]+)*$'
-      description: The family's code; D4's board names a "Radio" family outside 07b's eight (O8-Q8).
+      description: >-
+        The family's code, one of the eight families of FaultFamily (07b §1; 0010 · O8-Q8: there is no ninth
+        "Radio" family, radio causes sit under `interference` or `coverage`).
       examples: [transport]
     name:
       type: string

@@ -5,7 +5,9 @@ Capability:
     optional `.<qualifier>`, lowercase snake_case words. The first twelve are organisation capabilities,
     returned in `organisations[].capabilities`; the rest are workspace capabilities, returned in
     `workspaces[].capabilities`. The API maps roles to capabilities on every request; the web never
-    maps them back (ADR 0009 C13). Proposed names.
+    maps them back (ADR 0009 C13). The three device capabilities (`devices.enroll`, `devices.read`,
+    `devices.manage`) are released ahead of V1, so a main-release server returns them to every role whose
+    grant holds them. Proposed names.
   enum:
     - organisations.manage
     - workspaces.read

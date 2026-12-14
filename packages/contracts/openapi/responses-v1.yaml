@@ -1,7 +1,8 @@
 ChangeRefused:
   description: >-
     The change was not registered (D9 §6, §8): a field fails its bounds, or a cell the workspace does not
-    have, at `/cell_ids/{n}` with the code `unknown_cells`. Nothing was registered. Inferred.
+    have, at `/cell_ids/{n}` with the code `unknown_cells`. Nothing was registered. Or the key came back
+    with a different request, as IdempotencyKeyReused. Inferred.
   content:
     application/problem+json:
       schema:
@@ -18,6 +19,8 @@ ChangeRefused:
               - pointer: /cell_ids/0
                 detail: No cell called NR_9999_1 in this workspace.
                 code: unknown_cells
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
 VerificationRunning:
   description: A comparison already runs for this change (D10 §7); the web reloads the change. Inferred.
   content:
@@ -33,7 +36,8 @@ VerificationRunning:
 QuestionRefused:
   description: >-
     The question was not asked (D11 §8): empty, over 500 characters, or naming what the workspace does not
-    have; the web shows `detail` under the field and keeps the text. Inferred.
+    have; the web shows `detail` under the field and keeps the text. Or the key came back with a different
+    request, as IdempotencyKeyReused. Inferred.
   content:
     application/problem+json:
       schema:
@@ -51,6 +55,8 @@ QuestionRefused:
               - pointer: /text
                 detail: No cell called LHR_123 in this workspace.
                 code: unknown_cells
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
 AiBudgetUsed:
   description: >-
     The workspace's AI budget for the day is used up, so questions are held until the next day or a raised

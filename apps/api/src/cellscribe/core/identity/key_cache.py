@@ -59,7 +59,7 @@ class KeyCache:
             try:
                 self.keys = parse_key_set(await self.download())
                 self.fetched_at = self.clock()
-            except (httpx2.HTTPError, KeySetError) as error:
+            except Exception as error:
                 logger.warning("key set fetch failed: %s", type(error).__name__)
 
     async def download(self) -> bytes:

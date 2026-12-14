@@ -103,9 +103,7 @@ describe("E1 · Analyses states and filters", () => {
     await user.click(
       await screen.findByRole("menuitemcheckbox", { name: "From an email" }),
     );
-    await user.click(
-      screen.getByRole("menuitemcheckbox", { name: "By hand" }),
-    );
+    await user.click(screen.getByRole("menuitemcheckbox", { name: "By hand" }));
     await user.keyboard("{Escape}");
     await vi.waitFor(
       () => expect(urls.at(-1)).toBe("?state=failed&trigger=email,manual"),

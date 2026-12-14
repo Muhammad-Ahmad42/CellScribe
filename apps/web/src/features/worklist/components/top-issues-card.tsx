@@ -55,7 +55,9 @@ export function TopIssuesCard({
       <section aria-labelledby={titleId}>
         <div className="flex items-center justify-between gap-2 ps-card-inline pe-4 pt-card-head-start pb-3">
           <h2 id={titleId} className="text-card-heading">
-            {fillWords(own.title, { day: dayText(page.day) })}
+            {page.day === null
+              ? own.titleNoRun
+              : fillWords(own.title, { day: dayText(page.day) })}
           </h2>
           <HeadLink {...scope} page={page} />
         </div>

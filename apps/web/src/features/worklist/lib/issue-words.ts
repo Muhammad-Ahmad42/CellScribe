@@ -91,6 +91,7 @@ export const issueWordsSchema = z.object({
     "checkLead",
     "checkLine",
     "heldBack",
+    "heldBackNoRow",
     "dataUsed",
     "notChecked",
     "approve",

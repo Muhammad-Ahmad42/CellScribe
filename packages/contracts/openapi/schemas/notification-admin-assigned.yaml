@@ -1,0 +1,38 @@
+NotificationAdminAssigned:
+  description: >-
+    An organisation admin made themselves the admin of a workspace (I1 §6.1; I1-Q4), told to the workspace's
+    admins (batch 5.8, decision 9). It is in-app only: no email goes with it, and J2 does not list it, so it
+    cannot be turned off. Inferred.
+  allOf:
+    - $ref: ./notification-common.yaml#/NotificationCommon
+    - type: object
+      required:
+        - kind
+        - params
+      properties:
+        kind:
+          type: string
+          const: admin_assigned
+          examples:
+            - admin_assigned
+        params:
+          type: object
+          description: The parts of the item's line.
+          additionalProperties: false
+          required:
+            - person_name
+            - workspace_name
+          properties:
+            person_name:
+              type: string
+              minLength: 1
+              description: Who became the workspace's admin, a display name.
+              examples:
+                - Layla Haddad
+            workspace_name:
+              type: string
+              minLength: 1
+              description: The workspace they became admin of, display text.
+              examples:
+                - North region
+# The NotificationAdminAssigned schema: an admin_assigned notification with its line's parts.

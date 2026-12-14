@@ -9,7 +9,8 @@
     "archive_limits": "Archive over the limits",
     "sender_limit": "Over the sender limit",
     "workspace_limit": "Over the workspace limit",
-    "unknown_type": "No known email type"
+    "unknown_type": "No known email type",
+    "scan_unavailable": "Not scanned"
   },
   "emailTypes": {
     "kpi_report": "Scheduled KPI report",

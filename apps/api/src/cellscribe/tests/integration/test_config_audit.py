@@ -3,7 +3,7 @@ from uuid import UUID
 import pytest
 from psycopg import sql
 
-from cellscribe.core.db.audit import ROW_AUDITED
+from cellscribe.core.db.audit import ALL_ROW_AUDITED
 from cellscribe.tests.integration import seed
 from cellscribe.tests.integration.audit_tools import actions, fresh_workspace, verdict
 from cellscribe.tests.integration.calls import As, refusal, run, scalar
@@ -47,10 +47,10 @@ def _touch(admin: Admin, table: str, workspace: UUID) -> str:
 def test_every_listed_table_carries_the_row_audit_trigger(database: Database) -> None:
     with database.admin() as admin:
         found = {str(row[0]) for row in admin.execute(TRIGGERS)}
-    assert sorted(set(ROW_AUDITED) - found) == []
+    assert sorted(set(ALL_ROW_AUDITED) - found) == []
 
 
-@pytest.mark.parametrize("table", sorted(ROW_AUDITED))
+@pytest.mark.parametrize("table", sorted(ALL_ROW_AUDITED))
 def test_a_change_by_the_application_adds_exactly_one_event(database: Database, table: str) -> None:
     workspace = fresh_workspace(database)
     with database.admin() as admin:

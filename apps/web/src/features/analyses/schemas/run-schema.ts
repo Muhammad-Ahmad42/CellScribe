@@ -1,5 +1,6 @@
 import {
   type components,
+  healthPartMetaStatusValues,
   runAllowed_actionsValues,
   runKindValues,
   runStateValues,
@@ -26,22 +27,36 @@ import {
 
 export type Run = components["schemas"]["Run"];
 export type RunSummary = components["schemas"]["RunSummary"];
+export type NoteCounts = components["schemas"]["NoteCounts"];
+export type FigureCounts = components["schemas"]["FigureCounts"];
 export type RunState = components["schemas"]["RunState"];
+
+const part = <T extends z.ZodMiniType>(value: T) =>
+  z.object({
+    status: z.enum(healthPartMetaStatusValues),
+    checked_at: instantSchema,
+    trace_id: z.nullable(textSchema),
+    value: z.nullable(value),
+  });
 
 const runSummarySchema = z.object({
   issues: severityCountsSchema,
   episodes: z.object({ count: countSchema, cells: countSchema }),
-  notes: z.object({
-    waiting: countSchema,
-    for_you: countSchema,
-    for_others: countSchema,
-    approved: countSchema,
-  }),
-  figures: z.object({
-    matched: countSchema,
-    total: countSchema,
-    held: countSchema,
-  }),
+  notes: part(
+    z.object({
+      waiting: countSchema,
+      for_you: countSchema,
+      for_others: countSchema,
+      approved: countSchema,
+    }),
+  ),
+  figures: part(
+    z.object({
+      matched: countSchema,
+      total: countSchema,
+      held: countSchema,
+    }),
+  ),
 });
 
 export const runSchema = z.object({
@@ -70,4 +85,4 @@ export const runSchema = z.object({
   partial: z.nullable(partialMarkSchema),
   stale: z.nullable(staleMarkSchema),
 });
-// The Zod schema of getRun's answer (E5, E6 §6): the run with its scope, steps, files, links, failure, stat cards, actions and marks.
+// The Zod schema of getRun's answer (E5, E6 §6): the run, its steps, files, links, failure, stat cards and actions.

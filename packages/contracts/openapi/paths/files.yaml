@@ -5,12 +5,21 @@ post:
   summary: Upload one KPI file
   description: >-
     The source's upload (DID · Endpoints `POST /files`), from E3 and E4's "Replace"; the body and answer are
-    inferred (E3 §6). One file a request, CSV or XLSX, at most 50 MB (P63); the browser sends at most 10 at a
-    time, one after another. The file is scanned before parsing, failing closed (0010 · E3-Q2), then checked
-    and loaded by its job; GET /files/{fileId} follows it. A file known by its SHA-256 answers 409. Needs
-    `files.upload`. The key is made once per file and reused on its retries, so a file is never loaded
-    twice. Writes the audit event `file.uploaded`, with the replaced load when it replaces one, in the same
-    transaction (07 §9; the name inferred, in the form of DID · Audit chain).
+    inferred (E3 §6). One file a request, CSV or XLSX, at most 50 MB, 50,000,000 bytes, in decimal MB as
+    every size is (P63; P236); the request may add 65,536 bytes of multipart wrapping, and a larger declared
+    or counted size is 413. The browser sends at most 10 at a time, one after another. The request names no
+    source: the API files every upload under the workspace's own upload source, one per workspace, which J7
+    lists. The API decides the type from the file's content
+    alone and ignores the part's declared Content-Type and the file's extension, so a workbook renamed
+    `.csv`, or a macro workbook named `.xlsx`, is judged by what it is (415 when it is neither CSV nor XLSX).
+    It keeps the name's base only, in NFC, without control or bidirectional characters, at most 255
+    characters, and never uses it in a storage key. The file is scanned before parsing, failing closed
+    (0010 · E3-Q2), then checked and loaded by its job; GET /files/{fileId} follows it. A file known by its
+    SHA-256 answers 409. Needs `files.upload`. The key is made once per file and reused on its retries, so a
+    file is never loaded twice; the API matches a retry by the file's SHA-256, its cleaned name and
+    `replaces_load_id`, not by the multipart bytes, whose boundary changes (proposed). Writes the audit event
+    `file.uploaded`, with the replaced load when it replaces one, in the same transaction (07 §9; the name
+    inferred, in the form of DID · Audit chain).
   x-cellscribe-label: inferred
   tags: [loads]
   parameters:
@@ -23,7 +32,7 @@ post:
           $ref: ../schemas/file-upload.yaml#/FileUpload
         encoding:
           file:
-            contentType: text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+            contentType: application/octet-stream, text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
   responses:
     "202":
       description: The file is received and its job queued.
@@ -55,7 +64,7 @@ post:
     "409": { $ref: ../responses-files.yaml#/DuplicateFile }
     "413": { $ref: ../responses-files.yaml#/FileTooLarge }
     "415": { $ref: ../responses-files.yaml#/UnsupportedFileType }
-    "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The files path: upload one CSV or XLSX file, scanned, checked and loaded by its job, safe to retry with its key.

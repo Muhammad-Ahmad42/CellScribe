@@ -14,9 +14,10 @@ get:
   description: >-
     Inferred (F3 §6; 0010 · F3-Q3 (a)): the source reads a thread (DID · Endpoints). The message, its files,
     the gate's checks, the hold and release, and its run's latest attempt, composed by the agent module.
-    The body is untrusted: HTML is sanitised at read and again in the web, through `safe-email-body` only;
-    a held email's body is null (P66). Needs `agent_runs.read`; a care agent reads only their assigned
-    complaints' emails, and any other answers 404 (0010 · E7-Q4).
+    The body is untrusted: in the MVP it is the stored masked text, `format` `text`, and HTML waits (batch
+    5.7, decision 4), so "sanitised at read" holds only because no HTML is sent; the web still sanitises
+    again and shows it through `safe-email-body` only. A held email's body is null (P66). Needs
+    `agent_runs.read`, which a care agent lacks, so a care agent reads complaints on F8 instead.
   x-cellscribe-label: inferred
   tags: [emails]
   responses:

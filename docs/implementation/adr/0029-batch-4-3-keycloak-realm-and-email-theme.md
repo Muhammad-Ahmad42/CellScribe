@@ -16,14 +16,14 @@ P2 and ADR 0005 make Keycloak the sign-in server, with Next.js as a confidential
 2. **Issuer pinned:** `KC_HOSTNAME=http://localhost:8180` with `KC_HOSTNAME_STRICT=true`. Proven: with a forged `Host` header the discovery document still names `http://localhost:8180/realms/cellscribe`.
 3. **No users and no secrets in the export.** The web client's secret is the placeholder `${CELLSCRIBE_KEYCLOAK_WEB_CLIENT_SECRET}`, resolved by Keycloak from the container's environment at import; compose requires it with `${NAME:?…}`.
 4. **`cellscribe-web`:** confidential, client-secret authentication; standard flow only (no implicit, no direct grant, no device or CIBA grant, no service account, no token exchange); PKCE S256 required; exact redirect URIs `http://localhost:3100/auth/callback` and `http://localhost:8088/auth/callback`; post-logout redirects to `/sign-in` on both; no web origins.
-5. **`cellscribe-field`:** public, standard flow only, PKCE S256 required, exact redirect URI `cellscribe-field://auth/callback`, no direct grant, no secret, no refresh token (the device token takes over after enrolment, 06c §5.3).
+5. **`cellscribe-field`:** disabled until the field batch (security review L3, below); when enabled: public, standard flow only, PKCE S256 required, exact redirect URI `cellscribe-field://auth/callback`, no direct grant, no secret, no refresh token (the device token takes over after enrolment, 06c §5.3).
 6. **Claims.** Both clients use only the client scopes `basic`, `acr`, `profile` and `email`: no `roles`, `web-origins`, `microprofile-jwt` or `offline_access`, so no role or permission reaches a token (B9). Each client has an audience mapper (`included.custom.audience: cellscribe-api`, access token only) and the AMR mapper. Proven in an access token from each client:
 
 | Claim | Value seen | Source |
 | --- | --- | --- |
 | `iss` | `http://localhost:8180/realms/cellscribe` | hostname pin |
 | `aud` | `"cellscribe-api"` (a string when it is the only audience; the API must accept a string or a list) | audience mapper |
-| `azp` | `cellscribe-web` or `cellscribe-field` | Keycloak |
+| `azp` | `cellscribe-web` (`cellscribe-field` once that client is enabled) | Keycloak |
 | `sub` | the user's stable ID | `basic` |
 | `auth_time` | seconds since the epoch | `basic` |
 | `acr` | `"1"` after a password sign-in (Keycloak gives `"0"` when only an older SSO cookie vouches) | `acr` |
@@ -93,4 +93,17 @@ What Keycloak does as the specs want: a scanner that opens the M2 link without t
   - Mailpit received M2 (sign-in step and admin call) and M3 (reset flow) in the CellScribe frame, from "CellScribe", with no image. Their text matches the specs' plain-text parts apart from the link.
 - **An existing stack needs a step:** the init script runs only on an empty PostgreSQL volume. On a volume made in 4.1 or 4.2, run `docker compose exec postgres /docker-entrypoint-initdb.d/10-keycloak.sh` once before starting Keycloak. The old `keycloak-data` volume can then be removed.
 - **Editing the copy** of M2 or M3 in `messages/en.json`, or their components, now also needs `pnpm run theme:keycloak` in `packages/emails`, or CI fails.
-- The `keycloak` role can still connect to the `cellscribe` database through PUBLIC's default `CONNECT`, with no table rights. Revoking PUBLIC's `CONNECT` there belongs to the database roles of ADR 0028.
+- The `keycloak` role can still connect to the `cellscribe` database through PUBLIC's default `CONNECT`, with no table rights. Revoking PUBLIC's `CONNECT` there belongs to the database roles of ADR 0028. (Done by the security review fixes below.)
+
+## Security review fixes (10 Dec 2026)
+
+From `reviews/4.3/security.md`. An edit to the realm file reaches a running stack only after the realm is deleted (decision 1).
+
+- **M1, the one-time code in `amr`.** The `auth-otp-form` step of `cellscribe conditional second factor` now has the authenticator config `cellscribe one-time code reference` with `default.reference.value` `otp`, beside the password step's `pwd`. An OTP sign-in gives `amr` `["pwd", "otp"]`; a password sign-in still gives `["pwd"]`. The API reads the second factor from `amr` and lists no `acr` values (ADR 0030). **A later WebAuthn step must carry the reference value `hwk`**, or the fresh check will not see it.
+- **L3, the field client.** `cellscribe-field` is disabled (`enabled: false`) and left out of the API's development client list until the field batch. Proven: its authorization request is refused (400), also for a browser that holds a web SSO cookie. The field batch must, before turning it on:
+  - issue field tokens only on the enrolment route, and refuse them on every other API route (the device token takes over, 06c §5.3);
+  - ask the person again: `prompt=login` (or a consent step) so a token is never issued silently from the web session;
+  - replace the custom scheme with a claimed https redirect (an app link or universal link) per P93, so another app cannot take the code.
+- **L4, `admin-cli`.** The realm file now defines Keycloak's built-in `admin-cli` client with every grant off (`directAccessGrantsEnabled: false`, standard flow off, public, no full scope). Proven: a password grant through it answers 400 `unauthorized_client`, and seven such attempts (one right password, six wrong) left the person's brute-force count at 0. The master realm's own `admin-cli`, used to administer Keycloak, is unchanged.
+- **L5, the `identity_provider` claim.** `cellscribe-web` (and the disabled field client's definition) has a user-session-note mapper `identity provider` that puts Keycloak's `identity_provider` note into the access token. A local sign-in has no note, so the claim is absent (proven); a brokered sign-in will carry its alias, which B102's rule checks against the platform list.
+- **L8, part.** The CellScribe bootstrap revokes PUBLIC's `CONNECT` and `TEMPORARY` on its database (ADR 0030). Proven: the `keycloak` login gets "permission denied for database \"cellscribe\"" and still reaches its own database. **The plaintext password in `infra/postgres/initdb/10-keycloak.sh` (`CREATE ROLE … PASSWORD %L`) stays until 8.1**, which replaces it with a SCRAM verifier made outside the server.

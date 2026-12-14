@@ -29,17 +29,17 @@ When sources disagree or something is undecided, record it with options and a re
 
 ## Model routing
 
-Three models only, and never a silent substitute. The full policy is section 9.9 of the master prompt; the mapping to subagents is in `docs/implementation/adr/0002-model-routing.md`.
+Two models only, and never a silent substitute. Since 11 Dec 2026 (the user's instruction, ADR 0034) Fable is not used; this replaces the three-model rule of section 9.9 of the master prompt and ADR 0002.
 
 | Model | Role | Does |
 | --- | --- | --- |
-| Opus 5.5 | Lead development engineer, main thread | Analysis, planning documents, orchestration, specs, substantial features, migrations, integrations, hard debugging, critical reviews |
-| Fable 5.2 | Architect, consulted sparingly | Architecture and major decisions only, in short consultations through the `architect` subagent |
-| Sonnet 5.5 | Fast implementation engineer | Single screens and components (the `frontend-builder`, one per run), routine styling, standard endpoints, tests, small fixes, documentation |
+| Opus 5.5 | Orchestrator, main thread | Planning, contracts between parts, integration, hard debugging, the security review of the security batches, final approval of every batch |
+| Sonnet 5.5 | Specialists | Building (`backend-builder`, `frontend-builder`), migrations and their gate (`database-specialist`), the contract (`api-contract-keeper`), tests and verification (`qa-engineer`), extraction |
 
-- The main thread runs on Opus 5.5. It plans, writes, integrates and reviews, and hands routine work to Sonnet.
-- Fable is consulted only for architecture and major decisions: a short brief with the questions, options and a recommendation, a compact decision memo back, the decisions recorded in an ADR. Never for analysis, documents, specs, implementation or routine review.
-- Each subagent names its model in its definition. A built-in agent type is used only with one of the three models named in the call.
+- The main thread runs on Opus 5.5. It plans, sets the contracts between parts, integrates, and decides whether a batch is done; it hands building and verification to Sonnet specialists.
+- Phase 5 runs by the execution protocol in ADR 0034 and the board `docs/implementation/phase-5-board.md`: a brief per batch, a migration gate and a contract gate, then independent parts in parallel in one working copy with file ownership, then integration and an independent check.
+- The `security-reviewer` (Opus 5.5, read-only) reviews batches 5.1, 5.4, 5.5, 5.7 and 5.8; the others get the `qa-engineer`'s check.
+- Each subagent names its model in its definition. A built-in agent type is used only with one of the two models named in the call.
 - Sonnet makes no architectural decision and Opus makes no unapproved one; both stop and escalate.
 - No task is done until it is verified and reviewed.
 - If a model is unavailable, stop and tell the user.

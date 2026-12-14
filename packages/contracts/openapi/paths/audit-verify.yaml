@@ -6,9 +6,9 @@ post:
   description: >-
     The source's chain check (DID · Endpoints: POST /audit/verify), as a job: inferred (J14 §6; 0010 ·
     J14-Q4). One check per chain at a time, else 409; at most one every 10 minutes, else 429 with
-    Retry-After. `job.progress` names `audit_chain` and the workspace's ID; the web then reads GET
-    /audit/chain. A broken chain repairs nothing; the workspace admins are told in O3 (P83). Needs
-    `audit.verify`. Writes the audit event `audit.verified` with the result (J14-Q4; the name inferred).
+    Retry-After, the seconds left until 10 minutes after the newest on-demand result. `job.progress` names
+    `audit_chain` and the workspace's ID, with version null; the web then reads GET /audit/chain. A broken
+    chain repairs nothing; the workspace admins are told in O3 (P83). Needs `audit.verify`. Writes the audit event `audit.verified` with the result (J14-Q4; the name inferred).
   x-cellscribe-label: inferred
   tags: [audit]
   parameters:
@@ -26,6 +26,7 @@ post:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-settings.yaml#/AuditCheckRunning }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The audit verify path: start a check of the workspace's chain as a job.

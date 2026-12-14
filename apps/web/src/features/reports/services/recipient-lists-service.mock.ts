@@ -17,7 +17,9 @@ export const recipientListsService: RecipientListsService = {
         const usable = page.data.filter(
           (each) => each.audience === "internal" && each.status === "approved",
         );
-        return workspaceId === NORTH.id ? { ...page, data: usable } : page;
+        return workspaceId === NORTH.id
+          ? { ...page, data: usable, total: usable.length }
+          : page;
       },
       { empty: recipientListsFixtures.empty },
     ),

@@ -402,7 +402,8 @@
       "infected": "Infected file",
       "sender_limit": "Too many emails",
       "workspace_limit": "Too many emails",
-      "unknown_type": "Unknown type"
+      "unknown_type": "Unknown type",
+      "scan_unavailable": "Not scanned"
     },
     "failures": {
       "delivery_failed": "Delivery failed",
@@ -414,7 +415,10 @@
       "type_rule": "Rule for this type",
       "observe_level": "Observe level",
       "reply_rejected": "Reply rejected",
-      "approval_expired": "Approval expired"
+      "approval_expired": "Approval expired",
+      "low_confidence": "Type not certain",
+      "no_answer": "No answer in 24 hours",
+      "loop_guard": "Automatic reply stopped"
     },
     "sent": {
       "own": "Sent on its own at {time}",
@@ -689,7 +693,8 @@
       "infected": "An attachment failed the virus scan.",
       "sender_limit": "Too many emails came from this sender.",
       "workspace_limit": "Too many emails came from this sender.",
-      "unknown_type": "CellScribe couldn't tell what this email asks."
+      "unknown_type": "CellScribe couldn't tell what this email asks.",
+      "scan_unavailable": "The virus scan couldn't run on an attachment for a day."
     },
     "limits": {
       "toolCalls": "{count} tool calls",
@@ -1094,7 +1099,8 @@
       "archive_limits": "Archive over the limits",
       "sender_limit": "Over the sender limit",
       "workspace_limit": "Over the workspace limit",
-      "unknown_type": "No known email type"
+      "unknown_type": "No known email type",
+      "scan_unavailable": "Not scanned"
     },
     "sentences": {
       "sender_not_allowed": "The sender isn't on the allowlist.",
@@ -1105,7 +1111,8 @@
       "archive_limits": "An archive is nested too deep, holds too many files or unpacks too large.",
       "sender_limit": "Too many emails came from this sender at once.",
       "workspace_limit": "Too many emails came for this workspace at once.",
-      "unknown_type": "CellScribe couldn't tell what kind of email this is."
+      "unknown_type": "CellScribe couldn't tell what kind of email this is.",
+      "scan_unavailable": "The virus scan couldn't run on an attachment for a day."
     },
     "checks": {
       "allowlist": "Sender on the allowlist",
@@ -1216,6 +1223,7 @@
       "rateLimited": "Too many requests. Try again in {seconds} seconds.",
       "handled": "Already handled: someone released or deleted this email. The list is up to date.",
       "infected": "CellScribe doesn't release an email with an infected attachment.",
+      "notScanned": "CellScribe doesn't release an email that wasn't scanned for viruses. Delete it and ask the sender to send it again.",
       "causes": {
         "timeout": "The request timed out.",
         "network": "The connection dropped.",

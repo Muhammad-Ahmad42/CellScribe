@@ -14,6 +14,7 @@ export const issuesService: IssuesService = {
   },
   async listIssues(workspaceId, query) {
     const params = queryOf({
+      day: query.day,
       run_id: query.runId,
       severity: query.severity,
       group: query.group,

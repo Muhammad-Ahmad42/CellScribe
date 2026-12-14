@@ -110,7 +110,9 @@ describe("F8 sends a reply for approval", () => {
     expect(sent).toHaveBeenCalledTimes(1);
     const [, id, hash, options] = sent.mock.calls[0] ?? [];
     expect(id).toBe(IDS.harbour);
-    expect(hash).toBe("sha256:3c59dc048e8850243be8079a5c74d079");
+    expect(hash).toBe(
+      "sha256:1b34d5bff5b863962dca217fc9107f9d7877c65c353b88445fdd7a5a5d6fc73e",
+    );
     expect(options?.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
     await vi.waitFor(() => {
       const banner = screen

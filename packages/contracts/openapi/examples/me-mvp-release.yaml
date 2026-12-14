@@ -25,8 +25,9 @@ MeMvpRelease:
             issues.label, library_actions.read, approvals.read, approvals.decide.reply,
             approvals.decide.complaint_reply, approvals.decide.report, reports.read, reports.create,
             recipient_lists.read, schedules.read, branding.read, agent_runs.read, agent_settings.read,
-            replies.read, replies.edit, complaints.read, settings.read, audit.read,
+            replies.read, replies.edit, complaints.read, devices.read, settings.read, audit.read,
           ]
+        assigned_only: false
         flags: &mvp-workspace-flags
           {
             web_workspace: false, alarms: false, hourly_data: false, changes: false, ask: false,
@@ -46,8 +47,11 @@ MeMvpRelease:
             jobs.read, sources.read, loads.read, threads.read, quarantine.read, kpis.read, groups.read,
             issues.read, analyses.read, fault_signatures.read, notes.read, library_actions.read,
             approvals.read, reports.read, recipient_lists.read, schedules.read, branding.read,
-            agent_runs.read, agent_settings.read, replies.read, complaints.read, settings.read, audit.read,
+            agent_runs.read, agent_settings.read, replies.read, complaints.read, devices.read,
+            settings.read, audit.read,
           ]
+        assigned_only: false
         flags: *mvp-workspace-flags
         start_route: /w/019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35
+    support_grants: []
 # The GET /v1/me example: the export's person with two workspaces in the MVP release.

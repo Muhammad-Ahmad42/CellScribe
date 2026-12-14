@@ -1,12 +1,14 @@
 Me:
   type: object
   description: >-
-    The signed-in person, their organisations and their workspace memberships (ADR 0009, the shape of
-    GET /v1/me; 07 §6). The session's expiry and the last workspace are not in it.
+    The signed-in person, their organisations, their workspace memberships and, for CellScribe support staff,
+    their active support grants (ADR 0009, the shape of GET /v1/me; 07 §6). The session's expiry and the last
+    workspace are not in it.
   required:
     - user
     - organisations
     - workspaces
+    - support_grants
   properties:
     user:
       $ref: ./me-user.yaml#/MeUser
@@ -20,4 +22,14 @@ Me:
       description: The caller's workspace memberships, in the order the API returns them.
       items:
         $ref: ./me-workspace.yaml#/MeWorkspace
+    support_grants:
+      type: array
+      description: >-
+        The workspaces the caller holds an active support grant for, soonest end first; empty for everyone
+        but CellScribe support staff (0010 · J21-Q6; 07 §6; batch 5.8, B108). A grant is not a membership, so
+        these workspaces are not in `workspaces`.
+      items:
+        $ref: ./me-support-grant.yaml#/MeSupportGrant
+      examples:
+        - []
 # The Me schema: the body of GET /v1/me.

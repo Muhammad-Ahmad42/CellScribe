@@ -16,23 +16,34 @@ REQUIRED_CLAIMS = ["exp", "iat", "iss", "aud", "sub"]
 PROVIDER_CLAIM = "identity_provider"
 
 
-def checked_header(raw: str) -> tuple[str, str]:
+def header_text(header: Mapping[str, Any], name: str) -> str | None:
+    value = header.get(name)
+    if value is not None and not isinstance(value, str):
+        raise TokenRejectedError(f"header {name} is not text")
+    return value
+
+
+def unverified_header(raw: str) -> dict[str, Any]:
     if len(raw) > MAX_TOKEN_BYTES or not raw.isascii() or raw.count(".") != 2:
         raise TokenRejectedError("malformed or oversize token")
     try:
-        header = jwt.get_unverified_header(raw)
-    except jwt.PyJWTError as error:
+        return jwt.get_unverified_header(raw)
+    except (jwt.PyJWTError, ValueError, RecursionError) as error:
         raise TokenRejectedError("unreadable header") from error
-    algorithm, kid, kind = header.get("alg"), header.get("kid"), header.get("typ")
-    if algorithm not in ALLOWED_ALGORITHMS:
-        raise TokenRejectedError(f"algorithm not allowed: {algorithm!s:.16}")
-    if not isinstance(kid, str) or not kid:
+
+
+def checked_header(raw: str) -> tuple[str, str]:
+    header = unverified_header(raw)
+    algorithm, kid, kind = (header_text(header, name) for name in ("alg", "kid", "typ"))
+    if algorithm is None or algorithm not in ALLOWED_ALGORITHMS:
+        raise TokenRejectedError(f"algorithm not allowed: {(algorithm or '')[:16]!r}")
+    if not kid:
         raise TokenRejectedError("no key id")
-    if kind is not None and str(kind).lower() not in ALLOWED_TYPES:
+    if kind is not None and kind.lower() not in ALLOWED_TYPES:
         raise TokenRejectedError("unexpected token type")
     if "crit" in header:
         raise TokenRejectedError("critical header present")
-    return str(algorithm), kid
+    return algorithm, kid
 
 
 def text_claim(payload: Mapping[str, Any], name: str, *, required: bool) -> str | None:
@@ -68,6 +79,8 @@ def claims_from(payload: Mapping[str, Any], settings: IdentitySettings) -> Ident
     if client not in settings.allowed_clients:
         raise TokenRejectedError("client not allowed")
     verified = payload.get("email_verified", False)
+    for name in ("exp", "iat", "nbf"):
+        time_claim(payload, name)
     return IdentityClaims(
         issuer=settings.issuer,
         subject=str(text_claim(payload, "sub", required=True)),
@@ -79,6 +92,7 @@ def claims_from(payload: Mapping[str, Any], settings: IdentitySettings) -> Ident
         acr=text_claim(payload, "acr", required=False),
         amr=methods_claim(payload),
         identity_provider=text_claim(payload, PROVIDER_CLAIM, required=False),
+        expires_at=time_claim(payload, "exp"),
     )
 
 

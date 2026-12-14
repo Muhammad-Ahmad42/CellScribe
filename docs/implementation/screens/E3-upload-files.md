@@ -57,7 +57,7 @@ Body: a row that wraps, gap 20, aligned to the top [patterns · E7].
 | Upload | multipart `file`; `replaces_load_id` when E4 replaces a file | — | — | `POST /v1/workspaces/{ws}/files` with `Idempotency-Key` [DID · Endpoints, Conventions]; the body is **inferred** | — |
 | Upload progress | bytes sent of the total | % | "Uploading · 64%" and the bar's value | the browser's upload progress, reported by the http service (inferred) | the mock service plays progress |
 | Accepted | 202 `{ file: { id, name, size_bytes, sha256, received_at, state }, job: { id } }` | — | — | the same (**inferred** shape) [DID · Conventions: 202 with a job link] | `filesFixtures.accepted` (KPI_NR_17Nov.xlsx, 4.2 MB) |
-| File status | `{ id, state, step, load_id, health_score, days, reason }`; `state` is `received`, `checking`, `loading`, `loaded` or `failed`; `days` is `{ first, last }`; `reason` is `{ code, rows_rejected, trace_id }`, with the codes `format_not_recognised`, `rows_rejected` and `attempts_exhausted` | — | the status column (section 8) | `GET /v1/workspaces/{ws}/files/{fileId}` (**inferred**: the source has `POST /files` only), read again on each `job.progress` event that names the file (inferred) [06 §6.5] | `filesFixtures.loaded` (92 of 100, 17 Nov), `filesFixtures.rowsRejected` (214 rows), `filesFixtures.formatNotRecognised` |
+| File status | `{ id, state, step, load_id, health_score, days, reason }`; `state` is `received`, `checking`, `loading`, `loaded` or `failed`; `days` is `{ first, last }`; `reason` is `{ code, rows_rejected, trace_id }`, with the codes `format_not_recognised`, `rows_rejected`, `attempts_exhausted`, `malware_found`, `type_not_allowed` and `archive_limits` (the last two from batch 5.2, ADR 0033 question 2) | — | the status column (section 8) | `GET /v1/workspaces/{ws}/files/{fileId}` (**inferred**: the source has `POST /files` only), read again on each `job.progress` event that names the file (inferred) [06 §6.5] | `filesFixtures.loaded` (92 of 100, 17 Nov), `filesFixtures.rowsRejected` (214 rows), `filesFixtures.formatNotRecognised` |
 | Step | enum `waiting_for_scan`, `checking_file`, `mapping_columns`, `loading_rows`, `scoring_health`; final state `infected` | — | "Scanning the file", "Checking the file", "Checking columns", "Loading rows", "Scoring data health" | the job's `step` [07b · 2: `core.job.step`] | `filesFixtures.progressScript` |
 | Duplicate | 409, problem type `/problems/duplicate-file`, with `existing { file_id, name, loaded_at, load_id }` | — | "Already loaded on {date} at {time}, so it was refused" [board inputs] | **inferred** [ARCH · When things go wrong: the file SHA-256] | `filesFixtures.duplicate` (KPI_NR_16Nov.xlsx, loaded 16 Nov 06:12) |
 | Too large, wrong type | 413, 415 | — | as the browser's own checks | the edge proxy caps upload sizes [03 §2] | `filesFixtures.tooLarge`, `filesFixtures.wrongType` |
@@ -72,8 +72,8 @@ Body: a row that wraps, gap 20, aligned to the top [patterns · E7].
 
 | Action | Trigger | Result | Permission | Confirmation | Success feedback | Failure feedback |
 | --- | --- | --- | --- | --- | --- | --- |
-| Choose files | "Choose files", or a drop on the Dropzone | Each file joins the list. The browser checks its type and size against the limits: a file that passes shows "Ready"; one that fails shows its reason and is never sent. Beyond the tenth, files are not added | `files.upload` | none | The rows appear; the status says "{count} files ready" | The count banner (section 8) |
-| Upload | Primary "Upload {count, plural, one {# file} other {# files}}" | Sends the ready files in order, each with `POST /files` and its own `Idempotency-Key`, made once per file and reused on its retries [06 §6.4]. Opens O11 | `files.upload` | none | Each row shows its progress, then its state; O11's announcer says each result once (section 12) | Per row (section 8); the other files go on |
+| Choose files | "Choose files", or a drop on the Dropzone | Each file joins the list. The browser checks its type and size against the limits: a file that passes shows "Ready"; one that fails shows its reason and is never sent. Beyond the tenth, files are not added. The files that pass start uploading at once, in order (P289) | `files.upload` | none | The rows appear; the status says "{count} files ready" | The count banner (section 8) |
+| Upload | Primary "Upload {count, plural, one {# file} other {# files}}", for files ready and not sent (after a 429, or added while others upload; P289) | Sends the ready files in order, each with `POST /files` and its own `Idempotency-Key`, made once per file and reused on its retries [06 §6.4]. Opens O11 | `files.upload` | none | Each row shows its progress, then its state; O11's announcer says each result once (section 12) | Per row (section 8); the other files go on |
 | Remove a file | IconButton "Remove {name}" on a row that is ready, refused, or failed before CellScribe received it | Takes the row off the list | `files.upload` | none: nothing has reached CellScribe | The status says "{name} removed" | — |
 | Stop an upload | IconButton "Stop uploading {name}" while its bytes are sent | Cancels the request; the row goes | `files.upload` | none | The status says "Upload stopped · {name}" | When CellScribe received the file first, the row stays and shows its state |
 | Retry an upload | Small secondary "Retry" on a row that failed in transit | Sends the file again with the same key | `files.upload` | none | The progress starts again | The row's line again |
@@ -99,6 +99,8 @@ Rows:
 | Loaded | the load is written | success pill, check, "Loaded"; line "Data health {score} of 100 · {day}" (or "{first} to {last}"); small tertiary "Check data health" |
 | Duplicate | 409 | warning pill "Duplicate"; line "Already loaded on {date} at {time}, so it was refused" [board inputs]; small tertiary "Check data health" |
 | Format not recognised | failed: no column mapping matches | critical pill, cross, "Failed"; line "CellScribe doesn't recognise this file's columns."; small tertiary "Open file formats and mapping" |
+| Not a CSV or XLSX file | failed: the content is not CSV or XLSX | critical pill "Failed"; line "CellScribe can't read this file as a CSV or XLSX file."; small tertiary "Open file formats and mapping" |
+| Archive too large | failed: an archive is nested too deep, holds too many files or unpacks too large | critical pill "Failed"; line "This archive holds too many files, is nested too deep or unpacks too large." |
 | Rows rejected | failed: the file would not parse | critical pill "Failed"; line "The file couldn't be read: {count} rows were rejected."; small tertiary "Check data health" [ARCH · When things go wrong] |
 | Scanning | every upload, before parsing; the scanner down keeps it here (fails closed) | status "Scanning the file" |
 | Infected | the scan finds malware | critical pill "Not loaded"; line "This file didn't pass the security scan and was deleted. Reference {traceId}." |
@@ -142,7 +144,9 @@ Loading and Error do not apply to the page as a whole: it reads nothing but the 
 | What | Motion | Reduced motion |
 | --- | --- | --- |
 | Progress fill | Its width follows the bytes sent, as a chart's data transition at `--dur-panel` [05 §8; 02 · DS9] | Jumps to each value |
-| Dropzone over a drag | Edge and fill colours at `--dur-fast` | The same: colour only |
+| Dropzone over a drag | Edge and fill colours at `--dur-fast`; the aim arc from the pointer to the hoop, the rim in `primary` (P290) | Colour only; no arc |
+| The court's balls (P290) | One ball per file, by its row's state (`briefs/e3-upload-shot.md` §4). In flight, its place on the arc is the bytes sent, chased by a spring that never passes the real value. Endings: received drops through the net; duplicate bounces off the rim; broken falls short and waits for Retry; refused shakes and fades | No balls |
+| Received (P290) | The success burst (ADR 0039, Lottie, 1.2 s) over the hoop, "+1" rising, the counter "Uploaded {count}" | The counter only |
 | Rows | Appear and go without motion; no stagger [02 · P42] | The same |
 | Primary while uploading | The button's spinner | Still; the label carries the progress |
 | Toasts | Slide in and out at `--dur-panel` | Fade |
@@ -179,6 +183,7 @@ O11 moves as its spec says. Page change: the template's preset; reduced motion: 
 
 - **P63 (was Q1):** 50 MB a file and 10 files at a time, with the edge proxy's limit set to match.
 - **P64 (was Q7):** approved: E3's Dropzone drag-over state and E5's failed Timeline step.
+- **P289, P290 · ADR 0039 (14 Dec 2026, the user's request):** the upload starts on drop or choose; the Dropzone becomes the court of `briefs/e3-upload-shot.md`, with an aim arc, one ball per file flying with its bytes, an ending per outcome and a Lottie success burst. Test titles: "E3 starts the upload on drop", "E3 flies each file with its upload", "E3 ends each ball by its outcome".
 
 **For the architect (02b §1):**
 

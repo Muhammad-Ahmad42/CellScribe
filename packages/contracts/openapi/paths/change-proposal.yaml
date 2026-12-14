@@ -53,7 +53,7 @@ get:
               decided_by: null
               decided_at: null
               reason_label: null
-              content_hash: sha256:7c9e6679f0b24f0a9d3b2a1c8e5f4d21
+              content_hash: sha256:937de78923e1122c7a17af11d3323fec8a9528e01078651307c68320824ab8b8
             allowed_actions: [approve, reject]
             withheld_actions: []
             version: 1

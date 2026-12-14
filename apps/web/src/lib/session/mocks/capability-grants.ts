@@ -11,6 +11,12 @@ export interface Grant {
 const READERS: readonly RoleCode[] = ["WA", "MG", "RV", "EN", "VW"];
 const EVERYONE: readonly RoleCode[] = ["OA", ...READERS, "FE", "CA"];
 
+export const EARLY_RELEASED: ReadonlySet<Capability> = new Set<Capability>([
+  "devices.enroll",
+  "devices.read",
+  "devices.manage",
+]);
+
 const to = (roles: readonly RoleCode[], release: Release = "mvp"): Grant => ({
   roles,
   release,

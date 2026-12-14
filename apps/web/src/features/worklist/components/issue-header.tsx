@@ -26,7 +26,7 @@ type IssueHeaderProps = {
 function metaOf(issue: Issue, own: IssueWords["own"]): string {
   const { cell, episode } = issue;
   const place = [
-    fillWords(own.site, { site: cell.site }),
+    cell.site === null ? null : fillWords(own.site, { site: cell.site }),
     cell.sector === null
       ? null
       : fillWords(own.sector, { sector: cell.sector }),

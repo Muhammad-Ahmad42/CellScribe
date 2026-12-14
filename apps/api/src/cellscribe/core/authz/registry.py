@@ -22,6 +22,7 @@ ORGANISATION_CAPABILITIES = frozenset(
     }
 )
 IN_ORGANISATION_CAPABILITIES = frozenset({Capability.ROLES_READ})
+EARLY_RELEASED = frozenset({Capability.DEVICES_ENROLL, Capability.DEVICES_READ, Capability.DEVICES_MANAGE})
 
 FRESH_CHECK_MINUTES: Mapping[Capability, int] = {
     Capability.MEMBERS_MANAGE: 10,
@@ -38,7 +39,7 @@ def is_organisation_capability(capability: Capability) -> bool:
 
 
 def is_released(capability: Capability, tier: Release = RELEASE_TIER) -> bool:
-    return is_in_release(GRANTS[capability].release, tier)
+    return capability in EARLY_RELEASED or is_in_release(GRANTS[capability].release, tier)
 
 
 def workspace_capabilities(role: Role, tier: Release = RELEASE_TIER) -> frozenset[Capability]:

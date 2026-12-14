@@ -93,6 +93,29 @@ ValidationFailed:
         errors:
           - pointer: /up_to
             detail: must be an RFC 3339 time
+IdempotencyKeyReused:
+  description: >-
+    The 422 of a request that takes an Idempotency-Key (07 §5; ADR 0031 · 33, 34). `/problems/idempotency-key-reused`
+    when the same person sent the key within 24 hours with a different request: another method, path, query
+    or body (keys are kept per person and workspace). Nothing ran; the web makes a new key only for a new
+    action. Or `/problems/validation`, as ValidationFailed: a missing key, or a body that fails its schema.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      examples:
+        validation:
+          summary: The request is not valid, as ValidationFailed
+          value:
+            type: /problems/validation
+            title: The request is not valid
+            status: 422
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+            errors:
+              - pointer: /up_to
+                detail: must be an RFC 3339 time
+        idempotencyKeyReused:
+          $ref: ./examples/idempotency-key-reused.yaml#/IdempotencyKeyReused
 TooManyRequests:
   description: Too many requests from this person or key; try again after Retry-After.
   headers:
@@ -138,4 +161,4 @@ ServerError:
             title: Service unavailable
             status: 503
             trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
-# The shared problem+json error responses, with the fresh two-step check's 403, the Retry-After header on 429 and the two 5xx types.
+# The shared problem+json errors: the fresh two-step check's 403, the reused key's 422, Retry-After on 429 and the two 5xx types.

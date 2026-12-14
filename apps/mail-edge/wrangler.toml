@@ -1,0 +1,11 @@
+name = "cellscribe-mail-edge"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+HOSTED_DOMAIN = "mail.example.invalid"
+HOOK_URL = "https://api.example.invalid/v1/hooks/mail-routing"
+KEY_ID = "edge-placeholder"
+AUTHSERV_ID = "mx.example.invalid"
+
+# Deployment settings, placeholders only; SIGNING_KEY is a secret binding set at deployment, never written here.

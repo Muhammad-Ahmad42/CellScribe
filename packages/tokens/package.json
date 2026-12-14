@@ -8,7 +8,9 @@
     "./tokens.css": "./generated/tokens.css",
     "./email": "./generated/email/tokens.ts",
     "./native": "./generated/native/tokens.ts",
-    "./gallery.css": "./generated/gallery.css"
+    "./gallery.css": "./generated/gallery.css",
+    "./native/theme.json": "./generated/native/theme.json",
+    "./native/nativewind.css": "./generated/native/nativewind.css"
   },
   "scripts": {
     "build": "node scripts/generate.ts",
