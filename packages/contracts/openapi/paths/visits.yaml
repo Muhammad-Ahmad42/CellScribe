@@ -2,21 +2,29 @@ parameters:
   - $ref: ../parameters.yaml#/Workspace
 get:
   operationId: listVisits
-  summary: List a day's field visits by engineer (V1)
+  summary: List a day's field visits by engineer, or the phone's assigned visits (V1)
   description: >-
     The source's `GET /visits` (DID · Endpoints), read by the web with K13's filters (inferred; 0010 ·
-    K13-Q9). Needs `visits.read`; a field engineer gets the visits assigned to them only (07b §4, rule 10).
-    The phone's sync parameters wait for the field app's batch. Flag `field`; with it off, 404.
+    K13-Q9) and by the field app as its download (06c §5.4, §6; K2 §6): with `assigned_to=me` and a device
+    token it returns every visit assigned to the phone's person with its cells, plan, points, complaint,
+    change, baseline and verdict summary, those changed since `since`, with `removed` and a `sync_cursor`
+    for the next download. Needs `visits.read`; a field engineer gets the visits assigned to them only (07b
+    §4, rule 10). Flag `field`; with it off, 404.
+  x-cellscribe-label: inferred
   tags: [field]
+  security: [{ session: [] }, { deviceToken: [] }]
   parameters:
     - $ref: ../parameters-admin-field.yaml#/VisitDay
     - $ref: ../parameters-admin-field.yaml#/VisitPerson
     - $ref: ../parameters-admin-field.yaml#/VisitStateFilter
+    - $ref: ../parameters-admin-field.yaml#/VisitAssignedTo
+    - $ref: ../parameters-admin-field.yaml#/VisitSince
+    - $ref: ../parameters-admin-field.yaml#/AppVersionOptional
     - $ref: ../parameters.yaml#/Limit
     - $ref: ../parameters.yaml#/Cursor
   responses:
     "200":
-      description: One page of the day's visits.
+      description: One page of the day's visits, or of the phone's changed visits.
       content:
         application/json:
           schema:
@@ -26,14 +34,20 @@ get:
               - id: 019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e05
                 day: "2026-11-18"
                 due_at: "2026-11-18T13:00:00Z"
-                site: { code: "0415" }
-                cells: [{ id: 4191, name: NR_0415_1 }]
+                finished_at: null
+                site: { code: "0415", lat: 24.6911, lon: 46.7102 }
+                cells:
+                  - { id: 4191, name: NR_0415_1, sector: 1, band: n78, pci: 231, azimuth_deg: 40, lat: 24.6911, lon: 46.7102, open_issue: null }
                 kind: issue
                 reason: Open issue on NR_0415_1
+                complaint: null
                 change: null
                 test_plan: { id: 019a9a50-1a2b-7c3d-8e4f-5a6b7c8d9e01, name: Standard test }
+                tests: [download, upload, latency, web]
                 where: points
                 point_count: 0
+                points: []
+                route: null
                 state: not_assigned
                 assignee: null
                 sessions: []
@@ -43,17 +57,37 @@ get:
               - id: 019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e02
                 day: "2026-11-18"
                 due_at: "2026-11-18T06:30:00Z"
-                site: { code: "0412" }
+                finished_at: null
+                site: { code: "0412", lat: 24.7012, lon: 46.662 }
                 cells:
-                  - { id: 4181, name: NR_0412_1 }
-                  - { id: 4182, name: NR_0412_2 }
-                  - { id: 4183, name: NR_0412_3 }
+                  - { id: 4181, name: NR_0412_1, sector: 1, band: n78, pci: 225, azimuth_deg: 0, lat: 24.7012, lon: 46.662, open_issue: null }
+                  - id: 4182
+                    name: NR_0412_2
+                    sector: 2
+                    band: n78
+                    pci: 226
+                    azimuth_deg: 120
+                    lat: 24.7012
+                    lon: 46.662
+                    open_issue:
+                      severity: critical
+                      kpi_name: PSCell change success
+                      day: "2026-11-17"
+                      severity_reason: Second day below normal on a busy cell
+                  - { id: 4183, name: NR_0412_3, sector: 3, band: n78, pci: 227, azimuth_deg: 240, lat: 24.7012, lon: 46.662, open_issue: null }
                 kind: issue
                 reason: Open issue on NR_0412_2
+                complaint: null
                 change: null
                 test_plan: { id: 019a9a50-1a2b-7c3d-8e4f-5a6b7c8d9e01, name: Standard test }
+                tests: [download, upload, latency, web]
                 where: points
                 point_count: 3
+                points:
+                  - { id: 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01, number: 1, label: Point 1, lat: 24.7012, lon: 46.662, radius_m: 50 }
+                  - { id: 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e02, number: 2, label: Point 2, lat: 24.7021, lon: 46.6631, radius_m: 50 }
+                  - { id: 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e03, number: 3, label: Point 3, lat: 24.7003, lon: 46.6609, radius_m: 50 }
+                route: null
                 state: assigned
                 assignee: { id: 019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01, name: Hamza Qureshi }
                 sessions: []
@@ -64,12 +98,15 @@ get:
             total: 5
             day: "2026-11-18"
             counts: { all: 5, not_assigned: 1, assigned: 3, in_progress: 1, done: 0 }
+            removed: []
+            sync_cursor: null
             allowed_actions: [plan]
             withheld_actions: []
-    "401": { $ref: ../responses.yaml#/Unauthorized }
+    "401": { $ref: ../responses-devices.yaml#/DeviceTokenRefused }
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "422": { $ref: ../responses.yaml#/ValidationFailed }
+    "426": { $ref: ../responses-admin-field.yaml#/AppTooOld }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
 post:
@@ -118,4 +155,4 @@ post:
     "422": { $ref: ../responses-admin-field.yaml#/VisitRefused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
-# The visits path: K13's day of field visits by engineer, and planning a visit (V1).
+# The visits path: K13's day of field visits by engineer, the phone's download, and planning a visit (V1).

@@ -38,8 +38,6 @@ async def _check(session: AsyncSession, body: ReportCreate) -> None:
         raise _error("/cells", "Only all cells and all KPIs are built so far")
     if body.schedule is not None:
         raise _error("/schedule", "Schedules are not built yet")
-    if "xlsx" in body.formats:
-        raise _error("/formats", "Excel files are not built yet")
     if body.recipient_list_id is not None and not await usable_list(session, body.recipient_list_id):
         raise _error("/recipient_list_id", "This list can't receive reports", "list_not_usable")
     if body.recipient_list_id is not None and not body.formats:

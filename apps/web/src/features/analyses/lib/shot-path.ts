@@ -61,6 +61,19 @@ export function shotPoint(
   return { x: geo.rim.x, y: geo.rim.y + geo.net * drop };
 }
 
+export const SPIN_TURNS = 2;
+
+const round = (value: number) => Math.round(value * 100) / 100;
+
+export function seamPath(centre: Point, radius: number, t: number): string {
+  const angle = clamp(t, 0, 1) * SPIN_TURNS * 2 * Math.PI;
+  const dx = Math.cos(angle) * radius;
+  const dy = Math.sin(angle) * radius;
+  const { x, y } = centre;
+  const at = (a: number, b: number) => `${round(a)} ${round(b)}`;
+  return `M${at(x - dx, y - dy)}L${at(x + dx, y + dy)}M${at(x + dy, y - dx)}L${at(x - dy, y + dx)}`;
+}
+
 export function spread(
   base: number,
   index: number,
@@ -74,4 +87,4 @@ export function spread(
     width - gap / 2,
   );
 }
-// The shot's pure geometry: the court's hoop and floor, the arc from the launch point to the rim, the drop through the net.
+// The shot's pure geometry: the court's hoop and floor, the arc to the rim, the drop through the net, and the seams that spin.

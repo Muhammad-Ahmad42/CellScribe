@@ -95,6 +95,29 @@ PART_FIVE_FIVE_TO_EIGHT_TABLES = {
     "agent.reply",
     "delivery.branding_logo",
 }
+PART_FIVE_NINE_V1_TABLES = {
+    "net.neighbour",
+    "net.config_change",
+    "net.alarm",
+    "workflow.issue_state",
+    "workflow.change",
+    "workflow.verification",
+    "workflow.ticket_link",
+    "analysis.forecast",
+    "ai.kb_document",
+    "ai.kb_chunk",
+    "ai.question",
+    "field.test_plan",
+    "field.visit",
+    "field.session",
+    "field.sample",
+    "field.test_result",
+    "core.api_key",
+    "core.integration",
+    "delivery.webhook",
+    "delivery.webhook_delivery",
+    "commercial.usage_day",
+}
 
 
 def test_every_tenant_table_isolates_workspaces(database: Database) -> None:
@@ -111,6 +134,7 @@ def test_every_tenant_table_isolates_workspaces(database: Database) -> None:
             | PART_FIVE_TWO_TABLES
             | PART_FIVE_THREE_TABLES
             | PART_FIVE_FIVE_TO_EIGHT_TABLES
+            | PART_FIVE_NINE_V1_TABLES
         )
         org = seed.organisation(admin)
         a, b = seed.workspace(admin, org), seed.workspace(admin, org)

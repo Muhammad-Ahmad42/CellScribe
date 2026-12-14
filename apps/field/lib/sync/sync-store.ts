@@ -2,7 +2,8 @@ import { create } from "zustand";
 
 import { toAppError, type AppError } from "@/lib/http/problem";
 
-import * as syncService from "./services/sync-service.mock";
+import type { OutboxInput } from "./outbox";
+import { syncService } from "./services";
 import type { SyncSummary } from "./sync-schema";
 
 type Status = "idle" | "loading" | "ready" | "error";
@@ -17,6 +18,7 @@ type SyncStoreState = {
   setWifiOnly: (wifiOnly: boolean) => void;
   stop: () => void;
   applyCounts: (counts: { waiting: number; failed: number }) => void;
+  enqueue: (input: OutboxInput) => Promise<void>;
   reset: () => void;
 };
 
@@ -54,6 +56,7 @@ export const useSyncStore = create<SyncStoreState>((set, get) => ({
   setWifiOnly: (wifiOnly) => {
     const summary = get().summary;
     if (summary) set({ summary: { ...summary, wifi_only: wifiOnly } });
+    void syncService.saveWifiOnly(wifiOnly);
   },
   stop: () => {
     const summary = get().summary;
@@ -66,6 +69,16 @@ export const useSyncStore = create<SyncStoreState>((set, get) => ({
         summary: { ...summary, waiting_count: waiting, failed_count: failed },
       });
   },
+  enqueue: async (input) => {
+    const counts = await syncService.enqueue(input);
+    const summary = get().summary;
+    if (counts) get().applyCounts(counts);
+    else if (summary)
+      get().applyCounts({
+        waiting: summary.waiting_count + 1,
+        failed: summary.failed_count,
+      });
+  },
   reset: () => set(INITIAL),
 }));
-// The shared sync store: the summary, one sync at a time, Wi-Fi only, the stop when access changes, and K8's counts.
+// The shared sync store: the summary, one sync at a time, Wi-Fi only, the stop when access changes, the outbox and the tab count.

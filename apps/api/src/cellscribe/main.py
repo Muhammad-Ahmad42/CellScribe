@@ -1,3 +1,4 @@
+import os
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 
@@ -16,6 +17,7 @@ from cellscribe.core.events.listener import EventsRuntime, listen_conninfo
 from cellscribe.core.events.timing import EventTiming
 from cellscribe.core.http_hardening import HardeningMiddleware
 from cellscribe.core.logs import configure_logging
+from cellscribe.core.observability.setup import setup_observability
 from cellscribe.core.queue import router as queue_router
 from cellscribe.core.server_logs import install_server_log_filters
 from cellscribe.integrations.scanner.settings import load_scanner
@@ -112,6 +114,9 @@ def lifespan_for(loader: RuntimeLoader | None) -> Callable[[FastAPI], AbstractAs
                 await events.stop()
             app.state.events = None
             await runtime.close()
+            handle = getattr(app.state, "observability", None)
+            if handle is not None:
+                handle.shutdown()
 
     return lifespan
 
@@ -153,6 +158,7 @@ def create_app(
     for router in ROUTERS:
         app.include_router(router)
     refuse_missing_fresh_checks(app)
+    app.state.observability = setup_observability(app, os.environ) if settings is None else None
     return app
 
 

@@ -7,7 +7,7 @@ import { useEffect, useRef, type ComponentProps } from "react";
 import { UploadTrail } from "./upload-trail";
 import { useChasedProgress } from "../hooks/use-chased-progress";
 import type { BallPhase } from "../lib/shot-fate";
-import { shotPoint, type Box, type Geometry } from "../lib/shot-path";
+import { seamPath, shotPoint, type Box, type Geometry } from "../lib/shot-path";
 
 const { duration, ease } = tokens.motion;
 const seconds = (milliseconds: number) => milliseconds / 1000;
@@ -78,6 +78,9 @@ export function UploadBall({
   }, [place, ball.x, geo, box.height]);
   const x = useTransform(() => pointOf(place.get(), shown.get()).x);
   const y = useTransform(() => pointOf(place.get(), shown.get()).y);
+  const seams = useTransform(() =>
+    seamPath(pointOf(place.get(), shown.get()), RADIUS, shown.get()),
+  );
   const here = pointOf(place.get(), shown.get());
   useEffect(() => {
     if (ball.phase === "fall")
@@ -104,6 +107,11 @@ export function UploadBall({
           r={RADIUS}
           strokeWidth={EDGE}
           className={`fill-primary ${warn ? "stroke-warning" : "stroke-primary-hover"}`}
+        />
+        <m.path
+          d={seams}
+          strokeWidth={EDGE}
+          className="fill-none stroke-primary-pressed"
         />
         <m.text
           x={x}

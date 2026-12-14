@@ -1,0 +1,47 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-admin-field.yaml#/Visit
+post:
+  operationId: finishVisit
+  summary: Finish a field visit from the phone (V1)
+  description: >-
+    Proposed (K3 §6, K8 §6; K3-Q8): no source names a write for "finish the visit". An append-only finish
+    event the phone queues and the sync sends; the server applies it unless the visit was removed from
+    this phone, since the server wins on visit details (DID · Offline and sync). Idempotent: a repeat, or a
+    second finish with a later time, answers 200 with the visit as it is and keeps the first `finished_at`.
+    Needs `finish` in the visit's `allowed_actions`, which asks for `field_sessions.record` until K3-Q8
+    names a capability of its own. A visit that is not the caller's, or was removed, answers 404, which the
+    phone marks failed with its reason. Writes the audit event `visit.finished` (07 §9; the name proposed).
+  x-cellscribe-label: proposed
+  tags: [field]
+  security: [{ deviceToken: [] }]
+  parameters:
+    - $ref: ../parameters-admin-field.yaml#/AppVersion
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/visit-finish.yaml#/VisitFinish
+        example: { finished_at: "2026-11-18T05:36:00Z" }
+  responses:
+    "200":
+      description: The visit, finished.
+      headers:
+        ETag:
+          description: The visit's new version, `"<version>"`.
+          schema: { type: string }
+          example: '"3"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/visit.yaml#/Visit
+    "401": { $ref: ../responses-devices.yaml#/DeviceTokenRefused }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
+    "426": { $ref: ../responses-admin-field.yaml#/AppTooOld }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The visit finish path: the phone's finish of one assigned visit, idempotent (V1, proposed).

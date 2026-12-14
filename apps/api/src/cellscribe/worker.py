@@ -9,6 +9,7 @@ from cellscribe.core.jobs.process import checked_engine, process_name, quiet_loo
 from cellscribe.core.jobs.runner import Timing
 from cellscribe.core.jobs.worker import Worker, WorkerSpec
 from cellscribe.core.logs import configure_logging
+from cellscribe.core.observability.setup import setup_process_observability
 from cellscribe.integrations.keycloak.client import LazyKeycloak
 from cellscribe.integrations.keycloak.jobs import KEYCLOAK_SERVICE
 from cellscribe.integrations.scanner.settings import load_scanner
@@ -65,7 +66,11 @@ async def run_worker(
 
 def main() -> None:
     configure_logging()
-    asyncio.run(run_worker(os.environ))
+    handle = setup_process_observability(os.environ, "cellscribe-worker")
+    try:
+        asyncio.run(run_worker(os.environ))
+    finally:
+        handle.shutdown()
 
 
 if __name__ == "__main__":

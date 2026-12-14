@@ -8,7 +8,7 @@ import {
   type StepState,
   type TodayVisits,
 } from "../schemas/visit";
-import * as visitsService from "../services/visits-service.mock";
+import { visitFixtures, visitsService } from "../services";
 import type { VisitsFixture } from "../mocks/visits.fixtures";
 
 export const VISIT_VARIANTS = [
@@ -107,7 +107,7 @@ export const useVisitsStore = create<VisitsState>((set, get) => ({
   },
   setNotice: (notice) => set({ notice }),
   pickVariant: async (variant) => {
-    visitsService.seedVisitsMock(variant);
+    visitFixtures.seed(variant);
     set(INITIAL);
     await get().load();
   },

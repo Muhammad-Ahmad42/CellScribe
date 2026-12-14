@@ -4,7 +4,7 @@ import { toAppError, type AppError } from "@/lib/http/problem";
 
 import type { SyncQueue } from "./queue-schema";
 import { useSyncStore } from "./sync-store";
-import * as queueService from "./services/sync-queue-service.mock";
+import { queueService } from "./services";
 
 export type QueueNotice =
   | { kind: "synced" }
@@ -32,12 +32,10 @@ type QueueState = {
 };
 
 function countsOf(queue: SyncQueue) {
-  useSyncStore
-    .getState()
-    .applyCounts({
-      waiting: queue.waiting.length + queue.others.length,
-      failed: queue.failed.length,
-    });
+  useSyncStore.getState().applyCounts({
+    waiting: queue.waiting.length + queue.others.length,
+    failed: queue.failed.length,
+  });
 }
 
 const INITIAL = {

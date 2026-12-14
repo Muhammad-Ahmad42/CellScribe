@@ -1,0 +1,28 @@
+VisitSession:
+  type: object
+  description: One session of the visit as it reaches CellScribe (0010 · K13-Q9, FA-12).
+  required: [id, started_at, ended_at, upload, phase, last_received_at]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The session's ID, K14's `sessionId`.
+      examples: [019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    started_at:
+      type: string
+      format: date-time
+      description: When recording started, RFC 3339 in UTC.
+      examples: ["2026-11-17T12:10:00Z"]
+    ended_at:
+      type: [string, "null"]
+      format: date-time
+      description: When it ended, RFC 3339 in UTC; null while the phone has not sent its end.
+      examples: ["2026-11-17T12:52:00Z"]
+    upload: { $ref: ./visit.yaml#/SessionUpload }
+    phase: { $ref: ./visit.yaml#/SessionPhase }
+    last_received_at:
+      type: string
+      format: date-time
+      description: When its last data arrived, RFC 3339 in UTC, "Last data 08:36".
+      examples: ["2026-11-17T13:04:00Z"]
+# The VisitSession schema: one session of a visit as it reaches CellScribe.

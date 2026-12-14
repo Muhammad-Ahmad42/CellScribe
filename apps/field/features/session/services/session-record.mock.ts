@@ -68,9 +68,10 @@ export function markPoint(
   }, WRITE_FAILURES);
 }
 
-export function countSample(sessionId: string): void {
+export function addSample(sessionId: string, reading: unknown): void {
+  if (reading === undefined) return;
   const session = db().sessions.get(sessionId);
   if (session?.state === "recording")
     put({ ...session, samples: session.samples + 1 });
 }
-// The phone's session rows on mock data: start, pause, resume and stop a session, mark a point, and count its samples.
+// The phone's session rows on mock data: start, pause, resume and stop a session, mark a point, and count each sample.

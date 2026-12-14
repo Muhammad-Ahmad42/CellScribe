@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from cellscribe.core.jobs.process import checked_engine, quiet_loop_errors, stop_on_signals
 from cellscribe.core.jobs.scheduler import Pace, Scheduler
 from cellscribe.core.logs import configure_logging
+from cellscribe.core.observability.setup import setup_process_observability
 
 
 async def run_scheduler(
@@ -21,7 +22,11 @@ async def run_scheduler(
 
 def main() -> None:
     configure_logging()
-    asyncio.run(run_scheduler(os.environ))
+    handle = setup_process_observability(os.environ, "cellscribe-scheduler")
+    try:
+        asyncio.run(run_scheduler(os.environ))
+    finally:
+        handle.shutdown()
 
 
 if __name__ == "__main__":

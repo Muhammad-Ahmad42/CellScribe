@@ -3,6 +3,7 @@ import { runMock } from "@/lib/mock/run-mock";
 import { currentScenario } from "@/lib/mock/scenario-store";
 
 import { syncFixtures } from "../mocks/sync.fixtures";
+import { addToOutbox, type OutboxCounts, type OutboxInput } from "../outbox";
 import type { SyncSummary } from "../sync-schema";
 
 function summaryForScenario(): SyncSummary {
@@ -35,4 +36,14 @@ export function runSync(): Promise<SyncSummary> {
     },
   );
 }
-// The sync summary and one sync run on mock data; the real engine on the encrypted store is 7.3's.
+export async function saveWifiOnly(wifiOnly: boolean): Promise<void> {
+  await runMock(() => wifiOnly, {});
+}
+
+export async function enqueue(
+  input: OutboxInput,
+): Promise<OutboxCounts | null> {
+  await addToOutbox(input);
+  return null;
+}
+// The sync summary, one sync run, Wi-Fi only and the outbox on mock data; the outbox sits in the memory store.

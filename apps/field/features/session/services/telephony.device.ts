@@ -1,5 +1,5 @@
 import { requireOptionalNativeModule } from "expo";
-import { Platform } from "react-native";
+import { PermissionsAndroid, Platform } from "react-native";
 
 import { toAppError } from "@/lib/http/problem";
 
@@ -8,7 +8,8 @@ import type { RadioListener } from "./telephony.mock";
 
 type Subscription = { remove: () => void };
 
-type TelephonyModule = {
+export type TelephonyModule = {
+  isAvailable: () => boolean;
   start: (intervalMs: number) => void;
   stop: () => void;
   addListener: (
@@ -17,35 +18,60 @@ type TelephonyModule = {
   ) => Subscription;
 };
 
-const telephony = requireOptionalNativeModule<TelephonyModule>(
+export const RADIO_EVERY_MS = 1000;
+
+const UNAVAILABLE = {
+  type: "/problems/radio-unavailable",
+  title: "Radio unavailable",
+  status: 0,
+};
+
+const native = requireOptionalNativeModule<TelephonyModule>(
   "CellScribeTelephony",
 );
 
-export function radioAvailable(): boolean {
-  return Platform.OS === "android" && telephony !== null;
+export async function askRadioPermissions(): Promise<void> {
+  if (Platform.OS !== "android") return;
+  await PermissionsAndroid.requestMultiple([
+    PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+    PermissionsAndroid.PERMISSIONS.READ_PHONE_STATE,
+  ]);
 }
 
-export function subscribeRadio(listener: RadioListener): () => void {
-  if (!telephony) {
-    listener.onError({
-      type: "/problems/radio-unavailable",
-      title: "Radio unavailable",
-      status: 0,
-    });
+export function radioAvailableOn(module: TelephonyModule | null): boolean {
+  return Platform.OS === "android" && module !== null && module.isAvailable();
+}
+
+export function subscribeRadioOn(
+  module: TelephonyModule | null,
+  listener: RadioListener,
+  ask: () => Promise<void> = askRadioPermissions,
+): () => void {
+  if (!module || !radioAvailableOn(module)) {
+    listener.onError(UNAVAILABLE);
     return () => undefined;
   }
-  const samples = telephony.addListener("sample", (payload) => {
+  let open = true;
+  const samples = module.addListener("sample", (payload) => {
     const parsed = radioReadingSchema.safeParse(payload);
     if (parsed.success) listener.onReading(parsed.data);
   });
-  const failures = telephony.addListener("failure", (payload) =>
+  const failures = module.addListener("failure", (payload) =>
     listener.onError(toAppError(payload)),
   );
-  telephony.start(1000);
+  void ask().finally(() => {
+    if (open) module.start(RADIO_EVERY_MS);
+  });
   return () => {
-    telephony.stop();
+    open = false;
+    module.stop();
     samples.remove();
     failures.remove();
   };
 }
-// The telephony module on the phone: the future Kotlin module's start, stop and sample events, each reading parsed at the edge.
+
+export const radioAvailable = (): boolean => radioAvailableOn(native);
+
+export const subscribeRadio = (listener: RadioListener): (() => void) =>
+  subscribeRadioOn(native, listener);
+// The telephony module on the phone: asks for location and phone state, starts the Kotlin sampler, and parses each reading at the edge.

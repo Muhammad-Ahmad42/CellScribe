@@ -1,0 +1,41 @@
+{
+	admin off
+	email {$CELLSCRIBE_ACME_EMAIL}
+}
+
+:8088 {
+	bind 127.0.0.1
+	respond /proxy-health "ok" 200
+}
+
+{$CELLSCRIBE_PUBLIC_HOST} {
+	encode zstd gzip
+	request_header -Forwarded
+	request_header -X-Real-IP
+	request_header -X-Forwarded-Port
+	request_header -X-Forwarded-Prefix
+	request_header -X-Original-URL
+	request_header -X-Rewrite-URL
+	request_header -X-Middleware-Subrequest
+	request_header -Traceparent
+	request_header -Tracestate
+	request_header -Baggage
+	reverse_proxy web:3100
+}
+
+{$CELLSCRIBE_AUTH_HOST} {
+	@admin {
+		path /admin* /realms/master*
+		not remote_ip private_ranges
+	}
+	respond @admin 404
+	reverse_proxy keycloak:8080
+}
+
+{$CELLSCRIBE_API_HOST} {
+	encode zstd gzip
+	reverse_proxy api:8000 {
+		flush_interval -1
+	}
+}
+# The production edge proxy: automatic TLS, forged headers dropped, Keycloak's admin console closed to public addresses.

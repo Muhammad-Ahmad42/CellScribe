@@ -39,7 +39,7 @@ def scratch(database: Database) -> Iterator[str]:
 
 def test_p59_chains_on_p58_12_and_goes_up_down_and_up(database: Database, scratch: str) -> None:
     script = ScriptDirectory.from_config(alembic_config(database))
-    assert script.get_heads() == [HEAD]
+    assert script.get_heads() == ["p59_09"]
     assert [found.revision for found in script.walk_revisions(START, HEAD)] == [HEAD, "p59_01", START]
     migrate(database, START, scratch)
     migrate(database, HEAD, scratch)

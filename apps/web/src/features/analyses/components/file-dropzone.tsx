@@ -39,7 +39,7 @@ export function FileDropzone({ id, rows, words, onFiles }: FileDropzoneProps) {
       multiple
       onAim={setAim}
       onFiles={take}
-      className="relative min-h-court items-start pe-[40%] pb-court-floor text-start max-tablet:min-h-court-sm max-tablet:pe-6 max-tablet:pt-court-top max-tablet:[&>div]:flex-col max-tablet:[&>div]:items-start"
+      className="relative isolate min-h-court items-start pe-[40%] pb-court-floor text-start max-tablet:min-h-court-sm max-tablet:pe-6 max-tablet:pt-court-top max-tablet:[&>div]:flex-col max-tablet:[&>div]:items-start"
     >
       <span className="text-meta text-text-muted">{words.note}</span>
       <UploadCourt

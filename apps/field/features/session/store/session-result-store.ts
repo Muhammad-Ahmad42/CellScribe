@@ -2,6 +2,7 @@ import { create } from "zustand";
 
 import { toAppError } from "@/lib/http/problem";
 import { useSessionStore as useDeviceSessionStore } from "@/lib/session/session-store";
+import { enqueueOutbox } from "@/lib/sync/hooks";
 
 import type { SessionResult } from "../schemas/results";
 import { resultRecords } from "../services";
@@ -52,6 +53,13 @@ export const useSessionResultStore = create<SessionResultState>((set, get) => ({
     set({ saving: true, saveFailed: false });
     try {
       const saved = await resultRecords.saveSession(result.session.id, now());
+      await enqueueOutbox({
+        kind: "session",
+        session_id: saved.session.id,
+        visit_id: saved.session.visit_id,
+        label: saved.site_code,
+        plan_name: saved.plan_name,
+      });
       set({ result: saved, saving: false, savedNotice: get().savedNotice + 1 });
       void resultRecords.followSync(saved.session.id, now()).then((next) => {
         if (next && get().sessionId === next.session.id) set({ result: next });

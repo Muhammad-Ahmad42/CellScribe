@@ -1,24 +1,14 @@
-import type {
-  Visit,
-  VisitPage,
-  VisitPerson,
-  VisitSession,
-  VisitWithheld,
-} from "../schemas/visits-schema";
+import type { Visit, VisitPage, VisitWithheld } from "../schemas/visits-schema";
 import {
-  cellOf,
-  HAMZA,
-  OMAR,
-  R12_CHANGE_ID,
-  STANDARD_PLAN,
-} from "./visits-people.fixtures";
+  build,
+  hasSessions,
+  session,
+  sessionId,
+} from "./visits-build.fixtures";
+import type { Seed } from "./visits-build.fixtures";
+import { HAMZA, OMAR } from "./visits-people.fixtures";
 
-export const hasSessions: VisitWithheld = {
-  action: "reassign",
-  code: "has_sessions",
-  reason: "This visit has sessions already.",
-  required_roles: [],
-};
+export { hasSessions };
 
 export const planWithheld: VisitWithheld = {
   action: "plan",
@@ -27,11 +17,6 @@ export const planWithheld: VisitWithheld = {
   required_roles: ["Engineer"],
 };
 
-const id = (n: number) =>
-  `019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e${String(n).padStart(2, "0")}`;
-const sessionId = (n: number) =>
-  `019a9a70-1a2b-7c3d-8e4f-5a6b7c8d9e${String(n).padStart(2, "0")}`;
-
 export const SESSION_IDS = {
   arriving0233: sessionId(1),
   routeRiverside: sessionId(2),
@@ -39,72 +24,6 @@ export const SESSION_IDS = {
   first0412: sessionId(4),
   second0412: sessionId(5),
 } as const;
-
-type Seed = Pick<Visit, "day" | "due_at" | "site" | "reason" | "kind"> & {
-  n: number;
-  cells: string[];
-  assignee: VisitPerson | null;
-  point_count: number;
-  where?: Visit["where"];
-  sessions?: VisitSession[];
-  change?: boolean;
-};
-
-const session = (
-  n: number,
-  [from, to]: [string, string | null],
-  upload: VisitSession["upload"] = "complete",
-  phase: VisitSession["phase"] = null,
-): VisitSession => ({
-  id: sessionId(n),
-  started_at: from,
-  ended_at: to,
-  upload,
-  phase,
-  last_received_at: to ?? from,
-});
-
-function stateOf(seed: Seed): Visit["state"] {
-  if (!seed.assignee) return "not_assigned";
-  const sessions = seed.sessions ?? [];
-  if (!sessions.length) return "assigned";
-  return sessions.every(({ upload }) => upload === "complete")
-    ? "done"
-    : "in_progress";
-}
-
-function build(seed: Seed): Visit {
-  const sessions = seed.sessions ?? [];
-  const locked = sessions.length > 0;
-  return {
-    id: id(seed.n),
-    day: seed.day,
-    due_at: seed.due_at,
-    site: seed.site,
-    cells: seed.cells.map((name) => {
-      const { id: cell, name: cellName } = cellOf(name);
-      return { id: cell, name: cellName };
-    }),
-    kind: seed.kind,
-    reason: seed.reason,
-    change: seed.change
-      ? {
-          id: R12_CHANGE_ID,
-          summary: "X2 link repaired on ring R-12",
-          ticket_ref: "CR-2291",
-        }
-      : null,
-    test_plan: { ...STANDARD_PLAN },
-    where: seed.where ?? "points",
-    point_count: seed.point_count,
-    state: stateOf(seed),
-    assignee: seed.assignee,
-    sessions,
-    version: 1,
-    allowed_actions: locked ? [] : [seed.assignee ? "reassign" : "assign"],
-    withheld_actions: locked ? [hasSessions] : [],
-  };
-}
 
 const SEEDS: readonly Seed[] = [
   {
@@ -152,7 +71,7 @@ const SEEDS: readonly Seed[] = [
     reason: "Change validation · CR-2291, X2 link repaired on ring R-12",
     assignee: HAMZA,
     point_count: 4,
-    change: true,
+    change: "validation",
   },
   {
     n: 5,
@@ -188,7 +107,7 @@ const SEEDS: readonly Seed[] = [
     reason: "Change validation · CR-2291",
     assignee: HAMZA,
     point_count: 4,
-    change: true,
+    change: "baseline",
     sessions: [
       session(
         3,
@@ -241,6 +160,8 @@ export const visitsPageEmpty: VisitPage = {
   total: 0,
   day: "2026-11-18",
   counts: { all: 0, not_assigned: 0, assigned: 0, in_progress: 0, done: 0 },
+  removed: [],
+  sync_cursor: null,
   allowed_actions: ["plan"],
   withheld_actions: [],
 };

@@ -1,0 +1,83 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+  - $ref: ../parameters-admin-field.yaml#/FieldSession
+post:
+  operationId: uploadSessionResults
+  summary: Send a batch of a session's test results from the phone (V1)
+  description: >-
+    Inferred (DID · Endpoints `POST /sessions/{id}/results`; K5 §6, K6 §6, K8 §6): after the session and its
+    samples, in batches of up to 200, idempotent by result ID, so a result the server holds is counted as a
+    duplicate, never refused. The answer names the batch and the session's counts, and the phone marks the
+    session "Synced" only when they match what it sent first (0010 · FA-12). A result at a point the session
+    does not name answers 422 at `/results/{n}/point_id`. A session that is not the caller's answers 404.
+    Needs `field_sessions.record`; flag `field`; with it off, 404. Writes no audit event: the session's counts
+    are the record.
+  x-cellscribe-label: inferred
+  tags: [field]
+  security: [{ deviceToken: [] }]
+  parameters:
+    - $ref: ../parameters-admin-field.yaml#/AppVersion
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/field-upload-results.yaml#/SessionResultsBatch
+        example:
+          batch_id: 019a9aa3-1a2b-7c3d-8e4f-5a6b7c8d9e01
+          results:
+            - id: 019a9a90-1a2b-7c3d-8e4f-5a6b7c8d9e04
+              point_id: 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01
+              cycle: 1
+              test: download
+              started_at: "2026-11-18T05:05:00Z"
+              ended_at: "2026-11-18T05:05:15Z"
+              value: 236
+              unit: Mbps
+              jitter_ms: null
+              state: done
+              stop_reason: null
+              server_id: north-region-speed-test
+              lat: 24.7012
+              lon: 46.662
+              replaced_by: null
+            - id: 019a9a90-1a2b-7c3d-8e4f-5a6b7c8d9e05
+              point_id: 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01
+              cycle: 1
+              test: upload
+              started_at: "2026-11-18T05:05:20Z"
+              ended_at: "2026-11-18T05:05:26Z"
+              value: null
+              unit: Mbps
+              jitter_ms: null
+              state: stopped
+              stop_reason: signal_lost
+              server_id: north-region-speed-test
+              lat: 24.7012
+              lon: 46.662
+              replaced_by: null
+  responses:
+    "200":
+      description: The batch acknowledged, with the session's counts now.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/field-upload-status.yaml#/UploadAck
+          example:
+            batch_id: 019a9aa3-1a2b-7c3d-8e4f-5a6b7c8d9e01
+            accepted: 2
+            duplicates: 0
+            upload:
+              id: 019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e04
+              state: complete
+              samples: { expected: 1240, received: 1240 }
+              results: { expected: 2, received: 2 }
+    "401": { $ref: ../responses-devices.yaml#/DeviceTokenRefused }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
+    "426": { $ref: ../responses-admin-field.yaml#/AppTooOld }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The field session results path: the phone's batches of test results for one session, idempotent by result ID (V1).

@@ -1,5 +1,6 @@
 import "@cellscribe/tokens/native/nativewind.css";
 import "@/lib/theme/interop";
+import "@/lib/sync/register";
 
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";

@@ -92,7 +92,7 @@ useLiveRadioStore.subscribe((radio, previous) => {
   const store = useFieldSessionStore.getState();
   const session = store.context?.session;
   if (session?.state !== "recording") return;
-  sessionRecords.countSample(session.id);
+  sessionRecords.addSample(session.id, radio.reading);
   store.setSession({ ...session, samples: session.samples + 1 });
 });
 // The session store K4 and K5 share: the visit's context with its session, the permission steps, notices and announcements.

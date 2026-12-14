@@ -144,6 +144,8 @@ export function mockVisitPage(
     total: shown.length,
     day,
     counts,
+    removed: [],
+    sync_cursor: null,
     allowed_actions: mayPlan ? ["plan"] : [],
     withheld_actions: mayPlan ? [] : [planWithheld],
   };

@@ -16,7 +16,8 @@ const TOKEN_PATHS = ["invitation-preview.yaml", "invitation-accept.yaml"];
 const HOOKS = ["mail-routing-hook.yaml"];
 const PUBLIC_READS = ["field-config.yaml"];
 const DEVICE_SIGN_OUT = ["device-sign-out.yaml"];
-const DEVICE_TOKEN_PATHS = ["device-me.yaml", ...DEVICE_SIGN_OUT];
+const PHONE_WRITES = ["visit-finish.yaml", "field-sessions.yaml", "field-session-results.yaml"];
+const DEVICE_TOKEN_PATHS = ["device-me.yaml", ...DEVICE_SIGN_OUT, ...PHONE_WRITES];
 const FRESH_CHECK_WRITES = ["agent-settings.yaml", "api-keys.yaml", "integrations.yaml", "membership-end.yaml",
   "membership.yaml", "memberships.yaml", "organisation-sso.yaml", "organisation-workspace-admins.yaml",
   "support-grant-extend.yaml", "support-grants.yaml"];
@@ -142,7 +143,8 @@ describe("the contract's conventions (DID · Conventions; 07 §5)", () => {
       "workspace-settings-update", "column-map-update", "sender-entry", "branding-update", "support-grant-page",
       "recipient-list-create", "schedule-create", "library-action-create", "cell-correction", "change-create",
       "question-create", "knowledge-upload", "compliance-pack-parts", "sso-settings-update", "integration-create",
-      "api-key-create", "device-code", "plan-change", "visit-create"];
+      "api-key-create", "device-code", "plan-change", "visit-create", "visit-finish", "field-session-create",
+      "field-upload-batches", "field-upload-results"];
     const unbounded = bounded.filter(
       (name) => !/^ +maxLength: \d+$/m.test(readFileSync(new URL(`schemas/${name}.yaml`, openapi), "utf8")),
     );
@@ -169,7 +171,8 @@ describe("the contract's conventions (DID · Conventions; 07 §5)", () => {
       "compliance-pack-cover-note.yaml", "organisation-sso.yaml", "organisation-sso-test.yaml", "integrations.yaml",
       "integration-test.yaml", "api-keys.yaml", "api-key.yaml", "device.yaml", "device-codes.yaml",
       "device-enrolment.yaml", "device-sign-out.yaml", "organisation-subscription-change.yaml", "organisation-payment-session.yaml",
-      "organisation-licence.yaml", "visits.yaml", "visit.yaml", "field-session-export.yaml", "change-proposals.yaml"];
+      "organisation-licence.yaml", "visits.yaml", "visit.yaml", "field-session-export.yaml", "change-proposals.yaml",
+      "visit-finish.yaml", "field-sessions.yaml"];
     const silent = sources.filter(
       ({ name, text }) => writes.includes(name) && !/audit\s+event/.test(text),
     );

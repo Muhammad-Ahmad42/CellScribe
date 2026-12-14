@@ -13,7 +13,7 @@ from cellscribe.tests.integration.p53_tools import add_base_world, add_group_and
 pytestmark = pytest.mark.integration
 
 STEPS = [f"p53_0{n}" for n in range(1, 8)]
-HEAD = "p59_02"
+HEAD = "p59_09"
 VERSIONS = Path(__file__).resolve().parents[2] / "migrations"
 NEW_TABLES = ("analysis.run_load", "analysis.run_step", "analysis.cause_type", "analysis.load_run")
 RUN_COLUMNS = {"version", "cell_count", "job_id"}

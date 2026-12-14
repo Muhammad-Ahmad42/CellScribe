@@ -14,7 +14,7 @@ from cellscribe.tests.integration.samples import seed as seed_row
 pytestmark = pytest.mark.integration
 
 START = "p54_07"
-HEAD = "p59_02"
+HEAD = "p59_09"
 NEW_TABLES = ("workflow.approver_setting", "delivery.outbound_item", "agent.reply", "delivery.branding_logo")
 DEFINERS = (
     "audit.verify_and_anchor(text, text, bigint, bytea, uuid, bigint)",
@@ -74,7 +74,7 @@ def test_the_new_steps_chain_on_p54_07_to_one_head(database: Database) -> None:
     walked = [found.revision for found in script.walk_revisions(START, HEAD)]
     assert walked[-1] == START
     assert walked[-2] == "p55_01"
-    assert len(walked) - 1 == 5 + 6 + 5 + 12 + 2
+    assert len(walked) - 1 == 5 + 6 + 5 + 12 + 2 + 7
     assert "p57_05" in walked
 
 

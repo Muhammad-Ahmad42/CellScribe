@@ -3,9 +3,12 @@ VisitPage:
   description: >-
     One day's visits for K13 (0010 · K13-Q9: one read with filters, paging and counts): "Not assigned"
     first, then by engineer's name, each by due time, 50 a page; a card's "Show more" pages with its
-    `person`. A field engineer gets their own visits only (rule 10). Inferred.
+    `person`. A field engineer gets their own visits only (rule 10). The phone's download (`assigned_to=me`,
+    K2 §6) reads the same page: every visit assigned to the phone's person that changed since `since`, with
+    `day` the workspace's today and `counts` over those visits, and `removed` and `sync_cursor` filled
+    (06c §6; 0010 · FA-12). Inferred.
   x-cellscribe-label: inferred
-  required: [data, next_cursor, total, day, counts, allowed_actions, withheld_actions]
+  required: [data, next_cursor, total, day, counts, removed, sync_cursor, allowed_actions, withheld_actions]
   properties:
     data:
       type: array
@@ -16,6 +19,23 @@ VisitPage:
       minLength: 1
       description: The cursor for the next page; null on the last page.
       examples: [eyJkdWUiOiIyMDI2LTExLTE4VDA4OjAwIn0]
+    removed:
+      type: array
+      description: >-
+        On the phone's download, the visits taken off this phone since `since`, removed or given to someone
+        else, the tombstones (K2 §6); empty on a planner's read.
+      items:
+        type: string
+        format: uuid
+        description: A visit's ID.
+        examples: [019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e03]
+    sync_cursor:
+      type: [string, "null"]
+      minLength: 1
+      description: >-
+        On the phone's download, the opaque cursor to send as `since` next time, set on the last page only
+        (0010 · FA-12); null on every other page and on a planner's read.
+      examples: [eyJhZnRlciI6IjIwMjYtMTEtMThUMDU6NDA6MDBaIn0]
     total:
       type: integer
       minimum: 0

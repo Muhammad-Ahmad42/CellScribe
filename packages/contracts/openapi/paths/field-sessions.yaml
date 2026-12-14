@@ -1,0 +1,60 @@
+parameters:
+  - $ref: ../parameters.yaml#/Workspace
+post:
+  operationId: createFieldSession
+  summary: Send a saved field session from the phone (V1)
+  description: >-
+    Inferred (DID · Endpoints `POST /sessions`; K6 §6, K8 §6; 06c §6): the first of the phone's uploads, sent
+    once the engineer has saved the session, before its samples and results. It carries the visit, the plan, the
+    phone, the points planned and marked, and the counts the phone will send; the session is `receiving` until
+    those counts match. The phone makes the ID (a UUIDv7), so a repeat finds the session stored. A session
+    for a visit that was reassigned or removed, or recorded by a re-enrolled phone, is still accepted
+    (0010 · R23; K13-Q8); a visit unknown to the workspace answers 422 at `/visit_id`. The server sets the
+    session's `phase` from the visit's change (K14-Q5). Needs `field_sessions.record`; flag `field`; with it
+    off, 404. Writes the audit event `field_session.received` (07 §9; the name inferred).
+  x-cellscribe-label: inferred
+  tags: [field]
+  security: [{ deviceToken: [] }]
+  parameters:
+    - $ref: ../parameters-admin-field.yaml#/AppVersion
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/field-session-create.yaml#/FieldSessionCreate
+        example:
+          id: 019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e04
+          visit_id: 019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e02
+          plan_id: 019a9a50-1a2b-7c3d-8e4f-5a6b7c8d9e01
+          started_at: "2026-11-18T04:58:00Z"
+          ended_at: "2026-11-18T05:31:00Z"
+          device: { model: Pixel 8, os: Android 14, app_version: 1.2.0 }
+          server: North region speed test
+          battery: { start_pct: 94, end_pct: 88 }
+          nr_reporting: full
+          points:
+            - { id: 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01, kind: planned, number: 1, label: Point 1, taken_at: "2026-11-18T05:04:00Z", lat: 24.7012, lon: 46.662, accuracy_m: 6, distance_m: 4 }
+            - { id: 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e05, kind: marked, number: 4, label: Marked point, taken_at: "2026-11-18T05:21:00Z", lat: 24.7015, lon: 46.6624, accuracy_m: 5, distance_m: null }
+          expected: { samples: 1240, results: 8 }
+  responses:
+    "201":
+      description: The session as the server holds it, with no samples or results yet.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/field-upload-status.yaml#/FieldUploadStatus
+          example:
+            id: 019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e04
+            state: receiving
+            samples: { expected: 1240, received: 0 }
+            results: { expected: 8, received: 0 }
+    "401": { $ref: ../responses-devices.yaml#/DeviceTokenRefused }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
+    "426": { $ref: ../responses-admin-field.yaml#/AppTooOld }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The field sessions path: the phone's first upload of a saved session, idempotent by its ID (V1).

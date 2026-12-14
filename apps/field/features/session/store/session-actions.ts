@@ -19,6 +19,7 @@ async function begin(): Promise<void> {
     const session = await sessionRecords.startSession(visitId, now());
     store().setSession(session);
     store().say("recordingStarted");
+    void location.startTracking().catch(() => undefined);
   } catch (error) {
     store().fail(error);
     store().tell({ key: "startFailed", tone: "alert" });
@@ -117,6 +118,7 @@ export async function stopSession(): Promise<string | null> {
       await sessionRecords.setSessionState(session.id, "stopped", now()),
     );
     store().say("sessionStopped");
+    void location.stopTracking().catch(() => undefined);
     return session.id;
   } catch (error) {
     store().fail(error);

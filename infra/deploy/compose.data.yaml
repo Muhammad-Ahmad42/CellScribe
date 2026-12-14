@@ -1,0 +1,87 @@
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  postgres:
+    <<: *hardening
+    image: pgvector/pgvector:0.8.7-pg18-trixie@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run/postgresql
+    environment:
+      POSTGRES_USER: ${CELLSCRIBE_POSTGRES_USER:?set CELLSCRIBE_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${CELLSCRIBE_POSTGRES_PASSWORD:?set CELLSCRIBE_POSTGRES_PASSWORD}
+      POSTGRES_DB: cellscribe
+      CELLSCRIBE_KEYCLOAK_DB_PASSWORD: ${CELLSCRIBE_KEYCLOAK_DB_PASSWORD:?set CELLSCRIBE_KEYCLOAK_DB_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ../postgres/initdb/10-keycloak.sh:/docker-entrypoint-initdb.d/10-keycloak.sh:ro
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  keycloak:
+    <<: *hardening
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43
+    command: ["start", "--import-realm"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${CELLSCRIBE_KEYCLOAK_ADMIN_USER:?set CELLSCRIBE_KEYCLOAK_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${CELLSCRIBE_KEYCLOAK_ADMIN_PASSWORD:?set CELLSCRIBE_KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${CELLSCRIBE_KEYCLOAK_DB_PASSWORD:?set CELLSCRIBE_KEYCLOAK_DB_PASSWORD}
+      KC_HOSTNAME: https://${CELLSCRIBE_AUTH_HOST:?set CELLSCRIBE_AUTH_HOST}
+      KC_HOSTNAME_STRICT: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      CELLSCRIBE_KEYCLOAK_WEB_CLIENT_SECRET: ${CELLSCRIBE_KEYCLOAK_WEB_CLIENT_SECRET:?set CELLSCRIBE_KEYCLOAK_WEB_CLIENT_SECRET}
+      CELLSCRIBE_KEYCLOAK_SYNC_CLIENT_SECRET: ${CELLSCRIBE_KEYCLOAK_SYNC_CLIENT_SECRET:?set CELLSCRIBE_KEYCLOAK_SYNC_CLIENT_SECRET}
+    volumes:
+      - ../keycloak/realm:/opt/keycloak/data/import:ro
+      - ../keycloak/themes/cellscribe:/opt/keycloak/themes/cellscribe:ro
+    networks: [backend]
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - "{ printf 'HEAD /health/ready HTTP/1.0\\r\\n\\r\\n' >&0; grep -q 'HTTP/1.0 200'; } 0<>/dev/tcp/127.0.0.1/9000"
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+
+  clamav:
+    <<: *hardening
+    image: clamav/clamav:1.5.5@sha256:cc5dfc094ba3afcec914ce00a860e9263d24ac6625131fc69c943cdd2bae5f56
+    volumes:
+      - ../clamav/clamd.conf:/etc/clamav/clamd.conf:ro
+      - clamav-data:/var/lib/clamav
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 180s
+
+networks:
+  backend:
+    internal: true
+
+volumes:
+  postgres-data:
+  clamav-data:
+# The data services of the production stack: PostgreSQL with pgvector, Keycloak and ClamAV on the internal network.

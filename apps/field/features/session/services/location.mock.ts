@@ -43,6 +43,14 @@ export async function requestPhoneState(): Promise<PhoneStateAccess> {
 export async function openSettings(): Promise<void> {
   await wait(0);
 }
+export async function startTracking(): Promise<void> {
+  await wait(0);
+}
+
+export async function stopTracking(): Promise<void> {
+  await wait(0);
+}
+
 export async function distanceSince(startedAt: string): Promise<number> {
   await wait(0);
   return Math.round(((Date.now() - Date.parse(startedAt)) / 1000) * 8);

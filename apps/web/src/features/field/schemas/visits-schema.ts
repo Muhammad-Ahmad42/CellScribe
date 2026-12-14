@@ -1,6 +1,7 @@
 import {
   type components,
   sessionUploadValues,
+  testKindValues,
   visitAllowed_actionsValues,
   visitKindValues,
   visitPageAllowed_actionsValues,
@@ -10,6 +11,15 @@ import {
 } from "@cellscribe/contracts";
 
 import * as z from "@/lib/zod";
+
+import {
+  changeDetail,
+  complaint,
+  degrees,
+  route,
+  visitCell,
+  visitPoint,
+} from "./visits-detail-schema";
 
 export type Visit = components["schemas"]["Visit"];
 export type VisitPage = components["schemas"]["VisitPage"];
@@ -51,16 +61,19 @@ export const visitSchema = z.object({
   id: z.uuid(),
   day: z.iso.date(),
   due_at: instant,
-  site: z.object({ code: text }),
-  cells: z.array(cell),
+  finished_at: z.nullable(instant),
+  site: z.object({ code: text, lat: degrees(90), lon: degrees(180) }),
+  cells: z.array(visitCell),
   kind: z.enum(visitKindValues),
   reason: text,
-  change: z.nullable(
-    z.object({ id: z.uuid(), summary: text, ticket_ref: z.nullable(text) }),
-  ),
+  complaint: z.nullable(complaint),
+  change: z.nullable(changeDetail),
   test_plan: z.object({ id: z.uuid(), name: text }),
+  tests: z.array(z.enum(testKindValues)),
   where: z.enum(visitWhereValues),
   point_count: count,
+  points: z.array(visitPoint),
+  route: z.nullable(route),
   state: z.enum(visitStateValues),
   assignee: z.nullable(person),
   sessions: z.array(session),
@@ -81,6 +94,8 @@ export const visitPageSchema = z.object({
     in_progress: count,
     done: count,
   }),
+  removed: z.array(z.uuid()),
+  sync_cursor: z.nullable(text),
   allowed_actions: z.array(z.enum(visitPageAllowed_actionsValues)),
   withheld_actions: z.array(withheld),
 });

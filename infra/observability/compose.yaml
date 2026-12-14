@@ -1,0 +1,20 @@
+name: cellscribe-observability
+
+services:
+  lgtm:
+    image: grafana/otel-lgtm:latest@sha256:6e5adca86c16a083ab3b0b64a2b023e0edf2ab4aafd2135482fabc2e0e443de2
+    profiles: ["observability"]
+    restart: on-failure
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - 127.0.0.1:3000:3000
+      - 127.0.0.1:4317:4317
+      - 127.0.0.1:4318:4318
+    volumes:
+      - lgtm-data:/data
+
+volumes:
+  lgtm-data:
+
+# Grafana, Tempo, Loki and Prometheus in one container (profile "observability"), reachable on 127.0.0.1 only.

@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from cellscribe.core.access.workspace import WorkspaceContext, require
 from cellscribe.core.authz.capabilities import Capability
 from cellscribe.core.idempotency.service import RequestKey, request_key
-from cellscribe.core.problems import NOT_FOUND, UNAVAILABLE, VALIDATION, FieldError, ProblemError
+from cellscribe.core.problems import NOT_FOUND, UNAVAILABLE, ProblemError
 from cellscribe.integrations.storage.settings import StorageRuntime
 from cellscribe.modules.delivery import repository
 from cellscribe.modules.delivery.reports import create, files, reads
@@ -25,6 +25,7 @@ Key = Annotated[RequestKey, Depends(request_key)]
 ReportId = Annotated[UUID, Path(alias="reportId", description="The report's ID.")]
 Limit = Annotated[int, Query(ge=1, le=200, description="How many items a page holds.")]
 Cursor = Annotated[str | None, Query(min_length=1, description="The next_cursor of the page before.")]
+XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 UNSAFE = re.compile(r"[^A-Za-z0-9 ._-]")
 
 
@@ -126,9 +127,6 @@ async def download(
     format: Annotated[Literal["xlsx", "pdf"], Query(description="The file's format.")],
     theme: Annotated[Literal["light", "dark"], Query(description="A PDF's look.")] = "light",
 ) -> Response:
-    if format != "pdf":
-        field = FieldError(pointer="/format", detail="Excel files are not built yet")
-        raise ProblemError(VALIDATION, errors=[field])
     runtime: StorageRuntime | None = request.app.state.storage
     if runtime is None:
         raise ProblemError(UNAVAILABLE)
@@ -139,8 +137,15 @@ async def download(
         await repository.audit(
             session, "report.downloaded", f"delivery.report:{report_id}", {"format": format, "theme": theme}
         )
-    data = await files.pdf_for(runtime.storage, context.workspace_id, row, theme)
     name = UNSAFE.sub("", str(row["title"])).strip() or "report"
+    if format == "xlsx":
+        data = await files.xlsx_for(runtime.storage, context.workspace_id, row)
+        return Response(
+            data,
+            media_type=XLSX_TYPE,
+            headers={"Content-Disposition": f'attachment; filename="{name}.xlsx"'},
+        )
+    data = await files.pdf_for(runtime.storage, context.workspace_id, row, theme)
     return Response(
         data,
         media_type="application/pdf",

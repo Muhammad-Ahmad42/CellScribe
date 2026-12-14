@@ -1,3 +1,4 @@
+import io
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -5,6 +6,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from openpyxl import load_workbook
 
 from cellscribe.integrations.mail.fake import FakeSender
 from cellscribe.modules.delivery import repository
@@ -16,6 +18,7 @@ from cellscribe.tests.integration.sources_tools import KEY, headers_for
 
 pytestmark = pytest.mark.integration
 Rig = tuple[Setup, TestClient, Path]
+XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 REPORT_KEYS = {"id", "title", "kind", "period", "scope", "status", "counts", "failure", "recipient_list"}
 
 
@@ -79,7 +82,14 @@ def test_report_routes_download_the_pdf_and_refuse_excel(rig: Rig) -> None:
     dark = client.get(f"{base}?format=pdf&theme=dark", headers=setup.admin)
     assert dark.status_code == 200
     assert len(list(root.rglob("report-dark.pdf"))) == 1
-    assert client.get(f"{base}?format=xlsx", headers=setup.admin).status_code == 422
+    sheet = client.get(f"{base}?format=xlsx", headers=setup.admin)
+    assert sheet.status_code == 200
+    assert sheet.headers["content-type"] == XLSX_TYPE
+    assert 'filename="' in sheet.headers["content-disposition"]
+    book = load_workbook(io.BytesIO(sheet.content))
+    assert book.sheetnames[0] == "Cover"
+    assert len(book.sheetnames) >= 2
+    assert len(list(root.rglob("report.xlsx"))) == 1
 
 
 def test_report_routes_create_one_once_and_check_the_request(rig: Rig) -> None:
@@ -108,12 +118,8 @@ def test_report_routes_create_one_once_and_check_the_request(rig: Rig) -> None:
     assert refused.status_code == 422
     assert refused.json()["errors"][0]["code"] == "no_analysed_day"
     excel = {**request, "formats": ["xlsx"]}
-    assert (
-        client.post(
-            f"{setup.base}/reports", json=excel, headers={**headers, "Idempotency-Key": "k3"}
-        ).status_code
-        == 422
-    )
+    accepted = client.post(f"{setup.base}/reports", json=excel, headers={**headers, "Idempotency-Key": "k3"})
+    assert accepted.status_code == 202
 
 
 def test_report_routes_keep_other_workspaces_and_roles_out(database: Database, rig: Rig) -> None:

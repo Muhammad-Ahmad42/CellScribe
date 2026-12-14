@@ -5550,8 +5550,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List a day's field visits by engineer (V1)
-         * @description The source's `GET /visits` (DID · Endpoints), read by the web with K13's filters (inferred; 0010 · K13-Q9). Needs `visits.read`; a field engineer gets the visits assigned to them only (07b §4, rule 10). The phone's sync parameters wait for the field app's batch. Flag `field`; with it off, 404.
+         * List a day's field visits by engineer, or the phone's assigned visits (V1)
+         * @description The source's `GET /visits` (DID · Endpoints), read by the web with K13's filters (inferred; 0010 · K13-Q9) and by the field app as its download (06c §5.4, §6; K2 §6): with `assigned_to=me` and a device token it returns every visit assigned to the phone's person with its cells, plan, points, complaint, change, baseline and verdict summary, those changed since `since`, with `removed` and a `sync_cursor` for the next download. Needs `visits.read`; a field engineer gets the visits assigned to them only (07b §4, rule 10). Flag `field`; with it off, 404.
          */
         get: operations["listVisits"];
         put?: never;
@@ -5584,7 +5584,11 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Read one field visit (V1)
+         * @description Inferred (06c §5.2 step 9; K7 §7 "Refresh"; K2 §1 the notification link): one visit in the same shape the download holds, so the phone refreshes a verdict summary or opens a notified visit without a full sync. Called by the assigned engineer's phone with its device token, or by a planner. A visit that is not the caller's, removed or reassigned, answers 404, which on the phone means only that it left the list. Needs `visits.read`; flag `field`; with it off, 404.
+         */
+        get: operations["getVisit"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5595,6 +5599,37 @@ export interface paths {
          * @description Inferred (K13 §6, §7): sets the visit's engineer with If-Match. A visit with sessions keeps its engineer, 409 `/problems/visit-has-sessions` (K13 §7); a reassigned visit leaves the first phone at its next sync, and sessions it recorded are still accepted (0010 · R23, K13-Q8). Needs `visits.plan` and `assign` or `reassign` in the visit's `allowed_actions`. Writes the audit event `visit.assigned` (07 §9; the name inferred).
          */
         patch: operations["assignVisit"];
+        trace?: never;
+    };
+    "/v1/workspaces/{ws}/visits/{visitId}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The workspace's ID; the API accepts it only for a member (ADR 0005 §5).
+                 * @example 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+                 */
+                ws: components["parameters"]["Workspace"];
+                /**
+                 * @description One field visit (K13; field.visit, 04b).
+                 * @example 019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e02
+                 */
+                visitId: components["parameters"]["Visit"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish a field visit from the phone (V1)
+         * @description Proposed (K3 §6, K8 §6; K3-Q8): no source names a write for "finish the visit". An append-only finish event the phone queues and the sync sends; the server applies it unless the visit was removed from this phone, since the server wins on visit details (DID · Offline and sync). Idempotent: a repeat, or a second finish with a later time, answers 200 with the visit as it is and keeps the first `finished_at`. Needs `finish` in the visit's `allowed_actions`, which asks for `field_sessions.record` until K3-Q8 names a capability of its own. A visit that is not the caller's, or was removed, answers 404, which the phone marks failed with its reason. Writes the audit event `visit.finished` (07 §9; the name proposed).
+         */
+        post: operations["finishVisit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/workspaces/{ws}/test-plans": {
@@ -5617,6 +5652,32 @@ export interface paths {
         get: operations["listTestPlans"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{ws}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The workspace's ID; the API accepts it only for a member (ADR 0005 §5).
+                 * @example 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+                 */
+                ws: components["parameters"]["Workspace"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a saved field session from the phone (V1)
+         * @description Inferred (DID · Endpoints `POST /sessions`; K6 §6, K8 §6; 06c §6): the first of the phone's uploads, sent once the engineer has saved the session, before its samples and results. It carries the visit, the plan, the phone, the points planned and marked, and the counts the phone will send; the session is `receiving` until those counts match. The phone makes the ID (a UUIDv7), so a repeat finds the session stored. A session for a visit that was reassigned or removed, or recorded by a re-enrolled phone, is still accepted (0010 · R23; K13-Q8); a visit unknown to the workspace answers 422 at `/visit_id`. The server sets the session's `phase` from the visit's change (K14-Q5). Needs `field_sessions.record`; flag `field`; with it off, 404. Writes the audit event `field_session.received` (07 §9; the name inferred).
+         */
+        post: operations["createFieldSession"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5648,6 +5709,37 @@ export interface paths {
         get: operations["getFieldSession"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workspaces/{ws}/sessions/{sessionId}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The workspace's ID; the API accepts it only for a member (ADR 0005 §5).
+                 * @example 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+                 */
+                ws: components["parameters"]["Workspace"];
+                /**
+                 * @description One recording run from a phone, K14's `sessionId` (field.session, 04b).
+                 * @example 019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                 */
+                sessionId: components["parameters"]["FieldSession"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a batch of a session's test results from the phone (V1)
+         * @description Inferred (DID · Endpoints `POST /sessions/{id}/results`; K5 §6, K6 §6, K8 §6): after the session and its samples, in batches of up to 200, idempotent by result ID, so a result the server holds is counted as a duplicate, never refused. The answer names the batch and the session's counts, and the phone marks the session "Synced" only when they match what it sent first (0010 · FA-12). A result at a point the session does not name answers 422 at `/results/{n}/point_id`. A session that is not the caller's answers 404. Needs `field_sessions.record`; flag `field`; with it off, 404. Writes no audit event: the session's counts are the record.
+         */
+        post: operations["uploadSessionResults"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5709,7 +5801,11 @@ export interface paths {
          */
         get: operations["listFieldSessionSamples"];
         put?: never;
-        post?: never;
+        /**
+         * Send a batch of a session's radio samples from the phone (V1)
+         * @description Inferred (DID · Endpoints `POST /sessions/{id}/samples`; K4 §6, K8 §6): after the session, in batches of up to 200, idempotent by sample ID, so a sample the server holds is counted as a duplicate, never refused. The answer names the batch and the session's counts, so an interrupted upload resumes where the server stopped (0010 · FA-12). A sample at a point the session does not name answers 422 at `/samples/{n}/point_id`. A session that is not the caller's answers 404. Needs `field_sessions.record`; flag `field`; with it off, 404. Writes no audit event: the session's counts are the record.
+         */
+        post: operations["uploadSessionSamples"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6192,6 +6288,31 @@ export interface components {
              */
             zone: string;
         };
+        /** @description The workspace's speed-test server and the pass the phone sends to it: HMAC-signed, scoped to the device and the workspace, 24 hours long and renewed on every read (0010 · FA-14). The pass is never shown, logged or stored in the app's database. */
+        SpeedTestServer: {
+            /**
+             * @description The server's name, "North region speed test".
+             * @example North region speed test
+             */
+            name: string;
+            /**
+             * Format: uri
+             * @description The server's address.
+             * @example https://speedtest.example.com
+             */
+            url: string;
+            /**
+             * @description The signed pass, sent to the speed-test server and nowhere else.
+             * @example st-fixture-pass
+             */
+            token: string;
+            /**
+             * Format: date-time
+             * @description When the pass ends, RFC 3339 in UTC.
+             * @example 2026-11-19T05:40:00Z
+             */
+            expires_at: string;
+        };
         /** @description The enrolled phone's session (06c §5.4): the person, the workspace with its zone, what the person may do and the release flags on, read again on every start and sync. It never carries the token. Inferred. */
         DeviceSession: {
             /**
@@ -6234,6 +6355,8 @@ export interface components {
              * @example 2026-11-18T05:40:00Z
              */
             server_time: string;
+            /** @description The workspace's speed-test server and the pass to use it (06c §5.4; K5 §6, K9 §6; 0010 · FA-14). Left out or null when the workspace has none: K5 shows "No speed-test server". Optional so the device endpoint built before this field stays within the contract; the API returns it, null when there is none, from the batch that builds the speed-test pass. */
+            speed_test_server?: components["schemas"]["SpeedTestServer"] | null;
         };
         /** @description The server's public field settings (06c §5.4; 0010 · FA-9): enough to start the sign-in and to refuse an app that is too old, with no tenant data and no secret. Inferred. */
         FieldConfig: {
@@ -21768,14 +21891,212 @@ export interface components {
          * @enum {string}
          */
         VisitState: "not_assigned" | "assigned" | "in_progress" | "done";
+        /** @description A cell's open issue as the phone shows it, "Open issue: PSCell change success. Second day below normal on a busy cell, 17 Nov." No KPI figures. */
+        VisitOpenIssue: {
+            severity: components["schemas"]["Severity"];
+            /**
+             * @description The KPI's name.
+             * @example PSCell change success
+             */
+            kpi_name: string;
+            /**
+             * Format: date
+             * @description The day it was found, YYYY-MM-DD in the workspace's zone.
+             * @example 2026-11-17
+             */
+            day: string;
+            /**
+             * @description Why it has this severity, display text in the request's locale.
+             * @example Second day below normal on a busy cell
+             */
+            severity_reason: string;
+        };
+        /** @description One cell to test, with what the phone draws and says of it offline (K3 §6, K4 §6): its sector, band and identity for the map and for naming the serving cell, and its open issue from an allow-list with no KPI figures (0010 · K3-Q5 (a)). */
+        VisitCell: {
+            /**
+             * @description The cell's compact key.
+             * @example 4182
+             */
+            id: number;
+            /**
+             * @description The cell's name, as the OSS spells it.
+             * @example NR_0412_2
+             */
+            name: string;
+            /**
+             * @description The sector number on the site, "Sector 2".
+             * @example 2
+             */
+            sector: number;
+            /**
+             * @description The band, "n78"; null when not on record.
+             * @example n78
+             */
+            band: string | null;
+            /**
+             * @description The physical cell ID, for K4's match; null when not on record.
+             * @example 226
+             */
+            pci: number | null;
+            /**
+             * @description The sector's azimuth, in degrees; null draws a circle, "No azimuth on record".
+             * @example 120
+             */
+            azimuth_deg: number | null;
+            /**
+             * @description The cell's latitude, in degrees; null when not on record.
+             * @example 24.7012
+             */
+            lat: number | null;
+            /**
+             * @description The cell's longitude, in degrees; null when not on record.
+             * @example 46.662
+             */
+            lon: number | null;
+            /** @description The cell's open issue; null when it has none. */
+            open_issue: components["schemas"]["VisitOpenIssue"] | null;
+        };
         /**
          * @description Why the visit is made, "Open issue", "Complaint", "Change validation" or "Site visit" (0010 · K13-Q6 (a)); cases are out (P8).
          * @example issue
          * @enum {string}
          */
         VisitKind: "issue" | "complaint" | "change" | "site";
-        /** @description The change a validation visit tests, "CR-2291 · X2 link repaired on ring R-12". */
-        VisitChange: {
+        /** @description A complaint behind a visit, masked (P67), the place, the window and a short summary, never the customer's details. */
+        VisitComplaint: {
+            /**
+             * @description Where the customer says it happens.
+             * @example Canal Street
+             */
+            place: string;
+            /**
+             * @description When in the day, as the customer put it; null when not said.
+             * @example evenings
+             */
+            time_of_day: string | null;
+            /**
+             * Format: date
+             * @description The first day of the window, YYYY-MM-DD in the workspace's zone.
+             * @example 2026-11-15
+             */
+            from_day: string;
+            /**
+             * Format: date
+             * @description The last day of the window, YYYY-MM-DD in the workspace's zone.
+             * @example 2026-11-17
+             */
+            to_day: string;
+            /**
+             * Format: date-time
+             * @description When the complaint arrived, RFC 3339 in UTC.
+             * @example 2026-11-17T13:45:00Z
+             */
+            received_at: string;
+            /**
+             * @description One masked line, display text.
+             * @example Slow mobile data in the evenings
+             */
+            summary: string;
+        };
+        /** @description The baseline session taken before the change, "17 Nov · 15:10 at 4 points, by Hamza Qureshi" (K3 §6, K7 §6). */
+        VisitBaseline: {
+            /**
+             * Format: date-time
+             * @description When recording started, RFC 3339 in UTC.
+             * @example 2026-11-17T12:10:00Z
+             */
+            recorded_at: string;
+            /**
+             * Format: date-time
+             * @description When it ended, RFC 3339 in UTC.
+             * @example 2026-11-17T12:52:00Z
+             */
+            ended_at: string;
+            /**
+             * @description The engineer who recorded it, display name.
+             * @example Hamza Qureshi
+             */
+            by_name: string;
+            /**
+             * @description Points measured, in points.
+             * @example 4
+             */
+            point_count: number;
+            /** @description The phone it was recorded on. */
+            phone: {
+                /**
+                 * @description The phone's model.
+                 * @example Pixel 8
+                 */
+                model: string;
+                /**
+                 * @description The operating system and version.
+                 * @example Android 14
+                 */
+                os: string;
+            };
+            /**
+             * @description The speed-test server's name; null when the session named none.
+             * @example North region speed test
+             */
+            server: string | null;
+        };
+        /** @description What the phone shows of a verdict (K7 §6; K7-Q2 (a)): its state, when it was judged, the KPI it should improve, a guard count and the field results. Every figure is computed by code. A state before a verdict leaves the rest null. */
+        VisitVerdict: {
+            state: components["schemas"]["ChangeVerdictState"];
+            /**
+             * Format: date-time
+             * @description When it was judged, RFC 3339 in UTC; null before a verdict.
+             * @example 2026-11-21T04:05:00Z
+             */
+            decided_at: string | null;
+            /** @description The KPI it should improve; null before a verdict. */
+            target: {
+                /**
+                 * @description The KPI's name.
+                 * @example PSCell change success
+                 */
+                kpi_name: string;
+                /**
+                 * @description The before window's value, in `unit`; null with too few samples.
+                 * @example 74.5
+                 */
+                before: number | null;
+                /**
+                 * @description The after window's value, in `unit`; null with too few samples.
+                 * @example 92
+                 */
+                after: number | null;
+                /**
+                 * @description The KPI's unit.
+                 * @example %
+                 */
+                unit: string;
+                result: components["schemas"]["VerificationResult"];
+            } | null;
+            /** @description How the guard KPIs stood; null before a verdict. */
+            guards: {
+                /**
+                 * @description Guard KPIs that held, in KPIs.
+                 * @example 4
+                 */
+                held: number;
+                /**
+                 * @description Guard KPIs worse beyond tolerance, in KPIs.
+                 * @example 0
+                 */
+                worse_beyond: number;
+            } | null;
+            /**
+             * @description Whether field results joined the verdict.
+             * @example true
+             */
+            field_joined: boolean;
+            /** @description The field results at the same points; null with none. */
+            field_result: components["schemas"]["FieldResult"] | null;
+        };
+        /** @description The change a validation visit tests, as K3's change card and K7 read it from the phone's download (K3 §6, K7 §6; 0010 · K7-Q1 (a): the visit carries the change, its baseline and a verdict summary under `visits.read`). `phase` is set by the API. Inferred. */
+        VisitChangeDetail: {
             /**
              * Format: uuid
              * @description The change's ID, D10's `changeId`.
@@ -21792,6 +22113,40 @@ export interface components {
              * @example CR-2291
              */
             ticket_ref: string | null;
+            status: components["schemas"]["ChangeStatus"];
+            /**
+             * Format: date-time
+             * @description When a planned change will be made, RFC 3339 in UTC, "planned for 20 Nov · 07:00"; null when registered as done.
+             * @example null
+             */
+            planned_at: string | null;
+            /**
+             * Format: date-time
+             * @description When it was made, RFC 3339 in UTC, "made 18 Nov · 07:00"; null until done.
+             * @example 2026-11-18T04:00:00Z
+             */
+            done_at: string | null;
+            /**
+             * Format: date-time
+             * @description When the after window closes and the verdict is made, RFC 3339 in UTC; null until done.
+             * @example 2026-11-21T04:00:00Z
+             */
+            after_window_end: string | null;
+            /**
+             * @description Days after the change before CellScribe judges it, in days.
+             * @example 3
+             */
+            window_days: number;
+            /**
+             * @description What this visit's tests are, set by the API (K3-Q3). `baseline` on the visit that records the baseline before the change; `validation` on the visit that runs the same tests after it, the run the verdict joins.
+             * @example validation
+             * @enum {string}
+             */
+            phase: "baseline" | "validation";
+            /** @description The baseline session at these points; null when none was recorded. */
+            baseline: components["schemas"]["VisitBaseline"] | null;
+            /** @description The change's latest verdict summary; null on a `baseline` visit and for a change not done. */
+            verdict: components["schemas"]["VisitVerdict"] | null;
         };
         /** @description A saved test script (PLAN · What it does), "Standard test" runs download, upload, latency and the web page load. */
         TestPlan: {
@@ -21806,6 +22161,67 @@ export interface components {
              * @example Standard test
              */
             name: string;
+        };
+        /**
+         * @description One test of a plan's script (K3 §6, K5 §6): "Download", "Upload", "Latency" or "Web page load", run in the order the plan lists them.
+         * @example download
+         * @enum {string}
+         */
+        TestKind: "download" | "upload" | "latency" | "web";
+        /** @description One planned test point, "Point 1", with its place and the radius the phone treats as at it (K3 §6, K5 §6). */
+        VisitPoint: {
+            /**
+             * Format: uuid
+             * @description The point's ID, `point_id` on the session's points and results.
+             * @example 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01
+             */
+            id: string;
+            /**
+             * @description The point's number on the map.
+             * @example 1
+             */
+            number: number;
+            /**
+             * @description The point's label.
+             * @example Point 1
+             */
+            label: string;
+            /**
+             * @description Latitude, in degrees.
+             * @example 24.7012
+             */
+            lat: number;
+            /**
+             * @description Longitude, in degrees.
+             * @example 46.662
+             */
+            lon: number;
+            /**
+             * @description How near the engineer must be for a result to count at this point, in metres, 50 by default.
+             * @example 50
+             */
+            radius_m: number;
+        };
+        /** @description A route to drive for tests along it, "Route · 2.4 km", its start and end marked on the map. */
+        VisitRoute: {
+            /**
+             * @description The route's length, in metres.
+             * @example 2400
+             */
+            length_m: number;
+            /** @description The route's places in order, start first. */
+            path: {
+                /**
+                 * @description Latitude, in degrees.
+                 * @example 24.7104
+                 */
+                lat: number;
+                /**
+                 * @description Longitude, in degrees.
+                 * @example 46.6751
+                 */
+                lon: number;
+            }[];
         };
         /**
          * @description `receiving` ("Arriving") until the counts match what the phone sent first, then `complete` ("Synced") (FA-12).
@@ -21848,7 +22264,7 @@ export interface components {
              */
             last_received_at: string;
         };
-        /** @description One field visit (field.visit, 04b; K13 §6): a trip to one site's cells for a reason, planned on the web and taken by the phone at its next sync. The state is what has reached CellScribe (K13-Q3, proposed). Inferred. */
+        /** @description One field visit (field.visit, 04b; K13 §6): a trip to one site's cells for a reason, planned on the web and taken by the phone at its next sync. The state is what has reached CellScribe (K13-Q3, proposed). One shape serves K13's planner and the phone's download (K2, K3, K7 §6): the phone reads everything it needs to work offline from it, and `allowed_actions` is the caller's own, `assign` or `reassign` for a planner, `record` and `finish` for the assigned engineer's phone. Inferred. */
         Visit: {
             /**
              * Format: uuid
@@ -21868,25 +22284,53 @@ export interface components {
              * @example 2026-11-18T06:30:00Z
              */
             due_at: string;
-            /** @description The site visited, "Site 0412". */
+            /**
+             * Format: date-time
+             * @description When the engineer finished the visit on the phone, RFC 3339 in UTC; null until then (K3 §6).
+             * @example null
+             */
+            finished_at: string | null;
+            /** @description The site visited, "Site 0412", with its place for the phone's map. */
             site: {
                 /**
                  * @description The site's code.
                  * @example 0412
                  */
                 code: string;
+                /**
+                 * @description The site's latitude, in degrees; null when not on record.
+                 * @example 24.7012
+                 */
+                lat: number | null;
+                /**
+                 * @description The site's longitude, in degrees; null when not on record.
+                 * @example 46.662
+                 */
+                lon: number | null;
             };
             /** @description The cells to test, all on the site, "3 cells" with the names in a tooltip. */
-            cells: components["schemas"]["CellRef"][];
+            cells: components["schemas"]["VisitCell"][];
             kind: components["schemas"]["VisitKind"];
             /**
              * @description What the field engineer sees on the phone.
              * @example Open issue on NR_0412_2
              */
             reason: string;
+            /** @description The complaint behind a `complaint` visit, masked (P67); null for other kinds. */
+            complaint: components["schemas"]["VisitComplaint"] | null;
             /** @description The change it validates (07b §2, a visit links to a change only); null for other kinds. */
-            change: components["schemas"]["VisitChange"] | null;
+            change: components["schemas"]["VisitChangeDetail"] | null;
             test_plan: components["schemas"]["TestPlan"];
+            /**
+             * @description The plan's script, the tests the phone runs at each point, in order.
+             * @example [
+             *       "download",
+             *       "upload",
+             *       "latency",
+             *       "web"
+             *     ]
+             */
+            tests: components["schemas"]["TestKind"][];
             /**
              * @description "At points" or "Along a route".
              * @example points
@@ -21898,6 +22342,10 @@ export interface components {
              * @example 3
              */
             point_count: number;
+            /** @description The planned test points, as many as `point_count`; empty along a route and with none proposed. */
+            points: components["schemas"]["VisitPoint"][];
+            /** @description The route to drive, for `where` `route`; null at points. */
+            route: components["schemas"]["VisitRoute"] | null;
             state: components["schemas"]["VisitState"];
             /** @description The field engineer it is assigned to; null is "Not assigned". */
             assignee: components["schemas"]["PersonRef"] | null;
@@ -21909,13 +22357,13 @@ export interface components {
              */
             version: number;
             /**
-             * @description `assign` when not assigned, `reassign` when assigned with no session.
+             * @description What the caller may do. A planner: `assign` when not assigned, `reassign` when assigned with no session. The assigned engineer's phone: `record` with `field_sessions.record`, and `finish` until finished (K3 §6; the phone also holds `finish` back until a test is saved).
              * @example [
              *       "reassign"
              *     ]
              */
-            allowed_actions: ("assign" | "reassign")[];
-            /** @description Each action offered but not allowed; `has_sessions` is "This visit has sessions already." */
+            allowed_actions: ("assign" | "reassign" | "record" | "finish")[];
+            /** @description Each action offered but not allowed; `has_sessions` is "This visit has sessions already", and `record` without `field_sessions.record` is "Your role can't record tests". */
             withheld_actions: components["schemas"]["WithheldAction"][];
         };
         /** @description The state chips' counts that day, over the engineer filter but not the state filter, in visits. */
@@ -21946,7 +22394,7 @@ export interface components {
              */
             done: number;
         };
-        /** @description One day's visits for K13 (0010 · K13-Q9: one read with filters, paging and counts): "Not assigned" first, then by engineer's name, each by due time, 50 a page; a card's "Show more" pages with its `person`. A field engineer gets their own visits only (rule 10). Inferred. */
+        /** @description One day's visits for K13 (0010 · K13-Q9: one read with filters, paging and counts): "Not assigned" first, then by engineer's name, each by due time, 50 a page; a card's "Show more" pages with its `person`. A field engineer gets their own visits only (rule 10). The phone's download (`assigned_to=me`, K2 §6) reads the same page: every visit assigned to the phone's person that changed since `since`, with `day` the workspace's today and `counts` over those visits, and `removed` and `sync_cursor` filled (06c §6; 0010 · FA-12). Inferred. */
         VisitPage: {
             /** @description The visits on this page. */
             data: components["schemas"]["Visit"][];
@@ -21955,6 +22403,13 @@ export interface components {
              * @example eyJkdWUiOiIyMDI2LTExLTE4VDA4OjAwIn0
              */
             next_cursor: string | null;
+            /** @description On the phone's download, the visits taken off this phone since `since`, removed or given to someone else, the tombstones (K2 §6); empty on a planner's read. */
+            removed: string[];
+            /**
+             * @description On the phone's download, the opaque cursor to send as `since` next time, set on the last page only (0010 · FA-12); null on every other page and on a planner's read.
+             * @example eyJhZnRlciI6IjIwMjYtMTEtMThUMDU6NDA6MDBaIn0
+             */
+            sync_cursor: string | null;
             /**
              * @description Visits matching the filters that day, in visits.
              * @example 5
@@ -22029,10 +22484,185 @@ export interface components {
              */
             assignee_id: string;
         };
+        /** @description The phone's finish of a visit, queued in its outbox and sent by the sync (K3 §6, K8 §6). */
+        VisitFinish: {
+            /**
+             * Format: date-time
+             * @description When the engineer finished the visit on the phone, RFC 3339 in UTC, "Finished at 08:36".
+             * @example 2026-11-18T05:36:00Z
+             */
+            finished_at: string;
+        };
         /** @description The workspace's test plans, "Standard test" first; not paged. Inferred (K13 §6). */
         TestPlanList: {
             /** @description The plans, the form's Test plan select. */
             data: components["schemas"]["TestPlan"][];
+        };
+        /** @description One place measured at. A planned point keeps the visit's point ID; a marked point is a new row the engineer made, and the sample taken at that moment carries its ID as `point_id` (K4 §6: no endpoint of its own). */
+        FieldUploadPoint: {
+            /**
+             * Format: uuid
+             * @description The point's ID, the visit's `points[].id` for a planned point or a UUIDv7 for a marked one.
+             * @example 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01
+             */
+            id: string;
+            /**
+             * @description A point of the plan, or one marked by hand.
+             * @example planned
+             * @enum {string}
+             */
+            kind: "planned" | "marked";
+            /**
+             * @description The point's number on the map.
+             * @example 1
+             */
+            number: number;
+            /**
+             * @description The point's label.
+             * @example Point 1
+             */
+            label: string;
+            /**
+             * Format: date-time
+             * @description When it was taken, RFC 3339 in UTC.
+             * @example 2026-11-18T05:04:00Z
+             */
+            taken_at: string;
+            /**
+             * @description Latitude, in degrees; null with no fix.
+             * @example 24.7012
+             */
+            lat: number | null;
+            /**
+             * @description Longitude, in degrees; null with no fix.
+             * @example 46.662
+             */
+            lon: number | null;
+            /**
+             * @description The fix's accuracy, in metres, "±6 m"; null with no fix.
+             * @example 6
+             */
+            accuracy_m: number | null;
+            /**
+             * @description How far from the planned point the fix was, in metres; null for a marked point or with no fix.
+             * @example 4
+             */
+            distance_m: number | null;
+        };
+        /** @description One saved session, sent first by the phone's sync, with its expected counts and its points, the marked ones too (K4 §6, K6 §6, K8 §6; 06c §6; 0010 · FA-12). The ID is a UUIDv7 made on the phone, so a retry never stores it twice. The server sets the session's `phase` from the visit's change; the phone never sends it. No IMSI, IMEI or phone number is ever sent (ARCH · Privacy). Inferred. */
+        FieldSessionCreate: {
+            /**
+             * Format: uuid
+             * @description The session's ID, a UUIDv7 made on the phone.
+             * @example 019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e04
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The visit it belongs to, so to the change; a reassigned visit still takes it (K13-Q8).
+             * @example 019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e02
+             */
+            visit_id: string;
+            /**
+             * Format: uuid
+             * @description The test plan it ran, the visit's `test_plan.id`.
+             * @example 019a9a50-1a2b-7c3d-8e4f-5a6b7c8d9e01
+             */
+            plan_id: string;
+            /**
+             * Format: date-time
+             * @description When recording started, RFC 3339 in UTC.
+             * @example 2026-11-18T04:58:00Z
+             */
+            started_at: string;
+            /**
+             * Format: date-time
+             * @description When the engineer stopped it, RFC 3339 in UTC.
+             * @example 2026-11-18T05:31:00Z
+             */
+            ended_at: string;
+            /** @description The phone, stamped on every session (PLAN · Build). */
+            device: {
+                /**
+                 * @description The phone's model.
+                 * @example Pixel 8
+                 */
+                model: string;
+                /**
+                 * @description The operating system and version.
+                 * @example Android 14
+                 */
+                os: string;
+                /**
+                 * @description The field app's version.
+                 * @example 1.2.0
+                 */
+                app_version: string;
+            };
+            /**
+             * @description The speed-test server's name the tests ran against; null when none was set.
+             * @example North region speed test
+             */
+            server: string | null;
+            /** @description The battery's level at the start and the end of the session, in per cent. */
+            battery: {
+                /**
+                 * @description The level at the start, in per cent; null when not read.
+                 * @example 94
+                 */
+                start_pct: number | null;
+                /**
+                 * @description The level at the end, in per cent; null when not read.
+                 * @example 88
+                 */
+                end_pct: number | null;
+            };
+            /**
+             * @description `anchor_only` when the phone in NSA mode reported only the LTE anchor.
+             * @example full
+             * @enum {string}
+             */
+            nr_reporting: "full" | "anchor_only";
+            /** @description The planned points reached and the points the engineer marked, in the order taken. */
+            points: components["schemas"]["FieldUploadPoint"][];
+            /** @description How many samples and results the phone will send, so the server knows when it has all of them. */
+            expected: {
+                /**
+                 * @description Radio samples the phone holds for this session, in samples.
+                 * @example 1240
+                 */
+                samples: number;
+                /**
+                 * @description Test results the phone holds for this session, in results.
+                 * @example 8
+                 */
+                results: number;
+            };
+        };
+        /** @description A count the phone said it would send, and the count the server holds. */
+        UploadCount: {
+            /**
+             * @description What the phone said it would send, in items.
+             * @example 1240
+             */
+            expected: number;
+            /**
+             * @description What the server holds, in items.
+             * @example 1000
+             */
+            received: number;
+        };
+        /** @description What the server holds of one session, so the phone marks it "Synced" only when the counts match (K8 §6; 0010 · FA-12). Until then it is `receiving`, the phone's "Incomplete". Inferred. */
+        FieldUploadStatus: {
+            /**
+             * Format: uuid
+             * @description The session's ID.
+             * @example 019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e04
+             */
+            id: string;
+            state: components["schemas"]["SessionUpload"];
+            samples: components["schemas"]["UploadCount"];
+            results: components["schemas"]["UploadCount"];
         };
         /** @description The visit's site and its cells, drawn as sectors on the map. */
         SessionSite: {
@@ -22252,6 +22882,25 @@ export interface components {
                 text: string;
             } | null;
         };
+        /** @description The change a validation visit tests, "CR-2291 · X2 link repaired on ring R-12". */
+        VisitChange: {
+            /**
+             * Format: uuid
+             * @description The change's ID, D10's `changeId`.
+             * @example 019a8e10-1a2b-7c3d-8e4f-5a6b7c8d9e01
+             */
+            id: string;
+            /**
+             * @description The change's summary.
+             * @example X2 link repaired on ring R-12
+             */
+            summary: string;
+            /**
+             * @description Its ticket reference; null when none was given.
+             * @example CR-2291
+             */
+            ticket_ref: string | null;
+        };
         /** @description The change validation a session joins (K14 §6; DID · Workflow `field_result`): the change, this session's phase, the verdict's state, and the same points before and after. The verdict and its windows are D10's; the latest valid result per point and phase counts (0010 · K14-Q5). Inferred. */
         SessionValidation: {
             change: components["schemas"]["VisitChange"];
@@ -22373,6 +23022,119 @@ export interface components {
             /** @description `export` without `field_sessions.export`, or `nothing_arrived` while nothing has. */
             withheld_actions: components["schemas"]["WithheldAction"][];
         };
+        /** @description One test against the workspace's speed-test server, at a point or along a route. A stopped test has no value, only its reason, never 0 (K5 §6). */
+        ResultUpload: {
+            /**
+             * Format: uuid
+             * @description The result's ID, a UUIDv7 made on the phone, the key that makes a repeat harmless.
+             * @example 019a9a90-1a2b-7c3d-8e4f-5a6b7c8d9e04
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The point it was taken at; null along a route.
+             * @example 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01
+             */
+            point_id: string | null;
+            /**
+             * @description The route's cycle it belongs to; 1 at a point.
+             * @example 1
+             */
+            cycle: number;
+            test: components["schemas"]["TestKind"];
+            /**
+             * Format: date-time
+             * @description When the test started, RFC 3339 in UTC.
+             * @example 2026-11-18T05:05:00Z
+             */
+            started_at: string;
+            /**
+             * Format: date-time
+             * @description When it ended, RFC 3339 in UTC.
+             * @example 2026-11-18T05:05:15Z
+             */
+            ended_at: string;
+            /**
+             * @description The result, in `unit`; null when the test was stopped, with `stop_reason`.
+             * @example 236
+             */
+            value: number | null;
+            /**
+             * @description Mbps for download and upload, ms for latency, s for the web page load.
+             * @example Mbps
+             * @enum {string}
+             */
+            unit: "Mbps" | "ms" | "s";
+            /**
+             * @description The latency test's jitter, in ms; null for the other tests.
+             * @example null
+             */
+            jitter_ms: number | null;
+            /**
+             * @description Whether the test ran to its end.
+             * @example done
+             * @enum {string}
+             */
+            state: "done" | "stopped";
+            /**
+             * @description Why a stopped test has no figure; null when it was done.
+             * @example null
+             * @enum {string|null}
+             */
+            stop_reason: "signal_lost" | "no_connection" | "server_unreachable" | "stopped_by_you" | "timed_out" | null;
+            /**
+             * @description The speed-test server's ID the test ran against; null when none was set.
+             * @example north-region-speed-test
+             */
+            server_id: string | null;
+            /**
+             * @description Where it ran, latitude in degrees; null with no fix.
+             * @example 24.7012
+             */
+            lat: number | null;
+            /**
+             * @description Where it ran, longitude in degrees; null with no fix.
+             * @example 46.662
+             */
+            lon: number | null;
+            /**
+             * Format: uuid
+             * @description The result of a rerun that replaced this one; null when none did.
+             * @example null
+             */
+            replaced_by: string | null;
+        };
+        /** @description The test results of one session, idempotent by result ID (DID · Endpoints; 06c §6; K5 §6, K6 §6). Retests append, and the latest valid result per point and phase counts (0010 · K14-Q5); a result replaced by a rerun names the one that replaced it. Inferred. */
+        SessionResultsBatch: {
+            /**
+             * Format: uuid
+             * @description The batch's ID, a UUIDv7 made on the phone; the answer names it.
+             * @example 019a9aa3-1a2b-7c3d-8e4f-5a6b7c8d9e01
+             */
+            batch_id: string;
+            /** @description The results, oldest first. */
+            results: components["schemas"]["ResultUpload"][];
+        };
+        /** @description The answer to one batch of samples or results: how many were new, how many the server already held, and the session's counts now (K8 §6). The server acknowledges by batch ID and count (06c §6). Inferred. */
+        UploadAck: {
+            /**
+             * Format: uuid
+             * @description The batch's ID, as the phone sent it.
+             * @example 019a9aa1-1a2b-7c3d-8e4f-5a6b7c8d9e01
+             */
+            batch_id: string;
+            /**
+             * @description Items stored from this batch, in items.
+             * @example 200
+             */
+            accepted: number;
+            /**
+             * @description Items the server already held by their ID, in items; a repeat is never an error.
+             * @example 0
+             */
+            duplicates: number;
+            upload: components["schemas"]["FieldUploadStatus"];
+        };
         /** @description A route's line for the map, simplified by the API to 10 m and at most 2,000 points (0010 · K13-Q9), as a GeoJSON LineString with a time per point. Inferred. */
         SessionTrack: {
             /**
@@ -22439,6 +23201,167 @@ export interface components {
              * @example 612
              */
             total: number;
+        };
+        /** @description The serving cell as the phone read it, raw identities only; the server names the cell (K4-Q3). A null value is "Not reported by this phone", never 0. */
+        SampleServing: {
+            /**
+             * @description The NR cell identity or the LTE E-UTRAN cell identity, in decimal; null when not reported.
+             * @example 4182001
+             */
+            cell_identity: string | null;
+            /**
+             * @description The physical cell ID.
+             * @example 226
+             */
+            pci: number | null;
+            /**
+             * @description The band.
+             * @example n78
+             */
+            band: string | null;
+            /**
+             * @description The NR-ARFCN or EARFCN.
+             * @example 636666
+             */
+            arfcn: number | null;
+            /**
+             * @description The tracking area code.
+             * @example 1204
+             */
+            tac: number | null;
+            /**
+             * @description NR SS-RSRP or LTE RSRP, in dBm.
+             * @example -88
+             */
+            rsrp_dbm: number | null;
+            /**
+             * @description NR SS-RSRQ or LTE RSRQ, in dB.
+             * @example -11
+             */
+            rsrq_db: number | null;
+            /**
+             * @description NR SS-SINR or LTE RSSNR, in dB.
+             * @example 14
+             */
+            sinr_db: number | null;
+            /**
+             * @description NR CSI-RSRP, in dBm; null on LTE.
+             * @example -86
+             */
+            csi_rsrp_dbm: number | null;
+            /**
+             * @description NR CSI-RSRQ, in dB; null on LTE.
+             * @example -10
+             */
+            csi_rsrq_db: number | null;
+            /**
+             * @description NR CSI-SINR, in dB; null on LTE.
+             * @example 15
+             */
+            csi_sinr_db: number | null;
+            /**
+             * @description The LTE channel quality indicator; null on NR.
+             * @example null
+             */
+            cqi: number | null;
+            /**
+             * @description The timing advance; null when the phone does not report it.
+             * @example 7
+             */
+            timing_advance: number | null;
+        };
+        /** @description One neighbour cell the phone heard, not the registered one. */
+        SampleNeighbour: {
+            rat: components["schemas"]["Rat"];
+            /**
+             * @description The physical cell ID.
+             * @example 225
+             */
+            pci: number | null;
+            /**
+             * @description The band.
+             * @example n78
+             */
+            band: string | null;
+            /**
+             * @description The NR-ARFCN or EARFCN.
+             * @example 636666
+             */
+            arfcn: number | null;
+            /**
+             * @description The neighbour's RSRP, in dBm.
+             * @example -95
+             */
+            rsrp_dbm: number | null;
+            /**
+             * @description The neighbour's RSRQ, in dB.
+             * @example -13
+             */
+            rsrq_db: number | null;
+        };
+        /** @description One reading of the serving cell and its neighbours, with where and when. */
+        RadioSample: {
+            /**
+             * Format: uuid
+             * @description The sample's ID, a UUIDv7 made on the phone, the key that makes a repeat harmless.
+             * @example 019a9aa2-1a2b-7c3d-8e4f-5a6b7c8d9e01
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description When it was read, RFC 3339 in UTC.
+             * @example 2026-11-18T05:04:00Z
+             */
+            taken_at: string;
+            /**
+             * @description Latitude, in degrees; null with no fix.
+             * @example 24.7012
+             */
+            lat: number | null;
+            /**
+             * @description Longitude, in degrees; null with no fix.
+             * @example 46.662
+             */
+            lon: number | null;
+            /**
+             * @description The fix's accuracy, in metres; null with no fix.
+             * @example 6
+             */
+            accuracy_m: number | null;
+            /**
+             * @description The speed, in metres per second; null when not read.
+             * @example 0
+             */
+            speed_mps: number | null;
+            /**
+             * Format: uuid
+             * @description The point it was taken at, planned or marked; null between points.
+             * @example 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01
+             */
+            point_id: string | null;
+            /** @description The registered radio technology; null when the phone had no signal. */
+            rat: components["schemas"]["Rat"] | null;
+            /**
+             * @description The 5G mode, "SA", "NSA" or "LTE".
+             * @example sa
+             * @enum {string}
+             */
+            mode: "sa" | "nsa" | "lte" | "unknown";
+            /** @description The serving cell's raw identity and signal; null with no serving cell. */
+            serving: components["schemas"]["SampleServing"] | null;
+            /** @description The unregistered cells the phone heard, strongest first; empty with none. */
+            neighbours: components["schemas"]["SampleNeighbour"][];
+        };
+        /** @description Up to 200 radio samples of one session, idempotent by sample ID (DID · Endpoints; 06c §6; K4 §6). A sample never carries an IMSI, an IMEI or a phone number. Inferred. */
+        SessionSamplesBatch: {
+            /**
+             * Format: uuid
+             * @description The batch's ID, a UUIDv7 made on the phone; the answer names it.
+             * @example 019a9aa1-1a2b-7c3d-8e4f-5a6b7c8d9e01
+             */
+            batch_id: string;
+            /** @description The samples, oldest first. */
+            samples: components["schemas"]["RadioSample"][];
         };
     };
     responses: {
@@ -24072,6 +24995,21 @@ export interface components {
          * @example assigned
          */
         VisitStateFilter: components["schemas"]["VisitState"];
+        /**
+         * @description `me` is the phone's download (K2 §6; 06c §5.4): the visits assigned to the caller, with `since`, and `day`, `person` and `state` ignored. A planner leaves it out.
+         * @example me
+         */
+        VisitAssignedTo: "me";
+        /**
+         * @description The `sync_cursor` of the phone's last full download, opaque (0010 · FA-12); the answer holds the visits changed since, and `removed` the ones taken off. Left out for the first download.
+         * @example eyJhZnRlciI6IjIwMjYtMTEtMThUMDU6NDA6MDBaIn0
+         */
+        VisitSince: string;
+        /**
+         * @description The field app's version. The phone sends it on every call; on a path a planner's browser also reads, a device token with no version, or a version below the floor, answers 426 (0010 · FA-9).
+         * @example 1.2.0
+         */
+        AppVersionOptional: string;
         /**
          * @description One field visit (K13; field.visit, 04b).
          * @example 019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e02
@@ -37951,6 +38889,16 @@ export interface operations {
                  */
                 state?: components["parameters"]["VisitStateFilter"];
                 /**
+                 * @description `me` is the phone's download (K2 §6; 06c §5.4): the visits assigned to the caller, with `since`, and `day`, `person` and `state` ignored. A planner leaves it out.
+                 * @example me
+                 */
+                assigned_to?: components["parameters"]["VisitAssignedTo"];
+                /**
+                 * @description The `sync_cursor` of the phone's last full download, opaque (0010 · FA-12); the answer holds the visits changed since, and `removed` the ones taken off. Left out for the first download.
+                 * @example eyJhZnRlciI6IjIwMjYtMTEtMThUMDU6NDA6MDBaIn0
+                 */
+                since?: components["parameters"]["VisitSince"];
+                /**
                  * @description How many items a page holds, 1 to 200 (DID · Conventions).
                  * @example 50
                  */
@@ -37961,7 +38909,13 @@ export interface operations {
                  */
                 cursor?: components["parameters"]["Cursor"];
             };
-            header?: never;
+            header?: {
+                /**
+                 * @description The field app's version. The phone sends it on every call; on a path a planner's browser also reads, a device token with no version, or a version below the floor, answers 426 (0010 · FA-9).
+                 * @example 1.2.0
+                 */
+                "X-App-Version"?: components["parameters"]["AppVersionOptional"];
+            };
             path: {
                 /**
                  * @description The workspace's ID; the API accepts it only for a member (ADR 0005 §5).
@@ -37973,7 +38927,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description One page of the day's visits. */
+            /** @description One page of the day's visits, or of the phone's changed visits. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -37986,24 +38940,43 @@ export interface operations {
                      *           "id": "019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e05",
                      *           "day": "2026-11-18",
                      *           "due_at": "2026-11-18T13:00:00Z",
+                     *           "finished_at": null,
                      *           "site": {
-                     *             "code": "0415"
+                     *             "code": "0415",
+                     *             "lat": 24.6911,
+                     *             "lon": 46.7102
                      *           },
                      *           "cells": [
                      *             {
                      *               "id": 4191,
-                     *               "name": "NR_0415_1"
+                     *               "name": "NR_0415_1",
+                     *               "sector": 1,
+                     *               "band": "n78",
+                     *               "pci": 231,
+                     *               "azimuth_deg": 40,
+                     *               "lat": 24.6911,
+                     *               "lon": 46.7102,
+                     *               "open_issue": null
                      *             }
                      *           ],
                      *           "kind": "issue",
                      *           "reason": "Open issue on NR_0415_1",
+                     *           "complaint": null,
                      *           "change": null,
                      *           "test_plan": {
                      *             "id": "019a9a50-1a2b-7c3d-8e4f-5a6b7c8d9e01",
                      *             "name": "Standard test"
                      *           },
+                     *           "tests": [
+                     *             "download",
+                     *             "upload",
+                     *             "latency",
+                     *             "web"
+                     *           ],
                      *           "where": "points",
                      *           "point_count": 0,
+                     *           "points": [],
+                     *           "route": null,
                      *           "state": "not_assigned",
                      *           "assignee": null,
                      *           "sessions": [],
@@ -38017,32 +38990,95 @@ export interface operations {
                      *           "id": "019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e02",
                      *           "day": "2026-11-18",
                      *           "due_at": "2026-11-18T06:30:00Z",
+                     *           "finished_at": null,
                      *           "site": {
-                     *             "code": "0412"
+                     *             "code": "0412",
+                     *             "lat": 24.7012,
+                     *             "lon": 46.662
                      *           },
                      *           "cells": [
                      *             {
                      *               "id": 4181,
-                     *               "name": "NR_0412_1"
+                     *               "name": "NR_0412_1",
+                     *               "sector": 1,
+                     *               "band": "n78",
+                     *               "pci": 225,
+                     *               "azimuth_deg": 0,
+                     *               "lat": 24.7012,
+                     *               "lon": 46.662,
+                     *               "open_issue": null
                      *             },
                      *             {
                      *               "id": 4182,
-                     *               "name": "NR_0412_2"
+                     *               "name": "NR_0412_2",
+                     *               "sector": 2,
+                     *               "band": "n78",
+                     *               "pci": 226,
+                     *               "azimuth_deg": 120,
+                     *               "lat": 24.7012,
+                     *               "lon": 46.662,
+                     *               "open_issue": {
+                     *                 "severity": "critical",
+                     *                 "kpi_name": "PSCell change success",
+                     *                 "day": "2026-11-17",
+                     *                 "severity_reason": "Second day below normal on a busy cell"
+                     *               }
                      *             },
                      *             {
                      *               "id": 4183,
-                     *               "name": "NR_0412_3"
+                     *               "name": "NR_0412_3",
+                     *               "sector": 3,
+                     *               "band": "n78",
+                     *               "pci": 227,
+                     *               "azimuth_deg": 240,
+                     *               "lat": 24.7012,
+                     *               "lon": 46.662,
+                     *               "open_issue": null
                      *             }
                      *           ],
                      *           "kind": "issue",
                      *           "reason": "Open issue on NR_0412_2",
+                     *           "complaint": null,
                      *           "change": null,
                      *           "test_plan": {
                      *             "id": "019a9a50-1a2b-7c3d-8e4f-5a6b7c8d9e01",
                      *             "name": "Standard test"
                      *           },
+                     *           "tests": [
+                     *             "download",
+                     *             "upload",
+                     *             "latency",
+                     *             "web"
+                     *           ],
                      *           "where": "points",
                      *           "point_count": 3,
+                     *           "points": [
+                     *             {
+                     *               "id": "019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+                     *               "number": 1,
+                     *               "label": "Point 1",
+                     *               "lat": 24.7012,
+                     *               "lon": 46.662,
+                     *               "radius_m": 50
+                     *             },
+                     *             {
+                     *               "id": "019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e02",
+                     *               "number": 2,
+                     *               "label": "Point 2",
+                     *               "lat": 24.7021,
+                     *               "lon": 46.6631,
+                     *               "radius_m": 50
+                     *             },
+                     *             {
+                     *               "id": "019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e03",
+                     *               "number": 3,
+                     *               "label": "Point 3",
+                     *               "lat": 24.7003,
+                     *               "lon": 46.6609,
+                     *               "radius_m": 50
+                     *             }
+                     *           ],
+                     *           "route": null,
                      *           "state": "assigned",
                      *           "assignee": {
                      *             "id": "019a6e91-3c4d-7e5f-8a6b-7c8d9e0f1a01",
@@ -38066,6 +39102,8 @@ export interface operations {
                      *         "in_progress": 1,
                      *         "done": 0
                      *       },
+                     *       "removed": [],
+                     *       "sync_cursor": null,
                      *       "allowed_actions": [
                      *         "plan"
                      *       ],
@@ -38075,10 +39113,11 @@ export interface operations {
                     "application/json": components["schemas"]["VisitPage"];
                 };
             };
-            401: components["responses"]["Unauthorized"];
+            401: components["responses"]["DeviceTokenRefused"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationFailed"];
+            426: components["responses"]["AppTooOld"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -38143,6 +39182,54 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["VisitRefused"];
+            429: components["responses"]["TooManyRequests"];
+            "5XX": components["responses"]["ServerError"];
+        };
+    };
+    getVisit: {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description The field app's version. The phone sends it on every call; on a path a planner's browser also reads, a device token with no version, or a version below the floor, answers 426 (0010 · FA-9).
+                 * @example 1.2.0
+                 */
+                "X-App-Version"?: components["parameters"]["AppVersionOptional"];
+            };
+            path: {
+                /**
+                 * @description The workspace's ID; the API accepts it only for a member (ADR 0005 §5).
+                 * @example 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+                 */
+                ws: components["parameters"]["Workspace"];
+                /**
+                 * @description One field visit (K13; field.visit, 04b).
+                 * @example 019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e02
+                 */
+                visitId: components["parameters"]["Visit"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The visit. */
+            200: {
+                headers: {
+                    /**
+                     * @description The visit's version, `"<version>"`.
+                     * @example "2"
+                     */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visit"];
+                };
+            };
+            401: components["responses"]["DeviceTokenRefused"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            426: components["responses"]["AppTooOld"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -38212,6 +39299,69 @@ export interface operations {
             "5XX": components["responses"]["ServerError"];
         };
     };
+    finishVisit: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description The field app's version, sent on every device call (0010 · FA-9).
+                 * @example 1.2.0
+                 */
+                "X-App-Version": components["parameters"]["AppVersion"];
+                /**
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
+                 * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /**
+                 * @description The workspace's ID; the API accepts it only for a member (ADR 0005 §5).
+                 * @example 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+                 */
+                ws: components["parameters"]["Workspace"];
+                /**
+                 * @description One field visit (K13; field.visit, 04b).
+                 * @example 019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e02
+                 */
+                visitId: components["parameters"]["Visit"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "finished_at": "2026-11-18T05:36:00Z"
+                 *     }
+                 */
+                "application/json": components["schemas"]["VisitFinish"];
+            };
+        };
+        responses: {
+            /** @description The visit, finished. */
+            200: {
+                headers: {
+                    /**
+                     * @description The visit's new version, `"<version>"`.
+                     * @example "3"
+                     */
+                    ETag?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Visit"];
+                };
+            };
+            401: components["responses"]["DeviceTokenRefused"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["IdempotencyKeyReused"];
+            426: components["responses"]["AppTooOld"];
+            429: components["responses"]["TooManyRequests"];
+            "5XX": components["responses"]["ServerError"];
+        };
+    };
     listTestPlans: {
         parameters: {
             query?: never;
@@ -38253,6 +39403,116 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            "5XX": components["responses"]["ServerError"];
+        };
+    };
+    createFieldSession: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description The field app's version, sent on every device call (0010 · FA-9).
+                 * @example 1.2.0
+                 */
+                "X-App-Version": components["parameters"]["AppVersion"];
+                /**
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
+                 * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /**
+                 * @description The workspace's ID; the API accepts it only for a member (ADR 0005 §5).
+                 * @example 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+                 */
+                ws: components["parameters"]["Workspace"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "id": "019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e04",
+                 *       "visit_id": "019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e02",
+                 *       "plan_id": "019a9a50-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+                 *       "started_at": "2026-11-18T04:58:00Z",
+                 *       "ended_at": "2026-11-18T05:31:00Z",
+                 *       "device": {
+                 *         "model": "Pixel 8",
+                 *         "os": "Android 14",
+                 *         "app_version": "1.2.0"
+                 *       },
+                 *       "server": "North region speed test",
+                 *       "battery": {
+                 *         "start_pct": 94,
+                 *         "end_pct": 88
+                 *       },
+                 *       "nr_reporting": "full",
+                 *       "points": [
+                 *         {
+                 *           "id": "019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+                 *           "kind": "planned",
+                 *           "number": 1,
+                 *           "label": "Point 1",
+                 *           "taken_at": "2026-11-18T05:04:00Z",
+                 *           "lat": 24.7012,
+                 *           "lon": 46.662,
+                 *           "accuracy_m": 6,
+                 *           "distance_m": 4
+                 *         },
+                 *         {
+                 *           "id": "019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+                 *           "kind": "marked",
+                 *           "number": 4,
+                 *           "label": "Marked point",
+                 *           "taken_at": "2026-11-18T05:21:00Z",
+                 *           "lat": 24.7015,
+                 *           "lon": 46.6624,
+                 *           "accuracy_m": 5,
+                 *           "distance_m": null
+                 *         }
+                 *       ],
+                 *       "expected": {
+                 *         "samples": 1240,
+                 *         "results": 8
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["FieldSessionCreate"];
+            };
+        };
+        responses: {
+            /** @description The session as the server holds it, with no samples or results yet. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "id": "019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e04",
+                     *       "state": "receiving",
+                     *       "samples": {
+                     *         "expected": 1240,
+                     *         "received": 0
+                     *       },
+                     *       "results": {
+                     *         "expected": 8,
+                     *         "received": 0
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["FieldUploadStatus"];
+                };
+            };
+            401: components["responses"]["DeviceTokenRefused"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["IdempotencyKeyReused"];
+            426: components["responses"]["AppTooOld"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -38419,6 +39679,119 @@ export interface operations {
             "5XX": components["responses"]["ServerError"];
         };
     };
+    uploadSessionResults: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description The field app's version, sent on every device call (0010 · FA-9).
+                 * @example 1.2.0
+                 */
+                "X-App-Version": components["parameters"]["AppVersion"];
+                /**
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
+                 * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /**
+                 * @description The workspace's ID; the API accepts it only for a member (ADR 0005 §5).
+                 * @example 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+                 */
+                ws: components["parameters"]["Workspace"];
+                /**
+                 * @description One recording run from a phone, K14's `sessionId` (field.session, 04b).
+                 * @example 019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                 */
+                sessionId: components["parameters"]["FieldSession"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "batch_id": "019a9aa3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+                 *       "results": [
+                 *         {
+                 *           "id": "019a9a90-1a2b-7c3d-8e4f-5a6b7c8d9e04",
+                 *           "point_id": "019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+                 *           "cycle": 1,
+                 *           "test": "download",
+                 *           "started_at": "2026-11-18T05:05:00Z",
+                 *           "ended_at": "2026-11-18T05:05:15Z",
+                 *           "value": 236,
+                 *           "unit": "Mbps",
+                 *           "jitter_ms": null,
+                 *           "state": "done",
+                 *           "stop_reason": null,
+                 *           "server_id": "north-region-speed-test",
+                 *           "lat": 24.7012,
+                 *           "lon": 46.662,
+                 *           "replaced_by": null
+                 *         },
+                 *         {
+                 *           "id": "019a9a90-1a2b-7c3d-8e4f-5a6b7c8d9e05",
+                 *           "point_id": "019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+                 *           "cycle": 1,
+                 *           "test": "upload",
+                 *           "started_at": "2026-11-18T05:05:20Z",
+                 *           "ended_at": "2026-11-18T05:05:26Z",
+                 *           "value": null,
+                 *           "unit": "Mbps",
+                 *           "jitter_ms": null,
+                 *           "state": "stopped",
+                 *           "stop_reason": "signal_lost",
+                 *           "server_id": "north-region-speed-test",
+                 *           "lat": 24.7012,
+                 *           "lon": 46.662,
+                 *           "replaced_by": null
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["SessionResultsBatch"];
+            };
+        };
+        responses: {
+            /** @description The batch acknowledged, with the session's counts now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "batch_id": "019a9aa3-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+                     *       "accepted": 2,
+                     *       "duplicates": 0,
+                     *       "upload": {
+                     *         "id": "019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e04",
+                     *         "state": "complete",
+                     *         "samples": {
+                     *           "expected": 1240,
+                     *           "received": 1240
+                     *         },
+                     *         "results": {
+                     *           "expected": 2,
+                     *           "received": 2
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["UploadAck"];
+                };
+            };
+            401: components["responses"]["DeviceTokenRefused"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["IdempotencyKeyReused"];
+            426: components["responses"]["AppTooOld"];
+            429: components["responses"]["TooManyRequests"];
+            "5XX": components["responses"]["ServerError"];
+        };
+    };
     getFieldSessionTrack: {
         parameters: {
             query?: never;
@@ -38553,6 +39926,121 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+            "5XX": components["responses"]["ServerError"];
+        };
+    };
+    uploadSessionSamples: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description The field app's version, sent on every device call (0010 · FA-9).
+                 * @example 1.2.0
+                 */
+                "X-App-Version": components["parameters"]["AppVersion"];
+                /**
+                 * @description A key made once per user action and reused on its retries; a replay within 24 hours returns the first response (DID Conventions; 06 §6.4). For a write with `writeOnly` fields, the API stores a hash of the request to match the replay, never the body (batch 3.8 security review S2). The same key with a different request gets 422 `/problems/idempotency-key-reused` (07 §5). On a workspace route the key belongs to the person and the workspace; on an organisation or person route, with no workspace, it belongs to the person alone, so another person's key with the same value never matches it, and neither does a key of the same value used on a workspace route (batch 5.8).
+                 * @example 6f1d2c9e-3b4a-4e5f-8a7b-9c0d1e2f3a4b
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                /**
+                 * @description The workspace's ID; the API accepts it only for a member (ADR 0005 §5).
+                 * @example 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+                 */
+                ws: components["parameters"]["Workspace"];
+                /**
+                 * @description One recording run from a phone, K14's `sessionId` (field.session, 04b).
+                 * @example 019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e01
+                 */
+                sessionId: components["parameters"]["FieldSession"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "batch_id": "019a9aa1-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+                 *       "samples": [
+                 *         {
+                 *           "id": "019a9aa2-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+                 *           "taken_at": "2026-11-18T05:04:00Z",
+                 *           "lat": 24.7012,
+                 *           "lon": 46.662,
+                 *           "accuracy_m": 6,
+                 *           "speed_mps": 0,
+                 *           "point_id": "019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+                 *           "rat": "NR",
+                 *           "mode": "sa",
+                 *           "serving": {
+                 *             "cell_identity": "4182001",
+                 *             "pci": 226,
+                 *             "band": "n78",
+                 *             "arfcn": 636666,
+                 *             "tac": 1204,
+                 *             "rsrp_dbm": -88,
+                 *             "rsrq_db": -11,
+                 *             "sinr_db": 14,
+                 *             "csi_rsrp_dbm": -86,
+                 *             "csi_rsrq_db": -10,
+                 *             "csi_sinr_db": 15,
+                 *             "cqi": null,
+                 *             "timing_advance": 7
+                 *           },
+                 *           "neighbours": [
+                 *             {
+                 *               "rat": "NR",
+                 *               "pci": 225,
+                 *               "band": "n78",
+                 *               "arfcn": 636666,
+                 *               "rsrp_dbm": -95,
+                 *               "rsrq_db": -13
+                 *             }
+                 *           ]
+                 *         }
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["SessionSamplesBatch"];
+            };
+        };
+        responses: {
+            /** @description The batch acknowledged, with the session's counts now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "batch_id": "019a9aa1-1a2b-7c3d-8e4f-5a6b7c8d9e01",
+                     *       "accepted": 1,
+                     *       "duplicates": 0,
+                     *       "upload": {
+                     *         "id": "019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e04",
+                     *         "state": "receiving",
+                     *         "samples": {
+                     *           "expected": 1240,
+                     *           "received": 1
+                     *         },
+                     *         "results": {
+                     *           "expected": 8,
+                     *           "received": 0
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["UploadAck"];
+                };
+            };
+            401: components["responses"]["DeviceTokenRefused"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["IdempotencyKeyReused"];
+            426: components["responses"]["AppTooOld"];
             429: components["responses"]["TooManyRequests"];
             "5XX": components["responses"]["ServerError"];
         };
@@ -38969,11 +40457,15 @@ export const deviceAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<co
 export const devicePageAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["DevicePage"]["allowed_actions"]> = ["issue_code"];
 export const visitStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["VisitState"]> = ["not_assigned", "assigned", "in_progress", "done"];
 export const visitKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["VisitKind"]> = ["issue", "complaint", "change", "site"];
+export const visitChangeDetailPhaseValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["VisitChangeDetail"]["phase"]> = ["baseline", "validation"];
+export const testKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TestKind"]> = ["download", "upload", "latency", "web"];
 export const sessionUploadValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SessionUpload"]> = ["receiving", "complete"];
 export const visitWhereValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Visit"]["where"]> = ["points", "route"];
-export const visitAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Visit"]["allowed_actions"]> = ["assign", "reassign"];
+export const visitAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Visit"]["allowed_actions"]> = ["assign", "reassign", "record", "finish"];
 export const visitPageAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["VisitPage"]["allowed_actions"]> = ["plan"];
 export const visitCreateWhereValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["VisitCreate"]["where"]> = ["points", "route"];
+export const fieldUploadPointKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FieldUploadPoint"]["kind"]> = ["planned", "marked"];
+export const fieldSessionCreateNr_reportingValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FieldSessionCreate"]["nr_reporting"]> = ["full", "anchor_only"];
 export const sessionResultTestValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SessionResult"]["test"]> = ["download", "upload", "latency", "web"];
 export const sessionResultUnitValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SessionResult"]["unit"]> = ["Mbps", "ms", "s"];
 export const sessionResultFailureOneOf0CodeValues: ReadonlyArray<Extract<FlattenedDeepRequired<components>["schemas"]["SessionResult"]["failure"], {
@@ -38983,3 +40475,7 @@ export const sessionValidationPhaseValues: ReadonlyArray<FlattenedDeepRequired<c
 export const fieldSessionWhereValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FieldSession"]["where"]> = ["points", "route"];
 export const fieldSessionNr_reportingValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FieldSession"]["nr_reporting"]> = ["full", "anchor_only"];
 export const fieldSessionAllowed_actionsValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["FieldSession"]["allowed_actions"]> = ["export"];
+export const resultUploadUnitValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ResultUpload"]["unit"]> = ["Mbps", "ms", "s"];
+export const resultUploadStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ResultUpload"]["state"]> = ["done", "stopped"];
+export const radioSampleModeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RadioSample"]["mode"]> = ["sa", "nsa", "lte", "unknown"];
+export const componentsParametersVisitAssignedToValues: ReadonlyArray<FlattenedDeepRequired<components>["parameters"]["VisitAssignedTo"]> = ["me"];

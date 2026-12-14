@@ -1,0 +1,56 @@
+FieldUploadStatus:
+  type: object
+  description: >-
+    What the server holds of one session, so the phone marks it "Synced" only when the counts match (K8 §6;
+    0010 · FA-12). Until then it is `receiving`, the phone's "Incomplete". Inferred.
+  x-cellscribe-label: inferred
+  required: [id, state, samples, results]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The session's ID.
+      examples: [019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e04]
+    state: { $ref: ./visit.yaml#/SessionUpload }
+    samples: { $ref: '#/UploadCount' }
+    results: { $ref: '#/UploadCount' }
+UploadCount:
+  type: object
+  description: A count the phone said it would send, and the count the server holds.
+  required: [expected, received]
+  properties:
+    expected:
+      type: integer
+      minimum: 0
+      description: What the phone said it would send, in items.
+      examples: [1240]
+    received:
+      type: integer
+      minimum: 0
+      description: What the server holds, in items.
+      examples: [1000]
+UploadAck:
+  type: object
+  description: >-
+    The answer to one batch of samples or results: how many were new, how many the server already held, and the
+    session's counts now (K8 §6). The server acknowledges by batch ID and count (06c §6). Inferred.
+  x-cellscribe-label: inferred
+  required: [batch_id, accepted, duplicates, upload]
+  properties:
+    batch_id:
+      type: string
+      format: uuid
+      description: The batch's ID, as the phone sent it.
+      examples: [019a9aa1-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    accepted:
+      type: integer
+      minimum: 0
+      description: Items stored from this batch, in items.
+      examples: [200]
+    duplicates:
+      type: integer
+      minimum: 0
+      description: Items the server already held by their ID, in items; a repeat is never an error.
+      examples: [0]
+    upload: { $ref: '#/FieldUploadStatus' }
+# The upload answers: a session's counts and the acknowledgement of one batch.

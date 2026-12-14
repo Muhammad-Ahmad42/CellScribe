@@ -61,9 +61,9 @@ export function UploadCourt({
     <div
       ref={boxRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 -z-1 overflow-hidden"
     >
-      <div className="absolute end-3 top-3">
+      <div className="absolute end-3 bottom-3">
         <UploadCounter count={count} template={words.counter} />
       </div>
       {geo && box ? (

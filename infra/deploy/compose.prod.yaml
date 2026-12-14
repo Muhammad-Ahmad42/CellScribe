@@ -1,0 +1,153 @@
+name: cellscribe
+
+include:
+  - compose.data.yaml
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+x-api: &api
+  <<: *hardening
+  image: cellscribe-api:${CELLSCRIBE_VERSION:?set CELLSCRIBE_VERSION}
+  build:
+    context: ../../apps/api
+  read_only: true
+  tmpfs:
+    - /tmp
+  env_file:
+    - path: ${CELLSCRIBE_SETTINGS_FILE:-./cellscribe.settings}
+      required: true
+  environment: &api-fixed
+    CELLSCRIBE_ENVIRONMENT: production
+    CELLSCRIBE_API_DOCS: "false"
+    CELLSCRIBE_DATABASE_HOST: postgres
+    CELLSCRIBE_DATABASE_PORT: "5432"
+    CELLSCRIBE_DATABASE_NAME: cellscribe
+    CELLSCRIBE_OIDC_JWKS_URL: http://keycloak:8080/realms/cellscribe/protocol/openid-connect/certs
+    CELLSCRIBE_KEYCLOAK_ADMIN_URL: http://keycloak:8080
+    CELLSCRIBE_STORAGE_DRIVER: local
+    CELLSCRIBE_STORAGE_ROOT: /var/lib/cellscribe/storage
+    CELLSCRIBE_SCANNER_HOST: clamav
+    CELLSCRIBE_SCANNER_PORT: "3310"
+    CELLSCRIBE_LICENCE_PATH: /run/licence/licence.json
+  volumes:
+    - storage:/var/lib/cellscribe/storage
+    - ./licence:/run/licence:ro
+  networks: [backend]
+
+x-process-check: &process-check
+  test: ["CMD", "python", "-c", "import sys; sys.exit(0 if b'cellscribe' in open('/proc/1/cmdline', 'rb').read() else 1)"]
+  interval: 30s
+  timeout: 5s
+  retries: 3
+
+services:
+  migrate:
+    <<: *api
+    restart: "no"
+    command: ["prepare"]
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *api-fixed
+      CELLSCRIBE_POSTGRES_USER: ${CELLSCRIBE_POSTGRES_USER:?set CELLSCRIBE_POSTGRES_USER}
+      CELLSCRIBE_POSTGRES_PASSWORD: ${CELLSCRIBE_POSTGRES_PASSWORD:?set CELLSCRIBE_POSTGRES_PASSWORD}
+
+  api:
+    <<: *api
+    command: ["api"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      clamav:
+        condition: service_healthy
+
+  worker:
+    <<: *api
+    command: ["worker"]
+    healthcheck: *process-check
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      clamav:
+        condition: service_healthy
+
+  scheduler:
+    <<: *api
+    command: ["scheduler"]
+    healthcheck: *process-check
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    <<: *hardening
+    image: cellscribe-web:${CELLSCRIBE_VERSION:?set CELLSCRIBE_VERSION}
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /srv/apps/web/.next/cache
+    depends_on:
+      api:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    environment:
+      CELLSCRIBE_API_URL: http://api:8000
+      CELLSCRIBE_OIDC_ISSUER: https://${CELLSCRIBE_AUTH_HOST:?set CELLSCRIBE_AUTH_HOST}/realms/cellscribe
+      CELLSCRIBE_OIDC_CLIENT_ID: cellscribe-web
+      CELLSCRIBE_OIDC_CLIENT_SECRET: ${CELLSCRIBE_KEYCLOAK_WEB_CLIENT_SECRET:?set CELLSCRIBE_KEYCLOAK_WEB_CLIENT_SECRET}
+      CELLSCRIBE_SESSION_SECRET: ${CELLSCRIBE_SESSION_SECRET:?set CELLSCRIBE_SESSION_SECRET}
+      CELLSCRIBE_PUBLIC_URL: https://${CELLSCRIBE_PUBLIC_HOST:?set CELLSCRIBE_PUBLIC_HOST}
+    networks: [backend]
+
+  proxy:
+    <<: *hardening
+    cap_add:
+      - NET_BIND_SERVICE
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - 80:80
+      - 443:443
+      - 443:443/udp
+    environment:
+      CELLSCRIBE_PUBLIC_HOST: ${CELLSCRIBE_PUBLIC_HOST:?set CELLSCRIBE_PUBLIC_HOST}
+      CELLSCRIBE_AUTH_HOST: ${CELLSCRIBE_AUTH_HOST:?set CELLSCRIBE_AUTH_HOST}
+      CELLSCRIBE_API_HOST: ${CELLSCRIBE_API_HOST:?set CELLSCRIBE_API_HOST}
+      CELLSCRIBE_ACME_EMAIL: ${CELLSCRIBE_ACME_EMAIL:?set CELLSCRIBE_ACME_EMAIL}
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [backend, edge]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8088/proxy-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  edge: {}
+
+volumes:
+  storage:
+  caddy-data:
+  caddy-config:
+# The production stack: API, worker, scheduler, migrations, web and the TLS proxy, on top of the data services.

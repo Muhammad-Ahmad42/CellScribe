@@ -2,11 +2,13 @@ Visit:
   type: object
   description: >-
     One field visit (field.visit, 04b; K13 §6): a trip to one site's cells for a reason, planned on the web
-    and taken by the phone at its next sync. The state is what has reached CellScribe (K13-Q3, proposed).
-    Inferred.
+    and taken by the phone at its next sync. The state is what has reached CellScribe (K13-Q3, proposed). One
+    shape serves K13's planner and the phone's download (K2, K3, K7 §6): the phone reads everything it needs
+    to work offline from it, and `allowed_actions` is the caller's own, `assign` or `reassign` for a planner,
+    `record` and `finish` for the assigned engineer's phone. Inferred.
   x-cellscribe-label: inferred
-  required: [id, day, due_at, site, cells, kind, reason, change, test_plan, where, point_count, state,
-    assignee, sessions, version, allowed_actions, withheld_actions]
+  required: [id, day, due_at, finished_at, site, cells, kind, reason, complaint, change, test_plan, tests, where,
+    point_count, points, route, state, assignee, sessions, version, allowed_actions, withheld_actions]
   properties:
     id:
       type: string
@@ -23,21 +25,38 @@ Visit:
       format: date-time
       description: When it is due, RFC 3339 in UTC, "09:30" in the workspace's zone.
       examples: ["2026-11-18T06:30:00Z"]
+    finished_at:
+      type: [string, "null"]
+      format: date-time
+      description: When the engineer finished the visit on the phone, RFC 3339 in UTC; null until then (K3 §6).
+      examples: [null]
     site:
       type: object
-      description: The site visited, "Site 0412".
-      required: [code]
+      description: The site visited, "Site 0412", with its place for the phone's map.
+      required: [code, lat, lon]
       properties:
         code:
           type: string
           minLength: 1
           description: The site's code.
           examples: ["0412"]
+        lat:
+          type: [number, "null"]
+          minimum: -90
+          maximum: 90
+          description: The site's latitude, in degrees; null when not on record.
+          examples: [24.7012]
+        lon:
+          type: [number, "null"]
+          minimum: -180
+          maximum: 180
+          description: The site's longitude, in degrees; null when not on record.
+          examples: [46.662]
     cells:
       type: array
       minItems: 1
       description: The cells to test, all on the site, "3 cells" with the names in a tooltip.
-      items: { $ref: ./cell-ref.yaml#/CellRef }
+      items: { $ref: ./visit-parts.yaml#/VisitCell }
     kind: { $ref: '#/VisitKind' }
     reason:
       type: string
@@ -45,12 +64,25 @@ Visit:
       maxLength: 120
       description: What the field engineer sees on the phone.
       examples: [Open issue on NR_0412_2]
+    complaint:
+      description: The complaint behind a `complaint` visit, masked (P67); null for other kinds.
+      oneOf:
+        - $ref: ./visit-parts.yaml#/VisitComplaint
+        - type: "null"
     change:
       description: The change it validates (07b §2, a visit links to a change only); null for other kinds.
       oneOf:
-        - $ref: '#/VisitChange'
+        - $ref: ./visit-change.yaml#/VisitChangeDetail
         - type: "null"
     test_plan: { $ref: './test-plan.yaml#/TestPlan' }
+    tests:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      description: The plan's script, the tests the phone runs at each point, in order.
+      items: { $ref: ./test-plan.yaml#/TestKind }
+      examples:
+        - [download, upload, latency, web]
     where:
       type: string
       enum: [points, route]
@@ -61,6 +93,15 @@ Visit:
       minimum: 0
       description: Test points planned, in points; 0 is "At points" with none proposed.
       examples: [3]
+    points:
+      type: array
+      description: The planned test points, as many as `point_count`; empty along a route and with none proposed.
+      items: { $ref: ./visit-parts.yaml#/VisitPoint }
+    route:
+      description: The route to drive, for `where` `route`; null at points.
+      oneOf:
+        - $ref: ./visit-parts.yaml#/VisitRoute
+        - type: "null"
     state: { $ref: '#/VisitState' }
     assignee:
       description: The field engineer it is assigned to; null is "Not assigned".
@@ -70,7 +111,7 @@ Visit:
     sessions:
       type: array
       description: Its sessions that reached CellScribe, oldest first; empty is "None yet".
-      items: { $ref: '#/VisitSession' }
+      items: { $ref: ./visit-session.yaml#/VisitSession }
     version:
       type: integer
       minimum: 1
@@ -79,15 +120,20 @@ Visit:
     allowed_actions:
       type: array
       uniqueItems: true
-      description: "`assign` when not assigned, `reassign` when assigned with no session."
+      description: >-
+        What the caller may do. A planner: `assign` when not assigned, `reassign` when assigned with no
+        session. The assigned engineer's phone: `record` with `field_sessions.record`, and `finish` until
+        finished (K3 §6; the phone also holds `finish` back until a test is saved).
       items:
         type: string
-        enum: [assign, reassign]
+        enum: [assign, reassign, record, finish]
       examples:
         - [reassign]
     withheld_actions:
       type: array
-      description: Each action offered but not allowed; `has_sessions` is "This visit has sessions already."
+      description: >-
+        Each action offered but not allowed; `has_sessions` is "This visit has sessions already", and `record`
+        without `field_sessions.record` is "Your role can't record tests".
       items: { $ref: ./withheld-action.yaml#/WithheldAction }
 VisitKind:
   type: string
@@ -121,33 +167,6 @@ VisitChange:
       minLength: 1
       description: Its ticket reference; null when none was given.
       examples: [CR-2291]
-VisitSession:
-  type: object
-  description: One session of the visit as it reaches CellScribe (0010 · K13-Q9, FA-12).
-  required: [id, started_at, ended_at, upload, phase, last_received_at]
-  properties:
-    id:
-      type: string
-      format: uuid
-      description: The session's ID, K14's `sessionId`.
-      examples: [019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e01]
-    started_at:
-      type: string
-      format: date-time
-      description: When recording started, RFC 3339 in UTC.
-      examples: ["2026-11-17T12:10:00Z"]
-    ended_at:
-      type: [string, "null"]
-      format: date-time
-      description: When it ended, RFC 3339 in UTC; null while the phone has not sent its end.
-      examples: ["2026-11-17T12:52:00Z"]
-    upload: { $ref: '#/SessionUpload' }
-    phase: { $ref: '#/SessionPhase' }
-    last_received_at:
-      type: string
-      format: date-time
-      description: When its last data arrived, RFC 3339 in UTC, "Last data 08:36".
-      examples: ["2026-11-17T13:04:00Z"]
 SessionUpload:
   type: string
   description: "`receiving` (\"Arriving\") until the counts match what the phone sent first, then `complete` (\"Synced\") (FA-12)."

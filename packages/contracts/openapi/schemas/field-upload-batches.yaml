@@ -1,0 +1,185 @@
+SessionSamplesBatch:
+  type: object
+  description: >-
+    Up to 200 radio samples of one session, idempotent by sample ID (DID · Endpoints; 06c §6; K4 §6). A sample
+    never carries an IMSI, an IMEI or a phone number. Inferred.
+  x-cellscribe-label: inferred
+  required: [batch_id, samples]
+  properties:
+    batch_id:
+      type: string
+      format: uuid
+      description: The batch's ID, a UUIDv7 made on the phone; the answer names it.
+      examples: [019a9aa1-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    samples:
+      type: array
+      minItems: 1
+      maxItems: 200
+      description: The samples, oldest first.
+      items: { $ref: '#/RadioSample' }
+RadioSample:
+  type: object
+  description: One reading of the serving cell and its neighbours, with where and when.
+  required: [id, taken_at, lat, lon, accuracy_m, speed_mps, point_id, rat, mode, serving, neighbours]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The sample's ID, a UUIDv7 made on the phone, the key that makes a repeat harmless.
+      examples: [019a9aa2-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    taken_at:
+      type: string
+      format: date-time
+      maxLength: 40
+      description: When it was read, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:04:00Z"]
+    lat:
+      type: [number, "null"]
+      minimum: -90
+      maximum: 90
+      description: Latitude, in degrees; null with no fix.
+      examples: [24.7012]
+    lon:
+      type: [number, "null"]
+      minimum: -180
+      maximum: 180
+      description: Longitude, in degrees; null with no fix.
+      examples: [46.662]
+    accuracy_m:
+      type: [number, "null"]
+      minimum: 0
+      description: The fix's accuracy, in metres; null with no fix.
+      examples: [6]
+    speed_mps:
+      type: [number, "null"]
+      minimum: 0
+      description: The speed, in metres per second; null when not read.
+      examples: [0]
+    point_id:
+      type: [string, "null"]
+      format: uuid
+      description: The point it was taken at, planned or marked; null between points.
+      examples: [019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    rat:
+      description: The registered radio technology; null when the phone had no signal.
+      oneOf:
+        - $ref: ./cell-state.yaml#/Rat
+        - type: "null"
+    mode:
+      type: string
+      enum: [sa, nsa, lte, unknown]
+      description: "The 5G mode, \"SA\", \"NSA\" or \"LTE\"."
+      examples: [sa]
+    serving:
+      description: The serving cell's raw identity and signal; null with no serving cell.
+      oneOf:
+        - $ref: '#/SampleServing'
+        - type: "null"
+    neighbours:
+      type: array
+      maxItems: 32
+      description: The unregistered cells the phone heard, strongest first; empty with none.
+      items: { $ref: '#/SampleNeighbour' }
+SampleServing:
+  type: object
+  description: >-
+    The serving cell as the phone read it, raw identities only; the server names the cell (K4-Q3). A null value
+    is "Not reported by this phone", never 0.
+  required: [cell_identity, pci, band, arfcn, tac, rsrp_dbm, rsrq_db, sinr_db, csi_rsrp_dbm, csi_rsrq_db,
+    csi_sinr_db, cqi, timing_advance]
+  properties:
+    cell_identity:
+      type: [string, "null"]
+      pattern: '^[0-9]{1,20}$'
+      maxLength: 20
+      description: The NR cell identity or the LTE E-UTRAN cell identity, in decimal; null when not reported.
+      examples: ["4182001"]
+    pci:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 1007
+      description: The physical cell ID.
+      examples: [226]
+    band:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 16
+      description: The band.
+      examples: [n78]
+    arfcn:
+      type: [integer, "null"]
+      minimum: 0
+      description: The NR-ARFCN or EARFCN.
+      examples: [636666]
+    tac:
+      type: [integer, "null"]
+      minimum: 0
+      description: The tracking area code.
+      examples: [1204]
+    rsrp_dbm:
+      type: [number, "null"]
+      description: NR SS-RSRP or LTE RSRP, in dBm.
+      examples: [-88]
+    rsrq_db:
+      type: [number, "null"]
+      description: NR SS-RSRQ or LTE RSRQ, in dB.
+      examples: [-11]
+    sinr_db:
+      type: [number, "null"]
+      description: NR SS-SINR or LTE RSSNR, in dB.
+      examples: [14]
+    csi_rsrp_dbm:
+      type: [number, "null"]
+      description: NR CSI-RSRP, in dBm; null on LTE.
+      examples: [-86]
+    csi_rsrq_db:
+      type: [number, "null"]
+      description: NR CSI-RSRQ, in dB; null on LTE.
+      examples: [-10]
+    csi_sinr_db:
+      type: [number, "null"]
+      description: NR CSI-SINR, in dB; null on LTE.
+      examples: [15]
+    cqi:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 15
+      description: The LTE channel quality indicator; null on NR.
+      examples: [null]
+    timing_advance:
+      type: [integer, "null"]
+      minimum: 0
+      description: The timing advance; null when the phone does not report it.
+      examples: [7]
+SampleNeighbour:
+  type: object
+  description: One neighbour cell the phone heard, not the registered one.
+  required: [rat, pci, band, arfcn, rsrp_dbm, rsrq_db]
+  properties:
+    rat: { $ref: ./cell-state.yaml#/Rat }
+    pci:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 1007
+      description: The physical cell ID.
+      examples: [225]
+    band:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 16
+      description: The band.
+      examples: [n78]
+    arfcn:
+      type: [integer, "null"]
+      minimum: 0
+      description: The NR-ARFCN or EARFCN.
+      examples: [636666]
+    rsrp_dbm:
+      type: [number, "null"]
+      description: The neighbour's RSRP, in dBm.
+      examples: [-95]
+    rsrq_db:
+      type: [number, "null"]
+      description: The neighbour's RSRQ, in dB.
+      examples: [-13]
+# The sample upload: a batch of radio samples with their serving cell and neighbours.

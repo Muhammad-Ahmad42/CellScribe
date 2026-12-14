@@ -1,3 +1,5 @@
+import { uuid7 } from "@/lib/db";
+
 import { summarise } from "../lib/radio-summary";
 import { orderedTests, withResult } from "../lib/run-plan";
 import type { TestResult } from "../schemas/results";
@@ -31,7 +33,7 @@ export async function record(
   if (!sessionId) return;
   const lost = outcome.stop_reason === "signal_lost";
   const result: TestResult = {
-    id: `result-${pointId}-${kind}-${Date.now()}`,
+    id: uuid7(),
     point_id: pointId,
     kind,
     ended_at: now(),

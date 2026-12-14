@@ -1,0 +1,30 @@
+name: cellscribe
+
+services:
+  backup:
+    image: pgvector/pgvector:0.8.7-pg18-trixie@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa
+    profiles: ["backup"]
+    restart: on-failure
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["/bin/sh", "/backup/nightly.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: ${CELLSCRIBE_POSTGRES_USER:?set CELLSCRIBE_POSTGRES_USER}
+      PGPASSWORD: ${CELLSCRIBE_POSTGRES_PASSWORD:?set CELLSCRIBE_POSTGRES_PASSWORD}
+      BACKUP_DIR: /backups
+      BACKUP_KEEP_DAYS: ${CELLSCRIBE_BACKUP_KEEP_DAYS:-14}
+      BACKUP_KEEP_MIN: ${CELLSCRIBE_BACKUP_KEEP_MIN:-3}
+      BACKUP_HOUR_UTC: ${CELLSCRIBE_BACKUP_HOUR_UTC:-02}
+    volumes:
+      - ./backup:/backup:ro
+      - ${CELLSCRIBE_BACKUP_DIR:-./backup/data}:/backups
+    networks:
+      - default
+
+networks:
+  default:
+    name: cellscribe_default
+    external: true
+
+# The nightly backup service (profile "backup"); paths are relative to infra/, where compose.yaml sits.

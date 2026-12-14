@@ -1,0 +1,4 @@
+/android/
+/ios/
+.expo/
+# Keeps the native projects that expo prebuild generates out of the repository.

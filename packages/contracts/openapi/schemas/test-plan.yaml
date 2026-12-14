@@ -13,6 +13,13 @@ TestPlan:
       minLength: 1
       description: The plan's name.
       examples: [Standard test]
+TestKind:
+  type: string
+  description: >-
+    One test of a plan's script (K3 §6, K5 §6): "Download", "Upload", "Latency" or "Web page load", run in the
+    order the plan lists them.
+  enum: [download, upload, latency, web]
+  examples: [download]
 TestPlanList:
   type: object
   description: The workspace's test plans, "Standard test" first; not paged. Inferred (K13 §6).

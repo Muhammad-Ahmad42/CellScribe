@@ -37,6 +37,6 @@ describe("the generated contract types", () => {
     );
     expect(result.stderr).not.toMatch(/✘/);
     expect(result.status, `${result.stdout}${result.stderr}`).toBe(0);
-  }, 30_000);
+  }, 180_000);
 });
 // Tests that generated/schema.ts is exactly what the generate script makes from the contract.

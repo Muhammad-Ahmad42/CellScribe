@@ -10,6 +10,7 @@ from sqlalchemy.exc import DBAPIError
 from cellscribe.core.jobs import repository
 from cellscribe.core.jobs.context import JobContext, JobDeferredError, JobLockLostError
 from cellscribe.core.jobs.registry import JobKind
+from cellscribe.core.observability.telemetry import job_span
 
 logger = logging.getLogger("cellscribe.jobs")
 
@@ -107,9 +108,14 @@ async def _settle(
         stop.cancel()
 
 
+async def _traced(kind: JobKind, context: JobContext) -> None:
+    with job_span(kind.name, "workspace" if context.workspace_id else "platform"):
+        await kind.handler(context)
+
+
 async def run_job(context: JobContext, kind: JobKind, stopping: asyncio.Event, timing: Timing) -> Outcome:
     lost = asyncio.Event()
-    task = asyncio.create_task(kind.handler(context))
+    task = asyncio.create_task(_traced(kind, context))
     beat = asyncio.create_task(_beat(context, timing.heartbeat_seconds, task, lost))
     try:
         settled = await _settle(task, kind, stopping, timing)

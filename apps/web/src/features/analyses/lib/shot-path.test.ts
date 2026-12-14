@@ -7,6 +7,7 @@ import {
   mirrorX,
   pointAt,
   RIM_AT,
+  seamPath,
   shotPoint,
   spread,
 } from "./shot-path";
@@ -50,6 +51,13 @@ describe("E3 shot path", () => {
     expect(spread(300, 0, 3, 40, 600)).toBe(260);
     expect(spread(300, 2, 3, 40, 600)).toBe(340);
     expect(spread(5, 0, 1, 40, 600)).toBe(20);
+  });
+
+  it("E3 spins the ball's seams with the distance flown", () => {
+    const centre = { x: 50, y: 50 };
+    expect(seamPath(centre, 10, 0)).toBe("M40 50L60 50M50 40L50 60");
+    expect(seamPath(centre, 10, 1)).toBe(seamPath(centre, 10, 0));
+    expect(seamPath(centre, 10, 0.125)).not.toBe(seamPath(centre, 10, 0));
   });
 
   it("E3 gives each row state its ball phase", () => {

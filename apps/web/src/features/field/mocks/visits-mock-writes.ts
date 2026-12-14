@@ -18,6 +18,13 @@ import {
   fieldEngineersNorth,
   testPlansNorth,
 } from "./visits-people.fixtures";
+import {
+  plannedChangeOf,
+  routeOf,
+  siteOf,
+  STANDARD_TESTS,
+  visitCellOf,
+} from "./visits-phone.fixtures";
 
 function checkPlan(workspaceId: string, body: VisitCreate) {
   if (!member(workspaceId).can("visits.plan")) {
@@ -39,24 +46,30 @@ function checkPlan(workspaceId: string, body: VisitCreate) {
 function created(body: VisitCreate, number: number): Visit {
   const cells = body.cell_ids.flatMap((id) => {
     const found = cellCatalogue.find((cell) => cell.id === id);
-    return found ? [{ id: found.id, name: found.name, site: found.site }] : [];
+    return found ? [found] : [];
   });
+  const code = cells[0]?.site ?? "0000";
   const assignee =
     fieldEngineersNorth.data.find(({ id }) => id === body.assignee_id) ?? null;
   const plan = testPlansNorth.data.find(({ id }) => id === body.test_plan_id);
+  const linked = changesForVisits.data.find(({ id }) => id === body.change_id);
   const visit: Visit = {
     id: `019a9a40-2b3c-7d4e-8f5a-6b7c8d9e${String(number).padStart(4, "0")}`,
     day: zonedDay(body.due_at, MOCK_ZONE),
     due_at: body.due_at,
-    site: { code: cells[0]?.site ?? "0000" },
-    cells: cells.map(({ id, name }) => ({ id, name })),
+    finished_at: null,
+    site: siteOf(code),
+    cells: cells.map(visitCellOf),
     kind: body.kind,
     reason: body.reason,
-    change:
-      changesForVisits.data.find(({ id }) => id === body.change_id) ?? null,
+    complaint: null,
+    change: linked ? plannedChangeOf(linked, body.due_at) : null,
     test_plan: plan ?? testPlansNorth.data[0]!,
+    tests: [...STANDARD_TESTS],
     where: body.where,
     point_count: body.test_point_ids.length,
+    points: [],
+    route: body.where === "route" ? routeOf(code) : null,
     state: "not_assigned",
     assignee,
     sessions: [],

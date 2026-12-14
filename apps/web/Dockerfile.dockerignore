@@ -1,0 +1,24 @@
+**/node_modules
+**/.next
+**/.next-agents
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+.git
+reference
+docs
+presentation
+scratchpad
+build
+infra
+scripts
+apps/api
+apps/field
+!apps/field/package.json
+apps/mail-edge
+!apps/mail-edge/package.json
+apps/web/e2e
+**/.env
+**/.env.*
+# Keeps installed packages, build output, the repository's other apps, documents and secrets out of the web build context.

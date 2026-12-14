@@ -42,6 +42,15 @@ DeviceSession:
       format: date-time
       description: The server's clock, RFC 3339 in UTC, so the phone can tell its own clock is off.
       examples: ["2026-11-18T05:40:00Z"]
+    speed_test_server:
+      description: >-
+        The workspace's speed-test server and the pass to use it (06c §5.4; K5 §6, K9 §6; 0010 · FA-14). Left out
+        or null when the workspace has none: K5 shows "No speed-test server". Optional so the device endpoint
+        built before this field stays within the contract; the API returns it, null when there is none, from
+        the batch that builds the speed-test pass.
+      oneOf:
+        - $ref: '#/SpeedTestServer'
+        - type: "null"
 DevicePerson:
   type: object
   description: The person the phone is bound to, with the role code they hold in the workspace.
@@ -82,4 +91,32 @@ DeviceWorkspace:
       minLength: 1
       description: The workspace's IANA time zone.
       examples: [Asia/Riyadh]
-# The DeviceSession schema: the enrolled phone's person, workspace, capabilities, flags and server time.
+SpeedTestServer:
+  type: object
+  description: >-
+    The workspace's speed-test server and the pass the phone sends to it: HMAC-signed, scoped to the device and the
+    workspace, 24 hours long and renewed on every read (0010 · FA-14). The pass is never shown, logged or stored in
+    the app's database.
+  required: [name, url, token, expires_at]
+  properties:
+    name:
+      type: string
+      minLength: 1
+      description: The server's name, "North region speed test".
+      examples: [North region speed test]
+    url:
+      type: string
+      format: uri
+      description: The server's address.
+      examples: ["https://speedtest.example.com"]
+    token:
+      type: string
+      minLength: 1
+      description: The signed pass, sent to the speed-test server and nowhere else.
+      examples: [st-fixture-pass]
+    expires_at:
+      type: string
+      format: date-time
+      description: When the pass ends, RFC 3339 in UTC.
+      examples: ["2026-11-19T05:40:00Z"]
+# The DeviceSession schema: the enrolled phone's person, workspace, capabilities, flags, server time and speed-test server.

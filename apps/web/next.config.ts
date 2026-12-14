@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -31,6 +33,12 @@ const LINK_PAGES = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   distDir: process.env.CELLSCRIBE_DIST_DIR || ".next",
+  ...(process.env.CELLSCRIBE_STANDALONE === "1"
+    ? {
+        output: "standalone" as const,
+        outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
+      }
+    : {}),
   devIndicators: false,
   pageExtensions: PAGE_EXTENSIONS,
   productionBrowserSourceMaps:

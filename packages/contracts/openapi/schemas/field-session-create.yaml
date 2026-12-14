@@ -1,0 +1,167 @@
+FieldSessionCreate:
+  type: object
+  description: >-
+    One saved session, sent first by the phone's sync, with its expected counts and its points, the marked
+    ones too (K4 §6, K6 §6, K8 §6; 06c §6; 0010 · FA-12). The ID is a UUIDv7 made on the phone, so a retry never
+    stores it twice. The server sets the session's `phase` from the visit's change; the phone never sends it.
+    No IMSI, IMEI or phone number is ever sent (ARCH · Privacy). Inferred.
+  x-cellscribe-label: inferred
+  required: [id, visit_id, plan_id, started_at, ended_at, device, server, battery, nr_reporting, points, expected]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The session's ID, a UUIDv7 made on the phone.
+      examples: [019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e04]
+    visit_id:
+      type: string
+      format: uuid
+      description: The visit it belongs to, so to the change; a reassigned visit still takes it (K13-Q8).
+      examples: [019a9a40-1a2b-7c3d-8e4f-5a6b7c8d9e02]
+    plan_id:
+      type: string
+      format: uuid
+      description: The test plan it ran, the visit's `test_plan.id`.
+      examples: [019a9a50-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    started_at:
+      type: string
+      format: date-time
+      maxLength: 40
+      description: When recording started, RFC 3339 in UTC.
+      examples: ["2026-11-18T04:58:00Z"]
+    ended_at:
+      type: string
+      format: date-time
+      maxLength: 40
+      description: When the engineer stopped it, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:31:00Z"]
+    device:
+      type: object
+      description: The phone, stamped on every session (PLAN · Build).
+      required: [model, os, app_version]
+      properties:
+        model:
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: The phone's model.
+          examples: [Pixel 8]
+        os:
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: The operating system and version.
+          examples: [Android 14]
+        app_version:
+          type: string
+          pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+          maxLength: 32
+          description: The field app's version.
+          examples: [1.2.0]
+    server:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 120
+      description: The speed-test server's name the tests ran against; null when none was set.
+      examples: [North region speed test]
+    battery:
+      type: object
+      description: The battery's level at the start and the end of the session, in per cent.
+      required: [start_pct, end_pct]
+      properties:
+        start_pct:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 100
+          description: The level at the start, in per cent; null when not read.
+          examples: [94]
+        end_pct:
+          type: [integer, "null"]
+          minimum: 0
+          maximum: 100
+          description: The level at the end, in per cent; null when not read.
+          examples: [88]
+    nr_reporting:
+      type: string
+      enum: [full, anchor_only]
+      description: "`anchor_only` when the phone in NSA mode reported only the LTE anchor."
+      examples: [full]
+    points:
+      type: array
+      maxItems: 500
+      description: The planned points reached and the points the engineer marked, in the order taken.
+      items: { $ref: '#/FieldUploadPoint' }
+    expected:
+      type: object
+      description: How many samples and results the phone will send, so the server knows when it has all of them.
+      required: [samples, results]
+      properties:
+        samples:
+          type: integer
+          minimum: 0
+          maximum: 2000000
+          description: Radio samples the phone holds for this session, in samples.
+          examples: [1240]
+        results:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          description: Test results the phone holds for this session, in results.
+          examples: [8]
+FieldUploadPoint:
+  type: object
+  description: >-
+    One place measured at. A planned point keeps the visit's point ID; a marked point is a new row the engineer
+    made, and the sample taken at that moment carries its ID as `point_id` (K4 §6: no endpoint of its own).
+  required: [id, kind, number, label, taken_at, lat, lon, accuracy_m, distance_m]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The point's ID, the visit's `points[].id` for a planned point or a UUIDv7 for a marked one.
+      examples: [019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    kind:
+      type: string
+      enum: [planned, marked]
+      description: A point of the plan, or one marked by hand.
+      examples: [planned]
+    number:
+      type: integer
+      minimum: 1
+      description: The point's number on the map.
+      examples: [1]
+    label:
+      type: string
+      minLength: 1
+      maxLength: 60
+      description: The point's label.
+      examples: [Point 1]
+    taken_at:
+      type: string
+      format: date-time
+      maxLength: 40
+      description: When it was taken, RFC 3339 in UTC.
+      examples: ["2026-11-18T05:04:00Z"]
+    lat:
+      type: [number, "null"]
+      minimum: -90
+      maximum: 90
+      description: Latitude, in degrees; null with no fix.
+      examples: [24.7012]
+    lon:
+      type: [number, "null"]
+      minimum: -180
+      maximum: 180
+      description: Longitude, in degrees; null with no fix.
+      examples: [46.662]
+    accuracy_m:
+      type: [number, "null"]
+      minimum: 0
+      description: The fix's accuracy, in metres, "±6 m"; null with no fix.
+      examples: [6]
+    distance_m:
+      type: [number, "null"]
+      minimum: 0
+      description: How far from the planned point the fix was, in metres; null for a marked point or with no fix.
+      examples: [4]
+# The FieldSessionCreate schema: a saved session, its phone, battery, expected counts and points.

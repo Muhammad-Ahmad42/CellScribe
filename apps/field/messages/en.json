@@ -192,6 +192,12 @@
       "wifiHelp": "Visits still download on mobile data."
     },
     "foot": "Synced sessions stay on this phone for 7 days. Sessions that haven't synced are never removed.",
+    "push": {
+      "visitAssignedTitle": "Visit assigned · site {site}",
+      "visitAssignedBody": "{reason}",
+      "recordingTitle": "Recording a session",
+      "recordingBody": "CellScribe records your location while the session runs."
+    },
     "action": {
       "syncNow": "Sync now",
       "syncing": "Syncing"

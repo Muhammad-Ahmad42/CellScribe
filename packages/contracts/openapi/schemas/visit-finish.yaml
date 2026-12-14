@@ -1,0 +1,12 @@
+VisitFinish:
+  type: object
+  description: The phone's finish of a visit, queued in its outbox and sent by the sync (K3 §6, K8 §6).
+  required: [finished_at]
+  properties:
+    finished_at:
+      type: string
+      format: date-time
+      description: When the engineer finished the visit on the phone, RFC 3339 in UTC, "Finished at 08:36".
+      maxLength: 40
+      examples: ["2026-11-18T05:36:00Z"]
+# The VisitFinish schema: the instant the engineer finished a visit on the phone.

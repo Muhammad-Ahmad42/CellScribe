@@ -1,0 +1,188 @@
+VisitCell:
+  type: object
+  description: >-
+    One cell to test, with what the phone draws and says of it offline (K3 §6, K4 §6): its sector, band and
+    identity for the map and for naming the serving cell, and its open issue from an allow-list with no KPI
+    figures (0010 · K3-Q5 (a)).
+  required: [id, name, sector, band, pci, azimuth_deg, lat, lon, open_issue]
+  properties:
+    id:
+      type: integer
+      minimum: 1
+      description: The cell's compact key.
+      examples: [4182]
+    name:
+      type: string
+      minLength: 1
+      description: The cell's name, as the OSS spells it.
+      examples: [NR_0412_2]
+    sector:
+      type: integer
+      minimum: 1
+      description: The sector number on the site, "Sector 2".
+      examples: [2]
+    band:
+      type: [string, "null"]
+      minLength: 1
+      description: The band, "n78"; null when not on record.
+      examples: [n78]
+    pci:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 1007
+      description: The physical cell ID, for K4's match; null when not on record.
+      examples: [226]
+    azimuth_deg:
+      type: [integer, "null"]
+      minimum: 0
+      maximum: 359
+      description: The sector's azimuth, in degrees; null draws a circle, "No azimuth on record".
+      examples: [120]
+    lat:
+      type: [number, "null"]
+      minimum: -90
+      maximum: 90
+      description: The cell's latitude, in degrees; null when not on record.
+      examples: [24.7012]
+    lon:
+      type: [number, "null"]
+      minimum: -180
+      maximum: 180
+      description: The cell's longitude, in degrees; null when not on record.
+      examples: [46.662]
+    open_issue:
+      description: The cell's open issue; null when it has none.
+      oneOf:
+        - $ref: '#/VisitOpenIssue'
+        - type: "null"
+VisitOpenIssue:
+  type: object
+  description: >-
+    A cell's open issue as the phone shows it, "Open issue: PSCell change success. Second day below normal on a
+    busy cell, 17 Nov." No KPI figures.
+  required: [severity, kpi_name, day, severity_reason]
+  properties:
+    severity: { $ref: ./severity.yaml#/Severity }
+    kpi_name:
+      type: string
+      minLength: 1
+      description: The KPI's name.
+      examples: [PSCell change success]
+    day:
+      type: string
+      format: date
+      description: The day it was found, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-17"]
+    severity_reason:
+      type: string
+      minLength: 1
+      description: Why it has this severity, display text in the request's locale.
+      examples: [Second day below normal on a busy cell]
+VisitComplaint:
+  type: object
+  description: >-
+    A complaint behind a visit, masked (P67), the place, the window and a short summary, never the customer's
+    details.
+  required: [place, time_of_day, from_day, to_day, received_at, summary]
+  properties:
+    place:
+      type: string
+      minLength: 1
+      maxLength: 120
+      description: Where the customer says it happens.
+      examples: [Canal Street]
+    time_of_day:
+      type: [string, "null"]
+      minLength: 1
+      maxLength: 60
+      description: When in the day, as the customer put it; null when not said.
+      examples: [evenings]
+    from_day:
+      type: string
+      format: date
+      description: The first day of the window, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-15"]
+    to_day:
+      type: string
+      format: date
+      description: The last day of the window, YYYY-MM-DD in the workspace's zone.
+      examples: ["2026-11-17"]
+    received_at:
+      type: string
+      format: date-time
+      description: When the complaint arrived, RFC 3339 in UTC.
+      examples: ["2026-11-17T13:45:00Z"]
+    summary:
+      type: string
+      minLength: 1
+      maxLength: 240
+      description: One masked line, display text.
+      examples: [Slow mobile data in the evenings]
+VisitPoint:
+  type: object
+  description: One planned test point, "Point 1", with its place and the radius the phone treats as at it (K3 §6, K5 §6).
+  required: [id, number, label, lat, lon, radius_m]
+  properties:
+    id:
+      type: string
+      format: uuid
+      description: The point's ID, `point_id` on the session's points and results.
+      examples: [019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01]
+    number:
+      type: integer
+      minimum: 1
+      description: The point's number on the map.
+      examples: [1]
+    label:
+      type: string
+      minLength: 1
+      description: The point's label.
+      examples: [Point 1]
+    lat:
+      type: number
+      minimum: -90
+      maximum: 90
+      description: Latitude, in degrees.
+      examples: [24.7012]
+    lon:
+      type: number
+      minimum: -180
+      maximum: 180
+      description: Longitude, in degrees.
+      examples: [46.662]
+    radius_m:
+      type: number
+      exclusiveMinimum: 0
+      description: How near the engineer must be for a result to count at this point, in metres, 50 by default.
+      examples: [50]
+VisitRoute:
+  type: object
+  description: A route to drive for tests along it, "Route · 2.4 km", its start and end marked on the map.
+  required: [length_m, path]
+  properties:
+    length_m:
+      type: integer
+      minimum: 0
+      description: The route's length, in metres.
+      examples: [2400]
+    path:
+      type: array
+      minItems: 2
+      description: The route's places in order, start first.
+      items:
+        type: object
+        required: [lat, lon]
+        properties:
+          lat:
+            type: number
+            minimum: -90
+            maximum: 90
+            description: Latitude, in degrees.
+            examples: [24.7104]
+          lon:
+            type: number
+            minimum: -180
+            maximum: 180
+            description: Longitude, in degrees.
+            examples: [46.6751]
+# The visit's parts: its cells with open issues, complaint, test points and route.

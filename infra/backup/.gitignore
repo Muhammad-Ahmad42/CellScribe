@@ -1,0 +1,3 @@
+data/
+
+# Keeps the dump folder, which holds customer data, out of git.

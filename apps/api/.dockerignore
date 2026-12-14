@@ -1,0 +1,10 @@
+.venv
+__pycache__
+*.pyc
+.mypy_cache
+.ruff_cache
+.pytest_cache
+src/cellscribe/tests
+.env
+.env.*
+# Keeps the virtual environment, caches, tests and secrets out of the API image.

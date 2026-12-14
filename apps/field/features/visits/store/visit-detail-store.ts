@@ -3,7 +3,9 @@ import { create } from "zustand";
 import { toAppError, type AppError } from "@/lib/http/problem";
 
 import type { Visit } from "../schemas/visit";
-import * as visitsService from "../services/visits-service.mock";
+import { enqueueOutbox } from "@/lib/sync/hooks";
+
+import { visitsService } from "../services";
 import { useVisitsStore } from "./visits-store";
 
 export type VisitStatus = "idle" | "loading" | "ready" | "removed" | "error";
@@ -45,10 +47,14 @@ export const useVisitDetailStore = create<VisitDetailState>((set, get) => ({
     if (!visit || finishing) return false;
     set({ finishing: true, finishFailed: false });
     try {
-      const done = await visitsService.finishVisit(
-        visit.id,
-        new Date().toISOString(),
-      );
+      const finishedAt = new Date().toISOString();
+      const done = await visitsService.finishVisit(visit.id, finishedAt);
+      await enqueueOutbox({
+        kind: "visit_finish",
+        visit_id: visit.id,
+        finished_at: finishedAt,
+        label: visit.site.code,
+      });
       set({ finishing: false, visit: done });
       await useVisitsStore.getState().reload();
       useVisitsStore
@@ -62,4 +68,4 @@ export const useVisitDetailStore = create<VisitDetailState>((set, get) => ({
   },
   reset: () => set(INITIAL),
 }));
-// K3's store: one visit read from the local store, its removed and error states, and finishing it, which hands K2 its toast.
+// K3's store: one visit from the local store, its removed and error states, and finishing it through the outbox, with K2's toast.

@@ -1,6 +1,38 @@
 parameters:
   - $ref: ../parameters.yaml#/Workspace
   - $ref: ../parameters-admin-field.yaml#/Visit
+get:
+  operationId: getVisit
+  summary: Read one field visit (V1)
+  description: >-
+    Inferred (06c §5.2 step 9; K7 §7 "Refresh"; K2 §1 the notification link): one visit in the same shape the
+    download holds, so the phone refreshes a verdict summary or opens a notified visit without a full sync.
+    Called by the assigned engineer's phone with its device token, or by a planner. A visit that is not the
+    caller's, removed or reassigned, answers 404, which on the phone means only that it left the list. Needs
+    `visits.read`; flag `field`; with it off, 404.
+  x-cellscribe-label: inferred
+  tags: [field]
+  security: [{ session: [] }, { deviceToken: [] }]
+  parameters:
+    - $ref: ../parameters-admin-field.yaml#/AppVersionOptional
+  responses:
+    "200":
+      description: The visit.
+      headers:
+        ETag:
+          description: The visit's version, `"<version>"`.
+          schema: { type: string }
+          example: '"2"'
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/visit.yaml#/Visit
+    "401": { $ref: ../responses-devices.yaml#/DeviceTokenRefused }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "426": { $ref: ../responses-admin-field.yaml#/AppTooOld }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
 patch:
   operationId: assignVisit
   summary: Assign or reassign a field visit (V1)
@@ -43,4 +75,4 @@ patch:
     "428": { $ref: ../responses-writes.yaml#/IfMatchRequired }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
-# The visit path: assign or reassign one field visit with If-Match (V1).
+# The visit path: read one field visit, and assign or reassign it with If-Match (V1).

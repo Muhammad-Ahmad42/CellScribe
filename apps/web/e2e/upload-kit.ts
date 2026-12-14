@@ -33,9 +33,6 @@ export const kpiFile = (name: string) => ({
 
 export async function uploadFiles(page: Page, names: string[]) {
   await page.locator("input[type=file]").setInputFiles(names.map(kpiFile));
-  const count = names.length;
-  const label = count === 1 ? "Upload 1 file" : `Upload ${count} files`;
-  await page.getByRole("button", { name: label, exact: true }).click();
 }
 
 export const filesList = (page: Page) =>

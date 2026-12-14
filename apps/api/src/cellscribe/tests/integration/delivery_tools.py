@@ -46,6 +46,11 @@ def prepare(database: Database, with_list: bool = True) -> Setup:
     admin, admin_id = headers_for(database, scene.workspace, "workspace_admin")
     list_id = uuid7()
     with database.admin() as conn:
+        conn.execute(
+            "UPDATE core.job SET run_after = now() + interval '1 hour' "
+            "WHERE workspace_id IS DISTINCT FROM %s AND done_at IS NULL AND failed_at IS NULL",
+            (scene.workspace,),
+        )
         row = conn.execute("SELECT email FROM core.app_user WHERE id = %s", (admin_id,)).fetchone()
         assert row is not None
         address = str(row[0]).lower()

@@ -31,7 +31,7 @@ tags: [{ name: session, description: The signed-in person and what they may do. 
   { name: settings, description: "A workspace's settings: details, sources and mapping, the email agent, the action library, branding and service health." },
   { name: questions, description: "Ask CellScribe: questions answered from the workspace's data, with their facts (V1)." },
   { name: knowledge, description: "The knowledge base notes cite (V1)." }, { name: manager, description: "The manager pages: health, team workload and operations (V1)." },
-  { name: field, description: "Field visits, their sessions, and the phones enrolled to take them (V1)." },
+  { name: field, description: "Field visits, their sessions and uploads, and the phones enrolled to take them (V1)." },
   { name: hooks, description: "Internal: signed inbound hooks that providers call, with no session. No screen or client of CellScribe calls them." }]
 paths:
   /v1/me: { $ref: ./paths/me.yaml }
@@ -228,8 +228,11 @@ paths:
   /v1/workspaces/{ws}/members: { $ref: ./paths/members.yaml }
   /v1/workspaces/{ws}/visits: { $ref: ./paths/visits.yaml }
   /v1/workspaces/{ws}/visits/{visitId}: { $ref: ./paths/visit.yaml }
+  /v1/workspaces/{ws}/visits/{visitId}/finish: { $ref: ./paths/visit-finish.yaml }
   /v1/workspaces/{ws}/test-plans: { $ref: ./paths/test-plans.yaml }
+  /v1/workspaces/{ws}/sessions: { $ref: ./paths/field-sessions.yaml }
   /v1/workspaces/{ws}/sessions/{sessionId}: { $ref: ./paths/field-session.yaml }
+  /v1/workspaces/{ws}/sessions/{sessionId}/results: { $ref: ./paths/field-session-results.yaml }
   /v1/workspaces/{ws}/sessions/{sessionId}/track: { $ref: ./paths/field-session-track.yaml }
   /v1/workspaces/{ws}/sessions/{sessionId}/samples: { $ref: ./paths/field-session-samples.yaml }
   /v1/workspaces/{ws}/sessions/{sessionId}/export: { $ref: ./paths/field-session-export.yaml }

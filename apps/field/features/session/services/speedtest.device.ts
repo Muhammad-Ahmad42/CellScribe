@@ -1,32 +1,65 @@
 import { requireOptionalNativeModule } from "expo";
+import { z } from "zod";
 
 import { ProblemError } from "@/lib/http/problem";
 
-import type { TestHandle, TestOutcome, TestRequest } from "./speedtest.mock";
+import { STOP_REASONS } from "../schemas/results";
+import type {
+  TestHandle,
+  TestOutcome,
+  TestProgress,
+  TestRequest,
+} from "./speedtest.mock";
 
 type Subscription = { remove: () => void };
 
-type SpeedTestModule = {
-  run: (kind: string) => Promise<TestOutcome>;
+export type SpeedTestModule = {
+  run: (kind: string, server: string, token: string | null) => Promise<unknown>;
   cancel: () => void;
   addListener: (
     event: "progress",
-    handler: (payload: {
-      elapsed_s: number;
-      duration_s: number;
-      live_value: number | null;
-    }) => void,
+    handler: (payload: TestProgress) => void,
   ) => Subscription;
 };
 
-const speedtest = requireOptionalNativeModule<SpeedTestModule>(
+export type SpeedTestServer = { url: string; token: string | null };
+
+const outcomeSchema = z.object({
+  state: z.enum(["done", "stopped"]),
+  value: z.number().nullable(),
+  jitter_ms: z.number().nullable(),
+  stop_reason: z.enum(STOP_REASONS).nullable(),
+});
+
+const server: { current: SpeedTestServer | null } = {
+  current: process.env.EXPO_PUBLIC_SPEEDTEST_SERVER
+    ? { url: process.env.EXPO_PUBLIC_SPEEDTEST_SERVER, token: null }
+    : null,
+};
+
+const native = requireOptionalNativeModule<SpeedTestModule>(
   "CellScribeSpeedTest",
 );
 
+export function configureSpeedTest(next: SpeedTestServer | null): void {
+  server.current = next;
+}
+
 export function setSpeedTestPace(): void {}
 
-export function runSpeedTest({ kind, onProgress }: TestRequest): TestHandle {
-  if (!speedtest) {
+const NO_SERVER: TestOutcome = {
+  state: "stopped",
+  value: null,
+  jitter_ms: null,
+  stop_reason: "server_unreachable",
+};
+
+export function runSpeedTestOn(
+  module: SpeedTestModule | null,
+  target: SpeedTestServer | null,
+  { kind, onProgress }: TestRequest,
+): TestHandle {
+  if (!module) {
     const missing = new ProblemError({
       type: "/problems/speed-test-unavailable",
       title: "Speed test unavailable",
@@ -34,8 +67,16 @@ export function runSpeedTest({ kind, onProgress }: TestRequest): TestHandle {
     });
     return { stop: () => undefined, done: Promise.reject(missing) };
   }
-  const progress = speedtest.addListener("progress", onProgress);
-  const done = speedtest.run(kind).finally(() => progress.remove());
-  return { stop: () => speedtest.cancel(), done };
+  if (!target)
+    return { stop: () => undefined, done: Promise.resolve(NO_SERVER) };
+  const progress = module.addListener("progress", onProgress);
+  const done = module
+    .run(kind, target.url, target.token)
+    .then((outcome): TestOutcome => outcomeSchema.parse(outcome))
+    .finally(() => progress.remove());
+  return { stop: () => module.cancel(), done };
 }
-// The speed test on the phone: the future Kotlin LibreSpeed module's run, cancel and progress events, behind the mock's signatures.
+
+export const runSpeedTest = (request: TestRequest): TestHandle =>
+  runSpeedTestOn(native, server.current, request);
+// The speed test on the phone: the Kotlin module's run, cancel and progress against the configured LibreSpeed server.

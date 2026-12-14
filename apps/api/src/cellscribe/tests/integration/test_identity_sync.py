@@ -63,6 +63,12 @@ def deactivated_person(database: Database, *, issuer: str | None = None) -> tupl
 
 def run(database: Database, user: str, client: KeycloakClient) -> tuple[bool, ...]:
     job = enqueue_platform(database, "identity_sync", json.dumps({"user_id": user, "enabled": False}))
+    with database.admin() as admin:
+        admin.execute(
+            "UPDATE core.job SET run_after = now() + interval '1 hour' "
+            "WHERE id <> %s AND done_at IS NULL AND failed_at IS NULL",
+            (job,),
+        )
     assert asyncio.run(work_once(database, registry(), "platform", {KEYCLOAK_SERVICE: client}))
     row = job_row(database, job)
     return (bool(row[2]), bool(row[3]))

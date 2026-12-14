@@ -95,6 +95,13 @@ class DeviceWorkspace(Strict):
     zone: str = Field(min_length=1)
 
 
+class SpeedTestServer(Strict):
+    name: str = Field(min_length=1)
+    url: str = Field(min_length=1)
+    token: str = Field(min_length=1)
+    expires_at: datetime
+
+
 class DeviceSession(Strict):
     device_id: UUID
     person: DevicePerson
@@ -104,6 +111,7 @@ class DeviceSession(Strict):
     flags: list[str]
     min_app_version: str = Field(pattern=SEMVER)
     server_time: datetime
+    speed_test_server: SpeedTestServer | None = None
 
 
 # The device contract's models: codes, enrolment, J16's device page, the field config and the device session.

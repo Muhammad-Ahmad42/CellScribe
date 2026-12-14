@@ -48,8 +48,7 @@ describe("O11 Upload progress", () => {
   it("O11 shows each file's progress and checks", async () => {
     const { container } = renderAway();
     const panel = await upload(container, ["KPI_NR_17Nov.xlsx"]);
-    await pass(300);
-    expect(panel.getByText("Uploading · 20%")).toBeInTheDocument();
+    expect(await panel.findByText("Uploading · 20%")).toBeInTheDocument();
     expect(
       panel.getByRole("progressbar", {
         name: "Upload progress, KPI_NR_17Nov.xlsx",

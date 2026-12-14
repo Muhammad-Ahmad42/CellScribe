@@ -45,6 +45,7 @@ SAMPLE_OVERRIDES: Mapping[str, Mapping[str, str]] = {
     "ai.label": {"cause_code": "capacity_peak"},
     "agent.agent_run": {"state": "waiting"},
     "delivery.outbound_item": {"approval_id": _SAMPLE_SUBJECT},
+    "delivery.webhook": {"url": "https://example.com/hook"},
 }
 
 _FIRST_LITERAL = re.compile(r"'((?:[^']|'')*)'")

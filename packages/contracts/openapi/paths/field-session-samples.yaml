@@ -40,4 +40,77 @@ get:
     "422": { $ref: ../responses.yaml#/ValidationFailed }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
     5XX: { $ref: ../responses.yaml#/ServerError }
-# The field session samples path: a route's radio readings, paged, for K14's table view (V1).
+post:
+  operationId: uploadSessionSamples
+  summary: Send a batch of a session's radio samples from the phone (V1)
+  description: >-
+    Inferred (DID · Endpoints `POST /sessions/{id}/samples`; K4 §6, K8 §6): after the session, in batches of up
+    to 200, idempotent by sample ID, so a sample the server holds is counted as a duplicate, never refused.
+    The answer names the batch and the session's counts, so an interrupted upload resumes where the server
+    stopped (0010 · FA-12). A sample at a point the session does not name answers 422 at
+    `/samples/{n}/point_id`. A session that is not the caller's answers 404. Needs `field_sessions.record`;
+    flag `field`; with it off, 404. Writes no audit event: the session's counts are the record.
+  x-cellscribe-label: inferred
+  tags: [field]
+  security: [{ deviceToken: [] }]
+  parameters:
+    - $ref: ../parameters-admin-field.yaml#/AppVersion
+    - $ref: ../parameters.yaml#/IdempotencyKey
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../schemas/field-upload-batches.yaml#/SessionSamplesBatch
+        example:
+          batch_id: 019a9aa1-1a2b-7c3d-8e4f-5a6b7c8d9e01
+          samples:
+            - id: 019a9aa2-1a2b-7c3d-8e4f-5a6b7c8d9e01
+              taken_at: "2026-11-18T05:04:00Z"
+              lat: 24.7012
+              lon: 46.662
+              accuracy_m: 6
+              speed_mps: 0
+              point_id: 019a9a60-1a2b-7c3d-8e4f-5a6b7c8d9e01
+              rat: NR
+              mode: sa
+              serving:
+                cell_identity: "4182001"
+                pci: 226
+                band: n78
+                arfcn: 636666
+                tac: 1204
+                rsrp_dbm: -88
+                rsrq_db: -11
+                sinr_db: 14
+                csi_rsrp_dbm: -86
+                csi_rsrq_db: -10
+                csi_sinr_db: 15
+                cqi: null
+                timing_advance: 7
+              neighbours:
+                - { rat: NR, pci: 225, band: n78, arfcn: 636666, rsrp_dbm: -95, rsrq_db: -13 }
+  responses:
+    "200":
+      description: The batch acknowledged, with the session's counts now.
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/field-upload-status.yaml#/UploadAck
+          example:
+            batch_id: 019a9aa1-1a2b-7c3d-8e4f-5a6b7c8d9e01
+            accepted: 1
+            duplicates: 0
+            upload:
+              id: 019a8e60-1a2b-7c3d-8e4f-5a6b7c8d9e04
+              state: receiving
+              samples: { expected: 1240, received: 1 }
+              results: { expected: 8, received: 0 }
+    "401": { $ref: ../responses-devices.yaml#/DeviceTokenRefused }
+    "403": { $ref: ../responses.yaml#/Forbidden }
+    "404": { $ref: ../responses.yaml#/NotFound }
+    "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
+    "426": { $ref: ../responses-admin-field.yaml#/AppTooOld }
+    "429": { $ref: ../responses.yaml#/TooManyRequests }
+    5XX: { $ref: ../responses.yaml#/ServerError }
+# The field session samples path: a route's radio readings for K14's table view, and the phone's sample batches (V1).

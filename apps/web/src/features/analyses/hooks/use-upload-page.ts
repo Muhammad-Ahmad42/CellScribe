@@ -23,8 +23,7 @@ export function useUploadPage(workspaceId: string, words: UploadWords) {
   const [from] = useQueryState("from", parseAsStringLiteral(UPLOAD_FROM));
   const [overflow, setOverflow] = useState(false);
   const [status, setStatus] = useState("");
-  const dropId = useId();
-  const listId = useId();
+  const [dropId, listId] = [useId(), useId()];
   useUnsaved(rows.some(isWaiting));
   useEffect(() => () => actions.dropWaiting(), [actions]);
   const leaving = (key: string) => focusAfterRow(listId, key, chooser(dropId));
