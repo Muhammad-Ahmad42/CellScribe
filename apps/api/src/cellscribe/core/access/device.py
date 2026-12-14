@@ -20,7 +20,7 @@ from cellscribe.core.authz.roles import Role
 from cellscribe.core.identity.bearer import CHALLENGE, unauthenticated
 from cellscribe.core.problems import NOT_FOUND, RATE_LIMITED, ProblemError, ProblemType
 from cellscribe.core.rate_limits import Rule, take
-from cellscribe.core.releases import FlagName
+from cellscribe.core.releases import FLAGS, FlagName
 from cellscribe.core.tenancy import open_transaction
 
 DEVICE_BEARER = re.compile(r"^Bearer ([A-Za-z0-9_-]{43})$", re.IGNORECASE)
@@ -99,7 +99,9 @@ async def device_member(
     check_release(FlagName.FIELD, found.overrides)
     held = workspace_capabilities(found.role)
     check_capability(Capability.DEVICES_ENROLL, held)
-    on = frozenset(name for name in FlagName if flag_is_on(name, found.overrides))
+    on = frozenset(
+        name for name in FlagName if FLAGS[name].scope == "workspace" and flag_is_on(name, found.overrides)
+    )
     return DeviceMember(caller, app, found.role, held, on)
 
 

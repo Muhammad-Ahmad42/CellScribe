@@ -74,7 +74,7 @@ async def store(session: AsyncSession, member: DeviceMember, body: FieldSessionC
     me = member.caller.user_id
     held = await queries.first(session, queries.SESSION_BY_ID, {"id": body.id, "me": me})
     if held is None:
-        visit = await queries.first(session, queries.VISIT_FOR_SESSION, {"id": body.visit_id})
+        visit = await queries.first(session, queries.VISIT_FOR_SESSION, {"id": body.visit_id, "me": me})
         if visit is None:
             raise refused("/visit_id")
         if await queries.first(session, queries.PLAN_EXISTS, {"id": body.plan_id}) is None:
@@ -84,7 +84,8 @@ async def store(session: AsyncSession, member: DeviceMember, body: FieldSessionC
             raise ProblemError(NOT_FOUND)
         for point in body.points:
             await queries.run(session, queries.INSERT_POINT, point_values(body, point))
-        await queries.run(session, queries.START_VISIT, {"id": body.visit_id})
+        if visit["mine"]:
+            await queries.run(session, queries.START_VISIT, {"id": body.visit_id})
         detail = {"visit_id": str(body.visit_id), "samples": str(body.expected.samples)}
         await audit(session, me, "field_session.received", f"field.session:{body.id}", detail)
     expected = (body.expected.samples, body.expected.results)

@@ -67,6 +67,8 @@ Dates are shown as "10 Nov 2026" in the last workspace's time zone, named in a t
 
 Scenarios: default `deploymentConnected` (one update), up to date `deploymentUpToDate`, air-gapped `deploymentAirGapped`, stale `deploymentStale`, slow, error (503), no permission (403), flag off (`meFixtures.orgAdminSaas`). Partial data and Not enough data do not apply.
 
+When the install names no self-hosted model, `getDeployment` answers 503 `/problems/self-hosted-model-not-set-up`, shown as the error state (finish-fast wave 2).
+
 ## 7. Actions
 
 | Action | Trigger | Result | Permission | Confirmation | Success feedback | Failure feedback |

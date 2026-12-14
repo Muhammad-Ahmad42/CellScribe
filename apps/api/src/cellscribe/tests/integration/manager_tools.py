@@ -53,8 +53,7 @@ def new_scene(database: Database, flag: bool = True) -> Scene:
     viewer, _ = headers_for(database, workspace, "viewer")
     engineer, engineer_id = headers_for(database, workspace, "engineer")
     with database.admin() as admin:
-        if flag:
-            workspace_flag(admin, workspace, "manager_pages", True)
+        workspace_flag(admin, workspace, "manager_pages", flag)
         admin.execute(
             "INSERT INTO kpi.definition (workspace_id, slot, code, name, unit, better, agg, target) "
             "VALUES (%s, 1, 'availability', 'Availability', '%%', 'higher', 'availability', 99.0)",

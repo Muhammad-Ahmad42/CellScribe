@@ -31,7 +31,9 @@ export default defineConfig([
     "build/**",
     "next-env.d.ts",
     "playwright-report/**",
+    "playwright-report-live/**",
     "test-results/**",
+    "test-results-live/**",
   ]),
 ]);
 // ESLint for the web app: Next's rules, the 06d rules and the import boundaries.

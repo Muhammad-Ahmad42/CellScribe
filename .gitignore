@@ -17,6 +17,8 @@ coverage/
 test-results/
 .vitest/
 playwright-report/
+playwright-report-live/
+test-results-live/
 .playwright-mcp/
 *.tsbuildinfo
 next-env.d.ts

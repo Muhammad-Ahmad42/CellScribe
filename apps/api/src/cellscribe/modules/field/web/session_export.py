@@ -8,6 +8,7 @@ from cellscribe.core.access.workspace import WorkspaceContext
 from cellscribe.core.problems import FORBIDDEN, ProblemError, ProblemType
 from cellscribe.modules.field.web import session_repository, visit_repository
 from cellscribe.modules.field.web.schemas_session import FieldSession
+from cellscribe.modules.field.web.session_cells import BOOK_OPTIONS, write_cells
 from cellscribe.modules.field.web.session_reads import build
 from cellscribe.modules.field.web.session_repository import SampleRow
 
@@ -25,14 +26,14 @@ def point_numbers(shown: FieldSession) -> dict[UUID, int]:
 
 def write_results(book: xlsxwriter.Workbook, shown: FieldSession) -> None:
     results = book.add_worksheet("Points and results")
-    results.write_row(0, 0, RESULT_HEAD)
+    write_cells(results, 0, RESULT_HEAD)
     numbers = point_numbers(shown)
     for row, result in enumerate(shown.results, start=1):
         label = "" if result.point_id is None else f"Point {numbers.get(result.point_id, '')}"
         failure = "" if result.failure is None else result.failure.text
-        results.write_row(
+        write_cells(
+            results,
             row,
-            0,
             [
                 label,
                 result.test,
@@ -49,11 +50,11 @@ def write_results(book: xlsxwriter.Workbook, shown: FieldSession) -> None:
 
 def write_samples(book: xlsxwriter.Workbook, samples: list[SampleRow]) -> None:
     sheet = book.add_worksheet("Samples")
-    sheet.write_row(0, 0, SAMPLE_HEAD)
+    write_cells(sheet, 0, SAMPLE_HEAD)
     for row, sample in enumerate(samples, start=1):
-        sheet.write_row(
+        write_cells(
+            sheet,
             row,
-            0,
             [
                 sample.taken_at.isoformat(),
                 sample.lat,
@@ -80,12 +81,12 @@ def write_about(book: xlsxwriter.Workbook, shown: FieldSession) -> None:
         ("Results received", shown.upload.results_received),
     ]
     for row, (label, value) in enumerate(facts):
-        about.write_row(row, 0, [label, value])
+        write_cells(about, row, [label, value])
 
 
 def workbook_bytes(shown: FieldSession, samples: list[SampleRow]) -> bytes:
     buffer = io.BytesIO()
-    book = xlsxwriter.Workbook(buffer, {"in_memory": True})
+    book = xlsxwriter.Workbook(buffer, BOOK_OPTIONS)
     write_results(book, shown)
     write_samples(book, samples)
     write_about(book, shown)

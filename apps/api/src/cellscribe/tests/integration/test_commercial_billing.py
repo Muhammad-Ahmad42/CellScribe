@@ -126,7 +126,7 @@ def test_one_organisation_never_reads_another_organisations_plan_or_usage(
         ]
         is None
     )
-    off = tools.organisation_with(database, ())
+    off = tools.organisation_with(database, (), off=("plans_and_licence",))
     assert client.get(f"/v1/organisations/{off[0]}/usage", headers=off[2].headers()).status_code == 404
 
 

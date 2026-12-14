@@ -1,16 +1,23 @@
 import io
+import subprocess
+import sys
 import zipfile
+from pathlib import Path
 from typing import Literal
 
-from docx import Document
-from pypdf import PdfReader
+from cellscribe.modules.knowledge.documents.limits import (
+    CHILD_WALL_SECONDS,
+    MAX_TEXT_CHARS,
+    MAX_UNPACKED_BYTES,
+    MAX_ZIP_ENTRIES,
+)
 
 FileType = Literal["pdf", "docx", "text"]
-MAX_PAGES = 500
-MAX_ZIP_ENTRIES = 2000
-MAX_UNPACKED_BYTES = 200 * 1024 * 1024
-MAX_TEXT_CHARS = 2_000_000
 ZIP_MAGIC = b"PK\x03\x04"
+CHILD = Path(__file__).with_name("read_child.py")
+WALL_SECONDS = CHILD_WALL_SECONDS
+CHILD_ENV = {"LANG": "C.UTF-8", "PYTHONIOENCODING": "utf-8"}
+CHILD_REFUSALS = frozenset({"encrypted or too long", "too large when unpacked", "could not be read"})
 
 
 class UnreadableError(Exception):
@@ -45,32 +52,28 @@ def is_plain_text(data: bytes) -> bool:
     return True
 
 
-def read_pdf(data: bytes) -> str:
-    reader = PdfReader(io.BytesIO(data))
-    if reader.is_encrypted or len(reader.pages) > MAX_PAGES:
-        raise UnreadableError("encrypted or too long")
-    return "\n\n".join(page.extract_text() or "" for page in reader.pages)
-
-
-def read_docx(data: bytes) -> str:
-    document = Document(io.BytesIO(data))
-    lines = [each.text for each in document.paragraphs]
-    for table in document.tables:
-        lines.extend(" | ".join(cell.text for cell in row.cells) for row in table.rows)
-    return "\n\n".join(lines)
+def run_child(data: bytes, kind: FileType) -> str:
+    try:
+        done = subprocess.run(  # noqa: S603
+            [sys.executable, "-I", str(CHILD), kind],
+            input=data,
+            capture_output=True,
+            timeout=WALL_SECONDS,
+            check=False,
+            env=CHILD_ENV,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise UnreadableError("took too long to read") from error
+    if done.returncode != 0:
+        said = done.stderr.decode("utf-8", "replace").strip()
+        raise UnreadableError(said if said in CHILD_REFUSALS else "could not be read")
+    return done.stdout.decode("utf-8", "replace")
 
 
 def read_text(data: bytes, kind: FileType) -> str:
     try:
-        if kind == "pdf":
-            found = read_pdf(data)
-        elif kind == "docx":
-            found = read_docx(data)
-        else:
-            found = data.decode("utf-8")
-    except UnreadableError:
-        raise
-    except Exception as error:
+        found = data.decode("utf-8") if kind == "text" else run_child(data, kind)
+    except UnicodeDecodeError as error:
         raise UnreadableError("could not be read") from error
     cleaned = found.replace("\x00", "")[:MAX_TEXT_CHARS].strip()
     if not cleaned:
@@ -78,4 +81,4 @@ def read_text(data: bytes, kind: FileType) -> str:
     return cleaned
 
 
-# Reads a document's text only: PDF by pypdf, Word by python-docx, plain text as UTF-8; no macros or links.
+# Reads a document's text: PDF and Word in a limited child process, plain text as UTF-8; no macros or links.

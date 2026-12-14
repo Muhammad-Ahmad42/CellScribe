@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from cellscribe.core.authz import registry
 from cellscribe.core.config import Settings
 from cellscribe.core.ids import uuid7
+from cellscribe.core.releases import FLAGS, FlagName, flag_default
 from cellscribe.main import create_app
 from cellscribe.tests.integration import device_tools as tools
 from cellscribe.tests.integration.harness import Database
@@ -43,7 +44,9 @@ def test_a_code_enrols_a_phone_that_reads_its_session_until_it_is_revoked(
     again = tools.enrol(client, field_headers, code)
     assert (again.status_code, again.json()["type"]) == (422, "/problems/device-code-invalid")
     session = client.get("/v1/devices/me", headers=tools.device_headers(token)).json()
-    assert (session["person"]["role"], session["flags"]) == ("field_engineer", ["field"])
+    on = sorted(n.value for n in FlagName if FLAGS[n].scope == "workspace" and flag_default(n))
+    assert "field" in on
+    assert (session["person"]["role"], session["flags"]) == ("field_engineer", on)
     old = client.get("/v1/devices/me", headers=tools.device_headers(token, "0.9.0"))
     assert (old.status_code, old.json()["min_app_version"]) == (426, "1.0.0")
     page = client.get(f"/v1/workspaces/{workspace}/devices", headers=admin_headers).json()

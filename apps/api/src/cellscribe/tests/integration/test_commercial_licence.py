@@ -159,7 +159,7 @@ def test_the_deployment_reads_the_install_and_says_when_no_model_is_set_up(
         [],
     )
     assert found["stale"] is True
-    off, _, off_boss = tools.organisation_with(database, ())
+    off, _, off_boss = tools.organisation_with(database, (), off=("self_hosted",))
     assert client.get(f"/v1/organisations/{off}/deployment", headers=off_boss.headers()).status_code == 404
 
 

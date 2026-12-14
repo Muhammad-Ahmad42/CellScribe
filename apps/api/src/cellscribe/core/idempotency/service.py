@@ -88,7 +88,7 @@ async def claim_and_work(
     if stored is not None:
         return replay(stored, asked)
     answer = await work(session)
-    body = answer.content.model_dump(mode="json")
+    body = answer.content.model_dump(mode="json", by_alias=True)
     headers = kept(answer.headers)
     await repository.store(session, asked.key, (answer.status, headers, body), person=person)
     return JSONResponse(body, status_code=answer.status, headers=headers)

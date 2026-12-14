@@ -81,6 +81,8 @@ The clock is `clockFixtures.referenceMorning`, 18 Nov 2026 · 08:40 Asia/Riyadh.
 
 Scenarios: default `subscriptionCloud`, pilot, invoice-billed, no plan, change pending, partial usage, empty invoices, slow, error (503), no permission (403), flag off (a SaaS fixture with the flag off). Stale and Not enough data do not apply.
 
+No payment provider is connected yet (J18-Q1, backlog B170). Until one is, `changePlan` and `startPaymentSession` answer 503 `/problems/billing-not-configured`, and the action shows its error. The reads still show the stored plan and usage (finish-fast wave 2).
+
 ## 7. Actions
 
 | Action | Trigger | Result | Permission | Confirmation | Success feedback | Failure feedback |

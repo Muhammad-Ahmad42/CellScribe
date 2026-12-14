@@ -108,6 +108,7 @@ def test_report_routes_create_one_once_and_check_the_request(rig: Rig) -> None:
     made = client.post(f"{setup.base}/reports", json=request, headers=headers)
     assert made.status_code == 202, made.text
     assert made.json()["report"]["status"] == "generating"
+    assert made.json()["report"]["period"] == {"from": day, "to": day}
     assert made.json()["job"]["id"].isdigit()
     again = client.post(f"{setup.base}/reports", json=request, headers=headers)
     assert again.json()["report"]["id"] == made.json()["report"]["id"]

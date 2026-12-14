@@ -8,9 +8,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from cellscribe.modules.field.phone.schemas_upload import UploadCount, UploadStatus
 
 VISIT_FOR_SESSION = text(
-    "SELECT v.id, v.change_id, v.state, c.status AS change_status, c.done_at FROM field.visit v "
+    "SELECT v.id, v.change_id, v.state, c.status AS change_status, c.done_at, "
+    "(v.assignee_id = :me) AS mine FROM field.visit v "
     "LEFT JOIN workflow.change c ON c.workspace_id = v.workspace_id AND c.id = v.change_id "
-    "WHERE v.workspace_id = core.current_workspace() AND v.id = :id FOR UPDATE OF v"
+    "WHERE v.workspace_id = core.current_workspace() AND v.id = :id "
+    "AND (v.assignee_id = :me OR EXISTS (SELECT 1 FROM audit.event e "
+    "WHERE e.workspace_id = v.workspace_id AND e.target = 'field.visit:' || v.id::text "
+    "AND e.action = 'visit.assigned' AND e.detail ->> 'previous_assignee_id' = CAST(:me AS text))) "
+    "FOR UPDATE OF v"
 )
 PLAN_EXISTS = text("SELECT 1 FROM field.test_plan WHERE workspace_id = core.current_workspace() AND id = :id")
 SESSION_BY_ID = text(

@@ -145,6 +145,25 @@ D2, D3, D5, D6, D8 to D12, G3, H1 to H3, J5, J9, J15 to J19, K13, K14, O15 and O
 
 D13 and D14 on mock data, behind `energy_advisor` and `change_proposals`. Tests: `features/changes/components/d13-energy*.test.tsx` and `change-proposal-*.test.tsx`, and the contract's `listEnergySavings`, `createChangeProposal` and `getChangeProposal` shapes (`reviews/3.9/contract.md`). No browser or accessibility tests were written or run.
 
+### 3.17 The V1 server and the live screens (finish-fast, 14 Dec 2026)
+
+The 77 V1 operations of 3.15's screens are served from the API, and each one maps to a module.
+
+| Track | Screens | Module | Tables (migration) | Tests |
+| --- | --- | --- | --- | --- |
+| T1 | D2, D3, D5, O15, O16 | `modules/analysis/v1` | `p59_04` and `p59_10` (workflow), `p59_12` (cells) | `test_engineer_*` |
+| T2 | D6, D8 to D10 | `modules/network`, `modules/changes` | `p59_03` (network), `p59_04` and `p59_10` (changes), `p59_05` (forecasts) | `test_network_api`, `test_changes_api`, `test_network_changes_contract` |
+| T3 | D11, D12 | `modules/knowledge` | `p59_05` (knowledge) | `test_knowledge_*` |
+| T4 | H1 to H3 | `modules/manager` | Reads only | `test_manager_*` |
+| T5 | J5, J15, J17 to J19 | `modules/admin/platform`, `modules/commercial` | `p59_07` (platform), `p59_08` (commercial) | `test_platform_*`, `test_commercial_*` |
+| T6 | J9, J16, K13, K14, and the phone's server side | `modules/field/web`, `modules/field/phone` | `p59_01`, `p59_02` (devices), `p59_06` and `p59_11` (field), `p59_12` (cells) | `test_field_*`, `test_devices_api` |
+| T7 | G3, O6 | `modules/delivery/packs`, `modules/delivery/outside` | `p59_09` (report kinds) | `test_packs_*`, `test_outside_send` |
+
+- The track list is `reviews/finish-fast/v1-operations.md`, and the migrations are `reviews/finish-fast/v1-migrations.md`.
+- In a live build, every screen reads its `*.http.ts` service. E1's `apps/web/e2e/live-v1-screens.spec.ts` opened the V1 screens on the live stack. None showed the error state, and no call failed. D3, D10 and K14 had no data, and O6 is behind `external_sends`.
+- B159's chain from a loaded day to an issue's evidence is tested in `test_loaded_day_to_evidence.py`.
+- The server runs at the V1 tier (ADR 0038 §10).
+
 ## 4. Gaps
 
 | # | Gap | Where | Recommendation |

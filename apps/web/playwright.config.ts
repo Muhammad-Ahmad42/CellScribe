@@ -6,6 +6,7 @@ const next = "node ./node_modules/next/dist/bin/next";
 
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: "**/live-*.spec.ts",
   outputDir: "./test-results",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),

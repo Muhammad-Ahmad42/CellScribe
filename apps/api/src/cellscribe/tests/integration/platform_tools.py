@@ -94,11 +94,18 @@ def stale(headers_for: tuple[str, str]) -> dict[str, str]:
     return headers_of(*headers_for, auth_time=int(time.time()) - 3600)
 
 
-def flag(admin: Admin, name: str, *, workspace: UUID | None = None, organisation: UUID | None = None) -> None:
+def flag(
+    admin: Admin,
+    name: str,
+    *,
+    workspace: UUID | None = None,
+    organisation: UUID | None = None,
+    enabled: bool = True,
+) -> None:
     admin.execute(
         "INSERT INTO core.feature_flag (id, scope, organisation_id, workspace_id, name, enabled) "
-        "VALUES (%s, %s, %s, %s, %s, true)",
-        (uuid7(), "workspace" if workspace else "organisation", organisation, workspace, name),
+        "VALUES (%s, %s, %s, %s, %s, %s)",
+        (uuid7(), "workspace" if workspace else "organisation", organisation, workspace, name, enabled),
     )
 
 
@@ -131,7 +138,9 @@ def member_of(database: Database, space: UUID, role: str) -> Who:
     return who
 
 
-def organisation_with(database: Database, flags: tuple[str, ...]) -> tuple[UUID, list[UUID], Who]:
+def organisation_with(
+    database: Database, flags: tuple[str, ...], off: tuple[str, ...] = ()
+) -> tuple[UUID, list[UUID], Who]:
     boss = Who(database)
     with database.admin() as admin:
         org = seed.organisation(admin)
@@ -140,6 +149,8 @@ def organisation_with(database: Database, flags: tuple[str, ...]) -> tuple[UUID,
         seed.member(admin, spaces[0], boss.id, "workspace_admin")
         for name in flags:
             flag(admin, name, organisation=org)
+        for name in off:
+            flag(admin, name, organisation=org, enabled=False)
     return org, spaces, boss
 
 

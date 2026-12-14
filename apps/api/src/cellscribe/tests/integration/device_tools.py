@@ -41,6 +41,7 @@ def field_space(database: Database) -> tuple[UUID, dict[str, str]]:
     workspace = new_workspace(database)
     with database.admin() as admin:
         workspace_flag(admin, workspace, "field", True)
+        admin.execute("DELETE FROM core.rate_limit WHERE bucket LIKE 'device_enrol_address:%'")
     admin_headers, _ = headers_for(database, workspace, "workspace_admin")
     return workspace, admin_headers
 

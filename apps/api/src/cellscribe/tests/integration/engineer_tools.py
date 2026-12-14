@@ -50,8 +50,8 @@ def person_with(stage: Stage, role: str) -> tuple[dict[str, str], UUID]:
 
 def open_stage(database: Database, admin: Admin, *, flag: bool = True) -> Stage:
     stage = new_stage(database, admin)
-    if flag:
-        workspace_flag(admin, stage.workspace, "web_workspace", True)
+    workspace_flag(admin, stage.workspace, "web_workspace", flag)
+    workspace_flag(admin, stage.workspace, "hourly_data", False)
     admin.execute(
         "UPDATE kpi.definition SET impact_unit = 'failed' WHERE workspace_id = %s AND slot = 1",
         (stage.workspace,),
