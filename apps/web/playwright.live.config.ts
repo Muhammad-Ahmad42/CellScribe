@@ -20,7 +20,7 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "live", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
+    { name: "live", use: { ...devices["Desktop Chrome"] } },
   ],
 });
 // Playwright for the smoke flows on the local live stack: the web app on port 8088, started by hand, no web server.

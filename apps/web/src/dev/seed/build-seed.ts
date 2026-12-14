@@ -1,5 +1,7 @@
 import { clockFixtures } from "@/lib/mock/clock.fixtures";
 
+import { agentSettings, senderAllowlist } from "./seed-agent";
+import { mailboxes, recipientLists } from "./seed-delivery";
 import { expected } from "./seed-expected";
 import {
   memberships,
@@ -34,6 +36,10 @@ export const buildSeed = (): SeedFile => ({
   runs: runs(),
   run_steps: runSteps(),
   run_loads: runLoads(),
+  agent_settings: agentSettings(),
+  sender_allowlist: senderAllowlist(),
+  recipient_lists: recipientLists(),
+  mailboxes: mailboxes(),
   expected: expected(),
 });
 // Assembles the seed file from the fixtures: the clock, the records of the tables that exist and the expected answers.

@@ -40,6 +40,10 @@ COUNT_TABLES = {
     "run_loads": "analysis.run_load",
     "cause_types": "analysis.cause_type",
     "fault_signatures": "analysis.fault_signature",
+    "agent_settings": "agent.setting",
+    "sender_allowlist": "intake.sender_allowlist",
+    "recipient_lists": "delivery.recipient_list",
+    "mailboxes": "intake.mailbox",
     "events": "audit.event",
 }
 

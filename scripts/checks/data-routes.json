@@ -47,5 +47,17 @@
   "/org/[organisationId]/plans",
   "/org/[organisationId]/licence",
   "/w/[workspaceId]/field-visits",
-  "/w/[workspaceId]/field-sessions/[sessionId]"
+  "/w/[workspaceId]/field-sessions/[sessionId]",
+  "/w/[workspaceId]/reports/[reportId]",
+  "/w/[workspaceId]/settings",
+  "/w/[workspaceId]/settings/action-library",
+  "/w/[workspaceId]/settings/audit-log",
+  "/w/[workspaceId]/settings/branding",
+  "/w/[workspaceId]/settings/data-sources",
+  "/w/[workspaceId]/settings/email-agent",
+  "/w/[workspaceId]/settings/file-formats",
+  "/w/[workspaceId]/settings/general",
+  "/w/[workspaceId]/settings/recipient-lists",
+  "/w/[workspaceId]/settings/schedules",
+  "/w/[workspaceId]/settings/service-health"
 ]

@@ -7,8 +7,10 @@ from psycopg import sql
 from psycopg.types.json import Jsonb
 
 from cellscribe.seed import statements
+from cellscribe.seed.agent_rows import AGENT_COUNTED, write_agent
 from cellscribe.seed.analysis_rows import ANALYSIS_COUNTED, write_analysis
 from cellscribe.seed.clock import Shift
+from cellscribe.seed.delivery_rows import DELIVERY_COUNTED, write_delivery
 from cellscribe.seed.job_rows import job_values
 from cellscribe.seed.load_rows import LOAD_COUNTED, write_loads
 from cellscribe.seed.records import SeedData
@@ -24,6 +26,8 @@ COUNTED = (
     "jobs",
     *LOAD_COUNTED,
     *ANALYSIS_COUNTED,
+    *AGENT_COUNTED,
+    *DELIVERY_COUNTED,
 )
 
 
@@ -93,6 +97,8 @@ def write_seed(
         write_jobs(connection, data, shift, now, counts)
         write_loads(connection, data, shift, counts)
         write_analysis(connection, data, shift, counts)
+        write_agent(connection, data, shift, counts)
+        write_delivery(connection, data, shift, counts)
         record_events(connection, data, counts)
     return counts
 

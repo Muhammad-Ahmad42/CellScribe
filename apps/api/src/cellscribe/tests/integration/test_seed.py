@@ -13,6 +13,7 @@ from cellscribe.tests.integration.seed_tools import EXPECTED, RAW, Loaded, envir
 pytestmark = pytest.mark.integration
 
 TOLERANCE = timedelta(seconds=90)
+LIST_EVENTS = 8
 TIER_PATH = re.compile(r".*/(capabilities|flags/[a-z_0-9]+)$")
 KNOWN_ME_MVP = "the API serves the V1 release tier; the mvp fixtures differ in capabilities and flags only"
 CHECK = "SELECT reason FROM audit.verify_and_anchor(%s, %s, NULL, NULL)"
@@ -31,7 +32,9 @@ def test_the_loader_writes_every_record_once_and_a_second_run_changes_nothing(lo
     assert set(catalogue) <= set(seed_counts)
     before = loaded.counts()
     assert {table: before[table] for table in seed_counts} == seed_counts
-    assert before["events"] == len(RAW["workspaces"]) + len(RAW["sources"])
+    triggered = len(RAW["sources"]) + len(RAW["sender_allowlist"]) + len(RAW["agent_settings"])
+    approved = sum(LIST_EVENTS + len(each["members"]) for each in RAW["recipient_lists"])
+    assert before["events"] == len(RAW["workspaces"]) + triggered + approved + len(RAW["mailboxes"])
     assert run(environment(loaded.database, loaded.name)) == dict.fromkeys(seed_counts, 0)
     assert loaded.counts() == before
 
@@ -86,6 +89,47 @@ def test_the_clock_shift_keeps_the_screens_ages(loaded: Loaded) -> None:
         row = admin.execute("SELECT created_at::text FROM core.job WHERE id = 1838").fetchone()
     expected = next(job for job in RAW["jobs"] if job["id"] == 1838)["created_at"]
     assert same_time(str((row or [""])[0]), expected, loaded.offset, TOLERANCE)
+
+
+def test_each_workspace_has_company_domains_and_the_smoke_sender(loaded: Loaded) -> None:
+    with loaded.database.admin(loaded.name) as admin:
+        domains = admin.execute(
+            "SELECT workspace_id::text, inside_domains @> ARRAY['example.com', 'operator.example'] "
+            "FROM agent.setting"
+        ).fetchall()
+        senders = admin.execute(
+            "SELECT workspace_id::text, kind FROM intake.sender_allowlist WHERE pattern = '@e1-ops.example'"
+        ).fetchall()
+    spaces = sorted(space["id"] for space in RAW["workspaces"])
+    assert sorted(str(found[0]) for found in domains) == spaces
+    assert [found[1] for found in domains] == [True] * len(spaces)
+    assert sorted(str(found[0]) for found in senders) == spaces
+    assert {found[1] for found in senders} == {"domain"}
+
+
+def test_each_workspace_has_a_usable_list_bound_to_the_report_rule_and_a_mailbox(loaded: Loaded) -> None:
+    with loaded.database.admin(loaded.name) as admin:
+        lists = admin.execute(
+            "SELECT l.workspace_id::text, l.id::text, l.status, l.kind, "
+            "(SELECT count(*) FROM delivery.recipient_list_member m WHERE m.list_id = l.id), "
+            "r.recipient_list_id = l.id, a.status, a.decided_by <> a.requested_by, c.state "
+            "FROM delivery.recipient_list l "
+            "JOIN agent.release_rule r ON r.workspace_id = l.workspace_id AND r.email_type = 'kpi_report' "
+            "JOIN delivery.recipient_list_change c ON c.list_id = l.id "
+            "JOIN workflow.approval a ON a.subject_id = c.id"
+        ).fetchall()
+        boxes = admin.execute("SELECT workspace_id::text, kind, state FROM intake.mailbox").fetchall()
+        actions = admin.execute(
+            "SELECT DISTINCT action FROM audit.event "
+            "WHERE action IN ('approval.decided', 'recipient_list.changed')"
+        ).fetchall()
+    assert sorted(str(found[0]) for found in lists) == sorted(space["id"] for space in RAW["workspaces"])
+    assert [found[2:4] for found in lists] == [("approved", "internal")] * len(lists)
+    assert [found[5:] for found in lists] == [(True, "decided", True, "applied")] * len(lists)
+    assert all(int(str(found[4])) >= 2 for found in lists)
+    assert sorted(str(found[0]) for found in boxes) == sorted(space["id"] for space in RAW["workspaces"])
+    assert {found[1:] for found in boxes} == {("routing", "connected")}
+    assert len(actions) == 2
 
 
 def test_the_loader_refuses_outside_development_and_test(loaded: Loaded) -> None:

@@ -1,6 +1,12 @@
 import type { components } from "@cellscribe/contracts";
 
 import type {
+  SeedAgentSetting,
+  SeedMailbox,
+  SeedRecipientList,
+  SeedSender,
+} from "./seed-agent-types";
+import type {
   SeedRun,
   SeedRunLoad,
   SeedRuns,
@@ -111,6 +117,10 @@ export interface SeedFile {
   runs: SeedRun[];
   run_steps: SeedRunStep[];
   run_loads: SeedRunLoad[];
+  agent_settings: SeedAgentSetting[];
+  sender_allowlist: SeedSender[];
+  recipient_lists: SeedRecipientList[];
+  mailboxes: SeedMailbox[];
   expected: SeedExpected;
 }
 

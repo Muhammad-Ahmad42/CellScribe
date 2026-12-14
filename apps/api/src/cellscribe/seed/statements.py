@@ -31,6 +31,7 @@ JOB_SEQUENCE = sql.SQL(
     "SELECT setval(s, m) FROM (SELECT pg_get_serial_sequence('core.job', 'id')::regclass AS s, "
     "(SELECT max(id) FROM core.job) AS m) x WHERE m > coalesce(pg_sequence_last_value(s), 0)"
 )
+EVENT = sql.SQL("SELECT audit.append_event(%s, %s, %s, %s)")
 WORKSPACE_EVENT = sql.SQL("SELECT audit.append_event(%s, 'seed.loaded', %s, %s)")
 PLATFORM_EVENT = sql.SQL("SELECT audit.append_platform_event('seed.loaded', 'seed:cellscribe', %s)")
 

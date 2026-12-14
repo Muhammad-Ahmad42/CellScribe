@@ -55,7 +55,9 @@ test("F1 F2 F5 email agent: a signed inbound mail passes the gate, the agent dra
     page,
     `/workspaces/${NORTH}/mailboxes`,
   );
-  const mailbox = boxes.data.find((each) => each.kind === "routing");
+  const mailbox = boxes.data.find(
+    (each) => each.address === "kpi-reports@mail.cellscribe.example",
+  );
   expect(mailbox, "the workspace has no routing mailbox").toBeDefined();
   const tag = randomUUID().slice(0, 8);
   const subject = `Please send the daily KPI report ${tag}`;

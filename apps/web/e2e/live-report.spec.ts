@@ -15,35 +15,29 @@ import {
 type Created = { report: { id: string } };
 type ReportRead = { status: string; failure: { reason: string } | null };
 type Mailbox = { messages: { Subject: string; To: { Address: string }[] }[] };
+type Lists = { data: { id: string; name: string; status: string }[] };
 
 test("G1 G2 report delivery: a daily report is produced and delivered to Mailpit", async ({
   page,
   request,
 }) => {
   await signIn(page, ENGINEER);
-  const headers = () => apiHeaders({ "Idempotency-Key": randomUUID() });
-  const made = await page.request.post(
-    `/api/v1/workspaces/${NORTH}/recipient-lists`,
-    {
-      headers: headers(),
-      data: {
-        name: `E1 smoke ${randomUUID().slice(0, 6)}`,
-        audience: "internal",
-        members: [{ address: ENGINEER, name: "Layla Haddad" }],
-      },
-    },
+  const lists = await getJson<Lists>(
+    page,
+    `/workspaces/${NORTH}/recipient-lists`,
   );
-  expect(made.status(), await made.text()).toBe(201);
-  const list = (await made.json()) as { id: string };
+  const list = lists.data.find((each) => each.name === "Optimisation team");
+  expect(list, "the seeded list Optimisation team is missing").toBeDefined();
+  expect(list?.status).toBe("approved");
 
   const day = dayText(1);
   const sent = await page.request.post(`/api/v1/workspaces/${NORTH}/reports`, {
-    headers: headers(),
+    headers: apiHeaders({ "Idempotency-Key": randomUUID() }),
     data: {
       period: { from: day, to: day },
       cells: { kind: "all" },
       kpi_slots: null,
-      recipient_list_id: list.id,
+      recipient_list_id: list?.id,
       formats: ["pdf"],
       pdf_theme: "light",
       schedule: null,
@@ -77,4 +71,4 @@ test("G1 G2 report delivery: a daily report is produced and delivered to Mailpit
   expect(mail?.Subject).toContain("KPI report");
 });
 
-// Smoke flow: a report made for a recipient list is built, sent and found in Mailpit.
+// Smoke flow: a report made for the seeded recipient list is built, sent and found in Mailpit.

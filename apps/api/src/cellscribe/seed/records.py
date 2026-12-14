@@ -73,6 +73,47 @@ class Job(Record):
     payload: dict[str, UUID]
 
 
+class AgentSetting(Record):
+    workspace: UUID
+    inside_domains: list[str]
+
+
+class Sender(Record):
+    id: UUID
+    workspace: UUID
+    pattern: str
+    kind: Literal["address", "domain"]
+    note: str | None
+    added_at: datetime
+
+
+class ListMember(Record):
+    address: str
+    name: str
+    added_at: datetime
+
+
+class RecipientList(Record):
+    id: UUID
+    change_id: UUID
+    approval_id: UUID
+    workspace: UUID
+    name: str
+    created_by: UUID
+    approved_by: UUID
+    created_at: datetime
+    decided_at: datetime
+    members: list[ListMember]
+
+
+class Mailbox(Record):
+    id: UUID
+    workspace: UUID
+    address: str
+    state: Literal["connected"]
+    state_since: datetime
+
+
 class SeedData(BaseModel):
     model_config = ConfigDict(frozen=True, extra="ignore")
 
@@ -94,6 +135,10 @@ class SeedData(BaseModel):
     runs: list[Run] = Field(default_factory=list)
     run_steps: list[RunStep] = Field(default_factory=list)
     run_loads: list[RunLoad] = Field(default_factory=list)
+    agent_settings: list[AgentSetting] = Field(default_factory=list)
+    sender_allowlist: list[Sender] = Field(default_factory=list)
+    recipient_lists: list[RecipientList] = Field(default_factory=list)
+    mailboxes: list[Mailbox] = Field(default_factory=list)
 
 
 def read_seed(path: Path = SEED_FILE) -> SeedData:
