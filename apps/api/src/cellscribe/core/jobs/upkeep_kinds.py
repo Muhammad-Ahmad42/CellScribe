@@ -23,6 +23,7 @@ PURGES = (
     "intake.purge_source_tests",
     "core.purge_topology_rejects",
     "core.purge_load_rows",
+    "core.purge_agent_checkpoints",
 )
 _CALLS = {name: text(f"SELECT {name}()") for name in (*PRUNES, *PURGES)}
 

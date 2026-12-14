@@ -23,15 +23,16 @@ CACHED = text(
 INSERT = text(
     "INSERT INTO ai.model_call (id, workspace_id, purpose, provider, model, model_version, prompt_version, "
     "outcome, tokens_in, tokens_out, latency_ms, cost, note_id, prompt_text, output_text, facts_packet_id, "
-    "attempt, request_hash, output_hash, error_code, cache_hit) "
+    "attempt, request_hash, output_hash, error_code, cache_hit, agent_run_id) "
     "VALUES (:id, core.current_workspace(), :purpose, :provider, :model, :model_version, :prompt_version, "
     ":outcome, :tokens_in, :tokens_out, :latency_ms, :cost, :note_id, :prompt_text, :output_text, "
-    ":facts_packet_id, :attempt, :request_hash, :output_hash, :error_code, :cache_hit)"
+    ":facts_packet_id, :attempt, :request_hash, :output_hash, :error_code, :cache_hit, :agent_run_id)"
 )
 AUDIT = text(
     "INSERT INTO audit.event (workspace_id, actor, action, target, detail) "
-    "VALUES (core.current_workspace(), 'system', 'model.called', :target, :detail)"
+    "VALUES (core.current_workspace(), :actor, 'model.called', :target, :detail)"
 ).bindparams(bindparam("detail", type_=JSONB()))
+LIMITS = text("SELECT ai_daily_budget AS budget, data_region FROM core.current_workspace_ai()")
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,7 @@ class CallRow:
     output_hash: str | None
     error_code: str | None
     cache_hit: bool
+    agent_run_id: UUID | None = None
 
     def values(self) -> dict[str, Any]:
         return dict(self.__dict__)
@@ -73,7 +75,15 @@ async def cached_output(session: AsyncSession, request_hash: str) -> str | None:
 
 async def insert_call(session: AsyncSession, row: CallRow, detail: dict[str, object]) -> None:
     await session.execute(INSERT, row.values())
-    await session.execute(AUDIT, {"target": f"ai.model_call:{row.id}", "detail": detail})
+    actor = f"agent:{row.agent_run_id}" if row.agent_run_id else "system"
+    await session.execute(AUDIT, {"actor": actor, "target": f"ai.model_call:{row.id}", "detail": detail})
+
+
+async def workspace_limits(session: AsyncSession) -> tuple[Decimal | None, str | None]:
+    row = (await session.execute(LIMITS)).first()
+    if row is None:
+        return None, None
+    return (None if row.budget is None else Decimal(row.budget)), row.data_region
 
 
 # The metered call's SQL: the day's spend, the 90-day cache lookup, and the call row with its audit event.

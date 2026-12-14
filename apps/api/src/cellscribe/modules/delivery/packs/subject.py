@@ -57,6 +57,7 @@ class PackSubject:
         return found
 
     async def check(self, session: AsyncSession, subject_id: UUID, content_hash: str) -> workflow.Verdict:
+        await repository.lock_report(session, subject_id)
         row = await repository.get_report(session, subject_id)
         if row is None or row["kind"] != "compliance_pack":
             return workflow.Verdict(False, "not_found")

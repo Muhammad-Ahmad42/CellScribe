@@ -1,18 +1,22 @@
 import re
+import unicodedata
 from dataclasses import dataclass
 from decimal import Decimal
 
 from cellscribe.modules.ai.checker.digits import normalise
 from cellscribe.modules.ai.types import Packet
 
-UNITS = "dBm|dB|kbps|Mbps|Gbps|kHz|MHz|GHz|Hz|ms|min|km|PRBs?|Erlangs?|s|h|m"
+COUNT_UNITS = frozenset(
+    ("day", "user", "attempt", "call", "session", "request", "setup", "bearer", "connection", "handover")
+)
+_COUNT = "|".join(f"{word}s?" for word in sorted(COUNT_UNITS))
+UNITS = f"dBm|dB|kbps|Mbps|Gbps|kHz|MHz|GHz|Hz|ms|min|km|PRBs?|Erlangs?|failed|{_COUNT}|s|h|m"
 _NB = chr(0xA0)
 _NUMBER = re.compile(
-    rf"(?<![\w.,])(?P<num>\d{{1,3}}(?:[,{_NB}]\d{{3}})+(?!\d)(?:\.\d+)?|\d+(?:[.,]\d+)?|\.\d+)"
+    rf"(?<![\d.,])(?P<num>\d{{1,3}}(?:[,{_NB}]\d{{3}})+(?!\d)(?:\.\d+)?|\d+(?:[.,]\d+)?|\.\d+)"
     rf"(?:[ {_NB}]?(?P<unit>%|(?:{UNITS})(?![A-Za-z0-9])))?"
 )
 _GENERATION = re.compile(r"\b[2-5]G\b")
-_MARKER = re.compile(r"^[ \t]*\d{1,2}[.)](?=\s)", re.MULTILINE)
 _PLACEHOLDER = re.compile(r"\{[A-Za-z_]\w*\}")
 
 
@@ -26,16 +30,21 @@ class Figure:
     unit: str
 
 
+def canonical_unit(unit: str) -> str:
+    low = unit.lower()
+    return low[:-1] if low.endswith("s") and low[:-1] in COUNT_UNITS else low
+
+
 def _blank(text: str, pattern: re.Pattern[str]) -> str:
     return pattern.sub(lambda m: " " * len(m.group()), text)
 
 
-def _mask(text: str, packet: Packet) -> str:
+def mask(text: str, packet: Packet) -> str:
     tokens = (normalise(t) for t in (*packet.identifiers, *packet.dates))
     for token in sorted(tokens, key=len, reverse=True):
         if token:
             text = text.replace(token, " " * len(token))
-    for pattern in (_GENERATION, _MARKER, _PLACEHOLDER):
+    for pattern in (_GENERATION, _PLACEHOLDER):
         text = _blank(text, pattern)
     return text
 
@@ -49,8 +58,19 @@ def _value(raw: str) -> tuple[Decimal, int]:
     return Decimal(raw), places
 
 
+def _stray_numerals(flat: str, text: str) -> list[Figure]:
+    found = []
+    for index, ch in enumerate(flat):
+        number = None if ch.isascii() else unicodedata.numeric(ch, None)
+        if number is not None:
+            value = Decimal(repr(number))
+            places = len(str(value).partition(".")[2])
+            found.append(Figure(index, index + 1, text[index], value, places, ""))
+    return found
+
+
 def extract(text: str, packet: Packet) -> list[Figure]:
-    flat = _mask(normalise(text), packet)
+    flat = mask(normalise(text), packet)
     figures = []
     for m in _NUMBER.finditer(flat):
         value, places = _value(m.group("num"))
@@ -58,7 +78,7 @@ def extract(text: str, packet: Packet) -> list[Figure]:
         if start > 0 and flat[start - 1] == "-" and (start == 1 or flat[start - 2].isspace()):
             start, value = start - 1, -value
         figures.append(Figure(start, m.end(), text[start : m.end()], value, places, m.group("unit") or ""))
-    return figures
+    return sorted([*figures, *_stray_numerals(flat, text)], key=lambda each: each.start)
 
 
-# Finds every figure in a text, after hiding allowed identifiers, dates, generations and list markers.
+# Finds every figure in a text, after hiding allowed identifiers, dates and generations.

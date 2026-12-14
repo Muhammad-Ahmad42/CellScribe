@@ -35,6 +35,7 @@ class SubjectInfo:
     editors: frozenset[UUID] = frozenset()
     superseded: bool = False
     why: str | None = None
+    version: int | None = None
 
 
 @dataclass(frozen=True)

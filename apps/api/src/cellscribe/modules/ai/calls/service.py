@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from cellscribe.core.ids import uuid7
 from cellscribe.core.tenancy import open_transaction
 from cellscribe.integrations.model_gateway.types import ModelCallError, ModelRequest
-from cellscribe.modules.ai.calls import repository, spend
+from cellscribe.modules.ai.calls import limits, repository, spend
 from cellscribe.modules.ai.calls.repository import CallRow
 from cellscribe.modules.ai.calls.runtime import ModelRuntime
 from cellscribe.modules.ai.calls.types import (
@@ -19,6 +19,7 @@ from cellscribe.modules.ai.calls.types import (
     CallRequest,
     CallResult,
     Outcome,
+    RateHeldError,
     SpendMeter,
 )
 
@@ -77,6 +78,7 @@ def build_row(runtime: ModelRuntime, request: CallRequest, key: str, found: Foun
         digest(output) if output is not None else None,
         found.error_code,
         found.cache_hit,
+        request.agent_run_id,
     )
 
 
@@ -109,7 +111,8 @@ async def record(sessions: Sessions, workspace_id: UUID, row: CallRow, request: 
 async def invoke(runtime: ModelRuntime, request: CallRequest, key: str) -> CallRow:
     started = time.monotonic()
     try:
-        reply = await runtime.gateway.complete(ModelRequest(request.system, request.prompt, request.schema))
+        asked = ModelRequest(request.system, request.prompt, request.schema, limits.output_cap(request))
+        reply = await runtime.gateway.complete(asked)
     except ModelCallError as failure:
         outcome: Outcome = "timeout" if failure.code == "timeout" else "error"
         spent = int((time.monotonic() - started) * 1000)
@@ -124,28 +127,32 @@ async def metered_call(
     sessions: Sessions, runtime: ModelRuntime, workspace_id: UUID, request: CallRequest
 ) -> CallResult:
     key = request_hash(request, runtime.gateway.model)
-    budget = request.workspace_budget or runtime.settings.daily_budget
+    held: RateHeldError | None = None
     async with open_transaction(sessions, workspace_id=workspace_id, user_id=None) as session:
         cached = await repository.cached_output(session, key)
+        budget, served = await limits.read_limits(session, runtime, request)
         meter = await spend.read_meter(session, budget, runtime.settings.currency)
+        if cached is None and served:
+            refuse_on_budget(meter, request.holdable)
+            held = await limits.take_call(session, workspace_id)
     if cached is not None:
-        return await record(
-            sessions,
-            workspace_id,
-            build_row(runtime, request, key, Found("ok", cached, cache_hit=True)),
-            request,
-        )
-    refuse_on_budget(meter, request.holdable)
-    return await record(sessions, workspace_id, await invoke(runtime, request, key), request)
+        found = Found("ok", cached, cache_hit=True)
+    elif not served:
+        found = Found("error", error_code=limits.REGION_REFUSED)
+    elif held is not None:
+        raise held
+    else:
+        return await record(sessions, workspace_id, await invoke(runtime, request, key), request)
+    return await record(sessions, workspace_id, build_row(runtime, request, key, found), request)
 
 
 async def spend_meter(
     sessions: Sessions, runtime: ModelRuntime, workspace_id: UUID, budget: Decimal | None = None
 ) -> SpendMeter:
     async with open_transaction(sessions, workspace_id=workspace_id, user_id=None) as session:
-        return await spend.read_meter(
-            session, budget or runtime.settings.daily_budget, runtime.settings.currency
-        )
+        stored, _ = await repository.workspace_limits(session)
+        chosen = budget or stored or runtime.settings.daily_budget
+        return await spend.read_meter(session, chosen, runtime.settings.currency)
 
 
 # The metered call: cache, budget, one model call, then one short transaction to record it.

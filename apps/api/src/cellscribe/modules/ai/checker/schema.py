@@ -3,6 +3,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from cellscribe.modules.ai.checker.loose import has_loose_number
 from cellscribe.modules.ai.checker.refusal import MAX_CHARS, OutputRefusedError, require_clean
 from cellscribe.modules.ai.checker.render import render_segments
 from cellscribe.modules.ai.types import Packet, Segment
@@ -51,6 +52,8 @@ def parse_response(raw: str | dict[str, Any], packet: Packet) -> list[Segment]:
             raise OutputRefusedError("unknown_key")
         if seg.kind == "text":
             require_clean(seg.text or "")
+            if has_loose_number(seg.text or "", packet):
+                raise OutputRefusedError("number")
     return segments
 
 

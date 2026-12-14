@@ -1,10 +1,12 @@
+import os
 from typing import Any
 
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph.state import CompiledStateGraph
 
 from cellscribe.core.jobs.context import JobContext
-from cellscribe.modules.agent import repository
+from cellscribe.modules.agent import closing
+from cellscribe.modules.agent.graph import tracing
 from cellscribe.modules.agent.graph.build import build_graph
 from cellscribe.modules.agent.graph.checkpointer import TenantSaver
 from cellscribe.modules.agent.graph.deps import AgentStoppedError, Deps
@@ -24,6 +26,7 @@ def services(context: JobContext) -> tuple[Ports, LazyRuntime]:
 def _graph(
     context: JobContext, run: RunRow, found: Settings
 ) -> tuple[CompiledStateGraph[AgentState, Any, Any, Any], TenantSaver, RunnableConfig]:
+    tracing.switch_off(os.environ)
     ports, model = services(context)
     workspace = context.workspace_id
     if workspace is None:
@@ -43,10 +46,10 @@ async def drive(context: JobContext, run: RunRow, found: Settings) -> None:
     app, saver, config = _graph(context, run, found)
     try:
         await app.ainvoke(None if await saver.aget_tuple(config) else {"outcome": ""}, config)
-    except AgentStoppedError:
+    except AgentStoppedError as stopped:
+        code = str(stopped) or "stopped"
         async with context.transaction() as session:
-            stopped = repository.Move("failed", outcome="stopped", finished=True)
-            await repository.move(session, run.id, stopped)
+            await closing.end(session, run.id, "failed", code, "agent_run.stopped")
 
 
 # Takes a run's graph to its next pause or end from its checkpoint, shared by the agent and resume jobs.

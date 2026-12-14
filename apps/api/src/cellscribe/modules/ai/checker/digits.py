@@ -18,6 +18,8 @@ def normalise(text: str) -> str:
             out.append(_MARKS[ch])
         elif ch.isdecimal():
             out.append(str(unicodedata.decimal(ch)))
+        elif ch.isdigit():
+            out.append(str(unicodedata.digit(ch)))
         else:
             out.append(ch)
     return "".join(out)

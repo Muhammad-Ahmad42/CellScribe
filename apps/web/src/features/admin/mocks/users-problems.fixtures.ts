@@ -1,4 +1,4 @@
-import { type AppError, appError } from "@/lib/errors";
+import { type AppError, appError, MFA_REQUIRED } from "@/lib/errors";
 
 const TRACE = "9a1c3e5f7b2d4f6a8c0e1b3d5f7a9c2e";
 
@@ -6,6 +6,13 @@ const conflict = (type: string, title: string) =>
   appError("conflict", { status: 409, type, title, traceId: TRACE });
 
 export const usersProblemFixtures = {
+  mfaRequired: appError("permission", {
+    status: 403,
+    type: MFA_REQUIRED,
+    title: "A fresh two-step check is needed",
+    traceId: TRACE,
+    requiredRoles: [],
+  }),
   invitationNotOpen: conflict(
     "/problems/invitation-not-open",
     "The invitation is no longer open",

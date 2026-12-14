@@ -31,6 +31,9 @@ const names = [
   "sendFailed",
   "timeout",
   "forbidden",
+  "mfaLead",
+  "mfa",
+  "verify",
   "chunkFailed",
 ] as const;
 

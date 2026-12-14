@@ -26,6 +26,7 @@ from cellscribe.modules.admin.invitations.schemas import (
 
 router = APIRouter(prefix="/v1", tags=["invitations"])
 Manage = Depends(require_organisation(Capability.USERS_MANAGE))
+Fresh = Depends(require_organisation(Capability.USERS_MANAGE, fresh_check=True))
 InvitationId = Annotated[UUID, Path(alias="invitationId")]
 Limit = Annotated[int, Query(ge=1, le=200, description="How many items a page holds.")]
 Cursor = Annotated[str | None, Query(min_length=1, description="The page before's next_cursor.")]
@@ -85,10 +86,10 @@ async def list_organisation_invitations(
     status_code=201,
     response_model=InvitationsSent,
     summary="Invite people to the organisation's workspaces",
-    description="Up to 20 people, checked as a whole. Needs users.manage.",
+    description="Up to 20 people, checked as a whole. Needs users.manage and a fresh two-step check.",
 )
 async def send_invitations(
-    context: Annotated[OrganisationContext, Manage],
+    context: Annotated[OrganisationContext, Fresh],
     asked: Annotated[RequestKey, Depends(request_key)],
     body: InvitationsSend,
 ) -> JSONResponse:
@@ -107,10 +108,10 @@ async def send_invitations(
     operation_id="resendInvitation",
     response_model=OrganisationInvitation,
     summary="Send an invitation again",
-    description="A new link and a new week. Needs users.manage.",
+    description="A new link and a new week. Needs users.manage and a fresh two-step check.",
 )
 async def resend_invitation(
-    context: Annotated[OrganisationContext, Manage],
+    context: Annotated[OrganisationContext, Fresh],
     asked: Annotated[RequestKey, Depends(request_key)],
     invitation_id: InvitationId,
 ) -> JSONResponse:
@@ -129,10 +130,10 @@ async def resend_invitation(
     operation_id="withdrawInvitation",
     response_model=OrganisationInvitation,
     summary="Withdraw a waiting invitation",
-    description="The link stops working. Needs users.manage.",
+    description="The link stops working. Needs users.manage and a fresh two-step check.",
 )
 async def withdraw_invitation(
-    context: Annotated[OrganisationContext, Manage],
+    context: Annotated[OrganisationContext, Fresh],
     asked: Annotated[RequestKey, Depends(request_key)],
     invitation_id: InvitationId,
 ) -> JSONResponse:

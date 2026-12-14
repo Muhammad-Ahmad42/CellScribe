@@ -98,9 +98,9 @@ async def replace_form(
     require_match(expected, version)
     roles = {user: Role(role) for user, role in (await approvals.roles(session)).items()}
     check_update(body, roles, context)
-    before = await repository.user_rows(session)
-    rota_before = await repository.rota(session)
     rows: dict[str, list[UUID]] = {row.subject_type: list(row.user_ids) for row in body.rows}
+    before = {k: v for k, v in (await repository.user_rows(session)).items() if k in rows}
+    rota_before = await repository.rota(session)
     await repository.replace_assignments(session, rows)
     await repository.replace_rota(session, list(body.complaint_assignees))
     await repository.bump(session, present, version + 1, context.user_id)

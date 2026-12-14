@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Path, Query, Request
 
 from cellscribe.core.access.checks import check_capability
-from cellscribe.core.access.workspace import WorkspaceContext, require, workspace_context
+from cellscribe.core.access.workspace import WorkspaceContext, require, support_aware_context
 from cellscribe.core.authz.capabilities import Capability
 from cellscribe.core.http_hardening import trace_id_for
 from cellscribe.modules.analysis.results import cause_list, episodes, issue_detail, issue_reads, signatures
@@ -37,7 +37,7 @@ Reader = Annotated[WorkspaceContext, Depends(require(Capability.ISSUES_READ))]
 
 
 async def causes_context(
-    context: Annotated[WorkspaceContext, Depends(workspace_context)],
+    context: Annotated[WorkspaceContext, Depends(support_aware_context)],
 ) -> WorkspaceContext:
     if Capability.LIBRARY_ACTIONS_READ not in context.capabilities:
         check_capability(Capability.ISSUES_READ, context.capabilities)

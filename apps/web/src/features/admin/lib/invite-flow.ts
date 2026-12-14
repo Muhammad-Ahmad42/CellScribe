@@ -1,4 +1,4 @@
-import type { AppError } from "@/lib/errors";
+import { type AppError, needsFreshCheck } from "@/lib/errors";
 
 import type {
   InvitationsSend,
@@ -17,7 +17,7 @@ export type RowProblem = {
 export type SendBanner = {
   tone: "critical" | "warning";
   message: string;
-  stop: "none" | "wait" | "forbidden";
+  stop: "none" | "wait" | "forbidden" | "fresh";
 };
 
 const WAITING = new Set(["already_member", "invitation_waiting"]);
@@ -55,6 +55,9 @@ export function rowProblemsOf(
 }
 
 export function bannerOf(error: AppError, words: InviteWords): SendBanner {
+  if (needsFreshCheck(error)) {
+    return { tone: "warning", message: words.mfa, stop: "fresh" };
+  }
   if (error.kind === "rate_limited") {
     return { tone: "warning", message: causeText(words, error), stop: "wait" };
   }

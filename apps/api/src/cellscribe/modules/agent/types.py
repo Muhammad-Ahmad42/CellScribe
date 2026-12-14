@@ -37,6 +37,9 @@ class Settings:
     max_tool_calls: int
     inside_domains: tuple[str, ...]
     link_allowlist: tuple[str, ...]
+    max_tokens_in: int = 30000
+    max_tokens_out: int = 4000
+    max_seconds: int = 600
 
 
 @dataclass(frozen=True)

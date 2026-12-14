@@ -9,6 +9,7 @@ from cellscribe.tests.integration.harness import Admin, Database, sessions, sqls
 from cellscribe.tests.integration.samples import sample_row
 
 REFUSED = "42501"
+GUARD_REFUSALS = {"workflow.approval": "CS409"}
 Outcome = int | str
 
 
@@ -55,7 +56,7 @@ async def probe(database: Database, admin: Admin, table: str, a: UUID, b: UUID) 
     if insert != REFUSED:
         problems.append(f"{table}: insert for another workspace gave {insert}")
     problems += [f"{table}: write on another workspace gave {w}" for w in writes if w not in (0, REFUSED)]
-    if moved not in (0, REFUSED):
+    if moved not in (0, REFUSED, GUARD_REFUSALS.get(table)):
         problems.append(f"{table}: moving a row to another workspace gave {moved}")
     return problems
 

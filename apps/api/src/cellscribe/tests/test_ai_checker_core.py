@@ -1,4 +1,5 @@
 from decimal import Decimal
+from typing import Any
 
 import pytest
 
@@ -98,12 +99,42 @@ def test_coarser_than_fact_is_precision_mismatch() -> None:
         ("Seen on 2026-12-15", False),
         ("5G and 4G cells", True),
         ("Cell 4472", False),
-        ("1. First point", True),
+        ("1. First point", False),
+        ("12) Second point", False),
         ("Name {cell_1} dropped", True),
     ],
 )
 def test_identifiers_and_dates(text: str, good: bool) -> None:
     assert ok(text) is good
+
+
+DAYS = Packet(facts=(Fact(key="d", kind="count", value=Decimal("28"), unit="days", precision=0),))
+
+
+@pytest.mark.parametrize(
+    ("text", "good"),
+    [
+        ("Baseline of 28 days", True),
+        ("Baseline of 28 day", True),
+        ("Baseline of 28", False),
+        ("Baseline of 27 days", False),
+        ("Baseline of 28 users", False),
+    ],
+)
+def test_count_units(text: str, good: bool) -> None:
+    assert check_text(text, DAYS).ok is good
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Rate at95%", "Rate is 77%", "Cell12 failed", "Rate ½", "Rate ⁹⁵%", "Rate 三", "Rate ⑧"],
+)
+def test_edits_count_stuck_and_foreign_numerals(text: str) -> None:
+    assert check_text(text, PACKET).ok is False
+
+
+def test_stuck_figure_that_matches_passes() -> None:
+    assert ok("Drop rate at2.35%")
 
 
 def test_held_figures_are_removed_and_listed() -> None:
@@ -167,15 +198,39 @@ def test_accept_output_renders_from_facts() -> None:
         ({"segments": [txt("a" * 2500), fig("drop"), txt("b" * 2500)]}, "too_long"),
     ],
 )
-def test_output_refusals(raw: object, code: str) -> None:
+def test_output_refusals(raw: dict[str, Any], code: str) -> None:
     with pytest.raises(OutputRefusedError) as info:
-        parse_response(raw, PACKET) if code != "too_long" else accept_output(raw, PACKET)  # type: ignore[arg-type]
+        parse_response(raw, PACKET) if code != "too_long" else accept_output(raw, PACKET)
     assert info.value.code == code
 
 
-def test_stray_number_in_model_text_fails_the_check() -> None:
-    text = accept_output({"segments": [txt("Drop is 9% now")]}, PACKET)
-    assert [m.figure for m in check_text(text, PACKET).mismatches] == ["9%"]
+@pytest.mark.parametrize(
+    "written",
+    [
+        "Drop is 9% now",
+        "Drop is ninety percent",
+        "Drop is Ninety-Five per cent",
+        "about two hundred cells",
+        "a million users",
+        "at95% now",
+        "1. First point",
+        "Drop ½ now",
+        "Drop ⁹⁵ now",
+        "Drop ٩٥ now",
+        "Drop ⑧ now",
+        "Drop 三 now",
+        "Drop Ⅲ now",
+    ],
+)
+def test_loose_numbers_in_model_text_are_refused(written: str) -> None:
+    with pytest.raises(OutputRefusedError) as info:
+        parse_response({"segments": [txt(written)]}, PACKET)
+    assert info.value.code == "number"
+
+
+def test_allowed_identifiers_and_generations_stay_in_model_text() -> None:
+    raw = {"segments": [txt("On Cell 4471 and LTE-1800 for 5G on 2026-12-14 the rate is "), fig("drop")]}
+    assert accept_output(raw, PACKET).endswith("2.35%")
 
 
 def test_schema_shape() -> None:

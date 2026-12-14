@@ -1,7 +1,7 @@
 import re
 from decimal import ROUND_HALF_UP, Decimal
 
-from cellscribe.modules.ai.checker.numbers import Figure, extract
+from cellscribe.modules.ai.checker.numbers import Figure, canonical_unit, extract
 from cellscribe.modules.ai.types import CheckResult, Fact, Mismatch, Packet
 
 
@@ -10,7 +10,7 @@ def at_places(value: Decimal, places: int) -> Decimal:
 
 
 def _unit_of(fact: Fact) -> str:
-    return fact.unit.lower()
+    return canonical_unit(fact.unit)
 
 
 def _agrees(fig: Figure, fact: Fact) -> bool:
@@ -18,7 +18,8 @@ def _agrees(fig: Figure, fact: Fact) -> bool:
 
 
 def _judge(fig: Figure, packet: Packet) -> Mismatch | None:
-    same_unit = [f for f in packet.facts if _unit_of(f) == fig.unit.lower()]
+    unit = canonical_unit(fig.unit)
+    same_unit = [f for f in packet.facts if _unit_of(f) == unit]
     if any(_agrees(fig, f) for f in same_unit):
         return None
     for fact in same_unit:
@@ -27,7 +28,7 @@ def _judge(fig: Figure, packet: Packet) -> Mismatch | None:
                 figure=fig.written, reason="precision", fact_key=fact.key, source_value=fact.value
             )
     for fact in packet.facts:
-        if _unit_of(fact) != fig.unit.lower() and _agrees(fig, fact):
+        if _unit_of(fact) != unit and _agrees(fig, fact):
             return Mismatch(figure=fig.written, reason="unit", fact_key=fact.key, source_value=fact.value)
     return Mismatch(figure=fig.written, reason="no_fact")
 

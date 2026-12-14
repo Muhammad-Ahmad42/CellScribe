@@ -1,0 +1,3 @@
+CELLSCRIBE_KEYCLOAK_SYNC_CLIENT_ID=
+CELLSCRIBE_KEYCLOAK_SYNC_CLIENT_SECRET=
+# Names of the settings only the worker receives, written in worker-settings; the API and scheduler never get them.

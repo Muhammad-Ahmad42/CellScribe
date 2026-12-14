@@ -35,7 +35,9 @@ post:
     Inferred (O12 §6): one request for every row, 20 people at most (P105), checked whole before anything is
     created (0010 · O12-Q3). Each person and workspace makes one invitation, lasting 7 days (P45), and one M1
     by a `send` job in the same transaction (M1 §3). The key is made once per click and reused on retries, so
-    nobody is emailed twice. Needs `users.manage`; limits answer 429, set with the pilot (07 §5). Writes the
+    nobody is emailed twice. Needs `users.manage` (org) and a two-step check from the last 10 minutes, else
+    403 `/problems/mfa-required` with `max_age_minutes: 10` (B167 review, AD-1); limits answer 429, set with
+    the pilot (07 §5). Writes the
     audit event `invitation.created` for each, on its workspace's chain with a reference from the
     organisation's (0009 · C7; 07 §9; the name inferred).
   x-cellscribe-label: inferred
@@ -62,7 +64,7 @@ post:
             threeInvitations:
               $ref: ../examples/invitations-send.yaml#/InvitationsSentAnswer
     "401": { $ref: ../responses.yaml#/Unauthorized }
-    "403": { $ref: ../responses.yaml#/Forbidden }
+    "403": { $ref: ../responses.yaml#/MfaRequired }
     "404": { $ref: ../responses.yaml#/NotFound }
     "422": { $ref: ../responses-invitations.yaml#/InvitationRowsRefused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }

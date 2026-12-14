@@ -72,9 +72,21 @@ async def expire_due(session: AsyncSession) -> int:
             payload = records.decision_payload(made, subjects.payload_key(each.subject_type))
             await records.enqueue_decision(session, kind, each.id, payload)
         await records.announce(session, EventType.APPROVAL_DECIDED, each.id)
-        detail = {"subject_type": each.subject_type, "subject_id": str(each.subject_id), "outcome": "expired"}
+        detail = {
+            "subject_type": each.subject_type,
+            "subject_id": str(each.subject_id),
+            "outcome": "expired",
+            "content_hash": each.content_hash,
+            "version": await version_of(session, each.subject_type, each.subject_id),
+        }
         await records.write_audit(session, "approval.expired", f"approval:{each.id}", detail)
     return len(rows)
+
+
+async def version_of(session: AsyncSession, subject_type: str, subject_id: UUID) -> int | None:
+    port = subjects.port_of(subject_type)
+    info = None if port is None else (await port.describe(session, [subject_id])).get(subject_id)
+    return None if info is None else info.version
 
 
 async def approval_sweep(context: JobContext) -> None:

@@ -13,8 +13,9 @@ post:
   summary: Withdraw a waiting invitation
   description: >-
     Inferred (J3 §6.3; P74): sets `revoked_at`, so the link stops working (A2 reads it as not valid). Waiting
-    only; joined or withdrawn answers 409. Needs `users.manage` (org) and `withdraw` in the row's
-    `allowed_actions`. The key is made once per click and reused on retries. Writes the audit event
+    only; joined or withdrawn answers 409. Needs `users.manage` (org), `withdraw` in the row's
+    `allowed_actions` and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with
+    `max_age_minutes: 10` (B167 review, AD-1). The key is made once per click and reused on retries. Writes the audit event
     `invitation.withdrawn` on the workspace's chain with a reference from the organisation's (0009 · C7;
     07 §9; the name inferred).
   x-cellscribe-label: inferred
@@ -43,7 +44,7 @@ post:
             allowed_actions: []
             withheld_actions: []
     "401": { $ref: ../responses.yaml#/Unauthorized }
-    "403": { $ref: ../responses.yaml#/Forbidden }
+    "403": { $ref: ../responses.yaml#/MfaRequired }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-access.yaml#/InvitationNotOpen }
     "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }

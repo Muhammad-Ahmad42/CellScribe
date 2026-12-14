@@ -27,11 +27,12 @@ docker build -f apps/web/Dockerfile -t cellscribe-web:1.2.3 .
 
 `NEXT_PUBLIC_CELLSCRIBE_DATA_SOURCE` is fixed at build time and defaults to `live`. Pass `--build-arg NEXT_PUBLIC_CELLSCRIBE_DATA_SOURCE=mock` for a demo image.
 
-## The two files you write
+## The three files you write
 
-Neither file is committed; write them beside the compose file with mode 0600. Variable names only are listed in the repository.
+None of the files is committed; write them beside the compose file with mode 0600. Variable names only are listed in the repository.
 
-- `stack.vars`: the names in `stack.example`. Compose reads it for interpolation: the public host names, the version tag, the PostgreSQL and Keycloak secrets, the web session secret and the web client secret.
+- `stack.vars`: the names in `stack.example`. Compose reads it for interpolation: the public host names, the version tag, the PostgreSQL and Keycloak secrets, the operator database password (only the migration container receives it), the web session secret and the web client secret.
+- `worker-settings`: the names in `worker-settings.example` (the Keycloak sync client id and secret). Only the worker container reads it; the API refuses to start if either variable reaches it. `CELLSCRIBE_WORKER_SETTINGS_FILE` in `stack.vars` is its path.
 - `cellscribe.settings`: the names in `settings.example`. The API, worker, scheduler and migration containers read it. The compose file fixes the database host and name, storage root, scanner address, the Keycloak admin address and the licence path itself.
 
 Rules that must hold:
@@ -45,7 +46,7 @@ Rules that must hold:
 ## First install
 
 1. Load or build the images (see above), and set `CELLSCRIBE_VERSION` to the tag.
-2. Write `stack.vars` and `cellscribe.settings`.
+2. Write `stack.vars`, `worker-settings` and `cellscribe.settings`.
 3. Open the realm file `infra/keycloak/realm/cellscribe-realm.json` and replace the development redirect URIs and web origins of `cellscribe-web` (and `cellscribe-field`) with `https://<public host>/auth/callback` before the first start. Keycloak imports the realm only when its database is empty.
 4. Put the licence file in `infra/deploy/licence/licence.json` (self-hosted only, see below).
 5. Start:

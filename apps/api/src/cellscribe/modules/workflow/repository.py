@@ -29,8 +29,9 @@ REHASH = text("UPDATE workflow.approval SET content_hash = :hash WHERE id = :id 
 DECIDE = text(
     "UPDATE workflow.approval SET status = 'decided', decision = :decision, decided_by = :by, "
     "decided_at = now(), reason_code = :reason, comment = :comment WHERE id = :id AND status = 'pending' "
-    "RETURNING id"
+    "AND content_hash = :body_hash AND (expires_at IS NULL OR expires_at > now()) RETURNING id"
 )
+LAPSED = text("SELECT expires_at IS NOT NULL AND expires_at <= now() FROM workflow.approval WHERE id = :id")
 EXPIRE = text(
     "UPDATE workflow.approval SET status = 'expired', decided_at = now() WHERE id IN ("
     "SELECT id FROM workflow.approval WHERE status = 'pending' AND expires_at <= now() "
@@ -130,6 +131,10 @@ async def named(session: AsyncSession) -> dict[str, frozenset[UUID]]:
 
 async def names(session: AsyncSession) -> dict[UUID, str]:
     return {each.user_id: each.display_name for each in (await session.execute(NAMES)).all()}
+
+
+async def lapsed(session: AsyncSession, approval_id: UUID) -> bool:
+    return bool(await session.scalar(LAPSED, {"id": approval_id}))
 
 
 async def comment_of(session: AsyncSession, approval_id: UUID) -> str | None:

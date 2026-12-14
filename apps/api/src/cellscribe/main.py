@@ -20,6 +20,7 @@ from cellscribe.core.logs import configure_logging
 from cellscribe.core.observability.setup import setup_observability
 from cellscribe.core.queue import router as queue_router
 from cellscribe.core.server_logs import install_server_log_filters
+from cellscribe.core.worker_secrets import refuse_worker_secrets
 from cellscribe.integrations.scanner.settings import load_scanner
 from cellscribe.integrations.scanner.verdicts import Scanner
 from cellscribe.integrations.storage import route as storage_route
@@ -141,6 +142,8 @@ def lifespan_for(loader: RuntimeLoader | None) -> Callable[[FastAPI], AbstractAs
 
 
 def attach_state(app: FastAPI, active: Settings, *, live: bool) -> None:
+    if live and active.environment == "production":
+        refuse_worker_secrets(os.environ)
     app.state.settings = active
     app.state.runtime = None
     app.state.events = None

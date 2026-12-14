@@ -7,6 +7,7 @@ import { octagonAlertGlyph, triangleAlertGlyph } from "@/components/ui/icons";
 import type { SendBanner } from "../lib/invite-flow";
 import { causeText } from "../lib/invite-text";
 import type { InviteWords } from "../lib/invite-words";
+import { InviteFreshCheck } from "./invite-fresh-check";
 import type { AppError } from "@/lib/errors";
 
 type InviteBannerProps = {
@@ -48,6 +49,10 @@ export function InviteBanner({
     );
   }
   if (!send) return null;
+  if (send.stop === "fresh") {
+    const fresh = { mfaLead: words.mfaLead, mfa: send.message };
+    return <InviteFreshCheck words={{ ...fresh, verify: words.verify }} />;
+  }
   const icon = send.tone === "warning" ? triangleAlertGlyph : octagonAlertGlyph;
   return (
     <Banner ref={shown} id={id} tone={send.tone} icon={icon} role="alert">

@@ -19,8 +19,10 @@ const DEVICE_SIGN_OUT = ["device-sign-out.yaml"];
 const PHONE_WRITES = ["visit-finish.yaml", "field-sessions.yaml", "field-session-results.yaml"];
 const DEVICE_TOKEN_PATHS = ["device-me.yaml", ...DEVICE_SIGN_OUT, ...PHONE_WRITES];
 const FRESH_CHECK_WRITES = ["agent-settings.yaml", "api-keys.yaml", "integrations.yaml", "membership-end.yaml",
-  "membership.yaml", "memberships.yaml", "organisation-sso.yaml", "organisation-workspace-admins.yaml",
-  "support-grant-extend.yaml", "support-grants.yaml"];
+  "membership.yaml", "memberships.yaml", "organisation-invitation-resend.yaml", "organisation-invitation-withdraw.yaml",
+  "organisation-invitations.yaml", "organisation-sso.yaml", "organisation-user-deactivate.yaml",
+  "organisation-user-reactivate.yaml", "organisation-workspace-admins.yaml", "support-grant-extend.yaml",
+  "support-grants.yaml"];
 const BASE_PATHS = [
   /^\/v1\/me$/,
   /^\/v1\/devices(?:\/me(?:\/sign-out)?)?$/,

@@ -80,12 +80,19 @@ async def load(
     return row, port, info
 
 
+async def lost_race(session: AsyncSession, approval_id: UUID) -> ProblemError:
+    now = await repository.get(session, approval_id)
+    if now is None or now.status != "pending" or await repository.lapsed(session, approval_id):
+        return ProblemError(ALREADY_DECIDED)
+    return ProblemError(CONTENT_CHANGED, CHANGED)
+
+
 async def decided(
     session: AsyncSession, context: WorkspaceContext, approval_id: UUID, body: DecisionBody
 ) -> Approval:
     row, port, info = await load(session, context, approval_id)
     check_capability(context, row)
-    if row.status != "pending":
+    if row.status != "pending" or await repository.lapsed(session, approval_id):
         raise ProblemError(ALREADY_DECIDED)
     people = await load_people(session)
     code = refusal(row, info, people, context.user_id)
@@ -105,11 +112,12 @@ async def decided(
         "by": context.user_id,
         "reason": reason,
         "comment": body.note if outcome == "rejected" else None,
+        "body_hash": body.content_hash,
     }
     if (await session.execute(repository.DECIDE, values)).first() is None:
-        raise ProblemError(ALREADY_DECIDED)
+        raise await lost_race(session, approval_id)
     sent = "approved" if outcome == "edited" else outcome
-    made = Decided(row.id, row.subject_type, row.subject_id, sent, context.user_id, reason, row.content_hash)
+    made = Decided(row.id, row.subject_type, row.subject_id, sent, context.user_id, reason, body.content_hash)
     await announce_decision(session, row, info, made)
     done = await repository.get(session, approval_id)
     names = await repository.names(session)
@@ -132,6 +140,8 @@ async def announce_decision(
         "outcome": made.outcome,
         "reason_code": made.reason_code,
         "decided_by": str(made.decided_by),
+        "content_hash": made.content_hash,
+        "version": info.version,
         "editors": sorted(str(u) for u in info.editors),
     }
     await records.write_audit(session, "approval.decided", f"approval:{row.id}", detail)

@@ -44,7 +44,7 @@ class WorkspaceContext:
         return open_transaction(self.sessions, workspace_id=self.workspace_id, user_id=self.user_id)
 
 
-async def workspace_context(
+async def support_aware_context(
     request: Request,
     ws: Annotated[UUID, Path(description="The workspace's ID.")],
     caller: Annotated[SignedIn, Depends(signed_in)],
@@ -62,6 +62,14 @@ async def workspace_context(
         caller=caller,
         sessions=runtime.sessions,
     )
+
+
+async def workspace_context(
+    context: Annotated[WorkspaceContext, Depends(support_aware_context)],
+) -> WorkspaceContext:
+    if context.support:
+        raise ProblemError(NOT_FOUND)
+    return context
 
 
 async def support_context(request: Request, ws: UUID, caller: SignedIn) -> WorkspaceContext:
@@ -82,7 +90,7 @@ async def support_context(request: Request, ws: UUID, caller: SignedIn) -> Works
 
 class WorkspaceCheck(RouteCheck):
     async def __call__(
-        self, request: Request, context: Annotated[WorkspaceContext, Depends(workspace_context)]
+        self, request: Request, context: Annotated[WorkspaceContext, Depends(support_aware_context)]
     ) -> WorkspaceContext:
         if context.support and not is_open_to_support(self.declared.capability):
             raise ProblemError(NOT_FOUND)

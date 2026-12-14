@@ -27,6 +27,7 @@ def build_body(request: ModelRequest) -> dict[str, Any]:
         "contents": [{"role": "user", "parts": [{"text": request.prompt}]}],
         "generationConfig": {
             "temperature": 0,
+            "maxOutputTokens": request.max_output_tokens,
             "responseFormat": {"text": {"mimeType": "APPLICATION_JSON", "schema": request.schema}},
         },
     }

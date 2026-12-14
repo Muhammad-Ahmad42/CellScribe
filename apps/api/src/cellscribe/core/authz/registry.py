@@ -25,6 +25,7 @@ IN_ORGANISATION_CAPABILITIES = frozenset({Capability.ROLES_READ})
 EARLY_RELEASED = frozenset({Capability.DEVICES_ENROLL, Capability.DEVICES_READ, Capability.DEVICES_MANAGE})
 
 FRESH_CHECK_MINUTES: Mapping[Capability, int] = {
+    Capability.USERS_MANAGE: 10,
     Capability.MEMBERS_MANAGE: 10,
     Capability.SSO_MANAGE: 10,
     Capability.API_KEYS_MANAGE: 10,

@@ -4,6 +4,7 @@ from typing import Any, cast
 from uuid import UUID
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from psycopg import AsyncCursor
 from psycopg.rows import DictRow, dict_row
 from sqlalchemy import text
@@ -16,7 +17,7 @@ SEARCH_PATH = text("SET LOCAL search_path TO agent, public")
 
 class TenantSaver(AsyncPostgresSaver):
     def __init__(self, sessions: async_sessionmaker[AsyncSession], workspace_id: UUID) -> None:
-        super().__init__(cast(Any, None))
+        super().__init__(cast(Any, None), serde=JsonPlusSerializer(allowed_msgpack_modules=None))
         self.sessions = sessions
         self.workspace_id = workspace_id
 

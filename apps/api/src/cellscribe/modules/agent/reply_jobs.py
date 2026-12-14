@@ -52,7 +52,12 @@ async def _approve(session: AsyncSession, reply: replies.ReplyRow, content_hash:
     await replies.change_state(session, reply.id, "waiting", "sending")
     await repository.move(session, reply.run_id, repository.Move("sending"))
     await queue.enqueue(session, SEND_KIND, {"reply_id": str(reply.id)}, f"{SEND_KIND}:{reply.id}")
-    await audit.record(session, reply.run_id, "reply.approved", target, {"reply_id": str(reply.id)})
+    detail: dict[str, object] = {
+        "reply_id": str(reply.id),
+        "content_hash": draft.content_hash,
+        "version": draft.draft_version,
+    }
+    await audit.record(session, reply.run_id, "reply.approved", target, detail)
     await announce.reply_updated(session, reply.id)
     await announce.run_updated(session, reply.run_id)
 
@@ -82,6 +87,9 @@ async def _end(context: JobContext, reply: replies.ReplyRow, sent: str | None, c
         await repository.move(session, reply.run_id, move)
         action = "reply.sent" if sent else "reply.send_failed"
         detail: dict[str, object] = {"reply_id": str(reply.id), "code": code}
+        draft = await replies.latest_draft(session, reply.id)
+        if sent and draft is not None:
+            detail = {**detail, "content_hash": draft.content_hash, "version": draft.draft_version}
         await audit.record(session, reply.run_id, action, f"agent.reply:{reply.id}", detail)
         await announce.reply_updated(session, reply.id)
         if sent:

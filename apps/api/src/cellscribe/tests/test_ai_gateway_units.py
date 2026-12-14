@@ -90,8 +90,15 @@ def test_settings_have_no_defaults_and_production_refuses_the_fakes(tmp_path: Pa
     for mode in ("recorded", "scripted"):
         with pytest.raises(GatewayRefusedError):
             load_gateway({**recorded, "CELLSCRIBE_MODEL_MODE": mode, "CELLSCRIBE_ENVIRONMENT": "production"})
+    safe = {
+        "CELLSCRIBE_MODEL_MODE": "gemini",
+        "CELLSCRIBE_ENVIRONMENT": "production",
+        "CELLSCRIBE_MODEL_TRAINING_EXCLUDED": "true",
+        "CELLSCRIBE_MODEL_REGIONS": "eu",
+        "CELLSCRIBE_AI_DAILY_BUDGET": "5",
+    }
     with pytest.raises(GatewayRefusedError, match="API key"):
-        load_gateway({**BASE, "CELLSCRIBE_MODEL_MODE": "gemini", "CELLSCRIBE_ENVIRONMENT": "production"})
+        load_gateway({**BASE, **safe})
 
 
 def test_the_mask_hides_personal_data_and_refuses_long_text() -> None:

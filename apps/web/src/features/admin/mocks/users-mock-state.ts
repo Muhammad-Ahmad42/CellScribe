@@ -58,6 +58,7 @@ export function readFailure(list: List, cursor: string | null) {
 }
 
 export function writeFailure(conflict: AppError) {
+  if (variant() === "usersWriteFresh") fail(usersProblemFixtures.mfaRequired);
   if (variant() === "usersWriteConflict") fail(conflict);
   const failure = WRITE_FAILURES[variant()];
   if (failure) fail(failure);

@@ -451,7 +451,7 @@ export interface paths {
         put?: never;
         /**
          * Deactivate a person's account in the organisation
-         * @description Inferred (J3 §6.3; 0010 · J3-Q5 (c), R9): sets the database mark per user and organisation, the authority; ends every membership in the organisation (never deletes them, 0009 · C5), withdraws their waiting invitations and revokes their phones in the same transaction (FA-10). Turning the Keycloak account off, when they belong to no other organisation, is a retried job, and the mark records whether it did. Refuses with 409 the caller's own account (`/problems/own-account`), in the MVP an organisation admin (`/problems/organisation-admin`; P75), and a workspace's last admin (`/problems/last-workspace-admin`; P280), as the row's withheld reasons say. Needs `users.manage` (org) and `deactivate` in the row's `allowed_actions`. The key is made once per click and reused on retries. Writes the audit event `person.deactivated` on the organisation's chain, with a reference on each workspace's chain whose membership ended (0009 · C7; 07 §9; the name inferred), and an outbox `membership.changed` per workspace (07 §8).
+         * @description Inferred (J3 §6.3; 0010 · J3-Q5 (c), R9): sets the database mark per user and organisation, the authority; ends every membership in the organisation (never deletes them, 0009 · C5), withdraws their waiting invitations and revokes their phones in the same transaction (FA-10). Turning the Keycloak account off, when they belong to no other organisation, is a retried job, and the mark records whether it did. Refuses with 409 the caller's own account (`/problems/own-account`), in the MVP an organisation admin (`/problems/organisation-admin`; P75), and a workspace's last admin (`/problems/last-workspace-admin`; P280), as the row's withheld reasons say. Needs `users.manage` (org), `deactivate` in the row's `allowed_actions` and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (B167 review, AD-3). The key is made once per click and reused on retries. Writes the audit event `person.deactivated` on the organisation's chain, with a reference on each workspace's chain whose membership ended (0009 · C7; 07 §9; the name inferred), and an outbox `membership.changed` per workspace (07 §8).
          */
         post: operations["deactivateUser"];
         delete?: never;
@@ -482,7 +482,7 @@ export interface paths {
         put?: never;
         /**
          * Turn a person's account back on in the organisation
-         * @description Inferred (J3 §6.3; P74; 0010 · J3-Q5): clears the mark and restores only what deactivation turned off in Keycloak, as a retried job. Ended memberships and revoked phones do not come back; access is given again on I2. Needs `users.manage` (org) and `reactivate` in the row's `allowed_actions`. The key is made once per click and reused on retries. Writes the audit event `person.reactivated` on the organisation's chain (0009 · C7; 07 §9; the name inferred).
+         * @description Inferred (J3 §6.3; P74; 0010 · J3-Q5): clears the mark and restores only what deactivation turned off in Keycloak, as a retried job. Ended memberships and revoked phones do not come back; access is given again on I2. Needs `users.manage` (org), `reactivate` in the row's `allowed_actions` and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (B167 review, AD-3). The key is made once per click and reused on retries. Writes the audit event `person.reactivated` on the organisation's chain (0009 · C7; 07 §9; the name inferred).
          */
         post: operations["reactivateUser"];
         delete?: never;
@@ -512,7 +512,7 @@ export interface paths {
         put?: never;
         /**
          * Invite people to the organisation's workspaces
-         * @description Inferred (O12 §6): one request for every row, 20 people at most (P105), checked whole before anything is created (0010 · O12-Q3). Each person and workspace makes one invitation, lasting 7 days (P45), and one M1 by a `send` job in the same transaction (M1 §3). The key is made once per click and reused on retries, so nobody is emailed twice. Needs `users.manage`; limits answer 429, set with the pilot (07 §5). Writes the audit event `invitation.created` for each, on its workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred).
+         * @description Inferred (O12 §6): one request for every row, 20 people at most (P105), checked whole before anything is created (0010 · O12-Q3). Each person and workspace makes one invitation, lasting 7 days (P45), and one M1 by a `send` job in the same transaction (M1 §3). The key is made once per click and reused on retries, so nobody is emailed twice. Needs `users.manage` (org) and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (B167 review, AD-1); limits answer 429, set with the pilot (07 §5). Writes the audit event `invitation.created` for each, on its workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred).
          */
         post: operations["sendInvitations"];
         delete?: never;
@@ -543,7 +543,7 @@ export interface paths {
         put?: never;
         /**
          * Send an invitation again
-         * @description Inferred (J3 §6.3; J3-Q7, recommended): the same row gets a new token, whose hash replaces the old one so the earlier link stops working, a new `created_at` and an `expires_at` 7 days on (P45); M1 goes again by a `send` job in the same transaction. Waiting or expired only; joined or withdrawn answers 409. Needs `users.manage` (org) and `resend` in the row's `allowed_actions`; resends count against the rate limits, set with the pilot (07 §5). The key is made once per click and reused on retries, so nobody is emailed twice. Writes the audit event `invitation.reissued` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred).
+         * @description Inferred (J3 §6.3; J3-Q7, recommended): the same row gets a new token, whose hash replaces the old one so the earlier link stops working, a new `created_at` and an `expires_at` 7 days on (P45); M1 goes again by a `send` job in the same transaction. Waiting or expired only; joined or withdrawn answers 409. Needs `users.manage` (org), `resend` in the row's `allowed_actions` and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (B167 review, AD-1); resends count against the rate limits, set with the pilot (07 §5). The key is made once per click and reused on retries, so nobody is emailed twice. Writes the audit event `invitation.reissued` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred).
          */
         post: operations["resendInvitation"];
         delete?: never;
@@ -574,7 +574,7 @@ export interface paths {
         put?: never;
         /**
          * Withdraw a waiting invitation
-         * @description Inferred (J3 §6.3; P74): sets `revoked_at`, so the link stops working (A2 reads it as not valid). Waiting only; joined or withdrawn answers 409. Needs `users.manage` (org) and `withdraw` in the row's `allowed_actions`. The key is made once per click and reused on retries. Writes the audit event `invitation.withdrawn` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred).
+         * @description Inferred (J3 §6.3; P74): sets `revoked_at`, so the link stops working (A2 reads it as not valid). Waiting only; joined or withdrawn answers 409. Needs `users.manage` (org), `withdraw` in the row's `allowed_actions` and a two-step check from the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (B167 review, AD-1). The key is made once per click and reused on retries. Writes the audit event `invitation.withdrawn` on the workspace's chain with a reference from the organisation's (0009 · C7; 07 §9; the name inferred).
          */
         post: operations["withdrawInvitation"];
         delete?: never;
@@ -26204,7 +26204,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
+            403: components["responses"]["MfaRequired"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["DeactivateRefused"];
             422: components["responses"]["IdempotencyKeyReused"];
@@ -26266,7 +26266,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
+            403: components["responses"]["MfaRequired"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["AlreadyActive"];
             422: components["responses"]["IdempotencyKeyReused"];
@@ -26352,7 +26352,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
+            403: components["responses"]["MfaRequired"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["InvitationRowsRefused"];
             429: components["responses"]["TooManyRequests"];
@@ -26418,7 +26418,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
+            403: components["responses"]["MfaRequired"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["InvitationNotOpen"];
             422: components["responses"]["IdempotencyKeyReused"];
@@ -26482,7 +26482,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
-            403: components["responses"]["Forbidden"];
+            403: components["responses"]["MfaRequired"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["InvitationNotOpen"];
             422: components["responses"]["IdempotencyKeyReused"];

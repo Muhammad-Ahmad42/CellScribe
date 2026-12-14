@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useVerifyAgain } from "@/components/feedback/use-verify-again";
 import type { TemplateValues } from "@/lib/format";
 import { fillTemplate } from "@/lib/format";
 import { hrefFor } from "@/lib/navigation";
@@ -39,6 +40,7 @@ function useJobs(words: UsersPageWords, lists: Lists, organisationId: string) {
   const { show } = useToast();
   const { refresh } = useSessionActions();
   const router = useRouter();
+  const verifyAgain = useVerifyAgain();
   const [busy, setBusy] = useState<readonly string[]>([]);
   const settle = (job: Job) => {
     const message = fillTemplate(words.toasts[job.action], job.values);
@@ -58,7 +60,13 @@ function useJobs(words: UsersPageWords, lists: Lists, organisationId: string) {
     if (outcome.ok) return void settle(job);
     const failure = writeFailure(words, job.action, outcome.error, job.values);
     const retry = { label: words.toasts.retry, onAct: () => void perform(job) };
-    const action = failure.next === "retry" ? retry : undefined;
+    const verify = { label: words.toasts.verify, onAct: verifyAgain };
+    const action =
+      failure.next === "retry"
+        ? retry
+        : failure.next === "verify"
+          ? verify
+          : undefined;
     show({ tone: failure.tone, message: failure.message, action });
     if (failure.next === "refreshAccess") void refresh();
     if (failure.next === "reload") void lists.people.retry();

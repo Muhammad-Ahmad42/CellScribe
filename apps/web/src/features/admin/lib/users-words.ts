@@ -67,8 +67,8 @@ export const usersPageWordsSchema = z.object({
   }),
   actions: group(ACTIONS),
   names: group(ACTIONS),
-  toasts: group([...ACTIONS, "openAccess", "retry", "openFailed"]),
-  failed: group([...ACTIONS, "forbidden"]),
+  toasts: group([...ACTIONS, "openAccess", "retry", "openFailed", "verify"]),
+  failed: group([...ACTIONS, "forbidden", "mfa"]),
   changed: group(ACTIONS),
   cause: group(["timeout", "network", "server", "rateLimited"]),
   deactivateDialog: z.object({

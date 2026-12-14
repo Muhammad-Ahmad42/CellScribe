@@ -14,8 +14,9 @@ post:
   description: >-
     Inferred (J3 §6.3; P74; 0010 · J3-Q5): clears the mark and restores only what deactivation turned off in
     Keycloak, as a retried job. Ended memberships and revoked phones do not come back; access is given again
-    on I2. Needs `users.manage` (org) and `reactivate` in the row's `allowed_actions`. The key is made once
-    per click and reused on retries. Writes the audit event `person.reactivated` on the organisation's chain
+    on I2. Needs `users.manage` (org), `reactivate` in the row's `allowed_actions` and a two-step check from
+    the last 10 minutes, else 403 `/problems/mfa-required` with `max_age_minutes: 10` (B167 review, AD-3).
+    The key is made once per click and reused on retries. Writes the audit event `person.reactivated` on the organisation's chain
     (0009 · C7; 07 §9; the name inferred).
   x-cellscribe-label: inferred
   tags: [organisations]
@@ -42,7 +43,7 @@ post:
             allowed_actions: [deactivate]
             withheld_actions: []
     "401": { $ref: ../responses.yaml#/Unauthorized }
-    "403": { $ref: ../responses.yaml#/Forbidden }
+    "403": { $ref: ../responses.yaml#/MfaRequired }
     "404": { $ref: ../responses.yaml#/NotFound }
     "409": { $ref: ../responses-access.yaml#/AlreadyActive }
     "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }

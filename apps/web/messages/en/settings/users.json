@@ -86,14 +86,16 @@
     "reactivate": "Account turned on · {name}. Give them access in Workspace access.",
     "openAccess": "Open Workspace access",
     "retry": "Retry",
-    "openFailed": "Couldn't open the confirmation. Try again."
+    "openFailed": "Couldn't open the confirmation. Try again.",
+    "verify": "Verify again"
   },
   "failed": {
     "resend": "Couldn't resend the invitation. {cause}",
     "withdraw": "Couldn't withdraw the invitation. {cause}",
     "deactivate": "Couldn't deactivate {name}. {cause}",
     "reactivate": "Couldn't turn on {name}'s account. {cause}",
-    "forbidden": "You don't have access to manage users."
+    "forbidden": "You don't have access to manage users.",
+    "mfa": "Confirm it's you first. Managing users needs a two-step check from the last 10 minutes."
   },
   "changed": {
     "resend": "This invitation is no longer open. The list is up to date.",

@@ -5,7 +5,6 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from cellscribe.core.jobs.context import JobContext
-from cellscribe.core.jobs.decisions import read_comment
 from cellscribe.modules.ai.notes import labels, store
 
 OUTCOMES = {"approved": "approved", "rejected": "rejected", "expired": "expired"}
@@ -18,7 +17,7 @@ class DecisionCheck:
 
 
 async def check_decision(session: AsyncSession, note_id: UUID, content_hash: str) -> DecisionCheck:
-    note = await store.get_note(session, note_id)
+    note = await store.get_note(session, note_id, lock=True)
     if note is None:
         return DecisionCheck(False, "not_found")
     if note.state != "waiting":
@@ -64,11 +63,9 @@ async def write_rejection(
     by = payload.get("decided_by")
     if by is None:
         return
-    approval = payload.get("approval_id")
-    comment = None if approval is None else await read_comment(session, UUID(str(approval)))
     reason = None if payload.get("reason_code") is None else str(payload["reason_code"])
     await labels.write_label(
-        session, issue_id, None, "rejected", reason, comment, UUID(str(by)), note_id=note_id
+        session, issue_id, None, "rejected", reason, None, UUID(str(by)), note_id=note_id
     )
 
 

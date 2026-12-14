@@ -527,6 +527,8 @@
       "sendTimeout": "Invite: send times out",
       "sendRateLimited": "Invite: send rate limited",
       "sendForbidden": "Invite: send refused (403)",
+      "sendFresh": "Invite: send needs a fresh two-step check",
+      "usersWriteFresh": "Users: changes need a fresh two-step check",
       "usersAllStates": "Users: every state",
       "usersLong": "Users: 60 people and 60 invitations",
       "usersPeopleFails": "Users: People fails alone",

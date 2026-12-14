@@ -8,10 +8,12 @@ from cellscribe.tests.integration import seed
 from cellscribe.tests.integration.audit_tools import actions, fresh_workspace, verdict
 from cellscribe.tests.integration.calls import As, refusal, run, scalar
 from cellscribe.tests.integration.harness import Admin, Database
-from cellscribe.tests.integration.samples import sample_row, tenant_tables
+from cellscribe.tests.integration.samples import Row, sample_row, tenant_tables
 from cellscribe.tests.integration.samples import seed as seed_row
 
 pytestmark = pytest.mark.integration
+
+DECIDED = ("decision", "decided_by", "decided_at")
 
 TRIGGERS = """
 SELECT c.oid::regclass::text FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
@@ -36,6 +38,14 @@ def _updatable_column(admin: Admin, table: str) -> str:
     return str(row[0])
 
 
+def _changeable(admin: Admin, table: str, workspace: UUID) -> Row:
+    row = sample_row(admin, table, workspace)
+    if table != "workflow.approval":
+        return row
+    kept = {name: value for name, value in row.values.items() if name not in DECIDED}
+    return Row(table, {**kept, "status": "pending"})
+
+
 def _touch(admin: Admin, table: str, workspace: UUID) -> str:
     column = sql.Identifier(_updatable_column(admin, table))
     statement = sql.SQL("UPDATE {} SET {} = {} WHERE workspace_id = :w").format(
@@ -54,7 +64,7 @@ def test_every_listed_table_carries_the_row_audit_trigger(database: Database) ->
 def test_a_change_by_the_application_adds_exactly_one_event(database: Database, table: str) -> None:
     workspace = fresh_workspace(database)
     with database.admin() as admin:
-        seed_row(admin, sample_row(admin, table, workspace))
+        seed_row(admin, _changeable(admin, table, workspace))
         statement = _touch(admin, table, workspace)
     assert run(database, statement, {"w": workspace}, As(workspace=workspace)) == 1
     with database.admin() as admin:

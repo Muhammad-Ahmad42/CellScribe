@@ -32,6 +32,7 @@ class ReportSubject:
         return found
 
     async def check(self, session: AsyncSession, subject_id: UUID, content_hash: str) -> workflow.Verdict:
+        await repository.lock_report(session, subject_id)
         report = await repository.get_report(session, subject_id)
         if report is None:
             return workflow.Verdict(False, "not_found")

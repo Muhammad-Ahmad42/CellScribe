@@ -22,6 +22,7 @@ export const ADMIN_VARIANTS: readonly string[] = [
   "sendTimeout",
   "sendRateLimited",
   "sendForbidden",
+  "sendFresh",
   ...ACTION_LIBRARY_VARIANTS,
   ...AUDIT_VARIANTS,
   ...BRANDING_VARIANTS,

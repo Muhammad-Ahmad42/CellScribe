@@ -175,8 +175,7 @@ def test_question_two_failed_checks_keep_the_facts_and_no_model_text(database: D
     assert answer.facts_only.reason == "number_check"
     assert answer.segments == []
     assert answer.facts
-    assert answer.number_check is not None
-    assert answer.number_check.mismatches
+    assert answer.number_check is None
 
 
 def test_question_names_and_gaps_are_refused_or_answered_as_not_enough_data(database: Database) -> None:

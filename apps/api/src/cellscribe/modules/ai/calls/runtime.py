@@ -15,6 +15,7 @@ MILLION = Decimal(1_000_000)
 class ModelRuntime:
     gateway: Gateway
     settings: ModelSettings
+    production: bool = False
 
     def cost(self, tokens_in: int, tokens_out: int) -> Decimal:
         price = self.settings.prices[self.gateway.model]
@@ -26,7 +27,8 @@ def load_runtime(environ: Mapping[str, str] | None = None) -> ModelRuntime:
     settings = load_model_settings(source)
     if settings.primary not in settings.prices:
         raise ValueError("CELLSCRIBE_MODEL_PRICES has no price for the primary model")
-    return ModelRuntime(build_gateway(settings, source.get(ENVIRONMENT_VARIABLE, "")), settings)
+    environment = source.get(ENVIRONMENT_VARIABLE, "")
+    return ModelRuntime(build_gateway(settings, environment), settings, environment == "production")
 
 
 MODEL_SERVICE = "model"

@@ -164,6 +164,7 @@ The 77 V1 operations of 3.15's screens are served from the API, and each one map
 - B159's chain from a loaded day to an issue's evidence is tested in `test_loaded_day_to_evidence.py`.
 - The server runs at the V1 tier (ADR 0038 §10).
 - The release backlog (`briefs/release-backlog.md`, 14 Dec 2026) adds `p59_14`. J21's extension counts from now (`test_support_grants_api`), `identity_sync` is audited (`test_identity_sync`), and J20's changes write named audit events (`test_branding_api`). Sends are at most once (`test_delivery_send_once`, `test_agent_reply_once`). J10's Agent tab gains the company domains (`company-domains.test.tsx`).
+- The B167 fixes (`briefs/b167-fixes.md`) add `p59_15` to `p59_18`. I1, I2 and J1's user and invitation writes need the 10-minute fresh check (`test_admin_users_fresh_check`, `users-fresh.test.tsx`, `invite-people-fresh.test.tsx`). Approvals are locked, hash-bound and guarded (`test_b167_approval_fixes`, `test_p59_16_approval_guard`). The email agent's guards and purge are covered by `test_agent_guards` and `test_p59_17_checkpoint_purge`, and the AI limits by `test_ai_limits_flow`.
 
 ## 4. Gaps
 

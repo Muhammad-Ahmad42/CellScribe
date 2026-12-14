@@ -59,6 +59,7 @@ services:
       <<: *api-fixed
       CELLSCRIBE_POSTGRES_USER: ${CELLSCRIBE_POSTGRES_USER:?set CELLSCRIBE_POSTGRES_USER}
       CELLSCRIBE_POSTGRES_PASSWORD: ${CELLSCRIBE_POSTGRES_PASSWORD:?set CELLSCRIBE_POSTGRES_PASSWORD}
+      CELLSCRIBE_DATABASE_OPERATOR_PASSWORD: ${CELLSCRIBE_DATABASE_OPERATOR_PASSWORD:?set CELLSCRIBE_DATABASE_OPERATOR_PASSWORD}
 
   api:
     <<: *api
@@ -72,6 +73,14 @@ services:
   worker:
     <<: *api
     command: ["worker"]
+    env_file:
+      - path: ${CELLSCRIBE_SETTINGS_FILE:-./cellscribe.settings}
+        required: true
+      - path: ${CELLSCRIBE_WORKER_SETTINGS_FILE:-./worker-settings}
+        required: true
+    environment:
+      <<: *api-fixed
+      LANGSMITH_TRACING: "false"
     healthcheck: *process-check
     depends_on:
       migrate:

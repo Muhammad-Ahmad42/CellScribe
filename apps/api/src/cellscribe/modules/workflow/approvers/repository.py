@@ -23,7 +23,10 @@ USER_ROWS = text(
     "SELECT subject_type, user_id FROM workflow.approver_assignment WHERE user_id IS NOT NULL "
     "ORDER BY subject_type, position, user_id"
 )
-CLEAR = text("DELETE FROM workflow.approver_assignment WHERE user_id IS NOT NULL")
+CLEAR = text(
+    "DELETE FROM workflow.approver_assignment "
+    "WHERE user_id IS NOT NULL AND subject_type = ANY (CAST(:types AS text[]))"
+)
 ADD = text(
     "INSERT INTO workflow.approver_assignment (id, workspace_id, subject_type, user_id, position) "
     "VALUES (:id, core.current_workspace(), :type, :user, :position)"
@@ -62,7 +65,7 @@ async def rota(session: AsyncSession) -> list[UUID]:
 
 
 async def replace_assignments(session: AsyncSession, rows: dict[str, list[UUID]]) -> None:
-    await session.execute(CLEAR)
+    await session.execute(CLEAR, {"types": list(rows)})
     for subject_type, users in rows.items():
         for position, user in enumerate(users, start=1):
             values = {"id": uuid7(), "type": subject_type, "user": user, "position": position}

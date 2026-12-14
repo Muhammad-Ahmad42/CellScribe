@@ -1,5 +1,5 @@
 import { causeLine } from "@/components/feedback/access-words";
-import type { AppError } from "@/lib/errors";
+import { type AppError, needsFreshCheck } from "@/lib/errors";
 import { fillTemplate, type TemplateValues } from "@/lib/format";
 import type { ToastTone } from "@/lib/toasts";
 
@@ -10,7 +10,7 @@ export type UsersAction = "deactivate" | "reactivate" | "resend" | "withdraw";
 export type WriteFailure = {
   tone: ToastTone;
   message: string;
-  next: "retry" | "reload" | "refreshAccess" | "none";
+  next: "retry" | "reload" | "refreshAccess" | "verify" | "none";
 };
 
 export function writeFailure(
@@ -19,6 +19,9 @@ export function writeFailure(
   error: AppError,
   values: TemplateValues,
 ): WriteFailure {
+  if (needsFreshCheck(error)) {
+    return { tone: "alert", message: words.failed.mfa, next: "verify" };
+  }
   if (error.kind === "conflict" || error.kind === "not_found") {
     const message = fillTemplate(words.changed[action], values);
     return { tone: "status", message, next: "reload" };

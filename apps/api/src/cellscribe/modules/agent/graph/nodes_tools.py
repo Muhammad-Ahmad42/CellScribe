@@ -1,7 +1,7 @@
 import time
 from typing import Any
 
-from cellscribe.modules.agent import audit, repository
+from cellscribe.modules.agent import audit, closing, repository
 from cellscribe.modules.agent.facts import explained_facts, trend_facts, worst_facts
 from cellscribe.modules.agent.graph.deps import Deps
 from cellscribe.modules.agent.graph.state import AgentState
@@ -46,9 +46,7 @@ async def run_tools(deps: Deps, state: AgentState) -> dict[str, Any]:
             )
     if not facts:
         async with deps.tx() as session:
-            await repository.move(
-                session, deps.run.id, repository.Move("closed", outcome="no_data", finished=True)
-            )
+            await closing.end(session, deps.run.id, "closed", "no_data", "agent_run.no_data")
         return {"facts": [], "outcome": "no_data"}
     return {"facts": [each.model_dump(mode="json") for each in facts]}
 

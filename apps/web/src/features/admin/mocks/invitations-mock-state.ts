@@ -24,6 +24,7 @@ import {
   invitationsLong,
   invitationsSetup,
 } from "./invitations.fixtures";
+import { usersProblemFixtures } from "./users-problems.fixtures";
 
 const SOURCE = "admin";
 const MEMBERS = ["bilal.ahmed@example.com"];
@@ -34,6 +35,7 @@ const REFUSALS = {
   sendError: problemFixtures.unavailable,
   sendRateLimited: problemFixtures.rateLimited,
   sendForbidden: problemFixtures.forbidden,
+  sendFresh: usersProblemFixtures.mfaRequired,
 } as const;
 
 const OPTIONS: Readonly<Record<string, InvitationOptionsFixture>> = {

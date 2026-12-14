@@ -13,6 +13,7 @@ STEP_TEXT = {
     "purge_source_tests": "Remove old source tests",
     "purge_topology_rejects": "Remove old site-list rejects",
     "purge_load_rows": "Remove old load rows",
+    "purge_agent_checkpoints": "Remove old agent checkpoints",
 }
 CORE_KINDS = (
     JobKind("job_sweep", "platform", upkeep_kinds.sweep, "Release stalled jobs", timeout_seconds=60),

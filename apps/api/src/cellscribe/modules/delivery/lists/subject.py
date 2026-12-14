@@ -33,7 +33,7 @@ class ChangeSubject:
         return found
 
     async def check(self, session: AsyncSession, subject_id: UUID, content_hash: str) -> workflow.Verdict:
-        change = await repository.get_change(session, subject_id)
+        change = await repository.get_change(session, subject_id, lock=True)
         if change is None:
             return workflow.Verdict(False, "not_found")
         if change["state"] == "withdrawn":

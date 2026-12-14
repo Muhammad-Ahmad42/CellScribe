@@ -13,6 +13,7 @@ from cellscribe.modules.admin.users.schemas import OrganisationUser, Organisatio
 
 router = APIRouter(prefix="/v1/organisations/{organisationId}/users", tags=["organisations"])
 Manage = Depends(require_organisation(Capability.USERS_MANAGE))
+Fresh = Depends(require_organisation(Capability.USERS_MANAGE, fresh_check=True))
 UserId = Annotated[UUID, Path(alias="userId")]
 
 
@@ -36,10 +37,13 @@ async def list_users(
     operation_id="deactivateUser",
     response_model=OrganisationUser,
     summary="Deactivate a person's account in the organisation",
-    description="Ends their memberships and withdraws their invitations. Needs users.manage.",
+    description=(
+        "Ends their memberships and withdraws their invitations. "
+        "Needs users.manage and a fresh two-step check."
+    ),
 )
 async def deactivate_user(
-    context: Annotated[OrganisationContext, Manage],
+    context: Annotated[OrganisationContext, Fresh],
     asked: Annotated[RequestKey, Depends(request_key)],
     user_id: UserId,
 ) -> JSONResponse:
@@ -54,10 +58,12 @@ async def deactivate_user(
     operation_id="reactivateUser",
     response_model=OrganisationUser,
     summary="Turn a person's account back on in the organisation",
-    description="Clears the mark; ended memberships do not come back. Needs users.manage.",
+    description=(
+        "Clears the mark; ended memberships do not come back. Needs users.manage and a fresh two-step check."
+    ),
 )
 async def reactivate_user(
-    context: Annotated[OrganisationContext, Manage],
+    context: Annotated[OrganisationContext, Fresh],
     asked: Annotated[RequestKey, Depends(request_key)],
     user_id: UserId,
 ) -> JSONResponse:

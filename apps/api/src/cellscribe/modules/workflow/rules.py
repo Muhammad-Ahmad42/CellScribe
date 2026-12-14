@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -49,7 +50,7 @@ class Standing:
 def standing(
     row: ApprovalRow, info: SubjectInfo, people: People, caller: UUID, held: frozenset[Capability]
 ) -> Standing:
-    if row.status != "pending":
+    if row.status != "pending" or (row.expires_at is not None and row.expires_at <= datetime.now(UTC)):
         return Standing([], [])
     capability = RULES[row.subject_type].capability
     if capability not in held:

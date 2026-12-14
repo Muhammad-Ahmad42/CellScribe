@@ -28,10 +28,16 @@ const freshCheck = {
   saveSsoSettings: true,
   createApiKey: true,
   connectIntegration: true,
+  sendInvitations: true,
+  resendInvitation: true,
+  withdrawInvitation: true,
+  deactivateUser: true,
+  reactivateUser: true,
   getAgentSettings: false,
   listSupportGrants: false,
   endSupportGrant: false,
-  deactivateUser: false,
+  listOrganisationUsers: false,
+  listOrganisationInvitations: false,
   listApiKeys: false,
   testIntegration: false,
 } as const satisfies { [Name in keyof operations]?: FreshCheck<Name> };
@@ -80,8 +86,19 @@ describe("the batch 3.6 security fixes (S1 to S5) and batch 3.8's fresh checks (
 
   it("answer MfaRequired on each write that ADR 0010 holds to a fresh check, and only there", () => {
     const answering = Object.entries(freshCheck).filter(([, fresh]) => fresh).map(([name]) => name);
-    expect(answering).toHaveLength(10);
+    expect(answering).toHaveLength(15);
     expect(answering).not.toContain("endSupportGrant");
+  });
+
+  it("hold every write under users.manage to the 10-minute check (B167 AD-1, AD-3)", () => {
+    const people = { ...roleChange } satisfies Body<"deactivateUser", 403>;
+    const invite = { ...roleChange } satisfies Body<"sendInvitations", 403>;
+    const reissue = { ...roleChange } satisfies Body<"resendInvitation", 403>;
+    const withdraw = { ...roleChange } satisfies Body<"withdrawInvitation", 403>;
+    const restore = { ...roleChange } satisfies Body<"reactivateUser", 403>;
+    const windows = [people, invite, reissue, withdraw, restore].map(({ max_age_minutes }) => max_age_minutes);
+    expect(windows).toEqual([10, 10, 10, 10, 10]);
+    expect([freshCheck.sendInvitations, freshCheck.deactivateUser, freshCheck.listOrganisationUsers]).toEqual([true, true, false]);
   });
 
   it("hold creating an integration key and connecting an integration to the 10-minute check (3.8 S3)", () => {

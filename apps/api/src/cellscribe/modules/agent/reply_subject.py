@@ -45,11 +45,12 @@ class ReplySubject:
                 target_params={"replyId": str(reply_id)},
                 editors=editors,
                 superseded=reply.state == "withdrawn",
+                version=draft.draft_version,
             )
         return found
 
     async def check(self, session: AsyncSession, subject_id: UUID, content_hash: str) -> workflow.Verdict:
-        reply = await replies.get_reply(session, subject_id)
+        reply = await replies.get_reply(session, subject_id, lock=True)
         draft = None if reply is None else await replies.latest_draft(session, subject_id)
         if reply is None or draft is None:
             return workflow.Verdict(False, "not_found")

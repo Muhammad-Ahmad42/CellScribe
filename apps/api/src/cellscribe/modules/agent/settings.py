@@ -20,7 +20,8 @@ ENSURE_RULE = text(
     "VALUES (core.current_workspace(), :email_type, :rule) ON CONFLICT DO NOTHING"
 )
 READ = text(
-    "SELECT autonomy, confidence_floor, max_tool_calls, inside_domains, link_allowlist "
+    "SELECT autonomy, confidence_floor, max_tool_calls, inside_domains, link_allowlist, "
+    "max_tokens_in, max_tokens_out, max_seconds "
     "FROM agent.setting WHERE workspace_id = core.current_workspace()"
 )
 RULE = text(
@@ -40,6 +41,9 @@ async def ensure_settings(session: AsyncSession) -> Settings:
         found["max_tool_calls"],
         tuple(found["inside_domains"]),
         tuple(found["link_allowlist"]),
+        found["max_tokens_in"],
+        found["max_tokens_out"],
+        found["max_seconds"],
     )
 
 

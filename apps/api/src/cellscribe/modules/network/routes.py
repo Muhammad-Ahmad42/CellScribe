@@ -5,7 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 
 from cellscribe.core.access.checks import check_any_capability
-from cellscribe.core.access.workspace import WorkspaceContext, require, workspace_context
+from cellscribe.core.access.workspace import WorkspaceContext, require, support_aware_context
 from cellscribe.core.authz.capabilities import Capability
 from cellscribe.core.releases import FlagName
 from cellscribe.modules.network import repository
@@ -26,7 +26,7 @@ Picked = Annotated[Filters, Depends(filters)]
 
 
 async def bands_context(
-    context: Annotated[WorkspaceContext, Depends(workspace_context)],
+    context: Annotated[WorkspaceContext, Depends(support_aware_context)],
 ) -> WorkspaceContext:
     check_any_capability([Capability.ISSUES_READ, Capability.CELLS_READ], context.capabilities)
     return context

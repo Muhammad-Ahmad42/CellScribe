@@ -22,6 +22,7 @@ class CallRequest:
     note_id: UUID | None = None
     attempt: int = 1
     workspace_budget: Decimal | None = None
+    agent_run_id: UUID | None = None
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,12 @@ class BudgetHeldError(Exception):
     def __init__(self, resets_at: datetime) -> None:
         super().__init__("held_for_budget")
         self.resets_at = resets_at
+
+
+class RateHeldError(BudgetHeldError):
+    def __init__(self, resets_at: datetime) -> None:
+        super().__init__(resets_at)
+        self.args = ("held_for_rate_limit",)
 
 
 class BudgetStoppedError(Exception):

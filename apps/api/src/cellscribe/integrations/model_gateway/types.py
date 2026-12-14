@@ -8,6 +8,7 @@ class ModelRequest:
     system: str
     prompt: str
     schema: dict[str, Any]
+    max_output_tokens: int = 1024
 
 
 @dataclass(frozen=True)
