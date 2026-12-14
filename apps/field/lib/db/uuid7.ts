@@ -31,4 +31,4 @@ export function uuid7(now: number = Date.now()): string {
 export function randomHex(byteCount: number): string {
   return toHex(getRandomBytes(byteCount));
 }
-// UUIDv7 row ids made on the phone from the clock and expo-crypto's random bytes, and random hex for the database key.
+// UUIDv7 row ids made on the phone from the clock and expo-crypto's random bytes, and random hex for the old key helper.

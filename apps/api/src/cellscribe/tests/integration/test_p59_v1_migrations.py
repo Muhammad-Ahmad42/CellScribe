@@ -14,8 +14,20 @@ from cellscribe.tests.integration.samples import seed as seed_row
 pytestmark = pytest.mark.integration
 
 START = "p59_02"
-HEAD = "p59_09"
-CHAIN = ["p59_09", "p59_08", "p59_07", "p59_06", "p59_05", "p59_04", "p59_03", "p59_02"]
+HEAD = "p59_12"
+CHAIN = [
+    "p59_12",
+    "p59_11",
+    "p59_10",
+    "p59_09",
+    "p59_08",
+    "p59_07",
+    "p59_06",
+    "p59_05",
+    "p59_04",
+    "p59_03",
+    "p59_02",
+]
 TENANT_TABLES = (
     "net.neighbour",
     "net.config_change",
@@ -33,6 +45,7 @@ TENANT_TABLES = (
     "field.session",
     "field.sample",
     "field.test_result",
+    "field.point",
     "core.api_key",
     "core.integration",
     "delivery.webhook",

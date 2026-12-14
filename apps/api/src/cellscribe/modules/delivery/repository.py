@@ -68,11 +68,13 @@ REPORT_FOR_RUN = text(
     "SELECT id FROM delivery.report WHERE workspace_id = core.current_workspace() AND run_id = :run "
     "AND kind = 'daily' LIMIT 1"
 )
+LISTED_KINDS = frozenset({"daily", "weekly", "monthly", "on_demand"})
 LIST_PAGE = text(
     f"SELECT {REPORT_COLUMNS} {FROM_REPORT} "
     "AND (CAST(:state AS text) IS NULL OR (:state = 'ready' AND r.status IN ('built', "
     "'waiting_for_approval', 'sent')) OR (:state = 'failed' AND r.status = 'failed') OR "
     "(:state = 'generating' AND r.status = 'generating')) "
+    "AND r.kind IN ('daily', 'weekly', 'monthly', 'on_demand') "
     "AND (CAST(:kinds AS text[]) IS NULL OR r.kind = ANY(CAST(:kinds AS text[]))) "
     "AND (CAST(:day AS date) IS NULL OR CAST(:day AS date) BETWEEN r.period_start AND r.period_end) "
     "AND (CAST(:after_at AS timestamptz) IS NULL OR (r.created_at, r.id) < (CAST(:after_at AS timestamptz), "

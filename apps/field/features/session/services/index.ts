@@ -8,6 +8,7 @@ import * as resultLocal from "./result-record.local";
 import * as resultMock from "./result-record.mock";
 import * as sessionLocal from "./session-record.local";
 import * as sessionMock from "./session-record.mock";
+import { followDeviceSession } from "./speed-test-pass";
 import * as speedTestDevice from "./speedtest.device";
 import * as speedTestMock from "./speedtest.mock";
 import * as telephonyDevice from "./telephony.device";
@@ -42,4 +43,6 @@ export const location: typeof locationMock = isDemoData
 
 export const speedTest: Pick<typeof speedTestMock, "runSpeedTest"> =
   deviceModules ? speedTestDevice : speedTestMock;
+
+if (deviceModules) followDeviceSession();
 // The session feature's services: the phone's modules and the local store, on mock data or on the device and its encrypted store.

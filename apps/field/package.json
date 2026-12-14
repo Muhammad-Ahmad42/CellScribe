@@ -13,6 +13,9 @@
   "dependencies": {
     "@cellscribe/contracts": "workspace:*",
     "@cellscribe/tokens": "workspace:*",
+    "@formatjs/intl-getcanonicallocales": "4.0.1",
+    "@formatjs/intl-locale": "5.6.0",
+    "@formatjs/intl-pluralrules": "7.2.1",
     "@maplibre/maplibre-react-native": "11.5.2",
     "axios": "1.21.1",
     "expo": "58.1.3",

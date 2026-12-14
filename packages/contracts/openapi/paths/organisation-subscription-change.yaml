@@ -8,7 +8,7 @@ post:
     shown): `accepted` with the pending change, or `needs_payment` with the provider's hosted page. A
     change already waiting answers 409; the plan in force answers 422 at `/plan_id`. Needs `billing.manage`
     (org). Writes the audit event `subscription.change_requested` on the organisation's chain (07 §9; the
-    name inferred).
+    name inferred). With no payment provider connected, 503 `/problems/billing-not-configured`.
   x-cellscribe-label: inferred
   tags: [organisations]
   parameters:
@@ -46,5 +46,6 @@ post:
     "409": { $ref: ../responses-admin-field.yaml#/PlanChangeWaiting }
     "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
+    "503": { $ref: ../responses-v1.yaml#/BillingNotConfigured }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The plan change path: request a new plan, in place or through the provider's hosted page (V1).

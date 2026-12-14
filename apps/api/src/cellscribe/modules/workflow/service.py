@@ -6,6 +6,15 @@ from cellscribe.core.access.workspace import WorkspaceContext
 from cellscribe.core.jobs.decisions import set_comment_reader
 from cellscribe.modules.workflow import repository
 from cellscribe.modules.workflow.lists import count_for_you, waiting_items
+from cellscribe.modules.workflow.manager_reads import (
+    Decided,
+    PendingItem,
+    TriageRow,
+    decided_since,
+    member_names,
+    pending_items,
+    triage_rows,
+)
 from cellscribe.modules.workflow.requests import next_care_agent, request_approval
 from cellscribe.modules.workflow.rules import load_people, standing
 from cellscribe.modules.workflow.schemas import Approval
@@ -41,6 +50,11 @@ async def approval_of_subject(
     return compose(row, info, now, approver_label(subject_type, people, names), names)
 
 
+async def subject_of_approval(session: AsyncSession, approval_id: UUID) -> tuple[str, UUID] | None:
+    row = await repository.get(session, approval_id)
+    return None if row is None else (row.subject_type, row.subject_id)
+
+
 async def waiting_for_you(session: AsyncSession, context: WorkspaceContext) -> int:
     return await count_for_you(session, context)
 
@@ -52,15 +66,23 @@ async def waiting_for_others(session: AsyncSession, context: WorkspaceContext) -
 
 __all__ = [
     "Approval",
+    "Decided",
     "NumberCheck",
+    "PendingItem",
     "SubjectInfo",
     "SubjectPort",
+    "TriageRow",
     "Verdict",
     "approval_of_subject",
+    "decided_since",
+    "member_names",
     "next_care_agent",
+    "pending_items",
     "read_comment",
     "register_subject",
     "request_approval",
+    "subject_of_approval",
+    "triage_rows",
     "waiting_for_others",
     "waiting_for_you",
 ]

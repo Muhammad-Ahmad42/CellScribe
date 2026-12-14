@@ -13,6 +13,7 @@ PRICES = "CELLSCRIBE_MODEL_PRICES"
 RECORDINGS = "CELLSCRIBE_MODEL_RECORDINGS"
 CURRENCY = "CELLSCRIBE_AI_CURRENCY"
 DAILY_BUDGET = "CELLSCRIBE_AI_DAILY_BUDGET"
+EMBEDDING = "CELLSCRIBE_MODEL_EMBEDDING"
 
 
 class Price(BaseModel):
@@ -32,13 +33,14 @@ class ModelSettings(BaseModel):
     recordings: str | None = None
     currency: str = Field(pattern=r"^[A-Z]{3}$")
     daily_budget: Decimal | None = Field(default=None, ge=0)
+    embedding: str | None = Field(default=None, max_length=100, pattern=r"^[A-Za-z0-9._-]+$")
 
     @field_validator("prices", mode="before")
     @classmethod
     def parse_prices(cls, value: object) -> object:
         return json.loads(value) if isinstance(value, str) else value
 
-    @field_validator("daily_budget", "api_key", "recordings", mode="before")
+    @field_validator("daily_budget", "api_key", "recordings", "embedding", mode="before")
     @classmethod
     def empty_is_none(cls, value: object) -> object:
         return None if value == "" else value
@@ -55,6 +57,7 @@ def load_model_settings(environ: Mapping[str, str] | None = None) -> ModelSettin
             "recordings": source.get(RECORDINGS),
             "currency": source.get(CURRENCY),
             "daily_budget": source.get(DAILY_BUDGET),
+            "embedding": source.get(EMBEDDING),
         }
     )
 

@@ -1,8 +1,12 @@
 import { deleteDatabaseAsync, openDatabaseAsync } from "expo-sqlite";
 
 import { dataSource } from "@/lib/config/app-config";
+import {
+  createDbKey,
+  deleteDbKey,
+  readDbKey,
+} from "@/lib/session/services/vault.secure";
 
-import { deleteDbKey, isDbKey, readOrCreateDbKey } from "./db-key";
 import { memoryAdapter } from "./memory-adapter";
 import { repositoriesOn, type Repositories } from "./repositories";
 import { migrate, sqliteAdapter } from "./sqlite-adapter";
@@ -13,9 +17,15 @@ export const DB_NAME = "cellscribe.db";
 let adapter: Adapter | null = null;
 let opening: Promise<Repositories> | null = null;
 
+async function keyOrReset(): Promise<string> {
+  const stored = await readDbKey();
+  if (stored) return stored;
+  await deleteDatabaseAsync(DB_NAME).catch(() => undefined);
+  return createDbKey();
+}
+
 async function openEncrypted(): Promise<Adapter> {
-  const key = await readOrCreateDbKey();
-  if (!isDbKey(key)) throw new Error("bad database key");
+  const key = await keyOrReset();
   const db = await openDatabaseAsync(DB_NAME);
   await db.execAsync(`PRAGMA key = "x'${key}'";`);
   await db.execAsync("PRAGMA journal_mode = WAL;");
@@ -50,4 +60,4 @@ export function resetMemoryDb(): void {
   adapter = null;
   opening = null;
 }
-// Opens the phone's store once: SQLCipher keyed from the vault in live mode, memory in mock mode; the wipe deletes file and key.
+// Opens the phone's store once: SQLCipher keyed from the vault, empty again if the key is lost; memory on mock data; the wipe deletes both.

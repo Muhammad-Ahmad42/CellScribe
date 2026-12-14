@@ -84,10 +84,18 @@ def test_a_deactivated_organisation_admin_holds_no_admin_capability(
 
 def test_a_release_that_is_off_is_not_found(client: TestClient, database: Database) -> None:
     _, workspace, headers = member(database, "engineer")
-    assert client.get(f"/v1/workspaces/{workspace}/alarms", headers=headers).status_code == 404
+    assert client.get(f"/v1/workspaces/{workspace}/energy-advice", headers=headers).status_code == 404
     with database.admin() as admin:
-        workspace_flag(admin, workspace, "alarms", enabled=True)
+        workspace_flag(admin, workspace, "energy_advisor", enabled=True)
+    assert client.get(f"/v1/workspaces/{workspace}/energy-advice", headers=headers).status_code == 200
+
+
+def test_a_v1_release_is_on_until_the_workspace_turns_it_off(client: TestClient, database: Database) -> None:
+    _, workspace, headers = member(database, "engineer")
     assert client.get(f"/v1/workspaces/{workspace}/alarms", headers=headers).status_code == 200
+    with database.admin() as admin:
+        workspace_flag(admin, workspace, "alarms", enabled=False)
+    assert client.get(f"/v1/workspaces/{workspace}/alarms", headers=headers).status_code == 404
 
 
 def test_a_support_grant_needs_a_check_from_the_last_five_minutes(

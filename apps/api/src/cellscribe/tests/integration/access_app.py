@@ -43,6 +43,15 @@ async def alarms(
     return "on"
 
 
+@routes.get("/workspaces/{ws}/energy-advice")
+async def energy_advice(
+    context: Annotated[
+        WorkspaceContext, Depends(require(Capability.ISSUES_READ, release=FlagName.ENERGY_ADVISOR))
+    ],
+) -> str:
+    return "on"
+
+
 @routes.post("/workspaces/{ws}/support-probe")
 async def grant_support(
     context: Annotated[

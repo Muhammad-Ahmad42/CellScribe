@@ -5,7 +5,8 @@ get:
   summary: Get the self-hosted install's version and model (V1)
   description: >-
     Inferred (J17 §6; 04 §9.3 names none): read only; nothing is installed from the web. Needs
-    `deployments.read` (org). Flag `self_hosted`, on only for a self-hosted install; with it off, 404.
+    `deployments.read` (org). Flag `self_hosted`, on only for a self-hosted install; with it off, 404. With
+    no model set up, 503 `/problems/self-hosted-model-not-set-up`.
   x-cellscribe-label: inferred
   tags: [organisations]
   responses:
@@ -38,5 +39,6 @@ get:
     "403": { $ref: ../responses.yaml#/Forbidden }
     "404": { $ref: ../responses.yaml#/NotFound }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
+    "503": { $ref: ../responses-v1.yaml#/SelfHostedModelNotSetUp }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The deployment path: J17's self-hosted install, its version, mode, model and updates (V1).

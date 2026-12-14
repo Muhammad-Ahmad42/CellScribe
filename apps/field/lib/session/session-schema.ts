@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+export const speedTestPassSchema = z.object({
+  name: z.string().min(1),
+  url: z.string().min(1),
+  token: z.string().min(1),
+  expires_at: z.string(),
+});
+
 export const deviceSessionSchema = z.object({
   device_id: z.string(),
   person: z.object({ id: z.string(), name: z.string(), role: z.string() }),
@@ -9,9 +16,11 @@ export const deviceSessionSchema = z.object({
   flags: z.array(z.string()),
   min_app_version: z.string(),
   server_time: z.string(),
+  speed_test_server: speedTestPassSchema.nullable().optional(),
 });
 
 export type DeviceSession = z.infer<typeof deviceSessionSchema>;
+export type SpeedTestPass = z.infer<typeof speedTestPassSchema>;
 
 export type RemovalNotice =
   | { reason: "revoked"; workspaceName: string; deletedCount: number }
@@ -26,4 +35,4 @@ export type VaultContents = {
   session: DeviceSession | null;
   notice: RemovalNotice | null;
 };
-// The device session from GET /v1/devices/me, the removal notice, the guard's statuses, and what the vault holds.
+// The device session from GET /v1/devices/me with its speed-test pass, the removal notice, the guard's statuses, and what the vault holds.

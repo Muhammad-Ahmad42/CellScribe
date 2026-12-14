@@ -22,7 +22,11 @@ export type SpeedTestModule = {
   ) => Subscription;
 };
 
-export type SpeedTestServer = { url: string; token: string | null };
+export type SpeedTestServer = {
+  url: string;
+  token: string | null;
+  expires_at: string | null;
+};
 
 const outcomeSchema = z.object({
   state: z.enum(["done", "stopped"]),
@@ -33,9 +37,15 @@ const outcomeSchema = z.object({
 
 const server: { current: SpeedTestServer | null } = {
   current: process.env.EXPO_PUBLIC_SPEEDTEST_SERVER
-    ? { url: process.env.EXPO_PUBLIC_SPEEDTEST_SERVER, token: null }
+    ? {
+        url: process.env.EXPO_PUBLIC_SPEEDTEST_SERVER,
+        token: null,
+        expires_at: null,
+      }
     : null,
 };
+
+let renewPass: () => Promise<void> = () => Promise.resolve();
 
 const native = requireOptionalNativeModule<SpeedTestModule>(
   "CellScribeSpeedTest",
@@ -43,6 +53,25 @@ const native = requireOptionalNativeModule<SpeedTestModule>(
 
 export function configureSpeedTest(next: SpeedTestServer | null): void {
   server.current = next;
+}
+
+export function onExpiredPass(renew: () => Promise<void>): void {
+  renewPass = renew;
+}
+
+export const currentSpeedTestServer = (): SpeedTestServer | null =>
+  server.current;
+
+export const isPassExpired = (
+  target: SpeedTestServer,
+  now: number = Date.now(),
+): boolean =>
+  target.expires_at !== null && Date.parse(target.expires_at) <= now;
+
+export async function freshSpeedTestServer(): Promise<SpeedTestServer | null> {
+  const target = server.current;
+  if (target && isPassExpired(target)) await renewPass();
+  return server.current;
 }
 
 export function setSpeedTestPace(): void {}
@@ -77,6 +106,24 @@ export function runSpeedTestOn(
   return { stop: () => module.cancel(), done };
 }
 
+export function runFreshSpeedTest(
+  module: SpeedTestModule | null,
+  request: TestRequest,
+): TestHandle {
+  let handle: TestHandle | null = null;
+  let stopped = false;
+  const done = freshSpeedTestServer().then((target) => {
+    handle = runSpeedTestOn(module, target, request);
+    if (stopped) handle.stop();
+    return handle.done;
+  });
+  const stop = () => {
+    stopped = true;
+    handle?.stop();
+  };
+  return { stop, done };
+}
+
 export const runSpeedTest = (request: TestRequest): TestHandle =>
-  runSpeedTestOn(native, server.current, request);
-// The speed test on the phone: the Kotlin module's run, cancel and progress against the configured LibreSpeed server.
+  runFreshSpeedTest(native, request);
+// The speed test on the phone: the Kotlin module's run, cancel and progress on the configured server, its pass renewed first if expired.

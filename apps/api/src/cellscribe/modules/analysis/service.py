@@ -6,6 +6,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from cellscribe.core.access.workspace import WorkspaceContext
 from cellscribe.modules.analysis.catalogue import causes_by_family, ensure_catalogue, rule_set_version
+from cellscribe.modules.analysis.manager_reads import (
+    DayFigures,
+    RunIssue,
+    day_figures,
+    latest_day,
+    run_issues_of_latest_day,
+)
 from cellscribe.modules.analysis.models import JobHealth
 from cellscribe.modules.analysis.pipeline.cancel import CancelResult, cancel_run
 from cellscribe.modules.analysis.pipeline.create import CreatedRun, NewRun, create_runs
@@ -35,6 +42,7 @@ from cellscribe.modules.analysis.results.agent_tools import (
 )
 from cellscribe.modules.analysis.results.detail_repository import cause_rows, issue_row
 from cellscribe.modules.analysis.results.issue_schemas import CauseLabel
+from cellscribe.modules.analysis.results.marks import partial_mark, stale_mark
 from cellscribe.modules.analysis.schemas import RunRef, RunScope
 from cellscribe.modules.analysis.store import jobs
 from cellscribe.modules.analysis.store import runs as store
@@ -82,6 +90,7 @@ __all__ = [
     "CellExplained",
     "CellIssueFact",
     "CreatedRun",
+    "DayFigures",
     "FinishResult",
     "IssueLine",
     "JobHealth",
@@ -89,6 +98,7 @@ __all__ = [
     "NoteIssue",
     "RetryResult",
     "RunBrief",
+    "RunIssue",
     "RunRef",
     "RunScope",
     "TrendPoint",
@@ -99,6 +109,7 @@ __all__ = [
     "cause_rows",
     "causes_by_family",
     "create_runs",
+    "day_figures",
     "day_run",
     "day_runs",
     "dead_job_ids",
@@ -112,11 +123,15 @@ __all__ = [
     "issue_row",
     "job_health",
     "kpi_trend",
+    "latest_day",
+    "partial_mark",
     "rank_worst_cells",
     "retry_run",
     "rule_set_version",
     "run_exists",
     "run_issues",
+    "run_issues_of_latest_day",
+    "stale_mark",
     "start_note_step",
 ]
 

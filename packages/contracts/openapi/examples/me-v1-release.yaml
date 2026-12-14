@@ -1,0 +1,64 @@
+MeV1Release:
+  summary: Manager in North region and Viewer in South region, V1 release, the server's own answer (meFixtures.twoWorkspaces)
+  value:
+    user:
+      id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60
+      display_name: Muhammad Aziz
+      email: muhammad.aziz@example.com
+      locale: en
+    organisations:
+      - id: 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+        name: Sample Telecom
+        is_admin: false
+        capabilities: [roles.read]
+        flags: { single_sign_on: true, self_hosted: false, plans_and_licence: true }
+    workspaces:
+      - id: 019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+        organisation_id: 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+        name: North region
+        time_zone: Asia/Riyadh
+        role: Manager
+        capabilities:
+          [
+            jobs.read, sources.read, loads.read, threads.read, quarantine.read, kpis.read,
+            groups.read, cells.read, cells.locate, issues.read, analyses.read,
+            fault_signatures.read, forecasts.read, notes.read, notes.edit, notes.approve,
+            issues.label, library_actions.read, questions.ask, knowledge.read, approvals.read,
+            approvals.decide.reply, approvals.decide.complaint_reply, approvals.decide.report,
+            approvals.decide.external_reply, approvals.decide.compliance_pack, changes.read,
+            reports.read, reports.create, compliance_packs.read, compliance_packs.edit,
+            recipient_lists.read, schedules.read, branding.read, agent_runs.read,
+            agent_settings.read, replies.read, replies.edit, complaints.read, visits.read,
+            field_sessions.read, devices.read, settings.read, audit.read, integrations.read,
+            manager_views.read,
+          ]
+        assigned_only: false
+        flags: &v1-workspace-flags
+          {
+            web_workspace: true, alarms: true, hourly_data: true, changes: true, ask: true,
+            knowledge_base: true, manager_pages: true, compliance_packs: true, p1_tickets: true,
+            external_sends: true, sites_and_cells: true, integrations: true, field: true,
+            energy_advisor: false, change_proposals: false, field_kit: false,
+            anomaly_detection: false, white_label: false,
+          }
+        start_route: /w/019a6f20-0c4d-7e2b-8a51-3b9d2e7c4f10
+      - id: 019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35
+        organisation_id: 019a6e80-1b7c-7f39-a2d4-5e8c1f6b3a92
+        name: South region
+        time_zone: Asia/Riyadh
+        role: Viewer
+        capabilities:
+          [
+            jobs.read, sources.read, loads.read, threads.read, quarantine.read, kpis.read,
+            groups.read, cells.read, cells.locate, issues.read, analyses.read,
+            fault_signatures.read, forecasts.read, notes.read, library_actions.read, knowledge.read,
+            approvals.read, changes.read, reports.read, compliance_packs.read, recipient_lists.read,
+            schedules.read, branding.read, agent_runs.read, agent_settings.read, replies.read,
+            complaints.read, visits.read, field_sessions.read, devices.read, settings.read,
+            audit.read, integrations.read, manager_views.read,
+          ]
+        assigned_only: false
+        flags: *v1-workspace-flags
+        start_route: /w/019a6f21-8e3b-7d14-b6c2-4a9f0e1d7c35
+    support_grants: []
+# The GET /v1/me example: the export's person with two workspaces in the V1 release, as the server now answers.

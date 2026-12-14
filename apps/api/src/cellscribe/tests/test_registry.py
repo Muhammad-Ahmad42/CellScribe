@@ -15,7 +15,7 @@ from cellscribe.core.authz.registry import (
 from cellscribe.core.authz.roles import ROLE_CODES, Role, role_text
 from cellscribe.core.identity.claims import IdentityClaims
 from cellscribe.core.problems import ProblemError
-from cellscribe.core.releases import FlagName, Release, flag_default
+from cellscribe.core.releases import RELEASE_TIER, V2_FLAGS, FlagName, Release, flag_default
 from cellscribe.tests.web_grants import WEB_GRANTS
 
 SCHEMAS = Path(__file__).resolve().parents[5] / "packages" / "contracts" / "openapi" / "schemas"
@@ -85,18 +85,31 @@ def test_role_text_equals_the_web_display() -> None:
     assert {ROLE_CODES[role]: role_text(role) for role in Role} == WEB_ROLE_TEXT
 
 
-def test_a_viewer_holds_mvp_reads_only() -> None:
-    held = workspace_capabilities(Role.VIEWER)
+def test_a_viewer_holds_mvp_reads_only_at_the_mvp_tier() -> None:
+    held = workspace_capabilities(Role.VIEWER, Release.MVP)
     assert Capability.AUDIT_READ in held
     assert Capability.FORECASTS_READ not in held
     assert Capability.FORECASTS_READ in workspace_capabilities(Role.VIEWER, Release.V1)
     assert not held & ORGANISATION_CAPABILITIES
 
 
-def test_organisation_standing_gives_organisation_capabilities() -> None:
+def test_the_server_tier_is_v1_so_a_viewer_holds_the_v1_reads_and_no_v2_reads() -> None:
+    assert RELEASE_TIER is Release.V1
+    held = workspace_capabilities(Role.VIEWER)
+    assert held == workspace_capabilities(Role.VIEWER, Release.V1)
+    assert {Capability.AUDIT_READ, Capability.FORECASTS_READ, Capability.MANAGER_VIEWS_READ} <= held
+    assert Capability.ENERGY_SAVINGS_READ not in held
+    assert Capability.ENERGY_SAVINGS_READ in workspace_capabilities(Role.VIEWER, Release.V2)
+    assert not held & ORGANISATION_CAPABILITIES
+
+
+def test_organisation_standing_gives_organisation_capabilities_by_tier() -> None:
+    mvp_admin = organisation_capabilities(is_admin=True, in_organisation=False, tier=Release.MVP)
+    assert Capability.MEMBERS_MANAGE in mvp_admin
+    assert Capability.SSO_MANAGE not in mvp_admin
     admin = organisation_capabilities(is_admin=True, in_organisation=False)
-    assert Capability.MEMBERS_MANAGE in admin
-    assert Capability.SSO_MANAGE not in admin
+    assert {Capability.MEMBERS_MANAGE, Capability.SSO_MANAGE, Capability.LICENCE_MANAGE} <= admin
+    assert admin == ORGANISATION_CAPABILITIES
     member = organisation_capabilities(is_admin=False, in_organisation=True)
     assert member == {Capability.ROLES_READ}
     assert organisation_capabilities(is_admin=False, in_organisation=False) == frozenset()
@@ -107,9 +120,18 @@ def test_required_roles_are_display_text_in_role_order() -> None:
 
 
 def test_release_defaults_follow_the_tier() -> None:
-    assert flag_default(FlagName.ALARMS) is False
+    assert flag_default(FlagName.ALARMS, Release.MVP) is False
     assert flag_default(FlagName.ALARMS, Release.V1) is True
+    assert flag_default(FlagName.ENERGY_ADVISOR, Release.V1) is False
+    assert flag_default(FlagName.ENERGY_ADVISOR, Release.V2) is True
     assert flag_default(FlagName.SELF_HOSTED, Release.V2) is False
+
+
+def test_release_defaults_at_the_server_tier_turn_every_v1_flag_on_and_every_v2_flag_off() -> None:
+    assert flag_default(FlagName.ALARMS) is True
+    assert flag_default(FlagName.SINGLE_SIGN_ON) is True
+    assert flag_default(FlagName.SELF_HOSTED) is False
+    assert {name for name in FlagName if not flag_default(name)} == {FlagName.SELF_HOSTED, *V2_FLAGS}
 
 
 def test_a_fresh_second_factor_passes() -> None:

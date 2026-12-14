@@ -8,21 +8,35 @@ import { meFixtures } from "./me.fixtures";
 import { NORTH, SOUTH } from "./mock-directory";
 import { capabilitiesOf, rolePreset } from "./role-presets";
 
-const EXAMPLE = readFileSync(
-  resolve(
-    process.cwd(),
-    "../../packages/contracts/openapi/examples/me-mvp-release.yaml",
-  ),
-  "utf8",
-);
+const readExample = (name: string) =>
+  readFileSync(
+    resolve(process.cwd(), `../../packages/contracts/openapi/examples/${name}`),
+    "utf8",
+  );
 
-function exampleCapabilities(role: string): string[] {
-  const list = new RegExp(`role: ${role}\\s+capabilities:\\s*\\[([^\\]]*)\\]`);
-  const found = list.exec(EXAMPLE)?.[1] ?? "";
-  return found
+const EXAMPLE = readExample("me-mvp-release.yaml");
+const V1_EXAMPLE = readExample("me-v1-release.yaml");
+
+const names = (list: string) =>
+  list
     .split(",")
     .map((name) => name.trim())
     .filter(Boolean);
+
+function exampleCapabilities(role: string, example = EXAMPLE): string[] {
+  const list = new RegExp(`role: ${role}\\s+capabilities:\\s*\\[([^\\]]*)\\]`);
+  return names(list.exec(example)?.[1] ?? "");
+}
+
+function exampleFlags(
+  anchor: string,
+  example: string,
+): Record<string, boolean> {
+  const map = new RegExp(`${anchor}\\s*\\{([^}]*)\\}`);
+  const pairs = names(map.exec(example)?.[1] ?? "").map((pair) =>
+    pair.split(":").map((part) => part.trim()),
+  );
+  return Object.fromEntries(pairs.map(([name, on]) => [name, on === "true"]));
 }
 
 const initials = (name: string) =>
@@ -46,7 +60,48 @@ describe("meFixtures (C1 §6)", () => {
   it("reuses the contract example's IDs", () => {
     for (const id of [NORTH.id, SOUTH.id, meFixtures.twoWorkspaces.user.id]) {
       expect(EXAMPLE).toContain(id);
+      expect(V1_EXAMPLE).toContain(id);
     }
+  });
+
+  it("equals the API's V1 answer in the contract example: capabilities, flags and standing", () => {
+    const { organisations, workspaces } = meFixtures.twoWorkspaces;
+    const [north, south] = workspaces;
+    expect(north?.capabilities).toEqual(
+      exampleCapabilities("Manager", V1_EXAMPLE),
+    );
+    expect(south?.capabilities).toEqual(
+      exampleCapabilities("Viewer", V1_EXAMPLE),
+    );
+    const flags = exampleFlags("&v1-workspace-flags", V1_EXAMPLE);
+    expect(north?.flags).toEqual(flags);
+    expect(south?.flags).toEqual(flags);
+    expect(organisations[0]?.capabilities).toEqual(["roles.read"]);
+    expect(organisations[0]?.flags).toEqual(
+      exampleFlags(
+        "is_admin: false\\s+capabilities: \\[roles.read\\]\\s+flags:",
+        V1_EXAMPLE,
+      ),
+    );
+  });
+
+  it("serves V1 by default: every V1 flag on, every V2 flag off, installs-only off", () => {
+    const flags = meFixtures.twoWorkspaces.workspaces[0]?.flags ?? {};
+    const organisationFlags = meFixtures.twoWorkspaces.organisations[0]?.flags;
+    const off = Object.entries({ ...flags, ...organisationFlags })
+      .filter(([, on]) => !on)
+      .map(([name]) => name)
+      .sort();
+    expect(off).toEqual(
+      [
+        "anomaly_detection",
+        "change_proposals",
+        "energy_advisor",
+        "field_kit",
+        "self_hosted",
+        "white_label",
+      ].sort(),
+    );
   });
 
   it("holds the contract example's capability sets at MVP", () => {

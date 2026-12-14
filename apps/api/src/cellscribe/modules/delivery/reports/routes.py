@@ -91,7 +91,7 @@ async def create_report(context: Creator, asked: Key, body: ReportCreate) -> JSO
 async def get_report(context: Reader, report_id: ReportId) -> ReportRead:
     async with context.transaction() as session:
         row = await repository.get_report(session, report_id)
-        if row is None:
+        if row is None or row["kind"] not in repository.LISTED_KINDS:
             raise ProblemError(NOT_FOUND)
         return to_read(row, await reads.display_name(session))
 

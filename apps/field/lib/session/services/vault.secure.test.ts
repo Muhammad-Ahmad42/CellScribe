@@ -1,15 +1,29 @@
 import { deviceSessionFixtures } from "../mocks/device-session.fixtures";
 
-import { clearVault, readVault, writeVault } from "./vault.secure";
+import {
+  clearVault,
+  createDbKey,
+  deleteDbKey,
+  readDbKey,
+  readVault,
+  writeVault,
+} from "./vault.secure";
 
 const mockStored = new Map<string, string>();
 const mockCalls: string[] = [];
+const mockAccess = new Map<string, unknown>();
 
 jest.mock("expo-secure-store", () => ({
-  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 0,
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: "whenUnlocked",
+  AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: "afterFirstUnlock",
   getItemAsync: async (key: string) => mockStored.get(key) ?? null,
-  setItemAsync: async (key: string, value: string) => {
+  setItemAsync: async (
+    key: string,
+    value: string,
+    options?: { keychainAccessible?: unknown },
+  ) => {
     mockCalls.push(`set ${key}`);
+    mockAccess.set(key, options?.keychainAccessible);
     mockStored.set(key, value);
   },
   deleteItemAsync: async (key: string) => {
@@ -66,5 +80,29 @@ describe("K1 · the SecureStore vault", () => {
     mockStored.set("cs.session", "{not json");
     expect((await readVault()).session).toBeNull();
   });
+
+  it("keeps the session's speed-test pass only in the vault", async () => {
+    await writeVault({ session: deviceSessionFixtures.enrolled });
+    expect((await readVault()).session?.speed_test_server?.token).toBe(
+      "st-fixture-pass",
+    );
+  });
 });
-// Tests for K1's SecureStore vault: empty start, the token written last and wiped first, the notice kept, bad JSON dropped.
+
+describe("7.3 · the database key in the vault", () => {
+  it("round-trips 32 random bytes kept after first unlock on this phone", async () => {
+    expect(await readDbKey()).toBeNull();
+    const key = await createDbKey();
+    expect(key).toMatch(/^[0-9a-f]{64}$/);
+    expect(await readDbKey()).toBe(key);
+    expect(mockAccess.get("cs.db_key")).toBe("afterFirstUnlock");
+    await deleteDbKey();
+    expect(await readDbKey()).toBeNull();
+  });
+
+  it("treats a malformed key as missing", async () => {
+    mockStored.set("cs.db_key", "short");
+    expect(await readDbKey()).toBeNull();
+  });
+});
+// Tests for the SecureStore vault: the token written last and wiped first, the notice, bad JSON dropped, and the database key.

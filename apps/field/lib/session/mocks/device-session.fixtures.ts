@@ -17,6 +17,12 @@ const enrolled: DeviceSession = {
   flags: ["field"],
   min_app_version: "1.0.0",
   server_time: "2026-11-18T05:40:00Z",
+  speed_test_server: {
+    name: "North region speed test",
+    url: "https://speedtest.example.com",
+    token: "st-fixture-pass",
+    expires_at: "2026-11-19T05:40:00Z",
+  },
 };
 
 const revoked: RemovalNotice = {
@@ -32,4 +38,4 @@ export const deviceSessionFixtures = {
   signedOut: { reason: "signedOut" } satisfies RemovalNotice,
   deviceToken: "fake-device-token-for-tests",
 };
-// Device session fixtures: Hamza Qureshi's Pixel 8 in North region, the too-old floor, and the removal notices.
+// Device session fixtures: Hamza Qureshi's Pixel 8 in North region with its speed-test pass, the too-old floor, and the removal notices.

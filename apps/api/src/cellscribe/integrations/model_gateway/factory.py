@@ -6,7 +6,7 @@ from cellscribe.integrations.model_gateway.gemini import GeminiGateway
 from cellscribe.integrations.model_gateway.recorded import RecordedGateway
 from cellscribe.integrations.model_gateway.scripted import ScriptedGateway
 from cellscribe.integrations.model_gateway.settings import ModelSettings, load_model_settings
-from cellscribe.integrations.model_gateway.types import Gateway
+from cellscribe.integrations.model_gateway.types import DEFAULT_EMBEDDING_MODEL, Gateway
 
 
 class GatewayRefusedError(RuntimeError):
@@ -19,7 +19,11 @@ def build_gateway(settings: ModelSettings, environment: str) -> Gateway:
     if settings.mode == "gemini":
         if not settings.api_key:
             raise GatewayRefusedError("the Gemini adapter needs an API key")
-        return GeminiGateway(settings.primary, settings.api_key)
+        return GeminiGateway(
+            settings.primary,
+            settings.api_key,
+            embedding_model=settings.embedding or DEFAULT_EMBEDDING_MODEL,
+        )
     if settings.mode == "recorded":
         if not settings.recordings:
             raise GatewayRefusedError("recorded mode needs a recordings path")

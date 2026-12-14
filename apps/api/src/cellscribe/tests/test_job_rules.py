@@ -33,14 +33,17 @@ def test_the_registry_refuses_bad_or_repeated_kinds_and_filters_by_scope_and_rel
     registry = JobRegistry()
     registry.register(JobKind("ingest", "workspace", nothing, "Receive a file", steps={"scan": "Scan"}))
     registry.register(JobKind("webhook", "workspace", nothing, "Call a webhook", release=Release.V1))
+    registry.register(JobKind("advise", "workspace", nothing, "Advise on energy", release=Release.V2))
     with pytest.raises(ValueError, match="already registered"):
         registry.register(JobKind("ingest", "workspace", nothing, "Again"))
     with pytest.raises(ValueError, match="snake_case"):
         registry.register(JobKind("Bad-Kind", "workspace", nothing, "Bad"))
     with pytest.raises(ValueError, match="timeout"):
         registry.register(JobKind("slow", "workspace", nothing, "Slow", timeout_seconds=7200))
-    assert registry.names("workspace") == ["ingest"]
+    assert registry.names("workspace", Release.MVP) == ["ingest"]
     assert registry.names("workspace", Release.V1) == ["ingest", "webhook"]
+    assert registry.names("workspace") == registry.names("workspace", Release.V1)
+    assert registry.names("workspace", Release.V2) == ["advise", "ingest", "webhook"]
     assert (registry.label("ingest"), registry.label("unknown")) == ("Receive a file", FALLBACK_LABEL)
     assert (registry.step_text("ingest", "scan"), registry.step_text("ingest", "other")) == ("Scan", None)
 

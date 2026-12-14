@@ -22,6 +22,7 @@ from cellscribe.modules.ai.checker import (
     render_segments,
 )
 from cellscribe.modules.ai.facts.service import issue_packet, read_packet, store_packet
+from cellscribe.modules.ai.manager_reads import issues_with_waiting_note
 from cellscribe.modules.ai.notes import edit, listing
 from cellscribe.modules.ai.notes.approval_subject import NoteSubject
 from cellscribe.modules.ai.notes.decision import DecisionCheck, apply_decision, check_decision
@@ -86,6 +87,7 @@ __all__ = [
     "check_text",
     "get_note",
     "issue_packet",
+    "issues_with_waiting_note",
     "latest_cause_labels",
     "list_notes",
     "metered_call",

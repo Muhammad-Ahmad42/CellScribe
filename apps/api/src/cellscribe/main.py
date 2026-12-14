@@ -28,18 +28,25 @@ from cellscribe.job_kinds import job_registry
 from cellscribe.modules.admin import router as admin_router
 from cellscribe.modules.admin.health import router as service_health_router
 from cellscribe.modules.admin.library import router as library_router
+from cellscribe.modules.admin.platform import router as platform_router
 from cellscribe.modules.admin.settings import router as workspace_settings_router
 from cellscribe.modules.admin.setup import router as setup_router
 from cellscribe.modules.admin.support import router as support_router
 from cellscribe.modules.agent import router as agent_router
 from cellscribe.modules.ai import router as ai_router
 from cellscribe.modules.ai.facts import router as facts_router
+from cellscribe.modules.ai.service import LazyRuntime
 from cellscribe.modules.analysis import router as analysis_router
+from cellscribe.modules.analysis.v1.router import router as analysis_v1_router
+from cellscribe.modules.changes.router import router as changes_router
+from cellscribe.modules.commercial import router as commercial_router
 from cellscribe.modules.delivery import router as delivery_router
 from cellscribe.modules.delivery.branding import router as branding_router
 from cellscribe.modules.delivery.preferences import router as preferences_router
 from cellscribe.modules.devices import phone_router as device_phone_router
 from cellscribe.modules.devices import router as devices_router
+from cellscribe.modules.field.phone import router as field_phone_router
+from cellscribe.modules.field.web import router as field_web_router
 from cellscribe.modules.intake import router as intake_router
 from cellscribe.modules.intake.hook import router as hook_router
 from cellscribe.modules.intake.hook.settings import HookRuntime, load_hook
@@ -48,6 +55,9 @@ from cellscribe.modules.intake.quarantine import router as quarantine_router
 from cellscribe.modules.intake.rules import router as rules_router
 from cellscribe.modules.intake.sources import router as sources_router
 from cellscribe.modules.intake.upload.limits import load_upload_limits
+from cellscribe.modules.knowledge import router as knowledge_router
+from cellscribe.modules.manager import router as manager_router
+from cellscribe.modules.network.router import router as network_router
 from cellscribe.modules.normalisation import router as normalisation_router
 from cellscribe.modules.workflow import router as workflow_router
 
@@ -79,6 +89,15 @@ ROUTERS = (
     service_health_router.router,
     devices_router.router,
     device_phone_router.router,
+    analysis_v1_router,
+    network_router,
+    changes_router,
+    knowledge_router.router,
+    manager_router.router,
+    platform_router.router,
+    commercial_router.router,
+    field_phone_router.router,
+    field_web_router.router,
 )
 
 RuntimeLoader = Callable[[], AccessRuntime]
@@ -121,6 +140,16 @@ def lifespan_for(loader: RuntimeLoader | None) -> Callable[[FastAPI], AbstractAs
     return lifespan
 
 
+def attach_state(app: FastAPI, active: Settings, *, live: bool) -> None:
+    app.state.settings = active
+    app.state.runtime = None
+    app.state.events = None
+    app.state.event_timing = EventTiming()
+    app.state.upload_limits = load_upload_limits() if live else None
+    app.state.jobs = job_registry()
+    app.state.model = LazyRuntime(os.environ) if live else None
+
+
 def create_app(
     settings: Settings | None = None,
     runtime: RuntimeLoader | None = None,
@@ -144,15 +173,10 @@ def create_app(
         openapi_url="/openapi.json" if docs else None,
         lifespan=lifespan_for(loader),
     )
-    app.state.settings = active
-    app.state.runtime = None
-    app.state.events = None
-    app.state.event_timing = EventTiming()
+    attach_state(app, active, live=settings is None)
     app.state.storage = stores() if stores is not None else None
     app.state.hook = hooks() if hooks is not None else None
     app.state.scanner = scans() if scans is not None else None
-    app.state.upload_limits = load_upload_limits() if settings is None else None
-    app.state.jobs = job_registry()
     app.add_middleware(HardeningMiddleware, forwarders=active.trusted_forwarders)
     install_error_handlers(app)
     for router in ROUTERS:

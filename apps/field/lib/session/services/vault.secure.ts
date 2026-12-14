@@ -1,3 +1,4 @@
+import { getRandomBytes } from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
 import { z } from "zod";
 
@@ -77,4 +78,30 @@ export async function clearVault(
   await put(KEYS.deviceToken, null);
   await put(KEYS.session, null);
 }
-// The vault on the phone's Keystore through expo-secure-store: the token is written last and deleted first; the only file that holds it.
+
+const DB_KEY = "cs.db_key";
+const DB_KEY_BYTES = 32;
+const DB_KEY_OPTIONS: SecureStore.SecureStoreOptions = {
+  keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
+};
+
+const isDbKey = (value: string | null): value is string =>
+  value !== null && /^[0-9a-f]{64}$/.test(value);
+
+export async function readDbKey(): Promise<string | null> {
+  const stored = await SecureStore.getItemAsync(DB_KEY, DB_KEY_OPTIONS);
+  return isDbKey(stored) ? stored : null;
+}
+
+export async function createDbKey(): Promise<string> {
+  const key = Array.from(getRandomBytes(DB_KEY_BYTES), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  await SecureStore.setItemAsync(DB_KEY, key, DB_KEY_OPTIONS);
+  return key;
+}
+
+export async function deleteDbKey(): Promise<void> {
+  await SecureStore.deleteItemAsync(DB_KEY, DB_KEY_OPTIONS);
+}
+// The vault in the phone's Keystore: the token written last and wiped first, and the database key, readable after first unlock.

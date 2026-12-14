@@ -112,6 +112,7 @@ PART_FIVE_NINE_V1_TABLES = {
     "field.session",
     "field.sample",
     "field.test_result",
+    "field.point",
     "core.api_key",
     "core.integration",
     "delivery.webhook",

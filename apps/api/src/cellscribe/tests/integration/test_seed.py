@@ -14,7 +14,7 @@ pytestmark = pytest.mark.integration
 
 TOLERANCE = timedelta(seconds=90)
 TIER_PATH = re.compile(r".*/(capabilities|flags/[a-z_0-9]+)$")
-KNOWN_ME_V1 = "the API serves the MVP release tier; the v1 fixtures differ in capabilities and flags only"
+KNOWN_ME_MVP = "the API serves the V1 release tier; the mvp fixtures differ in capabilities and flags only"
 CHECK = "SELECT reason FROM audit.verify_and_anchor(%s, %s, NULL, NULL)"
 
 
@@ -36,27 +36,27 @@ def test_the_loader_writes_every_record_once_and_a_second_run_changes_nothing(lo
     assert loaded.counts() == before
 
 
-@pytest.mark.parametrize("fixture", ["managerMvp", "orgAdminMvp"])
+@pytest.mark.parametrize("fixture", ["managerV1", "orgAdmin"])
 def test_me_equals_the_mock_answer_of_the_same_tier(loaded: Loaded, fixture: str) -> None:
     expected = EXPECTED["me"][fixture]
     assert differences(live_me(loaded, expected), expected) == []
 
 
-@pytest.mark.parametrize("fixture", ["managerV1", "orgAdmin"])
-def test_me_differs_from_the_v1_mock_only_in_tier_dependent_values(loaded: Loaded, fixture: str) -> None:
+@pytest.mark.parametrize("fixture", ["managerMvp", "orgAdminMvp"])
+def test_me_differs_from_the_mvp_mock_only_in_tier_dependent_values(loaded: Loaded, fixture: str) -> None:
     expected = EXPECTED["me"][fixture]
     found = differences(live_me(loaded, expected), expected)
-    assert found, KNOWN_ME_V1
+    assert found, KNOWN_ME_MVP
     assert [line for line in found if not TIER_PATH.match(line.split(":")[0])] == []
 
 
 def test_the_seeded_people_hold_the_roles_and_workspaces_of_the_fixtures(loaded: Loaded) -> None:
-    aziz = live_me(loaded, EXPECTED["me"]["managerMvp"])
+    aziz = live_me(loaded, EXPECTED["me"]["managerV1"])
     assert [(each["name"], each["role"], each["time_zone"]) for each in aziz["workspaces"]] == [
         ("North region", "Manager", "Asia/Riyadh"),
         ("South region", "Viewer", "Asia/Riyadh"),
     ]
-    layla = live_me(loaded, EXPECTED["me"]["orgAdminMvp"])
+    layla = live_me(loaded, EXPECTED["me"]["orgAdmin"])
     assert layla["organisations"][0]["is_admin"] is True
     assert [each["role"] for each in layla["workspaces"]] == ["Workspace admin"]
 

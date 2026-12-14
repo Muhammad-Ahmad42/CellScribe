@@ -7,7 +7,8 @@ post:
     Inferred (J18 §6, §7; J18-Q1, the provider is the user's): a hosted session whose return address the
     API fixes to J18, never one the web sends. Nothing about the card is typed in CellScribe; the provider's
     webhook (`POST /v1/hooks/billing`) records the new card, which writes the audit event
-    `billing.payment_method_updated` (07 §9; the name inferred). Needs `billing.manage` (org).
+    `billing.payment_method_updated` (07 §9; the name inferred). Needs `billing.manage` (org). With no
+    payment provider connected, 503 `/problems/billing-not-configured`.
   x-cellscribe-label: inferred
   tags: [organisations]
   parameters:
@@ -27,5 +28,6 @@ post:
     "404": { $ref: ../responses.yaml#/NotFound }
     "422": { $ref: ../responses.yaml#/IdempotencyKeyReused }
     "429": { $ref: ../responses.yaml#/TooManyRequests }
+    "503": { $ref: ../responses-v1.yaml#/BillingNotConfigured }
     5XX: { $ref: ../responses.yaml#/ServerError }
 # The payment session path: open the provider's hosted page so the card is changed there, not here (V1).

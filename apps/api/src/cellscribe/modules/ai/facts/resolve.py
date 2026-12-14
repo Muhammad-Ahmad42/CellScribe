@@ -9,7 +9,11 @@ from cellscribe.modules.ai.facts import repository
 from cellscribe.modules.ai.facts.canonical import packet_from_json
 from cellscribe.modules.normalisation import service as normalisation
 
-OWNER_CAPABILITY = {"issue": Capability.ISSUES_READ, "report": Capability.REPORTS_READ}
+OWNER_CAPABILITY = {
+    "issue": Capability.ISSUES_READ,
+    "report": Capability.REPORTS_READ,
+    "answer": Capability.QUESTIONS_ASK,
+}
 
 
 @dataclass(frozen=True)

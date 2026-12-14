@@ -117,4 +117,32 @@ KnowledgeFileType:
         status: 415
         detail: This file type isn't supported.
         trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
-# The V1 problem responses of D9 to D12 and G3: refused changes and questions, a running comparison, budgets, packs, files.
+BillingNotConfigured:
+  description: >-
+    No payment provider is connected to this server yet, so J18 cannot start a plan change or a card update
+    (`/problems/billing-not-configured`); nothing changes. A 503 that waiting does not fix, so it carries no
+    Retry-After; the web maps it to its shared unavailable state by status and keeps `type`. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/billing-not-configured
+        title: No payment provider is connected yet
+        status: 503
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+SelfHostedModelNotSetUp:
+  description: >-
+    The self-hosted install has no model set up, so J17 has nothing to show
+    (`/problems/self-hosted-model-not-set-up`). A 503 that waiting does not fix, so it carries no
+    Retry-After; the web maps it to its shared unavailable state by status and keeps `type`. Inferred.
+  content:
+    application/problem+json:
+      schema:
+        $ref: ./schemas/problem.yaml#/Problem
+      example:
+        type: /problems/self-hosted-model-not-set-up
+        title: No self-hosted model is set up
+        status: 503
+        trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+# The V1 problem responses of D9 to D12, G3, J17 and J18: refused changes, questions, budgets, packs, files, billing and the model.

@@ -15,7 +15,7 @@ pytestmark = pytest.mark.integration
 
 STEPS = [f"p52_0{n}" for n in range(1, 10)]
 VERSIONS = Path(__file__).resolve().parents[2] / "migrations"
-HEAD = "p59_09"
+HEAD = "p59_11"
 NEW_TABLES = (
     "intake.source_test",
     "intake.source_test_reject",

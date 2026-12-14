@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from cellscribe.core.jobs import repository as jobs
 from cellscribe.core.problems import NOT_FOUND, ProblemError
 from cellscribe.modules.agent import audit, repository, settings
+from cellscribe.modules.agent.manager_reads import ReplyFigures, TypeFigures, emails_by_type, reply_figures
 from cellscribe.modules.agent.schemas import AgentRunRerunAccepted, AgentSettings, JobRef, ReleaseRule
 from cellscribe.modules.agent.texts import AGENT_RUN_NOT_RERUNNABLE, NOT_RERUNNABLE_DETAIL, RULE_LABELS
 
@@ -68,6 +69,9 @@ async def read_settings(
             "withheld_actions": withheld,
         }
     )
+
+
+__all__ = ["ReplyFigures", "TypeFigures", "emails_by_type", "read_settings", "reply_figures", "rerun"]
 
 
 # The agent's route rules: run again as a new attempt (never after a send), and the settings read.

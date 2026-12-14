@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Protocol, runtime_checkable
 
 
 @dataclass(frozen=True)
@@ -37,4 +38,23 @@ class Gateway(Protocol):
     async def complete(self, request: ModelRequest) -> ModelReply: ...
 
 
-# The request, the reply and the failures every adapter shares.
+@dataclass(frozen=True)
+class EmbedReply:
+    vectors: list[list[float]]
+    tokens_in: int
+    model: str
+    latency_ms: int
+
+
+@runtime_checkable
+class Embedder(Protocol):
+    embedding_model: str
+
+    async def embed(self, texts: Sequence[str], *, query: bool = False) -> EmbedReply: ...
+
+
+EMBEDDING_DIMENSIONS = 768
+DEFAULT_EMBEDDING_MODEL = "gemini-embedding-001"
+
+
+# The request, the reply and the failures every adapter shares, and the embedding contract.

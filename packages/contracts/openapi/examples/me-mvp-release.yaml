@@ -1,5 +1,5 @@
 MeMvpRelease:
-  summary: Manager in North region and Viewer in South region, MVP release (meFixtures.mvpRelease)
+  summary: Manager in North region and Viewer in South region, MVP release, an install held at the MVP tier (meFixtures.mvpRelease)
   value:
     user:
       id: 019a6e8b-41d2-7a6c-8e15-9c3f2b7d4a60

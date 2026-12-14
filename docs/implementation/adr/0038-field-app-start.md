@@ -31,6 +31,17 @@
    - The API stores only its SHA-256 hash.
    - The one secret the API shows once is the enrolment code: 8 Crockford characters, valid 24 hours, single use.
 8. **Routes are plural.** K3 is `/(app)/visits/[visitId]`, with K4 to K7 below it (06c §4).
+9. **K7 shows the KPI figures** (the user's choice, 14 Dec 2026). This is an exception to ADR 0010 K3-Q5, which kept figures off the phone. K7 shows the cell's figures as read only.
+10. **The server moves to the V1 tier** (the user's instruction, 14 Dec 2026: "we will meet these to the production level all").
+    - `RELEASE_TIER` in `core/releases.py` is `Release.V1`, so every V1 capability, flag default and job kind is on.
+    - Decision 6's `EARLY_RELEASED` stays, but no longer changes anything.
+    - The contract's `/v1/me` examples, the web's mock tier and the seed follow.
+11. **Plural rules on the phone** (the user's yes, 14 Dec 2026). Hermes lacks `Intl.PluralRules`, so `lib/i18n/polyfills.ts` loads the FormatJS polyfills before anything else:
+    - `@formatjs/intl-getcanonicallocales` 4.0.1;
+    - `@formatjs/intl-locale` 5.6.0;
+    - `@formatjs/intl-pluralrules` 7.2.1, with English data.
+
+    They are imported by the `.js` paths their exports maps publish.
 
 ## Open
 

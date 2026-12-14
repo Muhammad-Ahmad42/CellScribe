@@ -2,7 +2,11 @@ import { ProblemError } from "@/lib/http/problem";
 
 import { runSpeedTestOn, type SpeedTestModule } from "./speedtest.device";
 
-const SERVER = { url: "https://speedtest.example.com", token: "signed" };
+const SERVER = {
+  url: "https://speedtest.example.com",
+  token: "signed",
+  expires_at: null,
+};
 
 function fakeModule(outcome: unknown) {
   let progress: ((payload: never) => void) | undefined;

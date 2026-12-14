@@ -35,8 +35,8 @@ def schema_keys(file_name: str) -> tuple[set[str], set[str]]:
     return required, keys_at(block(text, "properties:", 2), 4)
 
 
-def example_text() -> str:
-    return (OPENAPI / "examples" / "me-mvp-release.yaml").read_text(encoding="utf-8")
+def example_text(tier: str) -> str:
+    return (OPENAPI / "examples" / f"me-{tier}-release.yaml").read_text(encoding="utf-8")
 
 
 def flow_list_after(text: str, anchor: str) -> list[str]:

@@ -1,3 +1,4 @@
+import "@/lib/i18n/polyfills";
 import "@cellscribe/tokens/native/nativewind.css";
 import "@/lib/theme/interop";
 import "@/lib/sync/register";

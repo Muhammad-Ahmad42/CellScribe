@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * Get the signed-in person
-         * @description The person, their organisations and their workspace memberships with capabilities, flags, role text and start route (ADR 0009; 07 §6), and, for a member of the CellScribe support team, the workspaces they hold an active support grant for in `support_grants` (0010 · J21-Q6; B108). Refetched on `membership.changed` and after a 403. `assigned_only` marks a member who reads only their assigned complaints (P218).
+         * @description The person, their organisations and their workspace memberships with capabilities, flags, role text and start route (ADR 0009; 07 §6), and, for a member of the CellScribe support team, the workspaces they hold an active support grant for in `support_grants` (0010 · J21-Q6; B108). Refetched on `membership.changed` and after a 403. `assigned_only` marks a member who reads only their assigned complaints (P218). Capabilities and flags follow the server's release tier: the `v1Release` example is what a V1 server answers (the tier since 14 Dec 2026), `mvpRelease` what an install held at the MVP tier answers.
          */
         get: operations["getMe"];
         put?: never;
@@ -680,7 +680,7 @@ export interface paths {
         };
         /**
          * Get the self-hosted install's version and model (V1)
-         * @description Inferred (J17 §6; 04 §9.3 names none): read only; nothing is installed from the web. Needs `deployments.read` (org). Flag `self_hosted`, on only for a self-hosted install; with it off, 404.
+         * @description Inferred (J17 §6; 04 §9.3 names none): read only; nothing is installed from the web. Needs `deployments.read` (org). Flag `self_hosted`, on only for a self-hosted install; with it off, 404. With no model set up, 503 `/problems/self-hosted-model-not-set-up`.
          */
         get: operations["getDeployment"];
         put?: never;
@@ -734,7 +734,7 @@ export interface paths {
         put?: never;
         /**
          * Request a plan change (V1)
-         * @description Inferred (J18 §6, §7; J18-Q4 (a), proposed: it takes effect at the next renewal, with no proration shown): `accepted` with the pending change, or `needs_payment` with the provider's hosted page. A change already waiting answers 409; the plan in force answers 422 at `/plan_id`. Needs `billing.manage` (org). Writes the audit event `subscription.change_requested` on the organisation's chain (07 §9; the name inferred).
+         * @description Inferred (J18 §6, §7; J18-Q4 (a), proposed: it takes effect at the next renewal, with no proration shown): `accepted` with the pending change, or `needs_payment` with the provider's hosted page. A change already waiting answers 409; the plan in force answers 422 at `/plan_id`. Needs `billing.manage` (org). Writes the audit event `subscription.change_requested` on the organisation's chain (07 §9; the name inferred). With no payment provider connected, 503 `/problems/billing-not-configured`.
          */
         post: operations["changePlan"];
         delete?: never;
@@ -760,7 +760,7 @@ export interface paths {
         put?: never;
         /**
          * Open the payment provider's page to update the card (V1)
-         * @description Inferred (J18 §6, §7; J18-Q1, the provider is the user's): a hosted session whose return address the API fixes to J18, never one the web sends. Nothing about the card is typed in CellScribe; the provider's webhook (`POST /v1/hooks/billing`) records the new card, which writes the audit event `billing.payment_method_updated` (07 §9; the name inferred). Needs `billing.manage` (org).
+         * @description Inferred (J18 §6, §7; J18-Q1, the provider is the user's): a hosted session whose return address the API fixes to J18, never one the web sends. Nothing about the card is typed in CellScribe; the provider's webhook (`POST /v1/hooks/billing`) records the new card, which writes the audit event `billing.payment_method_updated` (07 §9; the name inferred). Needs `billing.manage` (org). With no payment provider connected, 503 `/problems/billing-not-configured`.
          */
         post: operations["startPaymentSession"];
         delete?: never;
@@ -23895,6 +23895,23 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
+        /** @description The self-hosted install has no model set up, so J17 has nothing to show (`/problems/self-hosted-model-not-set-up`). A 503 that waiting does not fix, so it carries no Retry-After; the web maps it to its shared unavailable state by status and keeps `type`. Inferred. */
+        SelfHostedModelNotSetUp: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "/problems/self-hosted-model-not-set-up",
+                 *       "title": "No self-hosted model is set up",
+                 *       "status": 503,
+                 *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
         /** @description A plan change already waits for its date (J18 §8); the web reads the plan again. Inferred. */
         PlanChangeWaiting: {
             headers: {
@@ -23907,6 +23924,23 @@ export interface components {
                  *       "title": "A change is already waiting",
                  *       "status": 409,
                  *       "detail": "A change is already waiting.",
+                 *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description No payment provider is connected to this server yet, so J18 cannot start a plan change or a card update (`/problems/billing-not-configured`); nothing changes. A 503 that waiting does not fix, so it carries no Retry-After; the web maps it to its shared unavailable state by status and keeps `type`. Inferred. */
+        BillingNotConfigured: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "/problems/billing-not-configured",
+                 *       "title": "No payment provider is connected yet",
+                 *       "status": 503,
                  *       "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
                  *     }
                  */
@@ -26727,6 +26761,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["SelfHostedModelNotSetUp"];
             "5XX": components["responses"]["ServerError"];
         };
     };
@@ -26806,6 +26841,7 @@ export interface operations {
             409: components["responses"]["PlanChangeWaiting"];
             422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["BillingNotConfigured"];
             "5XX": components["responses"]["ServerError"];
         };
     };
@@ -26850,6 +26886,7 @@ export interface operations {
             404: components["responses"]["NotFound"];
             422: components["responses"]["IdempotencyKeyReused"];
             429: components["responses"]["TooManyRequests"];
+            503: components["responses"]["BillingNotConfigured"];
             "5XX": components["responses"]["ServerError"];
         };
     };

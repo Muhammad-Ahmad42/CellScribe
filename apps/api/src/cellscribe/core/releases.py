@@ -12,7 +12,7 @@ class Release(StrEnum):
 
 
 RELEASE_ORDER = (Release.MVP, Release.V1, Release.V2)
-RELEASE_TIER = Release.MVP
+RELEASE_TIER = Release.V1
 
 
 def is_in_release(item: Release, tier: Release = RELEASE_TIER) -> bool:

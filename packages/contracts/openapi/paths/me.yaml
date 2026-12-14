@@ -6,7 +6,9 @@ get:
     role text and start route (ADR 0009; 07 §6), and, for a member of the CellScribe support team, the
     workspaces they hold an active support grant for in `support_grants` (0010 · J21-Q6; B108). Refetched
     on `membership.changed` and after a 403. `assigned_only` marks a member who reads only their assigned
-    complaints (P218).
+    complaints (P218). Capabilities and flags follow the server's release tier: the `v1Release` example is
+    what a V1 server answers (the tier since 14 Dec 2026), `mvpRelease` what an install held at the MVP tier
+    answers.
   tags: [session]
   responses:
     "200":
@@ -21,6 +23,8 @@ get:
           schema:
             $ref: ../schemas/me.yaml#/Me
           examples:
+            v1Release:
+              $ref: ../examples/me-v1-release.yaml#/MeV1Release
             mvpRelease:
               $ref: ../examples/me-mvp-release.yaml#/MeMvpRelease
     "401": { $ref: ../responses.yaml#/Unauthorized }

@@ -37,7 +37,7 @@ def test_me_lists_current_memberships_with_capabilities_and_flags(
         seed.member(admin, kept, user, "manager")
         seed.member(admin, ended, user, "viewer")
         admin.execute("UPDATE core.membership SET ended_at = now() WHERE workspace_id = %s", (ended,))
-        workspace_flag(admin, kept, "alarms", enabled=True)
+        workspace_flag(admin, kept, "energy_advisor", enabled=True)
     response = client.get("/v1/me", headers=headers)
     body = response.json()
     assert response.status_code == 200
@@ -52,7 +52,13 @@ def test_me_lists_current_memberships_with_capabilities_and_flags(
         f"/w/{kept}",
     )
     assert "notes.approve" in workspace["capabilities"]
-    assert (workspace["flags"]["alarms"], workspace["flags"]["changes"]) == (True, False)
+    flags = workspace["flags"]
+    assert (flags["energy_advisor"], flags["alarms"], flags["changes"], flags["anomaly_detection"]) == (
+        True,
+        True,
+        True,
+        False,
+    )
 
 
 def test_an_organisation_admin_without_membership_sees_no_workspace(

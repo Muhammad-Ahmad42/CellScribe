@@ -5,10 +5,12 @@ from cellscribe.modules.admin.settings.jobs import KINDS as ZONE_KINDS
 from cellscribe.modules.agent.jobs import KINDS as AGENT_KINDS
 from cellscribe.modules.ai.jobs import KINDS as AI_KINDS
 from cellscribe.modules.analysis.jobs import KINDS as ANALYSIS_KINDS
+from cellscribe.modules.changes.jobs import KINDS as CHANGE_KINDS
 from cellscribe.modules.delivery.jobs import KINDS as DELIVERY_KINDS
 from cellscribe.modules.intake.gate.jobs import KINDS as GATE_KINDS
 from cellscribe.modules.intake.jobs import KINDS as INTAKE_KINDS
 from cellscribe.modules.intake.sweeps import KINDS as SWEEP_KINDS
+from cellscribe.modules.knowledge.jobs import KINDS as KNOWLEDGE_KINDS
 from cellscribe.modules.normalisation.baseline.jobs import KINDS as BASELINE_KINDS
 from cellscribe.modules.normalisation.jobs import KINDS as LOAD_KINDS
 from cellscribe.modules.normalisation.jobs_settings import KINDS as SETTINGS_KINDS
@@ -28,6 +30,8 @@ MODULE_KINDS = (
     *AGENT_KINDS,
     *WORKFLOW_KINDS,
     *ZONE_KINDS,
+    *CHANGE_KINDS,
+    *KNOWLEDGE_KINDS,
 )
 
 

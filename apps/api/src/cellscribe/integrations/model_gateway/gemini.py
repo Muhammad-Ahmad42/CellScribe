@@ -1,10 +1,14 @@
 import asyncio
 import time
+from collections.abc import Sequence
 from typing import Any
 
 import httpx2
 
+from cellscribe.integrations.model_gateway.embeddings import embed_texts
 from cellscribe.integrations.model_gateway.types import (
+    DEFAULT_EMBEDDING_MODEL,
+    EmbedReply,
     ModelCallError,
     ModelReply,
     ModelRequest,
@@ -54,10 +58,20 @@ def wait_seconds(response: httpx2.Response) -> float:
 class GeminiGateway:
     provider = "gemini"
 
-    def __init__(self, model: str, api_key: str, client: httpx2.AsyncClient | None = None) -> None:
+    def __init__(
+        self,
+        model: str,
+        api_key: str,
+        client: httpx2.AsyncClient | None = None,
+        embedding_model: str = DEFAULT_EMBEDDING_MODEL,
+    ) -> None:
         self.model = model
+        self.embedding_model = embedding_model
         self.key = api_key
         self.client = client or httpx2.AsyncClient(follow_redirects=False, trust_env=False)
+
+    async def embed(self, texts: Sequence[str], *, query: bool = False) -> EmbedReply:
+        return await embed_texts(self.client, self.key, self.embedding_model, texts, query)
 
     async def complete(self, request: ModelRequest) -> ModelReply:
         started = time.monotonic()
