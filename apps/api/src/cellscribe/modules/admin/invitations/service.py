@@ -8,7 +8,7 @@ from cellscribe.core.authz.capabilities import Capability
 from cellscribe.core.authz.registry import required_roles_text
 from cellscribe.core.problems import INVITATION_NOT_OPEN, NOT_FOUND, RATE_LIMITED, ProblemError
 from cellscribe.core.rate_limits import Rule, take
-from cellscribe.modules.admin.invitations import mailer, repository
+from cellscribe.modules.admin.invitations import repository
 from cellscribe.modules.admin.invitations.repository import InvitationRow
 from cellscribe.modules.admin.invitations.schemas import (
     OrganisationInvitation,
@@ -81,7 +81,7 @@ async def find(session: AsyncSession, org: UUID, invitation_id: UUID) -> Invitat
 
 
 async def resend(
-    session: AsyncSession, context: OrganisationContext, invitation_id: UUID, made: list[mailer.Queued]
+    session: AsyncSession, context: OrganisationContext, invitation_id: UUID
 ) -> OrganisationInvitation:
     org = context.organisation_id
     row = await find(session, org, invitation_id)
@@ -89,7 +89,6 @@ async def resend(
         raise ProblemError(INVITATION_NOT_OPEN, NOT_OPEN)
     await take_or_refuse(session, RESENDS, str(invitation_id))
     await repository.resend(session, invitation_id)
-    made.append((invitation_id, row.workspace_id, row.email))
     names = await memberships.workspace_names(session, org)
     return organisation_view(await find(session, org, invitation_id), names)
 

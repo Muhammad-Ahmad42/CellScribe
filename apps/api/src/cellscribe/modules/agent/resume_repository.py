@@ -10,12 +10,24 @@ WAITING = text(
     "FOR UPDATE"
 )
 UNANSWERED = text(
-    "SELECT 1 FROM agent.agent_run r WHERE r.id = :id AND r.state = 'waiting' AND r.finished_at IS NULL "
-    "AND r.asked_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM agent.agent_run c WHERE c.parent_run_id = r.id)"
+    "SELECT 1 FROM agent.agent_run r WHERE r.id = :id AND r.state IN ('waiting', 'clarifying') "
+    "AND r.finished_at IS NULL AND r.asked_at IS NOT NULL "
+    "AND NOT EXISTS (SELECT 1 FROM agent.agent_run c WHERE c.parent_run_id = r.id)"
 )
 SCHEDULE = text(
     "SELECT core.enqueue_job('clarification_expiry', CAST(:payload AS jsonb), :dedupe, now() + :after)"
 )
+
+
+MARK_ASKED = text(
+    "UPDATE agent.agent_run SET asked_at = now() WHERE id = :id AND state = 'clarifying' "
+    "AND finished_at IS NULL AND asked_at IS NULL"
+)
+
+
+async def mark_asked(session: AsyncSession, run_id: UUID) -> bool:
+    done = await session.execute(MARK_ASKED, {"id": run_id})
+    return getattr(done, "rowcount", 0) == 1
 
 
 async def waiting_on(session: AsyncSession, run_id: UUID) -> str | None:

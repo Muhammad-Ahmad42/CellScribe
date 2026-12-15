@@ -6,7 +6,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 SHOWN = (
-    "'report_sent', 'report_not_built', 'analysis_finished', 'alert', 'service_alert', 'audit_chain_broken'"
+    "'report_sent', 'report_not_built', 'analysis_finished', 'alert', 'service_alert', 'audit_chain_broken', "
+    "'approval_requested', 'hand_over', 'reply_send_failed', 'admin_assigned'"
 )
 BASE = (
     "FROM delivery.notification WHERE workspace_id = core.current_workspace() "

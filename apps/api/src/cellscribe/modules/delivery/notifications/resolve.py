@@ -9,6 +9,7 @@ from cellscribe.modules.analysis import service as analysis
 from cellscribe.modules.delivery import catalogue_names
 from cellscribe.modules.delivery import repository as delivery
 from cellscribe.modules.delivery.alerts import repository as rules
+from cellscribe.modules.delivery.notifications import resolve_more as more
 from cellscribe.modules.delivery.notifications.schemas import Target
 
 Resolved = tuple[dict[str, Any], Target | None, str]
@@ -89,6 +90,19 @@ async def resolve(session: AsyncSession, row: Mapping[str, Any], workspace: UUID
         return await _alert(session, row, workspace)
     if kind == "service_alert":
         return _service(row, workspace)
+    return await _others(session, row, workspace)
+
+
+async def _others(session: AsyncSession, row: Mapping[str, Any], workspace: UUID) -> Resolved | None:
+    kind = row["kind"]
+    if kind == "approval_requested":
+        return await more.approval(session, row, workspace)
+    if kind == "admin_assigned":
+        return await more.admin_assigned(session, row, workspace)
+    if kind == "hand_over":
+        return more.hand_over(row, workspace)
+    if kind == "reply_send_failed":
+        return more.send_failed(row, workspace)
     return _chain(row, workspace) if kind == "audit_chain_broken" else None
 
 

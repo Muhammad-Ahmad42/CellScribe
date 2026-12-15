@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from cellscribe.core.config import ENVIRONMENT_VARIABLE
-from cellscribe.integrations.model_gateway.factory import build_gateway
+from cellscribe.integrations.model_gateway.factory import build_gateway, build_secondary
 from cellscribe.integrations.model_gateway.settings import ModelSettings, load_model_settings
 from cellscribe.integrations.model_gateway.types import Gateway
 
@@ -16,9 +16,10 @@ class ModelRuntime:
     gateway: Gateway
     settings: ModelSettings
     production: bool = False
+    secondary: Gateway | None = None
 
-    def cost(self, tokens_in: int, tokens_out: int) -> Decimal:
-        price = self.settings.prices[self.gateway.model]
+    def cost(self, tokens_in: int, tokens_out: int, model: str | None = None) -> Decimal:
+        price = self.settings.prices[model or self.gateway.model]
         return (price.input * tokens_in + price.output * tokens_out) / MILLION
 
 
@@ -27,8 +28,12 @@ def load_runtime(environ: Mapping[str, str] | None = None) -> ModelRuntime:
     settings = load_model_settings(source)
     if settings.primary not in settings.prices:
         raise ValueError("CELLSCRIBE_MODEL_PRICES has no price for the primary model")
+    if settings.secondary is not None and settings.secondary not in settings.prices:
+        raise ValueError("CELLSCRIBE_MODEL_PRICES has no price for the secondary model")
     environment = source.get(ENVIRONMENT_VARIABLE, "")
-    return ModelRuntime(build_gateway(settings, environment), settings, environment == "production")
+    gateway = build_gateway(settings, environment)
+    secondary = build_secondary(settings) if settings.mode in ("gemini", "openai") else None
+    return ModelRuntime(gateway, settings, environment == "production", secondary)
 
 
 MODEL_SERVICE = "model"

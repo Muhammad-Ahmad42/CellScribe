@@ -1,0 +1,13 @@
+CellScribe isn't sure what you need from your email of {{ received }}, so it has done nothing with it yet.
+
+{{ question }}
+
+{{ answer }}
+{% if link %}
+See what CellScribe did with your email: {{ link }}
+{% endif %}
+Times in {{ zone }} · UTC{{ offset }}
+
+{{ delimiter }}
+Sent by CellScribe for {{ workspace }}.
+You get this because you sent the email it asks about.

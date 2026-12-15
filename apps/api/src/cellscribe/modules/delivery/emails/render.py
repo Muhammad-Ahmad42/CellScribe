@@ -17,11 +17,12 @@ TEXT = SandboxedEnvironment(
     undefined=StrictUndefined,
     keep_trailing_newline=True,
 )
-FILES = {"M1": "m1", "M4": "m4", "M5": "m5", "M9": "m9", "M10": "m10"}
+FILES = {"M1": "m1", "M4": "m4", "M5": "m5", "M8": "m8", "M9": "m9", "M10": "m10"}
 SUBJECTS = {
     "M1": "You're invited to CellScribe",
     "M4": "{title}",
     "M5": "{headline}",
+    "M8": "{subject}",
     "M9": "A message is waiting in quarantine",
     "M10": "{headline}",
 }

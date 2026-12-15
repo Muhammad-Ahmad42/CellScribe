@@ -7,6 +7,7 @@ from cellscribe.modules.ai.jobs import KINDS as AI_KINDS
 from cellscribe.modules.analysis.jobs import KINDS as ANALYSIS_KINDS
 from cellscribe.modules.changes.jobs import KINDS as CHANGE_KINDS
 from cellscribe.modules.delivery.jobs import KINDS as DELIVERY_KINDS
+from cellscribe.modules.delivery.sending.send_org import KINDS as SEND_ORG_KINDS
 from cellscribe.modules.intake.gate.jobs import KINDS as GATE_KINDS
 from cellscribe.modules.intake.jobs import KINDS as INTAKE_KINDS
 from cellscribe.modules.intake.sweeps import KINDS as SWEEP_KINDS
@@ -26,6 +27,7 @@ MODULE_KINDS = (
     *BASELINE_KINDS,
     *ANALYSIS_KINDS,
     *DELIVERY_KINDS,
+    *SEND_ORG_KINDS,
     *AI_KINDS,
     *AGENT_KINDS,
     *WORKFLOW_KINDS,

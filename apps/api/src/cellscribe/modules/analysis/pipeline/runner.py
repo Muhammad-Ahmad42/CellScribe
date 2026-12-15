@@ -15,6 +15,7 @@ from cellscribe.modules.analysis.pipeline.note_handover import enqueue_notes
 from cellscribe.modules.analysis.pipeline.outcome import StepOutcome
 from cellscribe.modules.analysis.pipeline.rank_step import rank_impact
 from cellscribe.modules.analysis.pipeline.read_step import read_files
+from cellscribe.modules.analysis.pipeline.retrain import enqueue_retrain
 from cellscribe.modules.analysis.schemas import ANALYSE_STEPS, LIVE_STATES, STEP_KEYS, StepKey
 from cellscribe.modules.analysis.store import jobs, steps
 from cellscribe.modules.analysis.store import runs as store
@@ -83,6 +84,7 @@ async def finalize(context: JobContext, run_id: UUID) -> None:
         if run.state == "stopping":
             await cancel_now(session, run)
             return
+        await enqueue_retrain(session, run_id)
         await enqueue_notes(session, run_id)
 
 

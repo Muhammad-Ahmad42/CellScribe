@@ -6,7 +6,7 @@ from cellscribe.core.access.organisation import OrganisationContext
 from cellscribe.core.idempotency.service import Answer
 from cellscribe.core.problems import VALIDATION, FieldError, FieldErrorCode, ProblemError
 from cellscribe.core.rate_limits import Rule
-from cellscribe.modules.admin.invitations import mailer, repository
+from cellscribe.modules.admin.invitations import repository
 from cellscribe.modules.admin.invitations.schemas import InvitationRequest, InvitationsSend, InvitationsSent
 from cellscribe.modules.admin.invitations.service import take_or_refuse
 from cellscribe.modules.admin.invitations.views import invitation_view
@@ -64,9 +64,7 @@ def row_errors(
     return found
 
 
-async def send(
-    session: AsyncSession, context: OrganisationContext, body: InvitationsSend, made: list[mailer.Queued]
-) -> Answer:
+async def send(session: AsyncSession, context: OrganisationContext, body: InvitationsSend) -> Answer:
     org = context.organisation_id
     names = await memberships.workspace_names(session, org)
     seen = await current_pairs(session, org)
@@ -79,7 +77,6 @@ async def send(
             await take_or_refuse(session, SENDS, str(org))
             invitation = await repository.create(session, org, workspace, row.role, row.email)
             created.append(invitation)
-            made.append((invitation, workspace, row.email))
     rows = {row.id: row for row in await repository.all_member_invitations(session, org)}
     return Answer(201, InvitationsSent(data=[invitation_view(rows[each], names) for each in created]))
 

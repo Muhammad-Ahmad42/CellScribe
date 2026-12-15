@@ -26,7 +26,7 @@ from cellscribe.tests.integration.sources_tools import KEY
 pytestmark = pytest.mark.integration
 tier = pytest.fixture(scope="module")(v1_tier)
 AUDITED = "SELECT action FROM audit.event WHERE workspace_id = %s"
-OUTBOUND = "SELECT state, address FROM delivery.outbound WHERE workspace_id = %s"
+OUTBOUND = "SELECT state, address FROM delivery.outbound WHERE workspace_id = %s AND template <> 'M8'"
 
 
 @pytest.fixture(scope="module")

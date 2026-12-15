@@ -1,0 +1,23 @@
+{{ heading }}
+
+{{ paragraph }}
+{% if decide %}
+{{ decide }}
+{% endif %}
+{% for label, value in rows %}{{ label }}: {{ value }}
+{% endfor %}{% for each in digest %}- {{ each.title }}
+  {{ each.detail }}
+  {{ each.button }}: {{ each.url }}
+{% endfor %}{% if more %}and {{ more }} more in Approvals
+{% endif %}{{ zone }}
+
+{{ button }}
+Or copy this link into your browser:
+{{ url }}
+
+{{ why }}
+Workspace: {{ workspace }}
+Choose which emails you get in Notification preferences: {{ preferences }}
+Replies to this email aren't read.
+Sent by CellScribe
+{# M8: the plain-text part of an approval request. #}

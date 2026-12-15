@@ -11,7 +11,7 @@ from cellscribe.core.access.signed_in import SignedIn, signed_in
 from cellscribe.core.access.workspace import WorkspaceContext, require_with_organisation
 from cellscribe.core.authz.capabilities import Capability
 from cellscribe.core.idempotency.service import Answer, RequestKey, request_key, run_once_as_person
-from cellscribe.modules.admin.invitations import mailer, public, sending, service
+from cellscribe.modules.admin.invitations import public, sending, service
 from cellscribe.modules.admin.invitations.client import client_address
 from cellscribe.modules.admin.invitations.schemas import (
     InvitationAccepted,
@@ -93,14 +93,10 @@ async def send_invitations(
     asked: Annotated[RequestKey, Depends(request_key)],
     body: InvitationsSend,
 ) -> JSONResponse:
-    made: list[mailer.Queued] = []
-
     async def work(session: AsyncSession) -> Answer:
-        return await sending.send(session, context, body, made)
+        return await sending.send(session, context, body)
 
-    answer = await run_once_as_person(context.sessions, context.user_id, asked, work)
-    await mailer.queue_invitations(context, made)
-    return answer
+    return await run_once_as_person(context.sessions, context.user_id, asked, work)
 
 
 @router.post(
@@ -115,14 +111,10 @@ async def resend_invitation(
     asked: Annotated[RequestKey, Depends(request_key)],
     invitation_id: InvitationId,
 ) -> JSONResponse:
-    made: list[mailer.Queued] = []
-
     async def work(session: AsyncSession) -> Answer:
-        return Answer(200, await service.resend(session, context, invitation_id, made))
+        return Answer(200, await service.resend(session, context, invitation_id))
 
-    answer = await run_once_as_person(context.sessions, context.user_id, asked, work)
-    await mailer.queue_invitations(context, made)
-    return answer
+    return await run_once_as_person(context.sessions, context.user_id, asked, work)
 
 
 @router.post(

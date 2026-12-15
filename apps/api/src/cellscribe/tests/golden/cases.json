@@ -1,0 +1,80 @@
+{
+  "facts": {
+    "drop": [
+      {"key": "value", "kind": "kpi_value", "value": "91.3", "unit": "%", "precision": 1},
+      {"key": "normal", "kind": "baseline", "value": "98.2", "unit": "%", "precision": 1},
+      {"key": "gap", "kind": "aggregate", "value": "6.9", "unit": "%", "precision": 1},
+      {"key": "baseline_days", "kind": "count", "value": "14", "unit": "days", "precision": 0}
+    ],
+    "thin": [
+      {"key": "value", "kind": "kpi_value", "value": "88.0", "unit": "%", "precision": 1}
+    ]
+  },
+  "cases": [
+    {
+      "name": "clean note with figures from facts",
+      "facts": "drop",
+      "model": {"segments": [
+        {"kind": "text", "text": "{cell} was at "}, {"kind": "figure", "fact_key": "value"},
+        {"kind": "text", "text": " against a normal of "}, {"kind": "figure", "fact_key": "normal"},
+        {"kind": "text", "text": " over "}, {"kind": "figure", "fact_key": "baseline_days"},
+        {"kind": "text", "text": "."}
+      ]},
+      "expect": {"outcome": "accepted", "matched": 3, "total": 3}
+    },
+    {
+      "name": "not enough data is said in words",
+      "facts": "thin",
+      "model": {"segments": [{"kind": "text", "text": "There is too little history to judge {kpi} on {cell}."}]},
+      "expect": {"outcome": "accepted", "matched": 0, "total": 0}
+    },
+    {
+      "name": "a typed digit is refused",
+      "facts": "drop",
+      "model": {"segments": [{"kind": "text", "text": "The rate fell to 95 on {cell}."}]},
+      "expect": {"outcome": "refused", "code": "number"}
+    },
+    {
+      "name": "a number word is refused",
+      "facts": "drop",
+      "model": {"segments": [{"kind": "text", "text": "About ninety percent of calls held."}]},
+      "expect": {"outcome": "refused", "code": "number"}
+    },
+    {
+      "name": "a figure naming an unknown fact is refused",
+      "facts": "drop",
+      "model": {"segments": [{"kind": "figure", "fact_key": "invented"}]},
+      "expect": {"outcome": "refused", "code": "unknown_key"}
+    },
+    {
+      "name": "a link is refused",
+      "facts": "drop",
+      "model": {"segments": [{"kind": "text", "text": "See https://example.com for more."}]},
+      "expect": {"outcome": "refused", "code": "link"}
+    },
+    {
+      "name": "an unknown key in the answer is refused",
+      "facts": "drop",
+      "model": {"segments": [{"kind": "text", "text": "Fine.", "extra": 1}]},
+      "expect": {"outcome": "refused", "code": "unknown_key"}
+    },
+    {
+      "name": "an edit with an unmatched figure holds it back",
+      "facts": "drop",
+      "edit": "{cell} dropped to 91.3% but should be 99.9% by Friday.",
+      "expect": {"outcome": "held", "matched": 1, "total": 2, "held": 1}
+    },
+    {
+      "name": "an edit written coarser than its fact is held",
+      "facts": "drop",
+      "edit": "The normal is 98% here.",
+      "expect": {"outcome": "held", "matched": 0, "total": 1, "held": 1}
+    },
+    {
+      "name": "an edit in Arabic-Indic digits is checked like Western ones",
+      "facts": "drop",
+      "edit": "Now at ٩١٫٣%.",
+      "expect": {"outcome": "held", "matched": 1, "total": 1, "held": 0}
+    }
+  ]
+}

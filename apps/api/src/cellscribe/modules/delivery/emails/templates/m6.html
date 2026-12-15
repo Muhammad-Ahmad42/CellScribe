@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<body>
+<table role="presentation" width="100%"><tr><td style="max-width:600px">
+{% for block in blocks %}{% if block.kind == "ul" %}<ul>{% for line in block.lines %}<li>{{ line }}</li>{% endfor %}</ul>
+{% else %}<p>{% for line in block.lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</p>
+{% endif %}{% endfor %}{% if link %}<p>{{ link_label }}: <a href="{{ link }}">{{ link }}</a></p>
+{% endif %}<p>{{ delimiter }}<br>
+Sent by CellScribe for {{ workspace }}.<br>
+{{ why }}</p>
+</td></tr></table>
+</body>
+</html>
+<!-- M6: the agent's reply, in the thread form with its one CellScribe line. -->

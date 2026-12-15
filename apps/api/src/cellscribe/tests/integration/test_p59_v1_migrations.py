@@ -14,8 +14,12 @@ from cellscribe.tests.integration.samples import seed as seed_row
 pytestmark = pytest.mark.integration
 
 START = "p59_02"
-HEAD = "p59_18"
+HEAD = "p59_24"
 CHAIN = [
+    "p59_24",
+    "p59_23",
+    "p59_22",
+    "p59_19",
     "p59_18",
     "p59_17",
     "p59_16",
@@ -57,6 +61,7 @@ TENANT_TABLES = (
     "delivery.webhook",
     "delivery.webhook_delivery",
     "commercial.usage_day",
+    "analysis.cause_model",
 )
 DEFINERS = (
     "core.api_key_lookup(bytea)",
@@ -70,6 +75,10 @@ DEFINERS = (
     "core.extend_support_grant(uuid, integer, integer)",
     "core.purge_agent_checkpoints()",
     "core.current_workspace_ai()",
+    "core.invitation_send_ticket(uuid)",
+    "core.sso_domains_taken(uuid, text[])",
+    "core.held_job_count()",
+    "core.current_workspace_name()",
 )
 CLOSED = """
 SELECT NOT EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a

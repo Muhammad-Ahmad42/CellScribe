@@ -50,7 +50,7 @@ def test_the_registry_refuses_bad_or_repeated_kinds_and_filters_by_scope_and_rel
 
 def test_every_scheduled_kind_is_a_registered_platform_kind() -> None:
     core = core_registry()
-    event_driven = {"identity_sync"}
+    event_driven = {"identity_sync", "send_org"}
     assert {entry.kind for entry in SCHEDULE} == set(job_registry().names("platform")) - event_driven
     assert core.names("platform") == sorted(kind.name for kind in CORE_KINDS)
     assert core.names("workspace") == []

@@ -8,7 +8,7 @@ EMAIL_COLUMNS = (
     "v.id, v.thread_id, v.received_at, v.from_name, v.from_addr, v.subject, v.gate, v.hold_id, "
     "v.hold_stage, v.hold_reasons, v.held_at, v.attachment_count, v.email_type AS thread_type, "
     "r.id AS run_id, r.state AS run_state, r.waiting_on, r.outcome_code, r.email_type AS run_type, "
-    "r.classification, r.finished_at, r.waiting_since, p.id AS reply_id, p.state AS reply_state, "
+    "r.classification, r.finished_at, r.waiting_since, r.asked_at, p.id AS reply_id, p.state AS reply_state, "
     "p.release, p.sent_at"
 )
 EMAIL_FROM = (
@@ -56,6 +56,7 @@ class EmailRow:
     classification: dict[str, object] | None
     finished_at: datetime | None
     waiting_since: datetime | None
+    asked_at: datetime | None
     reply_id: UUID | None
     reply_state: str | None
     release: str | None
@@ -96,6 +97,7 @@ def _after_run(row: EmailRow) -> tuple[str, Detail]:
     found: dict[str | None, tuple[str, Detail]] = {
         "waiting": ("waiting", detail(step="releasing", waiting_since=row.waiting_since)),
         "done": ("sent", detail(row.release or "after_approval", at=row.sent_at)),
+        "clarifying": ("asked_sender", detail(at=row.asked_at)),
         "needs_attention": ("failed", detail("needs_attention")),
         "failed": ("failed", detail("step_failed" if row.outcome_code == "stopped" else "delivery_failed")),
     }

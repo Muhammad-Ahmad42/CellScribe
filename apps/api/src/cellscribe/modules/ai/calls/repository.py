@@ -32,6 +32,12 @@ AUDIT = text(
     "INSERT INTO audit.event (workspace_id, actor, action, target, detail) "
     "VALUES (core.current_workspace(), :actor, 'model.called', :target, :detail)"
 ).bindparams(bindparam("detail", type_=JSONB()))
+PASSED = text(
+    "SELECT min(t.created_at) FROM (SELECT created_at, sum(cost) OVER (ORDER BY created_at, id) AS running "
+    "FROM ai.model_call WHERE workspace_id = core.current_workspace() "
+    "AND created_at >= :since AND created_at < :until) t WHERE t.running >= :budget"
+)
+HELD = text("SELECT core.held_job_count()")
 LIMITS = text("SELECT ai_daily_budget AS budget, data_region FROM core.current_workspace_ai()")
 
 
@@ -66,6 +72,17 @@ class CallRow:
 async def spent_between(session: AsyncSession, since: datetime, until: datetime) -> Decimal:
     value = await session.scalar(SPENT, {"since": since, "until": until})
     return Decimal(value or 0)
+
+
+async def passed_budget_at(
+    session: AsyncSession, since: datetime, until: datetime, budget: Decimal
+) -> datetime | None:
+    found = await session.scalar(PASSED, {"since": since, "until": until, "budget": budget})
+    return found if isinstance(found, datetime) else None
+
+
+async def held_job_count(session: AsyncSession) -> int:
+    return int(await session.scalar(HELD) or 0)
 
 
 async def cached_output(session: AsyncSession, request_hash: str) -> str | None:

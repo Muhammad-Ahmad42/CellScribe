@@ -16,6 +16,15 @@ DAILY_BUDGET = "CELLSCRIBE_AI_DAILY_BUDGET"
 EMBEDDING = "CELLSCRIBE_MODEL_EMBEDDING"
 TRAINING_EXCLUDED = "CELLSCRIBE_MODEL_TRAINING_EXCLUDED"
 REGIONS = "CELLSCRIBE_MODEL_REGIONS"
+ENDPOINT = "CELLSCRIBE_MODEL_ENDPOINT"
+SECONDARY = "CELLSCRIBE_MODEL_SECONDARY"
+SECONDARY_MODE = "CELLSCRIBE_MODEL_SECONDARY_MODE"
+SECONDARY_ENDPOINT = "CELLSCRIBE_MODEL_SECONDARY_ENDPOINT"
+SECONDARY_API_KEY = "CELLSCRIBE_MODEL_SECONDARY_API_KEY"
+AIRGAPPED = "CELLSCRIBE_MODEL_AIRGAPPED"
+RECORD = "CELLSCRIBE_MODEL_RECORD"
+RATE_PLATFORM = "CELLSCRIBE_MODEL_RATE_PLATFORM"
+RATE_WORKSPACE = "CELLSCRIBE_MODEL_RATE_WORKSPACE"
 
 
 class Price(BaseModel):
@@ -28,7 +37,7 @@ class Price(BaseModel):
 class ModelSettings(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    mode: Literal["gemini", "recorded", "scripted"]
+    mode: Literal["gemini", "openai", "recorded", "scripted"]
     primary: str = Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9._-]+$")
     api_key: str | None = Field(default=None, repr=False)
     prices: Mapping[str, Price]
@@ -38,6 +47,15 @@ class ModelSettings(BaseModel):
     embedding: str | None = Field(default=None, max_length=100, pattern=r"^[A-Za-z0-9._-]+$")
     training_excluded: bool = False
     regions: tuple[str, ...] = ()
+    endpoint: str | None = Field(default=None, max_length=300, pattern=r"^https?://[^\s]+$")
+    secondary: str | None = Field(default=None, min_length=1, max_length=100, pattern=r"^[A-Za-z0-9._-]+$")
+    secondary_mode: Literal["gemini", "openai"] | None = None
+    secondary_endpoint: str | None = Field(default=None, max_length=300, pattern=r"^https?://[^\s]+$")
+    secondary_api_key: str | None = Field(default=None, repr=False)
+    airgapped: bool = False
+    record: bool = False
+    rate_platform: int | None = Field(default=None, ge=1)
+    rate_workspace: int | None = Field(default=None, ge=1)
 
     @field_validator("regions", mode="before")
     @classmethod
@@ -51,10 +69,27 @@ class ModelSettings(BaseModel):
     def parse_prices(cls, value: object) -> object:
         return json.loads(value) if isinstance(value, str) else value
 
-    @field_validator("daily_budget", "api_key", "recordings", "embedding", mode="before")
+    @field_validator(
+        "daily_budget",
+        "api_key",
+        "recordings",
+        "embedding",
+        "endpoint",
+        "secondary",
+        "secondary_mode",
+        "secondary_endpoint",
+        "secondary_api_key",
+        "rate_platform",
+        "rate_workspace",
+        mode="before",
+    )
     @classmethod
     def empty_is_none(cls, value: object) -> object:
         return None if value == "" else value
+
+
+def flag(value: str | None) -> bool:
+    return (value or "").strip().lower() == "true"
 
 
 def load_model_settings(environ: Mapping[str, str] | None = None) -> ModelSettings:
@@ -69,8 +104,17 @@ def load_model_settings(environ: Mapping[str, str] | None = None) -> ModelSettin
             "currency": source.get(CURRENCY),
             "daily_budget": source.get(DAILY_BUDGET),
             "embedding": source.get(EMBEDDING),
-            "training_excluded": source.get(TRAINING_EXCLUDED, "").strip().lower() == "true",
+            "training_excluded": flag(source.get(TRAINING_EXCLUDED)),
             "regions": source.get(REGIONS, ""),
+            "endpoint": source.get(ENDPOINT),
+            "secondary": source.get(SECONDARY),
+            "secondary_mode": source.get(SECONDARY_MODE),
+            "secondary_endpoint": source.get(SECONDARY_ENDPOINT),
+            "secondary_api_key": source.get(SECONDARY_API_KEY),
+            "airgapped": flag(source.get(AIRGAPPED)),
+            "record": flag(source.get(RECORD)),
+            "rate_platform": source.get(RATE_PLATFORM),
+            "rate_workspace": source.get(RATE_WORKSPACE),
         }
     )
 

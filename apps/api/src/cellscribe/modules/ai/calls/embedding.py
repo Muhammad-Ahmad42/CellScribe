@@ -9,15 +9,9 @@ from uuid import UUID
 from cellscribe.core.tenancy import open_transaction
 from cellscribe.integrations.model_gateway.types import Embedder, ModelCallError
 from cellscribe.modules.ai.calls import spend
+from cellscribe.modules.ai.calls.admission import refuse_on_budget
 from cellscribe.modules.ai.calls.runtime import ModelRuntime
-from cellscribe.modules.ai.calls.service import (
-    Found,
-    Sessions,
-    build_row,
-    digest,
-    record,
-    refuse_on_budget,
-)
+from cellscribe.modules.ai.calls.service import Found, Sessions, build_row, digest, record
 from cellscribe.modules.ai.calls.types import CallRequest, Outcome
 
 EMBED_PROMPT_VERSION = "embed-1"

@@ -8,6 +8,7 @@ from cellscribe.modules.ai.checker.schema import (
     accept_output,
     parse_response,
 )
+from cellscribe.modules.ai.checker.segments import split_segments
 
 __all__ = [
     "MAX_CHARS",
@@ -23,6 +24,7 @@ __all__ = [
     "refuse_reason",
     "render_fact",
     "render_segments",
+    "split_segments",
 ]
 
 

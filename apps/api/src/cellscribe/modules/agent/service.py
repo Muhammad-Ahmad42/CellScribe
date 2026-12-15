@@ -9,12 +9,17 @@ from cellscribe.modules.agent import audit, repository, settings
 from cellscribe.modules.agent.manager_reads import ReplyFigures, TypeFigures, emails_by_type, reply_figures
 from cellscribe.modules.agent.schemas import AgentRunRerunAccepted, AgentSettings, JobRef, ReleaseRule
 from cellscribe.modules.agent.texts import AGENT_RUN_NOT_RERUNNABLE, NOT_RERUNNABLE_DETAIL, RULE_LABELS
+from cellscribe.modules.delivery.service import agent_mail
 
 RERUNNABLE = ("failed", "needs_attention", "closed")
 SENT = text("SELECT count(*) FROM agent.reply WHERE run_id = :run AND state IN ('sending', 'sent')")
 RULES = text(
     "SELECT email_type, rule, reviewer_first FROM agent.release_rule "
     "WHERE workspace_id = core.current_workspace() ORDER BY email_type"
+)
+DAILY_LIST = text(
+    "SELECT recipient_list_id FROM agent.release_rule "
+    "WHERE workspace_id = core.current_workspace() AND email_type = 'kpi_report'"
 )
 VERSION = text("SELECT version FROM agent.setting WHERE workspace_id = core.current_workspace()")
 
@@ -51,6 +56,9 @@ async def read_settings(
         for each in (await session.execute(RULES)).mappings()
     ]
     version = int(await session.scalar(VERSION) or 1)
+    options = [{"id": each[0], "name": each[1]} for each in await agent_mail.approved_internal_lists(session)]
+    chosen = await session.scalar(DAILY_LIST)
+    current = next((each for each in options if each["id"] == chosen), None)
     withheld = (
         []
         if can_edit
@@ -61,8 +69,8 @@ async def read_settings(
             "autonomy": found.autonomy,
             "confidence_floor_pct": found.confidence_floor,
             "release_rules": rules,
-            "kpi_report_list": None,
-            "list_options": [],
+            "kpi_report_list": current,
+            "list_options": options,
             "inside_domains": list(found.inside_domains),
             "version": version,
             "allowed_actions": ["edit"] if can_edit else [],

@@ -31,7 +31,7 @@ def body(space: UUID, **changes: object) -> dict[str, object]:
         "provider_url": PROVIDER,
         "client_id": "cellscribe",
         "client_secret": TYPED,
-        "domains": ["company.example"],
+        "domains": [f"{space.hex}.example"],
         "mappings": [{"group": "CellScribe-Engineers", "role": "engineer", "workspace_id": str(space)}],
     }
     return {**base, **changes}

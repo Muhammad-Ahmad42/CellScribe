@@ -9,7 +9,7 @@ from cellscribe.core.problems import NOT_FOUND, ProblemError
 from cellscribe.modules.analysis.results import detail_repository, signature_repository, texts
 from cellscribe.modules.analysis.results.ai_reads import cause_labels, note_id_of
 from cellscribe.modules.analysis.results.cause_names import cause_names
-from cellscribe.modules.analysis.results.evidence import build_evidence, build_signature, condition_items
+from cellscribe.modules.analysis.results.evidence import build_evidence, build_signature
 from cellscribe.modules.analysis.results.issue_schemas import (
     Cause,
     CauseLabel,
@@ -26,6 +26,7 @@ from cellscribe.modules.analysis.results.issue_schemas import (
     SignatureMatch,
 )
 from cellscribe.modules.analysis.results.marks import first_load, partial_mark, stale_mark
+from cellscribe.modules.analysis.results.model_evidence import with_items
 from cellscribe.modules.analysis.results.names import Lookups, lookups_for
 from cellscribe.modules.analysis.results.schemas import Band
 from cellscribe.modules.normalisation.service import KpiImpact
@@ -168,10 +169,8 @@ async def _evidence(
 ) -> list[Evidence]:
     if not causes:
         return []
-    stored = causes[0]["evidence"] or {}
-    if not stored.get("items"):
-        by_code = {each.code: each for each in look.kpis.values()}
-        stored = {**stored, "items": condition_items(stored, by_code, row["cell_id"])}
+    by_code = {each.code: each for each in look.kpis.values()}
+    stored = with_items(causes[0]["evidence"] or {}, by_code, row["cell_id"])
     return await build_evidence(session, stored, row["day"])
 
 

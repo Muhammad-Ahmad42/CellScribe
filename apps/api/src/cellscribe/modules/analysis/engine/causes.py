@@ -25,7 +25,7 @@ class SignatureView:
 
 @dataclass(frozen=True)
 class CauseCandidate:
-    signature_id: UUID
+    signature_id: UUID | None
     family: str
     code: str
     probability: float

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<body>
+<table role="presentation" width="100%"><tr><td style="max-width:600px">
+<p>CellScribe isn't sure what you need from your email of {{ received }}, so it has done nothing with it yet.</p>
+<p>{{ question }}</p>
+<p>{{ answer }}</p>
+{% if link %}<p>See what CellScribe did with your email: <a href="{{ link }}">{{ link }}</a></p>
+{% endif %}<p>Times in {{ zone }} · UTC{{ offset }}</p>
+<p>{{ delimiter }}<br>
+Sent by CellScribe for {{ workspace }}.<br>
+You get this because you sent the email it asks about.</p>
+</td></tr></table>
+</body>
+</html>
+<!-- M7: the clarifying question, in the thread form with fixed words. -->

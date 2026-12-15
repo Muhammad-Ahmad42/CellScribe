@@ -20811,10 +20811,10 @@ export interface components {
             confidence_floor_pct?: number;
             /**
              * Format: uuid
-             * @description One of `list_options`.
+             * @description One of `list_options`, or null to clear the choice (proposed, leftovers wave).
              * @example 019a6f40-5e6f-7a8b-9c0d-1e2f3a4b5c61
              */
-            kpi_report_list_id?: string;
+            kpi_report_list_id?: string | null;
             /**
              * @description The company's own email domains, the whole new list; an empty list makes every address outside (R26). Batch 5.7, decision 2 (a).
              * @example [

@@ -1,4 +1,3 @@
-import re
 from collections.abc import Mapping
 from uuid import UUID
 
@@ -8,14 +7,14 @@ from cellscribe.core.jobs import repository as queue
 from cellscribe.core.jobs.context import JobContext
 from cellscribe.core.jobs.registry import JobKind
 from cellscribe.integrations.mail.interface import MailRefusedError, MailSendError
-from cellscribe.modules.agent import announce, audit, mailer, repository
+from cellscribe.modules.agent import announce, audit, mailer, notify, reply_mail, repository
 from cellscribe.modules.agent import reply_claim as claim
 from cellscribe.modules.agent import reply_repository as replies
+from cellscribe.modules.agent.question_jobs import KINDS as QUESTION_KINDS
 from cellscribe.modules.agent.reply_subject import DECISION_KIND
 from cellscribe.modules.intake import service as intake
 
 SEND_KIND = "reply_send"
-IDS = re.compile(r"<[^<>\s]+>")
 
 
 class BadPayloadError(ValueError):
@@ -37,6 +36,8 @@ async def _close(session: AsyncSession, reply: replies.ReplyRow, outcome: str, w
     await audit.record(session, reply.run_id, f"reply.{outcome}", f"agent.reply:{reply.id}", detail)
     await announce.reply_updated(session, reply.id)
     await announce.run_updated(session, reply.run_id)
+    if outcome in ("reply_rejected", "approval_expired"):
+        await notify.run_handed_over(session, reply.run_id)
 
 
 async def _approve(session: AsyncSession, reply: replies.ReplyRow, content_hash: str) -> None:
@@ -92,6 +93,8 @@ async def _end(context: JobContext, reply: replies.ReplyRow, sent: str | None, c
             detail = {**detail, "content_hash": draft.content_hash, "version": draft.draft_version}
         await audit.record(session, reply.run_id, action, f"agent.reply:{reply.id}", detail)
         await announce.reply_updated(session, reply.id)
+        if not sent:
+            await notify.reply_failed(session, reply, (await notify.job_attempts(session, context.id))[0])
         if sent:
             await announce.reply_sent(session, reply.id)
         await announce.run_updated(session, reply.run_id)
@@ -99,7 +102,7 @@ async def _end(context: JobContext, reply: replies.ReplyRow, sent: str | None, c
 
 async def _start(
     context: JobContext,
-) -> tuple[replies.ReplyRow, replies.DraftRow | None, intake.AgentMessage | None] | replies.ReplyRow | None:
+) -> tuple[replies.ReplyRow, mailer.Threaded | None] | replies.ReplyRow | None:
     async with context.transaction() as session:
         reply = await replies.get_reply(session, _reply_id(context.payload), lock=True)
         if reply is None or reply.state != "sending":
@@ -107,7 +110,20 @@ async def _start(
         if not await claim.claim(session, reply):
             return reply
         draft = await replies.latest_draft(session, reply.id)
-        return reply, draft, await intake.read_message(session, reply.message_id)
+        message = await intake.read_message(session, reply.message_id)
+        if draft is None or message is None:
+            return reply, None
+        base = f"{mailer.settings_for(context).web_address.rstrip('/')}/w/{context.workspace_id}/email-agent"
+        return reply, await reply_mail.build_reply(session, base, reply, draft, message)
+
+
+async def _last_try(context: JobContext, reply: replies.ReplyRow, code: str) -> bool:
+    async with context.transaction() as session:
+        tried, limit = await notify.job_attempts(session, context.id)
+        if tried >= limit:
+            return True
+        await claim.give_back(session, reply, code)
+    return False
 
 
 async def reply_send(context: JobContext) -> None:
@@ -117,27 +133,17 @@ async def reply_send(context: JobContext) -> None:
     if isinstance(started, replies.ReplyRow):
         await _end(context, started, None, "interrupted")
         return
-    reply, draft, message = started
-    if draft is None or message is None:
+    reply, thread = started
+    if thread is None:
         await _end(context, reply, None, "not_renderable")
         return
-    ids = IDS.findall(message.internet_message_id)
-    thread = mailer.Threaded(
-        message.from_addr,
-        draft.subject,
-        draft.body,
-        ids[0] if ids else "",
-        " ".join(IDS.findall(message.references)),
-    )
     try:
         sent = await mailer.send_threaded(mailer.settings_for(context), thread)
     except MailRefusedError:
         await _end(context, reply, None, "not_renderable")
         return
     except MailSendError as error:
-        if not error.permanent:
-            async with context.transaction() as session:
-                await claim.give_back(session, reply, error.code)
+        if not error.permanent and not await _last_try(context, reply, error.code):
             raise
         await _end(context, reply, None, error.code)
         return
@@ -147,6 +153,7 @@ async def reply_send(context: JobContext) -> None:
 KINDS: tuple[JobKind, ...] = (
     JobKind(DECISION_KIND, "workspace", reply_decision, "Apply a reply decision"),
     JobKind(SEND_KIND, "workspace", reply_send, "Send an approved reply"),
+    *QUESTION_KINDS,
 )
 
 

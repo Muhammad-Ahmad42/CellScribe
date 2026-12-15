@@ -1,0 +1,7 @@
+{{ body }}
+{% if link %}
+{{ link_label }}: {{ link }}
+{% endif %}
+{{ delimiter }}
+Sent by CellScribe for {{ workspace }}.
+{{ why }}

@@ -23,8 +23,9 @@ TITLES = {"daily": "Daily", "weekly": "Weekly", "monthly": "Monthly"}
 
 
 def _scope(row: Mapping[str, Any]) -> dict[str, Any]:
-    groups = row["scope"].get("groups", "all")
-    return {"kind": "all"} if groups == "all" else {"kind": "groups", "group_ids": groups}
+    groups, kpis = row["scope"].get("groups", "all"), row["scope"].get("kpis", "all")
+    found: dict[str, Any] = {"kind": "all"} if groups == "all" else {"kind": "groups", "group_ids": groups}
+    return found if kpis == "all" else {**found, "kpi_slots": kpis}
 
 
 async def _create(session: AsyncSession, row: Mapping[str, Any], span: tuple[date, date]) -> UUID:

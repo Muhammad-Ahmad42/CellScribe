@@ -7,6 +7,7 @@ from cellscribe.core.jobs.context import JobContext
 from cellscribe.core.jobs.registry import JobKind, JobSubject, PayloadIds
 from cellscribe.modules.agent import drive as drive_module
 from cellscribe.modules.agent import loop_guard, repository, settings
+from cellscribe.modules.agent.attachments import hand_attachments
 from cellscribe.modules.agent.ports import Ports
 from cellscribe.modules.agent.reply_jobs import KINDS as REPLY_KINDS
 from cellscribe.modules.agent.reply_subject import register
@@ -63,6 +64,8 @@ async def agent(context: JobContext) -> None:
             await repository.set_job(session, run.id, context.id)
             fresh = not run.finished and run.state == "classifying"
             guarded = fresh and await loop_guard.close_if_automatic(session, ports, run)
+            if fresh and not guarded:
+                await hand_attachments(session, ports, run.message_id, found)
     if run is None or guarded or run.finished or run.state == "waiting":
         return
     await drive_module.drive(context, run, found)

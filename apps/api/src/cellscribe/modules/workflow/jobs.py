@@ -56,7 +56,10 @@ async def remind_due(session: AsyncSession) -> int:
     ids = [each.id for each in (await session.execute(repository.REMIND)).all()]
     for approval_id in ids:
         await queue.enqueue(
-            session, NOTIFY, {"approval_id": str(approval_id)}, f"approval_reminder:{approval_id}"
+            session,
+            NOTIFY,
+            {"approval_id": str(approval_id), "event": "reminder"},
+            f"approval_reminder:{approval_id}",
         )
     return len(ids)
 

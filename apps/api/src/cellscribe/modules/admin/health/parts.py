@@ -17,6 +17,7 @@ from cellscribe.modules.admin.health.schemas import (
     MissingReason,
     ReportArrival,
 )
+from cellscribe.modules.ai.calls.repository import workspace_limits
 from cellscribe.modules.ai.calls.spend import read_meter
 from cellscribe.modules.intake.mailboxes import service as mailbox_service
 from cellscribe.modules.intake.mailboxes.schemas import Mailbox
@@ -132,14 +133,15 @@ async def data_health_read(context: WorkspaceContext) -> DataHealthTrend:
 async def ai_spend_read(context: WorkspaceContext) -> AiSpend:
     settings = load_model_settings()
     async with context.transaction() as session:
-        meter = await read_meter(session, settings.daily_budget, settings.currency)
+        stored, _ = await workspace_limits(session)
+        meter = await read_meter(session, stored or settings.daily_budget, settings.currency)
     return AiSpend(
         day=meter.day,
         spent=float(meter.spent),
         budget=None if meter.budget is None else float(meter.budget),
         currency=meter.currency,
         state=meter.state,
-        held_jobs=0,
+        held_jobs=meter.held_jobs,
         resets_at=meter.resets_at,
     )
 

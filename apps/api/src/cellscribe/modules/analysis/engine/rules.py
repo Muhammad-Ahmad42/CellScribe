@@ -37,6 +37,7 @@ class Rule:
 class Reading:
     value: float | None
     median: float | None
+    spread: float | None = None
 
 
 @dataclass(frozen=True)

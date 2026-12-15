@@ -8,9 +8,10 @@ from cellscribe.core.access.workspace import WorkspaceContext
 from cellscribe.core.etags import IfMatch, require_match
 from cellscribe.core.ids import uuid7
 from cellscribe.core.problems import NOT_FOUND, VALIDATION, FieldError, ProblemError, ProblemType
-from cellscribe.modules.ai.checker import check_text, render_fact
+from cellscribe.modules.ai.checker import check_text, render_fact, split_segments
 from cellscribe.modules.ai.facts.service import read_packet
 from cellscribe.modules.ai.notes import lookups, store, versions
+from cellscribe.modules.ai.notes.names import issue_names
 from cellscribe.modules.ai.notes.view import note_view
 from cellscribe.modules.ai.schemas import Note, NoteUpdate
 from cellscribe.modules.ai.types import CheckResult, Packet
@@ -71,10 +72,12 @@ async def write_text(
     packet = await read_packet(session, note.facts_packet_id) if note.facts_packet_id else None
     if packet is None:
         raise ProblemError(NOT_FOUND)
-    result = check_text(text, packet, hold=True)
+    names = await issue_names(session, note.issue_id)
+    known = packet.model_copy(update={"identifiers": (*packet.identifiers, *names.tokens())})
+    result = check_text(text, known, hold=True)
     clean = result.clean_text
     held = mismatch_rows(result, packet)
-    segments = [{"text": clean}] if clean else []
+    segments = split_segments(clean, known) if clean else []
     body = {"text": clean, "segments": segments, "fallback": None, "held": held}
     check = {"matched": result.matched, "total": result.total, "passed": result.ok, "mismatches": held}
     return body, check

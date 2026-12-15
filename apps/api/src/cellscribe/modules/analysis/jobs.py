@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from cellscribe.core.jobs.context import JobContext
 from cellscribe.core.jobs.registry import JobKind, JobSubject, PayloadIds
 from cellscribe.modules.analysis.pipeline.handover import hand_over
+from cellscribe.modules.analysis.pipeline.retrain import retrain
 from cellscribe.modules.analysis.pipeline.runner import analyse_run
 from cellscribe.modules.analysis.store import runs as store
 from cellscribe.modules.intake import service as intake
@@ -70,6 +71,7 @@ KINDS: tuple[JobKind, ...] = (
         steps=ANALYSE_LABELS,
         subjects=analyse_subjects,
     ),
+    JobKind("retrain", "workspace", retrain, "Retrain the cause model", timeout_seconds=900),
 )
 
 

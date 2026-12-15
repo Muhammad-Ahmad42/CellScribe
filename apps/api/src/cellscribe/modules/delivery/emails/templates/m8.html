@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block heading %}{{ heading }}{% endblock %}
+{% block body %}
+<p>{{ paragraph }}</p>
+{% if decide %}<p>{{ decide }}</p>{% endif %}
+{% if rows %}<table role="presentation">
+{% for label, value in rows %}<tr><th scope="row" align="left">{{ label }}</th><td>{{ value }}</td></tr>
+{% endfor %}</table>{% endif %}
+{% if digest %}<ul>
+{% for each in digest %}<li><strong>{{ each.title }}</strong><br>{{ each.detail }}<br><a href="{{ each.url }}">{{ each.button }}</a></li>
+{% endfor %}</ul>
+{% if more %}<p>and {{ more }} more in Approvals</p>{% endif %}{% endif %}
+<p>{{ zone }}</p>
+<p><a href="{{ url }}">{{ button }}</a></p>
+<p>Or copy this link into your browser:<br>{{ url }}</p>
+<p>{{ why }}<br>Workspace: {{ workspace }}<br>Choose which emails you get in <a href="{{ preferences }}">Notification preferences</a>.<br>Replies to this email aren't read.</p>
+{% endblock %}
+<!-- M8: an approval request, its reminder or a digest. -->

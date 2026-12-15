@@ -10,6 +10,8 @@ CLASSIFY_SCHEMA: dict[str, Any] = {
     "properties": {
         "email_type": {"type": "string", "enum": list(EMAIL_TYPES)},
         "confidence_pct": {"type": "integer"},
+        "second_type": {"type": "string", "enum": list(EMAIL_TYPES)},
+        "second_confidence_pct": {"type": "integer"},
     },
     "required": ["email_type", "confidence_pct"],
 }
@@ -20,11 +22,13 @@ class Classification(BaseModel):
 
     email_type: str
     confidence_pct: int = Field(ge=0, le=100)
+    second_type: str | None = None
+    second_confidence_pct: int | None = Field(default=None, ge=0, le=100)
 
-    @field_validator("email_type")
+    @field_validator("email_type", "second_type")
     @classmethod
-    def _known(cls, value: str) -> str:
-        if value not in EMAIL_TYPES:
+    def _known(cls, value: str | None) -> str | None:
+        if value is not None and value not in EMAIL_TYPES:
             raise ValueError("unknown email type")
         return value
 

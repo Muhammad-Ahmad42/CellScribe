@@ -1,6 +1,8 @@
 import logging
+import re
 from collections.abc import Mapping
 from typing import Literal
+from urllib.parse import quote
 
 import httpx2
 
@@ -10,6 +12,7 @@ logger = logging.getLogger("cellscribe.keycloak")
 
 TIMEOUT_SECONDS = 10.0
 Outcome = Literal["done", "account_missing"]
+SUBJECT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 
 
 class KeycloakError(Exception):
@@ -46,7 +49,11 @@ class KeycloakClient:
         return token
 
     def _user_url(self, subject: str) -> str:
-        return f"{self.settings.admin_url}/admin/realms/{self.settings.realm}/users/{subject}"
+        if not SUBJECT.fullmatch(subject):
+            raise KeycloakError("subject")
+        checked = subject
+        realm = quote(self.settings.realm, safe="")
+        return f"{self.settings.admin_url}/admin/realms/{realm}/users/{quote(checked, safe='')}"
 
     async def _send(self, method: str, url: str, token: str, body: Mapping[str, object] | None) -> int:
         headers = {"Authorization": f"Bearer {token}"}

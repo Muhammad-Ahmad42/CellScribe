@@ -95,8 +95,8 @@ def test_acceptance_is_once_and_the_stored_hash_is_not_a_credential(database: Da
     assert refusal(scalar(database, ACCEPT, {"t": hashed[0]}, As(user=joiner))) == "CS404"
     assert scalar(database, ACCEPT, {"t": token}, As(user=joiner)) == workspace
     assert refusal(scalar(database, ACCEPT, {"t": token}, As(user=joiner))) == "CS409"
-    reissue = "SELECT core.reissue_invitation_token(:i)"
-    assert refusal(scalar(database, reissue, {"i": invitation}, As(user=owner))) == "CS409"
+    resend = "SELECT core.resend_invitation(:i)"
+    assert refusal(scalar(database, resend, {"i": invitation}, As(user=owner))) == "CS404"
     withdraw = "SELECT core.withdraw_invitation(:i)"
     assert scalar(database, withdraw, {"i": invitation}, As(user=owner)) is False
 
@@ -106,11 +106,11 @@ def test_withdrawal_and_reissue_are_admin_only_and_audited(database: Database) -
     created = _create(database, As(workspace=workspace, user=lead), workspace, f"{uuid7()}@example.com")
     assert isinstance(created, UUID)
     invitation, first = created, _token(database, created)
-    reissue, withdraw = "SELECT core.reissue_invitation_token(:i)", "SELECT core.withdraw_invitation(:i)"
+    reissue, withdraw = "SELECT core.resend_invitation(:i)", "SELECT core.withdraw_invitation(:i)"
     engineer_ctx = As(workspace=workspace, user=engineer)
     assert refusal(scalar(database, reissue, {"i": invitation}, engineer_ctx)) == "CS404"
-    second = scalar(database, reissue, {"i": invitation}, As(user=owner))
-    assert isinstance(second, str)
+    assert scalar(database, reissue, {"i": invitation}, As(user=owner)) is not None
+    second = _token(database, invitation)
     assert run(database, PREVIEW, {"t": first}) == [("invalid",)]
     assert run(database, PREVIEW, {"t": second}) == [("valid",)]
     assert scalar(database, withdraw, {"i": invitation}, As(workspace=workspace, user=lead)) is True

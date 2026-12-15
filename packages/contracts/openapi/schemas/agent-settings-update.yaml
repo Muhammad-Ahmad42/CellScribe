@@ -20,9 +20,9 @@ AgentSettingsUpdate:
       description: The new floor, in %, 50 to 95 in steps of 5.
       examples: [75]
     kpi_report_list_id:
-      type: string
+      type: [string, "null"]
       format: uuid
-      description: One of `list_options`.
+      description: One of `list_options`, or null to clear the choice (proposed, leftovers wave).
       examples: [019a6f40-5e6f-7a8b-9c0d-1e2f3a4b5c61]
     inside_domains:
       type: array

@@ -42,6 +42,8 @@ class SpendMeter:
     currency: str
     state: SpendState
     resets_at: datetime
+    held_jobs: int = 0
+    passed_at: datetime | None = None
 
 
 class BudgetHeldError(Exception):

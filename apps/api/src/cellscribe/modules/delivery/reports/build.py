@@ -47,7 +47,7 @@ async def _freeze(context: JobContext, report_id: UUID) -> tuple[dict[str, objec
         if not runs:
             await _fail(session, report_id, NO_ANALYSIS)
             return None
-        return dict(report), await build_manifest(session, runs)
+        return dict(report), await build_manifest(session, runs, report["scope"])
 
 
 async def _finish(session: AsyncSession, report_id: UUID, manifest: dict[str, object]) -> None:
@@ -61,7 +61,12 @@ async def _finish(session: AsyncSession, report_id: UUID, manifest: dict[str, ob
     await repository.audit(session, "report.built", f"delivery.report:{report_id}", {"held": holds})
     await append_event(session, OutboxEvent(EventType.REPORT_READY, "report", str(report_id)))
     if holds:
-        await workflow.request_approval(session, SUBJECT, report_id, digest, None)
+        approval_id, _ = await workflow.request_approval(session, SUBJECT, report_id, digest, None)
+        detail = {"subject_type": SUBJECT, "subject_id": str(report_id)}
+        await repository.audit(session, "approval.requested", f"approval:{approval_id}", detail)
+        await repository.enqueue(
+            session, NOTIFY, {"approval_id": str(approval_id)}, f"approval_requested:{approval_id}"
+        )
         return
     await queue_report(session, report_id)
 

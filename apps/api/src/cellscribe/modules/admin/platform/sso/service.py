@@ -13,7 +13,7 @@ from cellscribe.core.problems import VALIDATION, FieldError, ProblemError, Probl
 from cellscribe.modules.admin.organisations import repository as organisations
 from cellscribe.modules.admin.organisations.shared import WorkspaceRef
 from cellscribe.modules.admin.platform import audit, crypt
-from cellscribe.modules.admin.platform.sso import provider, repository
+from cellscribe.modules.admin.platform.sso import domains, provider, repository
 from cellscribe.modules.admin.platform.sso.schemas import (
     SsoSettings,
     SsoSettingsUpdate,
@@ -81,7 +81,9 @@ def require_tested(body: SsoSettingsUpdate, saved: SsoRecord, now: datetime) -> 
         raise ProblemError(SSO_NOT_TESTED, "Test these settings before you turn company sign-in on.")
 
 
-def updated(saved: SsoRecord, body: SsoSettingsUpdate, mappings: tuple[MappingRow, ...]) -> SsoRecord:
+def updated(
+    saved: SsoRecord, body: SsoSettingsUpdate, mappings: tuple[MappingRow, ...], kept: tuple[str, ...]
+) -> SsoRecord:
     sealed = crypt.seal(body.client_secret) if body.client_secret else saved.sealed_secret
     return replace(
         saved,
@@ -90,7 +92,7 @@ def updated(saved: SsoRecord, body: SsoSettingsUpdate, mappings: tuple[MappingRo
         provider_url=body.provider_url,
         client_id=body.client_id,
         sealed_secret=sealed,
-        domains=tuple(body.domains),
+        domains=kept,
         mappings=mappings,
     )
 
@@ -120,7 +122,9 @@ async def save(
         mappings = check_mappings(body, known)
         check_enabled(body, saved)
         require_tested(body, saved, datetime.now(UTC))
-        fresh = updated(saved, body, mappings)
+        wanted = domains.normal(body.domains)
+        await domains.check(session, organisation_id, wanted)
+        fresh = updated(saved, body, mappings, wanted)
         version = await repository.save(session, organisation_id, saved.version, fresh)
         require_updated(0 if version is None else 1)
         kept = replace(fresh, version=version or saved.version)

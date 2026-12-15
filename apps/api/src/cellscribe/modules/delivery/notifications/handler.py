@@ -1,3 +1,5 @@
+from collections.abc import Mapping
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -6,6 +8,7 @@ from cellscribe.core.authz.capabilities import Capability
 from cellscribe.core.jobs.context import JobContext
 from cellscribe.modules.delivery import repository
 from cellscribe.modules.delivery.notifications import audience, items
+from cellscribe.modules.delivery.notifications.approvals import notify_approval
 from cellscribe.modules.delivery.notifications.plans import Plan, plan_for
 from cellscribe.modules.delivery.reports.daily import ensure_daily_report
 from cellscribe.modules.delivery.sending import outbound
@@ -38,8 +41,16 @@ async def _report_plan(session: AsyncSession, report_id: UUID) -> Plan | None:
     return Plan(kind, ("report", str(report_id)), Capability.REPORTS_READ, f"report:{report_id}")
 
 
+async def _people(session: AsyncSession, plan: Plan) -> list[Mapping[str, Any]]:
+    if plan.audience is not None:
+        return await audience.holders(session, plan.audience)
+    admins = await audience.admins(session)
+    chosen = [each for each in admins if plan.only is not None and str(each["user_id"]) == plan.only]
+    return chosen or admins
+
+
 async def _run(session: AsyncSession, plan: Plan) -> None:
-    people = await audience.holders(session, plan.audience)
+    people = await _people(session, plan)
     await items.write_items(session, people, plan.kind, plan.resource, plan.key)
     if plan.template is not None:
         await _mail(session, plan)
@@ -49,6 +60,13 @@ async def _run(session: AsyncSession, plan: Plan) -> None:
 
 async def notify(context: JobContext) -> None:
     async with context.transaction() as session:
+        if "approval_id" in context.payload:
+            key = await notify_approval(session, context.payload)
+            if key is not None:
+                await repository.audit(
+                    session, "notify.handled", "delivery.notify:approval_requested", {"key": key}
+                )
+            return
         found = plan_for(context.payload)
         if found is None and "report_id" in context.payload:
             found = await _report_plan(session, UUID(str(context.payload["report_id"])))

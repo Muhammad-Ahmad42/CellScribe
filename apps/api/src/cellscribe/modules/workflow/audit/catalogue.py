@@ -26,6 +26,7 @@ LABELS: Mapping[str, str] = {
     "approval.expired": "Approval expired",
     "approvers.changed": "Approvers changed",
     "cause.labelled": "Cause labelled",
+    "model.cause_retrained": "Cause model retrained",
     "audit.verified": "Audit chain checked",
     "audit.verify_failed": "Audit chain check failed",
     "audit.exported": "Audit log exported",

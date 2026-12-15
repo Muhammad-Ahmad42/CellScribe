@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from cellscribe.modules.analysis.service import WorstCell
 from cellscribe.modules.delivery.reports.analysis_reads import DayRun, worst_cells
+from cellscribe.modules.delivery.reports.scope import apply, load_scope
 
 VERSION = 1
 COLUMNS = (
@@ -60,10 +61,17 @@ def _counts(rows: Sequence[WorstCell]) -> dict[str, int]:
     }
 
 
-async def build_manifest(session: AsyncSession, runs: Sequence[DayRun]) -> dict[str, Any]:
+async def build_manifest(
+    session: AsyncSession, runs: Sequence[DayRun], scope: Mapping[str, Any] | None = None
+) -> dict[str, Any]:
     sheets, every = [], []
+    chosen = await load_scope(session, scope)
     for run in runs:
-        rows = await worst_cells(session, run.day)
+        rows = (
+            apply(await worst_cells(session, run.day), chosen)
+            if scope
+            else await worst_cells(session, run.day)
+        )
         sheets.append(_sheet(run, rows))
         every.extend(rows)
     scores = [each.health_score for each in runs if each.health_score is not None]

@@ -2,13 +2,20 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import text
+from sqlalchemy import RowMapping, text
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from cellscribe.modules.intake.gate.sender import authentication_passes
 
 MESSAGE = text(
     "SELECT id, thread_id, from_addr, from_name, coalesce(subject, '') AS subject, "
     "coalesce(body_masked, '') AS body, received_at, gate, internet_message_id, headers, auth "
     "FROM intake.mail_message WHERE id = :id AND workspace_id = core.current_workspace()"
+)
+RELEASED = text(
+    "SELECT EXISTS (SELECT 1 FROM intake.hold WHERE message_id = :id "
+    "AND workspace_id = core.current_workspace() "
+    "AND released_at IS NOT NULL AND deleted_at IS NULL)"
 )
 ATTACHMENTS = text(
     "SELECT a.name, a.media_type, a.size_bytes AS bytes, a.scan, a.file_id AS load_id "
@@ -41,11 +48,27 @@ class AgentAttachment:
     scan: str
 
 
+def _header(headers: dict[str, str], name: str) -> str | None:
+    return headers.get(name.replace("-", "_")) or headers.get(name)
+
+
 def is_automatic(headers: dict[str, str], auth: dict[str, object]) -> bool:
-    submitted = str(headers.get("auto-submitted") or "no").strip().lower()
-    precedence = str(headers.get("precedence") or "").strip().lower()
+    submitted = str(_header(headers, "auto-submitted") or "no").strip().lower()
+    precedence = str(_header(headers, "precedence") or "").strip().lower()
     empty_return = not str(auth.get("envelope_from") or "").strip()
-    return submitted != "no" or precedence in AUTOMATIC_PRECEDENCE or "list-id" in headers or empty_return
+    listed = _header(headers, "list-id") is not None
+    return submitted != "no" or precedence in AUTOMATIC_PRECEDENCE or listed or empty_return
+
+
+async def effective_gate(session: AsyncSession, found: RowMapping) -> str | None:
+    gate = found["gate"]
+    if gate != "quarantine":
+        return None if gate is None else str(gate)
+    auth = found["auth"] or {}
+    results = auth.get("results") if isinstance(auth, dict) else None
+    signed = isinstance(results, str) and authentication_passes(results, str(found["from_addr"]))
+    released = bool(await session.scalar(RELEASED, {"id": found["id"]}))
+    return "pass" if signed and released else "quarantine"
 
 
 async def read_message(session: AsyncSession, message_id: UUID) -> AgentMessage | None:
@@ -63,7 +86,7 @@ async def read_message(session: AsyncSession, message_id: UUID) -> AgentMessage 
         found["subject"],
         found["body"],
         found["received_at"],
-        found["gate"],
+        await effective_gate(session, found),
         found["internet_message_id"],
         references,
         automatic,

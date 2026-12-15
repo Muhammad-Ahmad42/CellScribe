@@ -5,6 +5,7 @@ from cellscribe.core.etags import IfMatch, require_updated
 from cellscribe.core.problems import VALIDATION, FieldError, ProblemError
 from cellscribe.modules.agent import audit, settings
 from cellscribe.modules.agent.schemas import AgentSettingsUpdate
+from cellscribe.modules.delivery.service import agent_mail
 
 EDITABLE = ("kpi_report", "analysis_request")
 UPDATE = text(
@@ -26,8 +27,6 @@ def refusals(change: AgentSettingsUpdate) -> list[FieldError]:
     errors: list[FieldError] = []
     if change.autonomy == "act_with_approval":
         errors.append(FieldError(pointer="/autonomy", detail="This level isn't available yet."))
-    if change.kpi_report_list_id is not None:
-        errors.append(FieldError(pointer="/kpi_report_list_id", detail="Pick one of the approved lists."))
     for index, each in enumerate(change.release_rules or []):
         if each.email_type not in EDITABLE:
             pointer = f"/release_rules/{index}/reviewer_first"
@@ -39,11 +38,30 @@ def refusals(change: AgentSettingsUpdate) -> list[FieldError]:
     return errors
 
 
+LIST_RULE = text(
+    "UPDATE agent.release_rule SET recipient_list_id = :list WHERE workspace_id = core.current_workspace() "
+    "AND email_type = 'kpi_report'"
+)
+BAD_LIST = FieldError(pointer="/kpi_report_list_id", detail="Pick one of the approved lists.")
+
+
+async def set_list(session: AsyncSession, change: AgentSettingsUpdate) -> None:
+    if "kpi_report_list_id" not in change.model_fields_set:
+        return
+    wanted = change.kpi_report_list_id
+    if wanted is not None and wanted not in {
+        each[0] for each in await agent_mail.approved_internal_lists(session)
+    }:
+        raise ProblemError(VALIDATION, errors=[BAD_LIST])
+    await session.execute(LIST_RULE, {"list": wanted})
+
+
 async def apply(session: AsyncSession, change: AgentSettingsUpdate, expected: IfMatch) -> None:
     errors = refusals(change)
     if errors:
         raise ProblemError(VALIDATION, errors=errors)
     before = await settings.ensure_settings(session)
+    await set_list(session, change)
     values = {
         "autonomy": change.autonomy,
         "floor": change.confidence_floor_pct,
@@ -60,4 +78,4 @@ async def apply(session: AsyncSession, change: AgentSettingsUpdate, expected: If
     await audit.record_person(session, "agent.settings_changed", "agent.setting", detail)
 
 
-# updateAgentSettings' rules: the three refusals as field errors, a version-guarded write and its audit event.
+# updateAgentSettings' rules: field refusals, the daily list, a version-guarded write and its audit.

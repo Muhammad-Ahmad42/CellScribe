@@ -1,6 +1,6 @@
 from typing import Any
 
-from cellscribe.modules.agent import audit, complaint_flow, prompts, repository, settings
+from cellscribe.modules.agent import ask_flow, audit, classified, prompts, question, repository, settings
 from cellscribe.modules.agent.classify import CLASSIFY_SCHEMA, parse_classification
 from cellscribe.modules.agent.graph.deps import Deps, Question, ask
 from cellscribe.modules.agent.graph.state import AgentState
@@ -19,18 +19,17 @@ async def classify(deps: Deps, state: AgentState) -> dict[str, Any]:
         verdict = decide(found.email_type, found.confidence_pct, rule, deps.settings, message.from_addr)
         info = {"type": found.email_type, "confidence_pct": found.confidence_pct}
         run_id = deps.run.id
-        change = repository.Move(
-            "planning" if verdict.approve else "closed",
-            None,
-            verdict.code,
-            not verdict.approve,
-            found.email_type,
-            info,
-        )
-        await repository.move(session, run_id, change)
-        await audit.record(session, run_id, "agent_run.classified", f"agent.agent_run:{run_id}", info)
-        if verdict.approve and found.email_type == complaint_flow.COMPLAINT:
-            await complaint_flow.assign(session, run_id)
+        if verdict.code == "low_confidence" and await question.may_ask(
+            session, run_id, message, deps.settings, found.email_type
+        ):
+            await ask_flow.start(session, deps.run, found, info)
+            return {
+                "email_type": found.email_type,
+                "confidence_pct": found.confidence_pct,
+                "outcome": ask_flow.OUTCOME,
+            }
+        done = classified.Classified(run_id, message.message_id, found.email_type, info)
+        await classified.settle(session, done, verdict)
     return {
         "email_type": found.email_type,
         "confidence_pct": found.confidence_pct,

@@ -2,7 +2,7 @@ from uuid import UUID
 
 from cellscribe.core.jobs.context import JobContext
 from cellscribe.core.jobs.registry import JobKind
-from cellscribe.modules.agent import announce, audit, repository, resume_repository, settings
+from cellscribe.modules.agent import announce, audit, notify, repository, resume_repository, settings
 from cellscribe.modules.agent.drive import drive, has_next
 
 NO_ANSWER = "no_answer"
@@ -52,6 +52,9 @@ async def clarification_expiry(context: JobContext) -> None:
             session, run_id, "agent_run.clarification_expired", f"agent.agent_run:{run_id}", detail
         )
         await announce.run_updated(session, run_id)
+        asked = await repository.get_run(session, run_id)
+        if asked is not None:
+            await notify.hand_over(session, asked.message_id, asked.email_type)
 
 
 KINDS: tuple[JobKind, ...] = (

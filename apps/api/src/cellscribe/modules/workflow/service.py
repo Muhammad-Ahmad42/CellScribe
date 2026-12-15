@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from cellscribe.core.access.workspace import WorkspaceContext
 from cellscribe.core.jobs.decisions import set_comment_reader
 from cellscribe.modules.workflow import repository
+from cellscribe.modules.workflow.audience import Waiting, waiting_for
 from cellscribe.modules.workflow.change_store import (
     ChangeRow,
     NewChange,
@@ -103,6 +104,7 @@ __all__ = [
     "TriageRow",
     "Verdict",
     "VerificationRow",
+    "Waiting",
     "accept_verification",
     "approval_of_subject",
     "change_counts",
@@ -128,6 +130,7 @@ __all__ = [
     "subject_of_approval",
     "triage_rows",
     "verification_history",
+    "waiting_for",
     "waiting_for_others",
     "waiting_for_you",
 ]

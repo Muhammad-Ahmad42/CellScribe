@@ -18,7 +18,7 @@ def saved_body(space: UUID) -> dict[str, object]:
         "provider_url": "https://login.company.example/realms/ops",
         "client_id": "cellscribe",
         "client_secret": TYPED,
-        "domains": ["company.example"],
+        "domains": [f"{space.hex}.example"],
         "mappings": [{"group": "Engineers", "role": "engineer", "workspace_id": str(space)}],
     }
 
@@ -36,7 +36,7 @@ def test_saved_settings_survive_a_new_app_and_stay_inside_their_organisation(
         found = again.get(f"/v1/organisations/{org}/sso", headers=boss.headers())
         assert (found.status_code, found.headers["ETag"]) == (200, '"2"')
         assert (found.json()["client_id"], found.json()["secret_set"]) == ("cellscribe", True)
-        assert found.json()["domains"] == ["company.example"]
+        assert found.json()["domains"] == [f"{spaces[0].hex}.example"]
         assert TYPED not in found.text
         theirs = again.get(f"/v1/organisations/{other_org}/sso", headers=other_boss.headers())
         assert (theirs.json()["client_id"], theirs.json()["secret_set"]) == (None, False)

@@ -165,6 +165,17 @@ The 77 V1 operations of 3.15's screens are served from the API, and each one map
 - The server runs at the V1 tier (ADR 0038 §10).
 - The release backlog (`briefs/release-backlog.md`, 14 Dec 2026) adds `p59_14`. J21's extension counts from now (`test_support_grants_api`), `identity_sync` is audited (`test_identity_sync`), and J20's changes write named audit events (`test_branding_api`). Sends are at most once (`test_delivery_send_once`, `test_agent_reply_once`). J10's Agent tab gains the company domains (`company-domains.test.tsx`).
 - The B167 fixes (`briefs/b167-fixes.md`) add `p59_15` to `p59_18`. I1, I2 and J1's user and invitation writes need the 10-minute fresh check (`test_admin_users_fresh_check`, `users-fresh.test.tsx`, `invite-people-fresh.test.tsx`). Approvals are locked, hash-bound and guarded (`test_b167_approval_fixes`, `test_p59_16_approval_guard`). The email agent's guards and purge are covered by `test_agent_guards` and `test_p59_17_checkpoint_purge`, and the AI limits by `test_ai_limits_flow`.
+- The leftovers wave (`briefs/leftovers-wave.md`, 15 Dec 2026) adds `p59_19`, `p59_22`, `p59_23` and `p59_24`. Its tests:
+  - M1 goes through `send_org`, and raw tokens leave `cs_app` (`test_p59_19_invitation_tokens`).
+  - J5 refuses held and public domains (`test_p59_19_invitation_tokens`, `test_platform_sso`).
+  - Released holds and attachments reach the agent (`test_agent_intake`).
+  - M6, M7 and J10's daily list: `test_agent_question`, `test_agent_settings_list`, `test_agent_mail_units`.
+  - The `hand_over` and `reply_send_failed` notices: `test_agent_notify`.
+  - The gateway's failover, limits, crossing and meter: `test_ai_failover_flow`, plus the golden set in `tests/golden`.
+  - The cause model: `test_cause_model_flow`, `test_analysis_cause_model`.
+  - The B162 tests: `test_approval_races`, `test_audit_limits`, `test_workflow_refusals`.
+  - M8 and its reminder: `test_delivery_m8_flow`.
+  - Report scope: `test_delivery_schedule_scope`.
 
 ## 4. Gaps
 

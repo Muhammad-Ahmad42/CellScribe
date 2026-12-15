@@ -33,6 +33,7 @@ from cellscribe.modules.intake.loads import (
     set_file_job,
     settle_file,
 )
+from cellscribe.modules.intake.mailed_loads import MailedLoads, start_mailed_loads
 from cellscribe.modules.intake.names import clean_file_name
 from cellscribe.modules.intake.people import PersonRef, member_names, person_of
 from cellscribe.modules.intake.repository import FileRow, file_by_id
@@ -127,6 +128,7 @@ __all__ = [
     "LoadOrigin",
     "LoadSpan",
     "LoadStart",
+    "MailedLoads",
     "PersonRef",
     "Received",
     "Settled",
@@ -156,6 +158,7 @@ __all__ = [
     "record_last_test",
     "set_file_job",
     "settle_file",
+    "start_mailed_loads",
     "upload_problem_response",
     "wrong_type",
 ]

@@ -31,7 +31,8 @@ FROM_REPORT = (
 )
 GET_REPORT = text(f"SELECT {REPORT_COLUMNS} {FROM_REPORT} AND r.id = :id")
 LOCK_REPORT = text(
-    "SELECT id, status, kind, title, period_start, period_end, recipient_list_id, formats, pdf_theme, run_id "
+    "SELECT id, status, kind, title, period_start, period_end, recipient_list_id, formats, pdf_theme, "
+    "run_id, scope "
     "FROM delivery.report WHERE workspace_id = core.current_workspace() AND id = :id FOR UPDATE"
 )
 MARK_BUILT = text(

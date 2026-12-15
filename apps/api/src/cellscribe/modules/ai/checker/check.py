@@ -17,6 +17,11 @@ def _agrees(fig: Figure, fact: Fact) -> bool:
     return fig.places >= fact.precision and at_places(fact.value, fig.places) == fig.value
 
 
+def agreeing_fact(fig: Figure, packet: Packet) -> Fact | None:
+    unit = canonical_unit(fig.unit)
+    return next((f for f in packet.facts if _unit_of(f) == unit and _agrees(fig, f)), None)
+
+
 def _judge(fig: Figure, packet: Packet) -> Mismatch | None:
     unit = canonical_unit(fig.unit)
     same_unit = [f for f in packet.facts if _unit_of(f) == unit]

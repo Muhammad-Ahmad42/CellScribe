@@ -33,7 +33,12 @@ async def read_meter(
     basics = await workspace_basics(session)
     day, start, end = day_bounds(ZoneInfo(basics.time_zone), now)
     spent = await repository.spent_between(session, start, end)
-    return SpendMeter(day, spent, budget, currency, state_of(spent, budget), end)
+    state = state_of(spent, budget)
+    if budget is None or state in ("within", "no_budget"):
+        return SpendMeter(day, spent, budget, currency, state, end)
+    held = await repository.held_job_count(session)
+    passed = await repository.passed_budget_at(session, start, end, budget)
+    return SpendMeter(day, spent, budget, currency, state, end, held, passed)
 
 
 # The spend meter: the workspace's day total of call costs against its budget, in the workspace's zone.

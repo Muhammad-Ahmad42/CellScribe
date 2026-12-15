@@ -1,4 +1,5 @@
 import logging
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Final
 from uuid import UUID
@@ -9,6 +10,7 @@ from cellscribe.modules.ai.calls.types import BudgetHeldError, BudgetStoppedErro
 from cellscribe.modules.ai.facts.service import issue_packet, store_packet
 from cellscribe.modules.ai.notes import parts, store, versions
 from cellscribe.modules.ai.notes.drafting import draft_note
+from cellscribe.modules.ai.notes.names import fill, fill_segments, issue_names
 from cellscribe.modules.analysis import service as analysis
 
 logger = logging.getLogger("cellscribe.ai")
@@ -37,10 +39,15 @@ async def write_one(context: JobContext, run_id: UUID, issue: analysis.NoteIssue
     async with context.transaction() as session:
         packet = await issue_packet(session, issue.id)
         stored = await store_packet(session, "issue", issue.id, packet)
+        names = await issue_names(session, issue.id)
     sealed = packet.model_copy(update={"hash": stored.hash})
     drafted = await draft_note(
         context.sessions, runtime_of(context), require_workspace(context), sealed, stored.id
     )
+    if drafted.kind == "model":
+        drafted = replace(
+            drafted, text=fill(drafted.text, names), segments=fill_segments(drafted.segments, names)
+        )
     async with context.transaction() as session:
         await versions.write_note(session, issue.id, run_id, stored.id, drafted)
 

@@ -6,7 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from cellscribe.core.rate_limits import Rule, take
 from cellscribe.integrations.model_gateway.factory import serves_region
+from cellscribe.integrations.model_gateway.types import Gateway
 from cellscribe.modules.ai.calls import repository
+from cellscribe.modules.ai.calls.failover import subject_of
 from cellscribe.modules.ai.calls.runtime import ModelRuntime
 from cellscribe.modules.ai.calls.types import CallRequest, Purpose, RateHeldError
 
@@ -36,12 +38,28 @@ async def read_limits(
     return budget, served
 
 
-async def take_call(session: AsyncSession, workspace_id: UUID) -> RateHeldError | None:
-    for rule in CALL_RULES:
+def held_for(retry_after: int) -> RateHeldError:
+    return RateHeldError(datetime.now(UTC) + timedelta(seconds=retry_after))
+
+
+async def take_call(
+    session: AsyncSession, workspace_id: UUID, per_minute: int | None = None
+) -> RateHeldError | None:
+    rules = CALL_RULES if per_minute is None else (Rule("model_call_minute", per_minute, 60), CALL_RULES[1])
+    for rule in rules:
         verdict = await take(session, rule, str(workspace_id))
         if not verdict.allowed:
-            return RateHeldError(datetime.now(UTC) + timedelta(seconds=verdict.retry_after))
+            return held_for(verdict.retry_after)
     return None
+
+
+async def take_provider(
+    session: AsyncSession, gateway: Gateway, per_minute: int | None
+) -> RateHeldError | None:
+    if per_minute is None:
+        return None
+    verdict = await take(session, Rule("model_provider_minute", per_minute, 60), subject_of(gateway))
+    return None if verdict.allowed else held_for(verdict.retry_after)
 
 
 # What bounds a model call: the output cap per purpose, the workspace's budget and region, and its call rate.

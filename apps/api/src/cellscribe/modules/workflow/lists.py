@@ -68,6 +68,8 @@ async def todays_start(session: AsyncSession) -> datetime:
 async def decided_today(
     session: AsyncSession, context: WorkspaceContext, subject_type: str | None
 ) -> list[ApprovalRow]:
+    if sees_nothing(context):
+        return []
     since = await todays_start(session)
     rows = await repository.decided(session, since, subject_type, None, 1000)
     return [each for each in rows if enabled(context, each.subject_type)]
@@ -127,6 +129,8 @@ async def decided_page(
     after: tuple[datetime, UUID] | None,
     book: Directory,
 ) -> tuple[list[Approval], bool]:
+    if sees_nothing(context):
+        return [], False
     since = await todays_start(session)
     rows = await repository.decided(session, since, query.subject_type, after, query.limit + 1)
     rows = [each for each in rows if enabled(context, each.subject_type)]
