@@ -27,6 +27,16 @@ def refuse_unsafe_production(settings: ModelSettings) -> None:
         raise GatewayRefusedError("production needs the regions the model serves")
     if settings.daily_budget is None or settings.daily_budget <= 0:
         raise GatewayRefusedError("production needs a platform daily budget")
+    if settings.secondary is not None:
+        if not settings.secondary_training_excluded:
+            raise GatewayRefusedError(
+                "production needs a secondary model whose inputs are excluded from training"
+            )
+        if not settings.secondary_regions:
+            raise GatewayRefusedError("production needs the regions the secondary model serves")
+    for url in (settings.endpoint, settings.secondary_endpoint):
+        if url is not None and not is_local_url(url) and not url.lower().startswith("https://"):
+            raise GatewayRefusedError("production reaches hosted endpoints over https only")
 
 
 def refuse_airgap_breach(settings: ModelSettings) -> None:

@@ -23,6 +23,7 @@ OUTPUT_CAPS: dict[Purpose, int] = {
 }
 CALL_RULES = (Rule("model_call_minute", 30, 60), Rule("model_call_hour", 400, 3600))
 REGION_REFUSED = "region_not_served"
+REGION_HOLD_SECONDS = 60
 
 
 def output_cap(request: CallRequest) -> int:
@@ -31,11 +32,11 @@ def output_cap(request: CallRequest) -> int:
 
 async def read_limits(
     session: AsyncSession, runtime: ModelRuntime, request: CallRequest
-) -> tuple[Decimal | None, bool]:
+) -> tuple[Decimal | None, bool, str | None]:
     stored, region = await repository.workspace_limits(session)
     budget = request.workspace_budget or stored or runtime.settings.daily_budget
     served = not runtime.production or serves_region(runtime.settings.regions, region)
-    return budget, served
+    return budget, served, region
 
 
 def held_for(retry_after: int) -> RateHeldError:

@@ -48,14 +48,20 @@ for (const [screen, email, target] of SCREENS) {
     } else if (target === "episode") {
       const runs = await getJson<Page1>(
         page,
-        `/workspaces/${NORTH}/runs?limit=1`,
+        `/workspaces/${NORTH}/runs?state=done&limit=8`,
       );
-      const run = runs.data[0]?.id ?? "none";
-      const eps = await getJson<Page1>(
-        page,
-        `/workspaces/${NORTH}/episodes?run_id=${run}&limit=1`,
-      );
-      path = `${W}/episodes/${eps.data?.[0]?.id ?? "none"}`;
+      let episode = "none";
+      for (const run of runs.data) {
+        const eps = await getJson<Page1>(
+          page,
+          `/workspaces/${NORTH}/episodes?run_id=${run.id}&limit=1`,
+        );
+        if (eps.data?.[0]) {
+          episode = eps.data[0].id;
+          break;
+        }
+      }
+      path = `${W}/episodes/${episode}`;
     } else if (target === "change") {
       const list = await getJson<Page1>(
         page,

@@ -1,17 +1,31 @@
 from typing import Any
 
-from cellscribe.modules.agent import ask_flow, audit, classified, prompts, question, repository, settings
+from cellscribe.modules.agent import (
+    ask_flow,
+    audit,
+    classified,
+    prompts,
+    question,
+    repository,
+    settings,
+    thread_context,
+)
+from cellscribe.modules.agent.attachments import hand_attachments
 from cellscribe.modules.agent.classify import CLASSIFY_SCHEMA, parse_classification
 from cellscribe.modules.agent.graph.deps import Deps, Question, ask
 from cellscribe.modules.agent.graph.state import AgentState
 from cellscribe.modules.agent.plan import PLAN_SCHEMA, checked_plan
 from cellscribe.modules.agent.release import decide
 
+KPI_REPORT = "kpi_report"
+
 
 async def classify(deps: Deps, state: AgentState) -> dict[str, Any]:
     await deps.step("classify")
     message = await deps.inbound()
-    prompt = prompts.classify_prompt(message)
+    async with deps.tx() as session:
+        earlier = await thread_context.earlier_of(session, deps.ports, deps.run.id)
+    prompt = prompts.classify_prompt(message, earlier)
     raw = await ask(deps, Question("classify", prompts.SYSTEM, prompt, CLASSIFY_SCHEMA))
     found = parse_classification(raw)
     async with deps.tx() as session:
@@ -30,6 +44,8 @@ async def classify(deps: Deps, state: AgentState) -> dict[str, Any]:
             }
         done = classified.Classified(run_id, message.message_id, found.email_type, info)
         await classified.settle(session, done, verdict)
+        if verdict.approve and found.email_type == KPI_REPORT:
+            await hand_attachments(session, deps.ports, message.message_id, deps.settings)
     return {
         "email_type": found.email_type,
         "confidence_pct": found.confidence_pct,

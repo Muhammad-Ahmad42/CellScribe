@@ -5,9 +5,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from cellscribe.core.jobs.context import JobContext
 from cellscribe.core.jobs.registry import JobKind, JobSubject, PayloadIds
+from cellscribe.modules.agent import answers, loop_guard, repository, settings
 from cellscribe.modules.agent import drive as drive_module
-from cellscribe.modules.agent import loop_guard, repository, settings
-from cellscribe.modules.agent.attachments import hand_attachments
 from cellscribe.modules.agent.ports import Ports
 from cellscribe.modules.agent.reply_jobs import KINDS as REPLY_KINDS
 from cellscribe.modules.agent.reply_subject import register
@@ -49,9 +48,13 @@ async def _find_run(
     inbound = await ports.inbox.read(session, message_id)
     if inbound is None or inbound.gate != "pass":
         return None
-    return await repository.start_run(
-        session, repository.NewRun(message_id, inbound.thread_id, found.autonomy)
+    parent = await answers.question_for(session, ports, inbound)
+    started = await repository.start_run(
+        session, repository.NewRun(message_id, inbound.thread_id, found.autonomy, parent=parent)
     )
+    if parent is not None and not await answers.close_answered(session, parent, started.id):
+        await repository.unlink_parent(session, started.id)
+    return started
 
 
 async def agent(context: JobContext) -> None:
@@ -64,8 +67,6 @@ async def agent(context: JobContext) -> None:
             await repository.set_job(session, run.id, context.id)
             fresh = not run.finished and run.state == "classifying"
             guarded = fresh and await loop_guard.close_if_automatic(session, ports, run)
-            if fresh and not guarded:
-                await hand_attachments(session, ports, run.message_id, found)
     if run is None or guarded or run.finished or run.state == "waiting":
         return
     await drive_module.drive(context, run, found)

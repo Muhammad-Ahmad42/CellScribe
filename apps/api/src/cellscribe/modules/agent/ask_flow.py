@@ -12,7 +12,10 @@ OUTCOME = "asked"
 
 async def start(session: AsyncSession, run: RunRow, found: Classification, info: dict[str, object]) -> None:
     ask = pattern_of(found)
-    move = repository.Move("clarifying", email_type=found.email_type, classification=info)
+    offered = [each for each in (ask.leading, ask.second) if each is not None]
+    move = repository.Move(
+        "clarifying", email_type=found.email_type, classification={**info, "offered": offered}
+    )
     await repository.move(session, run.id, move)
     payload = {"run_id": str(run.id), "pattern": ask.pattern, "leading": ask.leading, "second": ask.second}
     await queue.enqueue(session, KIND, payload, f"{KIND}:{run.id}")

@@ -8,11 +8,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 GET = text("SELECT * FROM workflow.approval WHERE id = :id")
 PENDING = text(
     "SELECT * FROM workflow.approval WHERE status = 'pending' "
-    "AND (CAST(:type AS text) IS NULL OR subject_type = :type) ORDER BY requested_at, id LIMIT 1000"
+    "AND (CAST(:type AS text) IS NULL OR subject_type = :type) "
+    "AND (CAST(:owner AS uuid) IS NULL OR (subject_type = 'complaint_reply' AND requested_by = :owner)) "
+    "ORDER BY requested_at, id LIMIT 1000"
 )
 DECIDED = text(
     "SELECT * FROM workflow.approval WHERE status <> 'pending' AND decided_at >= :since "
     "AND (CAST(:type AS text) IS NULL OR subject_type = :type) "
+    "AND (CAST(:owner AS uuid) IS NULL OR (subject_type = 'complaint_reply' AND requested_by = :owner)) "
     "AND (CAST(:after_at AS timestamptz) IS NULL OR (decided_at, id) < (:after_at, CAST(:after_id AS uuid))) "
     "ORDER BY decided_at DESC, id DESC LIMIT :limit"
 )
@@ -74,6 +77,12 @@ class ApprovalRow:
     decided_at: datetime | None
 
 
+@dataclass(frozen=True)
+class Window:
+    limit: int
+    owner: UUID | None = None
+
+
 def row_of(found: RowMapping) -> ApprovalRow:
     return ApprovalRow(**{name: found[name] for name in ApprovalRow.__dataclass_fields__})
 
@@ -83,8 +92,10 @@ async def get(session: AsyncSession, approval_id: UUID) -> ApprovalRow | None:
     return None if found is None else row_of(found)
 
 
-async def pending(session: AsyncSession, subject_type: str | None) -> list[ApprovalRow]:
-    rows = (await session.execute(PENDING, {"type": subject_type})).mappings().all()
+async def pending(
+    session: AsyncSession, subject_type: str | None, owner: UUID | None = None
+) -> list[ApprovalRow]:
+    rows = (await session.execute(PENDING, {"type": subject_type, "owner": owner})).mappings().all()
     return [row_of(each) for each in rows]
 
 
@@ -93,14 +104,15 @@ async def decided(
     since: datetime,
     subject_type: str | None,
     after: tuple[datetime, UUID] | None,
-    limit: int,
+    window: Window,
 ) -> list[ApprovalRow]:
     values = {
         "since": since,
         "type": subject_type,
+        "owner": window.owner,
         "after_at": None if after is None else after[0],
         "after_id": None if after is None else str(after[1]),
-        "limit": limit,
+        "limit": window.limit,
     }
     return [row_of(each) for each in (await session.execute(DECIDED, values)).mappings().all()]
 

@@ -46,7 +46,8 @@ async def clarification_expiry(context: JobContext) -> None:
         if not await resume_repository.unanswered(session, run_id):
             return
         closed = repository.Move("closed", outcome=NO_ANSWER, finished=True)
-        await repository.move(session, run_id, closed)
+        if not await repository.move(session, run_id, closed):
+            return
         detail: dict[str, object] = {"code": NO_ANSWER}
         await audit.record(
             session, run_id, "agent_run.clarification_expired", f"agent.agent_run:{run_id}", detail

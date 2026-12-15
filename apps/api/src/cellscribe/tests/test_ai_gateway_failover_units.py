@@ -147,8 +147,8 @@ def test_the_recording_writer_is_read_back_by_the_recorded_player(tmp_path: Path
 
 
 def test_placeholders_are_filled_after_the_answer_and_a_name_is_never_expanded_again() -> None:
-    names = Names(cell="LHR{kpi}", site=None, kpi="Drop rate")
-    assert fill("{cell} at {site} for {kpi}.", names) == "LHR{kpi} at the site for Drop rate."
+    names = Names(cell="LHR{kpi}", site=None, kpi="DropRate")
+    assert fill("{cell} at {site} for {kpi}.", names) == "this cell at the site for DropRate."
     assert fill_segments([{"text": "{cell}"}, {"figure": {"fact_key": "k"}}], names)[1] == {
         "figure": {"fact_key": "k"}
     }

@@ -11,7 +11,7 @@ from cellscribe.core.authz.roles import Role
 from cellscribe.core.zones import day_start, local_day, zone_on
 from cellscribe.modules.workflow import cursors, repository, subjects
 from cellscribe.modules.workflow.reasons import RULES
-from cellscribe.modules.workflow.repository import ApprovalRow
+from cellscribe.modules.workflow.repository import ApprovalRow, Window
 from cellscribe.modules.workflow.rules import People, Standing, load_people, standing
 from cellscribe.modules.workflow.schemas import Approval, ApprovalPage, ApprovalsSummary, TypeCount
 from cellscribe.modules.workflow.subjects import SubjectInfo
@@ -34,18 +34,21 @@ def enabled(context: WorkspaceContext, subject_type: str) -> bool:
     return rule.flag is None or flag_is_on(rule.flag, context.overrides)
 
 
-def sees_nothing(context: WorkspaceContext) -> bool:
-    return context.role is Role.CARE_AGENT
+def scope_owner(context: WorkspaceContext) -> UUID | None:
+    return context.user_id if context.role is Role.CARE_AGENT else None
+
+
+def in_scope(context: WorkspaceContext, row: ApprovalRow) -> bool:
+    owner = scope_owner(context)
+    return owner is None or (row.subject_type == "complaint_reply" and row.requested_by == owner)
 
 
 async def waiting_items(
     session: AsyncSession, context: WorkspaceContext, subject_type: str | None, people: People
 ) -> list[Waiting]:
-    if sees_nothing(context):
-        return []
     rows = [
         each
-        for each in await repository.pending(session, subject_type)
+        for each in await repository.pending(session, subject_type, scope_owner(context))
         if enabled(context, each.subject_type)
     ]
     infos = await describe_rows(session, rows)
@@ -68,10 +71,8 @@ async def todays_start(session: AsyncSession) -> datetime:
 async def decided_today(
     session: AsyncSession, context: WorkspaceContext, subject_type: str | None
 ) -> list[ApprovalRow]:
-    if sees_nothing(context):
-        return []
     since = await todays_start(session)
-    rows = await repository.decided(session, since, subject_type, None, 1000)
+    rows = await repository.decided(session, since, subject_type, None, Window(1000, scope_owner(context)))
     return [each for each in rows if enabled(context, each.subject_type)]
 
 
@@ -129,10 +130,10 @@ async def decided_page(
     after: tuple[datetime, UUID] | None,
     book: Directory,
 ) -> tuple[list[Approval], bool]:
-    if sees_nothing(context):
-        return [], False
     since = await todays_start(session)
-    rows = await repository.decided(session, since, query.subject_type, after, query.limit + 1)
+    rows = await repository.decided(
+        session, since, query.subject_type, after, Window(query.limit + 1, scope_owner(context))
+    )
     rows = [each for each in rows if enabled(context, each.subject_type)]
     infos = await describe_rows(session, rows[: query.limit])
     data = [

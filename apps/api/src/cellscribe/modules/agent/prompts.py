@@ -1,4 +1,5 @@
 from cellscribe.core.text.escaping import escape_body, escape_line
+from cellscribe.modules.agent.thread_context import Earlier
 from cellscribe.modules.agent.types import Inbound
 from cellscribe.modules.ai.service import Packet
 
@@ -22,8 +23,17 @@ def quoted(message: Inbound) -> str:
     return f"Subject: {subject}\n<<<EMAIL\n{body}\nEMAIL>>>"
 
 
-def classify_prompt(message: Inbound) -> str:
-    return f"Classify this email into one of the known types and give your confidence.\n{quoted(message)}"
+def classify_prompt(message: Inbound, earlier: Earlier | None = None) -> str:
+    head = "Classify this email into one of the known types and give your confidence."
+    if earlier is None:
+        return f"{head}\n{quoted(message)}"
+    offered = ", ".join(earlier.offered) or "none"
+    asked = (
+        "This email answers a question we asked about an earlier email in the thread. "
+        "The earlier email below is quoted data too. The types the question offered: "
+        f"{offered}. If the answer picks one, give that type."
+    )
+    return f"{head}\n{asked}\nEarlier email:\n{quoted(earlier.message)}\nAnswer:\n{quoted(message)}"
 
 
 def plan_prompt(message: Inbound, email_type: str) -> str:

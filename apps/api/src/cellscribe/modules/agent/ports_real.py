@@ -26,6 +26,7 @@ class IntakeInbox:
             found.received_at,
             found.gate,
             found.automatic,
+            f"{found.in_reply_to} {found.references}",
         )
 
 

@@ -14,6 +14,7 @@ class Inbound:
     received_at: datetime
     gate: str | None
     automatic: bool = False
+    references: str = ""
 
 
 @dataclass(frozen=True)

@@ -9,7 +9,8 @@ from cellscribe.integrations.mail.interface import MailMessage, MailRefusedError
 from cellscribe.modules.delivery.emails.render import render
 from cellscribe.modules.delivery.sending.mail_source import sender_for, web_address_for
 
-TICKET = text("SELECT address, organisation_id, token FROM core.invitation_send_ticket(:id)")
+TICKET = text("SELECT address, organisation_id, token, suppressed FROM core.invitation_send_ticket(:id)")
+ATTEMPTS = text("SELECT attempts, max_attempts FROM delivery.send_org_attempts(:job)")
 RECORD = text("SELECT delivery.record_org_outbound(:org, 'M1', :address, '', :id, :occurrence)")
 MARK = text("SELECT delivery.mark_org_outbound(:id, :sent, :message, :error, :final)")
 GONE = "CS404"
@@ -37,7 +38,13 @@ async def _mark(
         await session.execute(MARK, values)
 
 
-async def _prepare(context: JobContext, invitation: UUID) -> tuple[UUID, MailMessage] | None:
+async def _last_try(context: JobContext) -> bool:
+    async with context.transaction() as session:
+        found = (await session.execute(ATTEMPTS, {"job": context.id})).first()
+    return found is None or int(found[0]) >= int(found[1])
+
+
+async def _prepare(context: JobContext, invitation: UUID) -> tuple[UUID, MailMessage | None] | None:
     try:
         async with context.transaction() as session:
             ticket = (await session.execute(TICKET, {"id": invitation})).one()
@@ -48,6 +55,8 @@ async def _prepare(context: JobContext, invitation: UUID) -> tuple[UUID, MailMes
         if _gone(error):
             return None
         raise
+    if ticket.suppressed:
+        return UUID(str(outbound)), None
     link = f"{web_address_for(context)}/invitations/{ticket.token}"
     made = render("M1", {"ref": ticket.token, "link": link})
     return UUID(str(outbound)), MailMessage(str(ticket.address), made.subject, made.text, made.html)
@@ -59,14 +68,18 @@ async def send_org(context: JobContext) -> None:
     if prepared is None:
         return
     outbound, message = prepared
+    if message is None:
+        await _mark(context, outbound, False, None, MailSendError("suppressed", permanent=True))
+        return
     try:
         sent = await sender_for(context).send(message)
     except MailRefusedError:
         await _mark(context, outbound, False, None, MailSendError("not_renderable", permanent=True))
         return
     except MailSendError as error:
-        await _mark(context, outbound, False, None, error)
-        if not error.permanent:
+        final = error.permanent or await _last_try(context)
+        await _mark(context, outbound, False, None, MailSendError(error.code, permanent=final))
+        if not final:
             raise SendOrgRetryError(error.code) from error
         return
     await _mark(context, outbound, True, sent, None)

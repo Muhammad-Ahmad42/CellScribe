@@ -107,6 +107,15 @@ def set_autonomy(admin: Admin, workspace: UUID, autonomy: str, domains: list[str
     )
 
 
+LEFTOVERS = (
+    "UPDATE core.job SET done_at = now() WHERE workspace_id <> %s AND done_at IS NULL AND failed_at IS NULL"
+)
+
+
+def drain_others(admin: Admin, workspace: UUID) -> None:
+    admin.execute(LEFTOVERS, (workspace,))
+
+
 def registry() -> JobRegistry:
     found = JobRegistry()
     for kind in KINDS:

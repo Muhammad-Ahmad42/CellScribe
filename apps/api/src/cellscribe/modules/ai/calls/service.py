@@ -106,7 +106,7 @@ async def record(
         if admitted is not None and not row.cache_hit:
             admission, runtime = admitted
             if row.error_code != limits.REGION_REFUSED:
-                await failover.report(session, admission.route, row.outcome == "ok", row.latency_ms)
+                await failover.report(session, admission.route, row.outcome, row.error_code, row.latency_ms)
             currency = runtime.settings.currency
             await crossing.announce_crossing(session, admission.meter, admission.budget, currency)
     return CallResult(row.output_text, row.outcome, row.cost, row.cache_hit, row.error_code)

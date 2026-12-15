@@ -7,7 +7,7 @@ from uuid import UUID
 from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.types import DateTime, Text, Uuid
+from sqlalchemy.types import Date, DateTime, Text, Uuid
 
 from cellscribe.modules.analysis.models import RunRow
 from cellscribe.modules.analysis.store.runs import run_of
@@ -20,13 +20,14 @@ LIST = text(
     "AND (CAST(:states AS text[]) IS NULL OR state = ANY(CAST(:states AS text[]))) "
     "AND (CAST(:triggers AS text[]) IS NULL OR scope ->> 'trigger' = ANY(CAST(:triggers AS text[]))) "
     "AND (CAST(:day AS date) IS NULL OR day = CAST(:day AS date)) "
-    "AND (CAST(:after_at AS timestamptz) IS NULL OR (started_at, id) < "
-    "(CAST(:after_at AS timestamptz), CAST(:after_id AS uuid))) "
-    "ORDER BY started_at DESC, id DESC LIMIT :limit"
+    "AND (CAST(:after_at AS timestamptz) IS NULL OR (started_at, day, id) < "
+    "(CAST(:after_at AS timestamptz), CAST(:after_day AS date), CAST(:after_id AS uuid))) "
+    "ORDER BY started_at DESC, day DESC, id DESC LIMIT :limit"
 ).bindparams(
     bindparam("states", type_=ARRAY(Text())),
     bindparam("triggers", type_=ARRAY(Text())),
     bindparam("after_at", type_=DateTime(timezone=True)),
+    bindparam("after_day", type_=Date()),
     bindparam("after_id", type_=Uuid()),
 )
 COUNTS = text(
@@ -62,14 +63,15 @@ class StepFact:
 
 
 async def list_runs(
-    session: AsyncSession, found: ListFilter, after: tuple[datetime, UUID] | None, limit: int
+    session: AsyncSession, found: ListFilter, after: tuple[datetime, date, UUID] | None, limit: int
 ) -> list[RunRow]:
     values = {
         "states": None if found.states is None else list(found.states),
         "triggers": None if found.triggers is None else list(found.triggers),
         "day": found.day,
         "after_at": None if after is None else after[0],
-        "after_id": None if after is None else after[1],
+        "after_day": None if after is None else after[1],
+        "after_id": None if after is None else after[2],
         "limit": limit,
     }
     return [run_of(row._asdict()) for row in (await session.execute(LIST, values)).all()]

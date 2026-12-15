@@ -20,13 +20,13 @@ SCHEDULE = text(
 
 
 MARK_ASKED = text(
-    "UPDATE agent.agent_run SET asked_at = now() WHERE id = :id AND state = 'clarifying' "
-    "AND finished_at IS NULL AND asked_at IS NULL"
+    "UPDATE agent.agent_run SET asked_at = now(), question_message_id = :question WHERE id = :id "
+    "AND state = 'clarifying' AND finished_at IS NULL AND asked_at IS NULL"
 )
 
 
-async def mark_asked(session: AsyncSession, run_id: UUID) -> bool:
-    done = await session.execute(MARK_ASKED, {"id": run_id})
+async def mark_asked(session: AsyncSession, run_id: UUID, question_id: str | None = None) -> bool:
+    done = await session.execute(MARK_ASKED, {"id": run_id, "question": question_id})
     return getattr(done, "rowcount", 0) == 1
 
 

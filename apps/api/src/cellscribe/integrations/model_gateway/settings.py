@@ -21,6 +21,8 @@ SECONDARY = "CELLSCRIBE_MODEL_SECONDARY"
 SECONDARY_MODE = "CELLSCRIBE_MODEL_SECONDARY_MODE"
 SECONDARY_ENDPOINT = "CELLSCRIBE_MODEL_SECONDARY_ENDPOINT"
 SECONDARY_API_KEY = "CELLSCRIBE_MODEL_SECONDARY_API_KEY"
+SECONDARY_REGIONS = "CELLSCRIBE_MODEL_SECONDARY_REGIONS"
+SECONDARY_TRAINING_EXCLUDED = "CELLSCRIBE_MODEL_SECONDARY_TRAINING_EXCLUDED"
 AIRGAPPED = "CELLSCRIBE_MODEL_AIRGAPPED"
 RECORD = "CELLSCRIBE_MODEL_RECORD"
 RATE_PLATFORM = "CELLSCRIBE_MODEL_RATE_PLATFORM"
@@ -52,12 +54,14 @@ class ModelSettings(BaseModel):
     secondary_mode: Literal["gemini", "openai"] | None = None
     secondary_endpoint: str | None = Field(default=None, max_length=300, pattern=r"^https?://[^\s]+$")
     secondary_api_key: str | None = Field(default=None, repr=False)
+    secondary_regions: tuple[str, ...] = ()
+    secondary_training_excluded: bool = False
     airgapped: bool = False
     record: bool = False
     rate_platform: int | None = Field(default=None, ge=1)
     rate_workspace: int | None = Field(default=None, ge=1)
 
-    @field_validator("regions", mode="before")
+    @field_validator("regions", "secondary_regions", mode="before")
     @classmethod
     def parse_regions(cls, value: object) -> object:
         if isinstance(value, str):
@@ -111,6 +115,8 @@ def load_model_settings(environ: Mapping[str, str] | None = None) -> ModelSettin
             "secondary_mode": source.get(SECONDARY_MODE),
             "secondary_endpoint": source.get(SECONDARY_ENDPOINT),
             "secondary_api_key": source.get(SECONDARY_API_KEY),
+            "secondary_regions": source.get(SECONDARY_REGIONS, ""),
+            "secondary_training_excluded": flag(source.get(SECONDARY_TRAINING_EXCLUDED)),
             "airgapped": flag(source.get(AIRGAPPED)),
             "record": flag(source.get(RECORD)),
             "rate_platform": source.get(RATE_PLATFORM),

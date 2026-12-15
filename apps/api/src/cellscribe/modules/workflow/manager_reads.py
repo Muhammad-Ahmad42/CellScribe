@@ -12,6 +12,7 @@ from cellscribe.core.access.workspace import WorkspaceContext
 from cellscribe.modules.workflow import repository
 from cellscribe.modules.workflow.lists import enabled
 from cellscribe.modules.workflow.reasons import RULES
+from cellscribe.modules.workflow.repository import Window
 from cellscribe.modules.workflow.rules import load_people
 
 TRIAGE = text(
@@ -70,7 +71,7 @@ async def pending_items(session: AsyncSession, context: WorkspaceContext) -> lis
 
 
 async def decided_since(session: AsyncSession, since: datetime) -> list[Decided]:
-    rows = await repository.decided(session, since, None, None, 5000)
+    rows = await repository.decided(session, since, None, None, Window(5000))
     return [
         Decided(each.decided_by, int((each.decided_at - each.requested_at).total_seconds() // 60))
         for each in rows

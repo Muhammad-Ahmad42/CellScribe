@@ -17,6 +17,7 @@ from cellscribe.tests.integration.agent_tools import (
     ENQUEUE,
     ScriptedRuntime,
     add_message,
+    drain_others,
     registry,
     replies,
     set_autonomy,
@@ -50,6 +51,7 @@ class Scene:
 def new_scene(database: Database) -> Scene:
     workspace = new_workspace(database)
     with database.admin() as admin:
+        drain_others(admin, workspace)
         message, thread = add_message(admin, workspace)
         set_autonomy(admin, workspace, "advise", ["operator.example"])
     manager = headers_for(database, workspace, "manager")

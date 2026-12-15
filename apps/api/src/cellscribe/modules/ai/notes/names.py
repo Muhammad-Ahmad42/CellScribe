@@ -11,6 +11,7 @@ from cellscribe.modules.normalisation import service as normalisation
 
 NAME_LIMIT = 100
 PLACEHOLDER = re.compile(r"\{(cell|site|kpi)\}")
+PLAIN_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.\-/]{0,63}")
 WORDS = {"cell": "this cell", "site": "the site", "kpi": "this KPI"}
 
 
@@ -21,10 +22,14 @@ class Names:
     kpi: str | None = None
 
     def value(self, key: str) -> str:
-        return getattr(self, key) or WORDS[key]
+        return plain(getattr(self, key)) or WORDS[key]
 
     def tokens(self) -> tuple[str, ...]:
-        return tuple(each for each in (self.cell, self.site, self.kpi) if each)
+        return tuple(each for each in (plain(self.cell), plain(self.site), plain(self.kpi)) if each)
+
+
+def plain(name: str | None) -> str | None:
+    return name if name and PLAIN_NAME.fullmatch(name) else None
 
 
 def fill(text: str, names: Names) -> str:
@@ -50,7 +55,7 @@ async def issue_names(session: AsyncSession, issue_id: UUID) -> Names:
 
 
 def shown(name: str | None) -> str | None:
-    return None if not name else escape_line(name, NAME_LIMIT)
+    return plain(None if not name else escape_line(name, NAME_LIMIT))
 
 
 # The cell, site and KPI names of an issue, filled into a note after the model answers; never into a prompt.

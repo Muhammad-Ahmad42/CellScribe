@@ -38,6 +38,7 @@ class AgentMessage:
     internet_message_id: str
     references: str
     automatic: bool
+    in_reply_to: str = ""
 
 
 @dataclass(frozen=True)
@@ -90,6 +91,7 @@ async def read_message(session: AsyncSession, message_id: UUID) -> AgentMessage 
         found["internet_message_id"],
         references,
         automatic,
+        str(_header(headers, "in-reply-to") or "").strip(),
     )
 
 

@@ -17,7 +17,7 @@ from cellscribe.core.problems import (
     ProblemExtras,
 )
 from cellscribe.modules.workflow import records, repository, subjects
-from cellscribe.modules.workflow.lists import enabled, sees_nothing
+from cellscribe.modules.workflow.lists import enabled, in_scope
 from cellscribe.modules.workflow.problems import ALREADY_DECIDED, WITHHELD
 from cellscribe.modules.workflow.reasons import RULES, reason_codes
 from cellscribe.modules.workflow.records import Decided
@@ -71,7 +71,7 @@ async def load(
     session: AsyncSession, context: WorkspaceContext, approval_id: UUID
 ) -> tuple[ApprovalRow, SubjectPort, SubjectInfo]:
     row = await repository.get(session, approval_id)
-    if row is None or sees_nothing(context) or not enabled(context, row.subject_type):
+    if row is None or not in_scope(context, row) or not enabled(context, row.subject_type):
         raise ProblemError(NOT_FOUND)
     port = subjects.port_of(row.subject_type)
     info = None if port is None else (await port.describe(session, [row.subject_id])).get(row.subject_id)

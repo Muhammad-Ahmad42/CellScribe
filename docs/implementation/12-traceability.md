@@ -176,6 +176,14 @@ The 77 V1 operations of 3.15's screens are served from the API, and each one map
   - The B162 tests: `test_approval_races`, `test_audit_limits`, `test_workflow_refusals`.
   - M8 and its reminder: `test_delivery_m8_flow`.
   - Report scope: `test_delivery_schedule_scope`.
+- The follow-ups wave (`briefs/followups-wave.md`, 15 Dec 2026) adds `p59_25` and `p59_26`, and fixes the three medium findings of `reviews/leftovers-security/report.md`. Its tests:
+  - B186: `test_p59_25_send_org_suppression`.
+  - M7 answers: `test_agent_answers`, `test_agent_answer_context`.
+  - listRuns' order: `test_runs_order`.
+  - P33 and P40 over HTTP, and E7's care-agent scope: `test_p33_author_cannot_approve`, `test_p40_complaint_approver`.
+  - M1: `test_ai_note_names`.
+  - M2: `test_agent_intake`.
+  - M3: `test_ai_gateway_regions_units`, `test_ai_failover_regions`.
 
 ## 4. Gaps
 

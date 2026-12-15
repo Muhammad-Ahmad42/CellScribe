@@ -14,8 +14,10 @@ from cellscribe.tests.integration.samples import seed as seed_row
 pytestmark = pytest.mark.integration
 
 START = "p59_02"
-HEAD = "p59_24"
+HEAD = "p59_26"
 CHAIN = [
+    "p59_26",
+    "p59_25",
     "p59_24",
     "p59_23",
     "p59_22",
@@ -79,6 +81,7 @@ DEFINERS = (
     "core.sso_domains_taken(uuid, text[])",
     "core.held_job_count()",
     "core.current_workspace_name()",
+    "delivery.send_org_attempts(bigint)",
 )
 CLOSED = """
 SELECT NOT EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a

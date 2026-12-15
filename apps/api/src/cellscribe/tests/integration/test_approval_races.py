@@ -98,7 +98,9 @@ def test_p61_an_edit_that_holds_a_figure_back_refuses_approve_with_its_problem_t
     assert approval_row(database, str(item["id"]))[0] == "pending"
 
 
-def test_a_care_agent_sees_an_empty_list_and_an_empty_summary(client: TestClient, desk: Desk) -> None:
+def test_a_care_agent_sees_no_note_approvals_only_their_complaint_replies(
+    client: TestClient, desk: Desk
+) -> None:
     for view in ("waiting_for_you", "waiting_for_others", "decided_today"):
         shown = client.get(f"{desk.base}/approvals", params={"view": view}, headers=desk.care)
         assert shown.status_code == 200, shown.text

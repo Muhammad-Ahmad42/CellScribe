@@ -1,6 +1,7 @@
 import json
 from collections.abc import Iterator
 from datetime import date
+from typing import cast
 from uuid import UUID, uuid4
 
 import pytest
@@ -12,7 +13,7 @@ from cellscribe.modules.agent.ports_real import build_ports
 from cellscribe.modules.ai.calls.runtime import MODEL_SERVICE
 from cellscribe.modules.analysis import service as analysis
 from cellscribe.modules.analysis.results.agent_tools import CellExplained, CellIssueFact
-from cellscribe.tests.fake_smtp import fake_smtp
+from cellscribe.tests.fake_smtp import Server, fake_smtp
 from cellscribe.tests.integration.agent_reply_tools import (
     CLASSIFIED,
     GOOD,
@@ -90,7 +91,7 @@ def mail_settings_for(port: int) -> object:
     class Holder:
         server_address = ("127.0.0.1", port)
 
-    return mail_settings(Holder())  # type: ignore[arg-type]
+    return mail_settings(cast(Server, Holder()))
 
 
 def assigned_pair(env: Env, database: Database, scene: Scene) -> tuple[dict[str, str], dict[str, str], str]:
@@ -123,7 +124,9 @@ def test_a_complaint_is_assigned_approved_and_sent(env: Env, database: Database)
         )
         assert sent.status_code == 201, sent.text
         approval = row(
-            database, "SELECT id FROM workflow.approval WHERE subject_type = 'complaint_reply'", ()
+            database,
+            "SELECT id FROM workflow.approval WHERE subject_type = 'complaint_reply' AND workspace_id = %s",
+            (scene.workspace,),
         )
         body = {"decision": "approved", "content_hash": detail["draft"]["content_hash"]}
         assert decide(env.client, scene, str(approval[0]), body).status_code == 200

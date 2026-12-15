@@ -86,6 +86,8 @@ def detail(code: str | None = None, step: str | None = None, **more: object) -> 
 
 
 def _closed(row: EmailRow) -> tuple[str, Detail]:
+    if row.outcome_code == "answered":
+        return "processing", detail(step="classifying")
     code = HANDED_OVER.get(str(row.outcome_code))
     if code is not None:
         return "handed_over", detail(code, at=row.finished_at)

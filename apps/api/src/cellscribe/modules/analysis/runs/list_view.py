@@ -51,7 +51,7 @@ async def run_page(
     allowed, held = page_actions(context)
     return RunPage(
         data=[list_item(each, gathered, marks) for each in shown],
-        next_cursor=None if last is None else cursors.encode(last.started_at, last.id),
+        next_cursor=None if last is None else cursors.encode(last.started_at, last.day, last.id),
         stale=marks.stale,
         allowed_actions=allowed,
         withheld_actions=held,

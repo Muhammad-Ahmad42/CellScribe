@@ -36,9 +36,10 @@ MOVE = text(
     "email_type = coalesce(CAST(:email_type AS text), email_type), "
     "classification = coalesce(:classification, classification) "
     "WHERE id = :id AND finished_at IS NULL"
-).bindparams(bindparam("classification", type_=pg.JSONB()))
+).bindparams(bindparam("classification", type_=pg.JSONB(none_as_null=True)))
 SET_ASSIGNEE = text("UPDATE agent.agent_run SET assignee_id = :user WHERE id = :id")
 ASSIGNEE = text("SELECT assignee_id FROM agent.agent_run WHERE id = :id")
+UNLINK = text("UPDATE agent.agent_run SET parent_run_id = NULL WHERE id = :id")
 SET_JOB = text("UPDATE agent.agent_run SET job_id = :job WHERE id = :id")
 ADD_CALLS = text("UPDATE agent.agent_run SET tool_calls = greatest(tool_calls, :position) WHERE id = :id")
 INSERT_CALL = text(
@@ -115,6 +116,10 @@ async def start_run(session: AsyncSession, new: NewRun) -> RunRow:
     return RunRow(**dict(found.mappings().one()))
 
 
+async def unlink_parent(session: AsyncSession, run_id: UUID) -> None:
+    await session.execute(UNLINK, {"id": run_id})
+
+
 async def get_run(session: AsyncSession, run_id: UUID) -> RunRow | None:
     return _row((await session.execute(SELECT_RUN, {"id": run_id})).mappings().first())
 
@@ -134,7 +139,7 @@ async def move(session: AsyncSession, run_id: UUID, change: Move) -> bool:
         "classification": change.classification,
     }
     done = await session.execute(MOVE, values)
-    return bool(done.rowcount == 1)  # type: ignore[attr-defined]
+    return getattr(done, "rowcount", 0) == 1
 
 
 async def set_job(session: AsyncSession, run_id: UUID, job_id: int) -> None:

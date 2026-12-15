@@ -61,10 +61,12 @@ async def _start(context: JobContext) -> Started:
         return run_id, await _compose(session, run_id, ask)
 
 
-async def _end(context: JobContext, run_id: UUID, sent: bool, code: str) -> None:
+async def _end(
+    context: JobContext, run_id: UUID, sent: bool, code: str, question_id: str | None = None
+) -> None:
     async with context.transaction() as session:
         if sent:
-            await resume_repository.mark_asked(session, run_id)
+            await resume_repository.mark_asked(session, run_id, question_id)
             await resume_repository.schedule_expiry(session, run_id)
             detail: dict[str, object] = {"code": code}
             await audit.record(session, run_id, "question.sent", f"agent.question:{run_id}", detail)
@@ -85,7 +87,7 @@ async def question_send(context: JobContext) -> None:
         await _end(context, run_id, False, "not_renderable")
         return
     try:
-        await mailer.send_threaded(mailer.settings_for(context), thread)
+        question_id = await mailer.send_threaded(mailer.settings_for(context), thread)
     except MailRefusedError:
         await _end(context, run_id, False, "not_renderable")
         return
@@ -96,7 +98,7 @@ async def question_send(context: JobContext) -> None:
             raise
         await _end(context, run_id, False, error.code)
         return
-    await _end(context, run_id, True, "sent")
+    await _end(context, run_id, True, "sent", question_id)
 
 
 KINDS: tuple[JobKind, ...] = (JobKind(KIND, "workspace", question_send, "Send a clarifying question"),)
